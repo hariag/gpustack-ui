@@ -895,6 +895,14 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     'Birden fazla reçete uyuyor ancak hiçbiri tercih edilen olarak işaretlenmemiş.',
   'models.form.pd.unresolved.thisEngine': 'bu motor',
+  'models.form.mode.dynamoPd': 'Dynamo P/D',
+  'models.form.mode.dynamoPd.tips':
+    'İki NVIDIA GPU ve yalnızca CPU kullanan Dynamo ön ucu kullanılır.',
+  'models.form.mode.dynamoSglangPd': 'Dynamo SGLang P/D',
+  'models.form.mode.dynamoSglangPd.tips':
+    'SGLang Prefill ve Decode ayrı NVIDIA GPU kartlarında çalışır ve NIXL kullanır.',
+  'models.form.pd.dynamo.lmcache':
+    'Prefill rolü için LMCache uyumlu bir özel imaj seçin. Her Prefill replikası yerel önbellek için 1 GiB sistem belleği ayırır.',
   'models.form.pd.dynamo.requirements':
     'Dynamo 1.7.1 için P/D modu, NVIDIA Docker çalışanları ve yönetici tarafından yapılandırılmış özel etcd gerekir. Frontend CPU üzerinde çalışır.',
   'models.form.pd.enable.tips':

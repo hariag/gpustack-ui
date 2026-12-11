@@ -902,6 +902,14 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     '複数のレシピが該当しますが、優先指定がありません。',
   'models.form.pd.unresolved.thisEngine': 'このエンジン',
+  'models.form.mode.dynamoPd': 'Dynamo P/D 分離',
+  'models.form.mode.dynamoPd.tips':
+    'NVIDIA GPU 2 基と CPU 専用の Dynamo フロントエンドを使用します。',
+  'models.form.mode.dynamoSglangPd': 'Dynamo SGLang P/D 分離',
+  'models.form.mode.dynamoSglangPd.tips':
+    'SGLang の Prefill と Decode を別々の NVIDIA GPU で実行し、NIXL で転送します。',
+  'models.form.pd.dynamo.lmcache':
+    'Prefill のランタイムで LMCache 対応のカスタムイメージを選びます。Prefill レプリカごとに 1 GiB のホスト RAM を予約します。',
   'models.form.pd.dynamo.requirements':
     'Dynamo 1.7.1 には P/D 分離、NVIDIA Docker ワーカー、管理者が設定したプライベート etcd が必要です。Frontend は CPU で動作します。',
   'models.form.pd.enable.tips':

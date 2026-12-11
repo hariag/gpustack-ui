@@ -25,6 +25,10 @@ import {
   SourceType
 } from '../../config/types';
 import { backendOptionsMap } from '../../constants/backend-parameters';
+import {
+  CATALOG_DYNAMO_PD,
+  CATALOG_DYNAMO_SGLANG_PD
+} from '../../constants/dynamo';
 import DataForm from '../../forms';
 import { useCheckCompatibility } from '../../hooks';
 import useFormInitialValues from '../../hooks/use-form-initial-values';
@@ -38,13 +42,17 @@ import { resolveRuntimeChoice } from './runtime-choice';
 const ModesMap: Record<string, string> = {
   latency: 'models.form.mode.latency',
   standard: 'models.form.mode.baseline',
-  throughput: 'models.form.mode.throughput'
+  throughput: 'models.form.mode.throughput',
+  [CATALOG_DYNAMO_PD]: 'models.form.mode.dynamoPd',
+  [CATALOG_DYNAMO_SGLANG_PD]: 'models.form.mode.dynamoSglangPd'
 };
 
 const ModesTipsMap: Record<string, string> = {
   latency: 'models.form.mode.latency.tips',
   standard: 'models.form.mode.baseline.tips',
-  throughput: 'models.form.mode.throughput.tips'
+  throughput: 'models.form.mode.throughput.tips',
+  [CATALOG_DYNAMO_PD]: 'models.form.mode.dynamoPd.tips',
+  [CATALOG_DYNAMO_SGLANG_PD]: 'models.form.mode.dynamoSglangPd.tips'
 };
 
 // Stable empty defaults: inline `[]` literals would be a new reference on every
@@ -160,14 +168,12 @@ const AddModal: React.FC<AddModalProps> = (props) => {
   };
 
   const getModelSpec = (mode: string) => {
-    const defaultSpec = _.find(
-      specListRef.current,
-      (item: CatalogSpec) => item.mode === mode
+    const selectedSource = form.current?.getFieldValue('source');
+    return (
+      specListRef.current.find(
+        (item) => item.mode === mode && item.source === selectedSource
+      ) ?? specListRef.current.find((item) => item.mode === mode)
     );
-    return {
-      ..._.omit(defaultSpec, ['name']),
-      categories: _.get(current, 'categories.0', null)
-    };
   };
 
   const applyCatalogSpec = (data: Partial<CatalogSpec>) => {
@@ -215,7 +221,11 @@ const AddModal: React.FC<AddModalProps> = (props) => {
 
   const handleSourceChange = (source: string) => {
     if (!isSpecReady()) return;
-    const defaultSpec = _.get(sourceGroupMap.current, `${source}.0`, {});
+    const specs = sourceGroupMap.current[source] ?? [];
+    const currentMode = form.current?.getFieldValue('mode');
+    const defaultSpec =
+      specs.find((item: CatalogSpec) => item.mode === currentMode) ?? specs[0];
+    if (!defaultSpec) return;
     // set form value
     applyCatalogSpec(defaultSpec);
     handleCheckFormData();
@@ -352,7 +362,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
   const handleOnModeChange = (val: string) => {
     if (!isSpecReady()) return;
     const data = getModelSpec(val);
-
+    if (!data) return;
     applyCatalogSpec(data);
     handleCheckFormData();
   };

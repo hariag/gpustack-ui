@@ -901,6 +901,14 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     'Подходит несколько схем, но ни одна не помечена как предпочтительная.',
   'models.form.pd.unresolved.thisEngine': 'этот движок',
+  'models.form.mode.dynamoPd': 'Dynamo P/D',
+  'models.form.mode.dynamoPd.tips':
+    'Используются две GPU NVIDIA и CPU-фронтенд Dynamo.',
+  'models.form.mode.dynamoSglangPd': 'Dynamo SGLang P/D',
+  'models.form.mode.dynamoSglangPd.tips':
+    'SGLang Prefill и Decode работают на отдельных GPU NVIDIA с передачей по NIXL.',
+  'models.form.pd.dynamo.lmcache':
+    'Укажите совместимый с LMCache образ для роли Prefill. Каждая реплика Prefill резервирует 1 ГиБ RAM для локального кеша.',
   'models.form.pd.dynamo.requirements':
     'Для Dynamo 1.7.1 нужны режим P/D, Docker-воркеры NVIDIA и закрытый etcd, настроенный администратором. Frontend работает на CPU.',
   'models.form.pd.enable.tips':

@@ -853,6 +853,14 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     '有多个方案都适用，但没有一个被标为首选。',
   'models.form.pd.unresolved.thisEngine': '该引擎',
+  'models.form.mode.dynamoPd': 'Dynamo P/D 分离',
+  'models.form.mode.dynamoPd.tips':
+    '使用两张 NVIDIA GPU，Dynamo 前端仅用 CPU。',
+  'models.form.mode.dynamoSglangPd': 'Dynamo SGLang P/D 分离',
+  'models.form.mode.dynamoSglangPd.tips':
+    '用两张 NVIDIA GPU 分别运行 SGLang Prefill 和 Decode，经 NIXL 传输 KV 缓存。',
+  'models.form.pd.dynamo.lmcache':
+    '请在 Prefill 角色的「运行时 → 自定义镜像」填入兼容 LMCache 的镜像；每个 Prefill 副本预留 1 GiB 主机内存作为本地缓存。',
   'models.form.pd.dynamo.requirements':
     'Dynamo 1.7.1 需要开启 P/D 分离，使用 NVIDIA Docker Worker，并由管理员配置私有 etcd。Frontend 仅使用 CPU。',
   'models.form.pd.enable.tips':

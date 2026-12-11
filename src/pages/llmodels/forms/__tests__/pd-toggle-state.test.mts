@@ -1776,3 +1776,62 @@ test('enabling PD on an ordinary deployment in Edit mode and Copy mode evaluate 
     lastPreviewDraft = undefined;
   }
 });
+
+test('the Dynamo SGLang catalog preset creates a signed three-role deployment without toggling PD', async () => {
+  enablePreviewCommit = true;
+  lastPreviewDraft = undefined;
+  const mode = 'dynamo-sglang-nixl';
+  modes.push({
+    ...modes[0],
+    name: mode,
+    display_name: 'Dynamo SGLang + NIXL',
+    backends: ['Dynamo SGLang'],
+    transport: 'NIXL'
+  } as any);
+  const form = await renderForm(false, true);
+  try {
+    await form.applyCatalogSpec({
+      backend: 'Dynamo SGLang',
+      backend_version: '1.7.1',
+      cluster_id: 1,
+      replicas: 1,
+      source: 'local_path',
+      local_path: '/model',
+      name: 'qwen3-0.6b-dynamo-sglang',
+      disaggregation: { mode, topology: 'pd', vendor: 'nvidia' },
+      roles: [
+        {
+          name: 'prefill',
+          replicas: 1,
+          backend_parameters: ['--context-length=8192']
+        },
+        {
+          name: 'decode',
+          replicas: 1,
+          backend_parameters: ['--context-length=8192']
+        },
+        { name: 'router', backend: 'Dynamo Frontend', replicas: 1 }
+      ]
+    });
+    assert.equal(form.switchChecked(), 'true');
+    const saved = await form.submit();
+    assert.equal(saved.backend, 'Dynamo SGLang');
+    assert.equal(saved.disaggregation.mode, mode);
+    assert.equal(saved.pd_plan_commit.preview_token, 'fixture-token');
+    assert.deepEqual(
+      saved.roles.find((role: any) => role.name === 'prefill')
+        .backend_parameters,
+      ['--context-length=8192']
+    );
+    assert.deepEqual(saved.roles, lastPreviewDraft.deployment.roles);
+    await form.applyCatalogSpec(catalogSpec('B'));
+    assert.equal(form.switchChecked(), 'false');
+    assert.equal(form.values().disaggregation, null);
+    assert.equal(form.values().roles, null);
+  } finally {
+    await form.unmount();
+    enablePreviewCommit = false;
+    lastPreviewDraft = undefined;
+    modes.pop();
+  }
+});

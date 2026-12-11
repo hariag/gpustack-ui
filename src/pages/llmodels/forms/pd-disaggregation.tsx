@@ -32,7 +32,11 @@ import {
   SpanningPreview
 } from '../config/types';
 import { backendOptionsMap } from '../constants/backend-parameters';
-import { isDynamoPDMode } from '../constants/dynamo';
+import {
+  getDynamoPDMode,
+  isDynamoPDMode,
+  PD_MODE_DYNAMO_LMCACHE
+} from '../constants/dynamo';
 import useQueryPDModes, { transportLabel } from '../hooks/use-query-pd-modes';
 import { shouldSkipModelEvaluation } from '../utils/model-evaluation';
 import { pdBackendVersionWarning } from '../utils/pd-cache-services';
@@ -339,7 +343,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
 
   // GGUF is served by llama-box, which has no PD recipe at all — so the whole
   // block goes rather than offering a mode that cannot run.
-  const isDynamo = backend === backendOptionsMap.dynamo;
+  const isDynamo = Boolean(getDynamoPDMode(backend));
   const engineBackends = engines.length
     ? engines.map((engine) => engine.backend)
     : [backend];
@@ -1397,7 +1401,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
           checked={active}
           // Blocked only bars the way IN. An existing group must always be
           // able to turn itself off.
-          disabled={blocked && !enabled}
+          disabled={isDynamo || (blocked && !enabled)}
           onChange={(next) =>
             handleEnableChange(
               next ? PDEnableValueMap.Disaggregated : PDEnableValueMap.Off
@@ -1465,6 +1469,11 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
           <Form.Item name={['disaggregation', 'vendor']} hidden noStyle>
             <input />
           </Form.Item>
+          {mode === PD_MODE_DYNAMO_LMCACHE && (
+            <Typography.Paragraph type="secondary">
+              {intl.formatMessage({ id: 'models.form.pd.dynamo.lmcache' })}
+            </Typography.Paragraph>
+          )}
           {currentResolution &&
             currentResolution.candidate_vendors.length > 1 && (
               <Form.Item>
