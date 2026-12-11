@@ -32,7 +32,7 @@ import {
   SpanningPreview
 } from '../config/types';
 import { backendOptionsMap } from '../constants/backend-parameters';
-import { PD_MODE_DYNAMO } from '../constants/dynamo';
+import { isDynamoPDMode } from '../constants/dynamo';
 import useQueryPDModes, { transportLabel } from '../hooks/use-query-pd-modes';
 import { shouldSkipModelEvaluation } from '../utils/model-evaluation';
 import { pdBackendVersionWarning } from '../utils/pd-cache-services';
@@ -271,7 +271,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     return pdResolverBackends(rolesFormToPayload(values.roles, values), values);
   };
   const membershipNotice =
-    mode !== PD_MODE_DYNAMO &&
+    !isDynamoPDMode(mode) &&
     membershipUpdateNotice(
       findMode(mode),
       membershipRoles,
@@ -1227,7 +1227,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
   const visibleModeOptions = modeOptions.filter(
     (option) =>
       option.value === mode ||
-      (!option.disabled && (!isDynamo || option.value === PD_MODE_DYNAMO))
+      (!option.disabled && (!isDynamo || isDynamoPDMode(option.value)))
   );
 
   /**

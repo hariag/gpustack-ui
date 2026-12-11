@@ -23,7 +23,7 @@ import {
   isStagePolicyFlag,
   usesIGWGlobalPolicy
 } from '../../constants/backend-parameters/router';
-import { PD_MODE_DYNAMO } from '../../constants/dynamo';
+import { isDynamoPDMode } from '../../constants/dynamo';
 import { routerCommandSource } from '../../utils/pd-router-command';
 import BackendParametersList from '../backend-parameters-list';
 import { findBackendOption } from '../find-backend-option';
@@ -70,7 +70,7 @@ const fallbackRouterTypes = (
   currentMode?: string | null,
   topology?: string | null
 ): string[] => {
-  if (currentMode === PD_MODE_DYNAMO) {
+  if (isDynamoPDMode(currentMode)) {
     return [dynamoFrontend];
   }
   if (currentMode === PD_MODE_CUSTOM) {

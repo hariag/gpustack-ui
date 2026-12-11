@@ -12,7 +12,7 @@ import type {
   FormData,
   PDPlanCommit
 } from '../config/types';
-import { PD_MODE_DYNAMO } from '../constants/dynamo';
+import { isDynamoPDMode } from '../constants/dynamo';
 
 const builtInRouters = new Set([
   'vLLM Router',
@@ -50,7 +50,7 @@ export function requiresPDBinding(value: unknown) {
     'disaggregation' | 'roles'
   >;
   return (
-    disaggregation?.mode === PD_MODE_DYNAMO ||
+    isDynamoPDMode(disaggregation?.mode) ||
     disaggregation?.topology === 'epd' ||
     !!disaggregation?.features?.length ||
     (Array.isArray(roles) &&
