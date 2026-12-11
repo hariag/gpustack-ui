@@ -895,6 +895,8 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     'Birden fazla reçete uyuyor ancak hiçbiri tercih edilen olarak işaretlenmemiş.',
   'models.form.pd.unresolved.thisEngine': 'bu motor',
+  'models.form.pd.dynamo.requirements':
+    'Dynamo 1.7.1 için P/D modu, NVIDIA Docker çalışanları ve yönetici tarafından yapılandırılmış özel etcd gerekir. Frontend CPU üzerinde çalışır.',
   'models.form.pd.enable.tips':
     'Ön dolgu (prefill) ile kod çözmeyi (decode) ayrı örneklere böler; bedeli bir ek ağ atlaması ve bir KV aktarımıdır. Düşük eşzamanlılıkta, kısa istemlerde veya yüksek önek önbelleği isabetinde toplu dağıtım genellikle daha hızlıdır. Önce bir kıyaslama çalıştırın.',
   'models.form.pd.mode': 'Taşıma',

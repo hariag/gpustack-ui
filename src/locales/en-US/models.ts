@@ -888,6 +888,8 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     'Several recipes fit and none is marked preferred.',
   'models.form.pd.unresolved.thisEngine': 'this engine',
+  'models.form.pd.dynamo.requirements':
+    'Dynamo 1.7.1 requires P/D mode, NVIDIA Docker workers, and private etcd configured by an administrator. The Frontend runs on CPU.',
   'models.form.pd.enable.tips':
     'Splits prefill and decode onto separate instances, at the cost of one extra network hop and one KV transfer. Aggregated deployment is usually faster at low concurrency, with short prompts, or with a high prefix cache hit rate. Benchmark the aggregated deployment first.',
   'models.form.pd.mode': 'Transport',

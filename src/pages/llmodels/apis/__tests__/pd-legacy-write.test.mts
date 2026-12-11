@@ -201,3 +201,43 @@ test('versioned YAML write must attach a preview token for each advanced entry b
     skipErrorHandler: true
   });
 });
+
+test('Dynamo requests use the bound deployment plan, including with implicit Frontend', async () => {
+  request.mock.resetCalls();
+  const data = {
+    name: 'qwen-pd',
+    backend: 'Dynamo',
+    disaggregation: { mode: 'dynamo-nixl', topology: 'pd' },
+    roles: ['prefill', 'decode', 'router'].map((name) => ({
+      name,
+      replicas: 1
+    }))
+  } as FormData;
+  for (const action of [
+    () => createModel({ data }),
+    () => updateModel({ id: 42, data }),
+    () =>
+      importModels({
+        content: 'name: qwen-pd\ndisaggregation: {mode: dynamo-nixl}\n'
+      })
+  ]) {
+    await assert.rejects(action, { name: 'PDBindingRequiredError' });
+  }
+  assert.equal(request.mock.callCount(), 0);
+  const resolved = {
+    ...data,
+    pd_plan_commit: {
+      preview_token: 'dynamo-fixture',
+      expected_saved_revision: null
+    }
+  };
+  await createModel({ data: resolved });
+  await updateModel({ id: 42, data: resolved });
+  assert.deepEqual(
+    request.mock.calls.map((call) => call.arguments),
+    [
+      ['/models', { method: 'POST', data: resolved }],
+      ['/models/42', { method: 'PUT', data: resolved }]
+    ]
+  );
+});

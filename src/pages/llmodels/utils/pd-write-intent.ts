@@ -1,5 +1,8 @@
 import yaml from 'js-yaml';
-import { mindieMotorBackend } from '../../backends/config/backend-kind';
+import {
+  dynamoFrontend,
+  mindieMotorBackend
+} from '../../backends/config/backend-kind';
 import type {
   PDDeploymentDraft,
   PDDeploymentResolution
@@ -9,13 +12,15 @@ import type {
   FormData,
   PDPlanCommit
 } from '../config/types';
+import { PD_MODE_DYNAMO } from '../constants/dynamo';
 
 const builtInRouters = new Set([
   'vLLM Router',
   'SGLang Router',
   'sgl-router',
   'SGLang Model Gateway',
-  mindieMotorBackend
+  mindieMotorBackend,
+  dynamoFrontend
 ]);
 
 export function pdDraftFingerprint(draft: PDDeploymentDraft) {
@@ -45,6 +50,7 @@ export function requiresPDBinding(value: unknown) {
     'disaggregation' | 'roles'
   >;
   return (
+    disaggregation?.mode === PD_MODE_DYNAMO ||
     disaggregation?.topology === 'epd' ||
     !!disaggregation?.features?.length ||
     (Array.isArray(roles) &&

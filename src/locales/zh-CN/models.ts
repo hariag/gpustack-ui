@@ -853,6 +853,8 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     '有多个方案都适用，但没有一个被标为首选。',
   'models.form.pd.unresolved.thisEngine': '该引擎',
+  'models.form.pd.dynamo.requirements':
+    'Dynamo 1.7.1 需要开启 P/D 分离，使用 NVIDIA Docker Worker，并由管理员配置私有 etcd。Frontend 仅使用 CPU。',
   'models.form.pd.enable.tips':
     '将预填充（Prefill）与解码（Decode）拆分到不同实例，代价是多一跳网络与一次 KV 传输。并发低、prompt 短或前缀命中率很高时，聚合部署通常更快。建议先跑一轮基准再决定。',
   'models.form.pd.mode': '传输方案',

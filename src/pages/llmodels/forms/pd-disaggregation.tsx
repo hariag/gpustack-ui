@@ -32,6 +32,7 @@ import {
   SpanningPreview
 } from '../config/types';
 import { backendOptionsMap } from '../constants/backend-parameters';
+import { PD_MODE_DYNAMO } from '../constants/dynamo';
 import useQueryPDModes, { transportLabel } from '../hooks/use-query-pd-modes';
 import { shouldSkipModelEvaluation } from '../utils/model-evaluation';
 import { pdBackendVersionWarning } from '../utils/pd-cache-services';
@@ -269,14 +270,16 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     const values = form.getFieldsValue(true);
     return pdResolverBackends(rolesFormToPayload(values.roles, values), values);
   };
-  const membershipNotice = membershipUpdateNotice(
-    findMode(mode),
-    membershipRoles,
-    findBackendOption(
-      flatBackendOptions,
-      membershipRoles?.find((role) => role.name === 'router')?.backend
-    )
-  );
+  const membershipNotice =
+    mode !== PD_MODE_DYNAMO &&
+    membershipUpdateNotice(
+      findMode(mode),
+      membershipRoles,
+      findBackendOption(
+        flatBackendOptions,
+        membershipRoles?.find((role) => role.name === 'router')?.backend
+      )
+    );
 
   /**
    * On/off is DERIVED from `roles`, not held in local state.
@@ -336,6 +339,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
 
   // GGUF is served by llama-box, which has no PD recipe at all — so the whole
   // block goes rather than offering a mode that cannot run.
+  const isDynamo = backend === backendOptionsMap.dynamo;
   const engineBackends = engines.length
     ? engines.map((engine) => engine.backend)
     : [backend];
@@ -1221,7 +1225,9 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
    * ineligible reason is worth reading.
    */
   const visibleModeOptions = modeOptions.filter(
-    (option) => !option.disabled || option.value === mode
+    (option) =>
+      option.value === mode ||
+      (!option.disabled && (!isDynamo || option.value === PD_MODE_DYNAMO))
   );
 
   /**
@@ -1281,6 +1287,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     }));
 
   const onlyCustomLeft =
+    !isDynamo &&
     modeOptions.length > 0 &&
     modeOptions
       .filter((option) => !isCustomMode(option.value))
@@ -1423,7 +1430,16 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     // below (Group settings, Engine and image, Parameters, Resources, Shared
     // KV cache, Speculative Decoding) all sit 12px apart. The 3 was from when
     // this row lived in Basic Info among plain form rows.
-    return <Form.Item style={{ marginBottom: 12 }}>{withHint}</Form.Item>;
+    return (
+      <Form.Item style={{ marginBottom: 12 }}>
+        {withHint}
+        {isDynamo && (
+          <Typography.Text type="secondary">
+            {intl.formatMessage({ id: 'models.form.pd.dynamo.requirements' })}
+          </Typography.Text>
+        )}
+      </Form.Item>
+    );
   }
 
   return (

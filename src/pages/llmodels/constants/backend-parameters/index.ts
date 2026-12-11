@@ -13,7 +13,8 @@ export const backendOptionsMap = {
   voxBox: 'VoxBox',
   ascendMindie: 'MindIE',
   custom: 'Custom',
-  SGLang: 'SGLang'
+  SGLang: 'SGLang',
+  dynamo: 'Dynamo'
 };
 
 // for checking built-in backends when selecting a gguf
@@ -21,7 +22,8 @@ export const BuiltInBackendOptions = [
   backendOptionsMap.vllm,
   backendOptionsMap.ascendMindie,
   backendOptionsMap.SGLang,
-  backendOptionsMap.voxBox
+  backendOptionsMap.voxBox,
+  backendOptionsMap.dynamo
 ];
 
 export interface BackendParameter {
@@ -50,6 +52,7 @@ export default {
   [backendOptionsMap.vllm]: generateBackendParameters(vllmParameters),
   [backendOptionsMap.ascendMindie]: generateBackendParameters(mindieParameters),
   [backendOptionsMap.voxBox]: [],
+  [backendOptionsMap.dynamo]: [],
   [backendOptionsMap.custom]: [],
   [backendOptionsMap.SGLang]: generateBackendParameters(sglangParameters)
 };

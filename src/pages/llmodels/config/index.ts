@@ -784,7 +784,7 @@ export const PD_MODE_CUSTOM = 'custom';
 // left with the `custom` transport, where the connection parameters are the
 // user's own to supply — which is what the note beside the transport picker
 // explains.
-export const PD_CAPABLE_BACKENDS = ['vLLM', 'SGLang'];
+export const PD_CAPABLE_BACKENDS = ['vLLM', 'SGLang', 'Dynamo'];
 
 // Engines the PD section is offered for at all — mirrors the backend's
 // `PD_BACKENDS`, which refuses the rest at admission.
@@ -795,7 +795,7 @@ export const PD_CAPABLE_BACKENDS = ['vLLM', 'SGLang'];
 // across. MindIE is excluded as a product decision — it does disaggregate on
 // Ascend, but no recipe ships for it, so the only way in would be `custom`
 // with every connection parameter hand-written.
-export const PD_ELIGIBLE_BACKENDS = ['vLLM', 'SGLang', 'Custom'];
+export const PD_ELIGIBLE_BACKENDS = ['vLLM', 'SGLang', 'Dynamo', 'Custom'];
 
 /**
  * Whether requests may be routed to this model.

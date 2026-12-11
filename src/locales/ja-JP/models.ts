@@ -902,6 +902,8 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     '複数のレシピが該当しますが、優先指定がありません。',
   'models.form.pd.unresolved.thisEngine': 'このエンジン',
+  'models.form.pd.dynamo.requirements':
+    'Dynamo 1.7.1 には P/D 分離、NVIDIA Docker ワーカー、管理者が設定したプライベート etcd が必要です。Frontend は CPU で動作します。',
   'models.form.pd.enable.tips':
     'Prefill（Prefill）とDecode（Decode）を別インスタンスに分割します。代償はネットワーク 1 ホップと KV 転送 1 回です。同時実行数が少ない、プロンプトが短い、プレフィックスキャッシュのヒット率が高い場合は、集約デプロイの方が高速なことが多いです。まずベンチマークを取ることを推奨します。',
   'models.form.pd.mode': '転送方式',
