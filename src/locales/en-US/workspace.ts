@@ -52,5 +52,26 @@ export default {
   'workspace.deploymentNotReported': 'Not reported',
   'workspace.deploymentBackend': 'Backend: {value}',
   'workspace.deploymentDesired': 'Desired replicas: {value}',
-  'workspace.deploymentReady': 'Ready replicas: {value}'
+  'workspace.deploymentReady': 'Ready replicas: {value}',
+  'workspace.playgroundLabNav': 'Workspace playground',
+  'workspace.playgroundLabTitle': 'Workspace playground (isolated preview)',
+  'workspace.playgroundLabAbout':
+    'Use only models authorized for this organization. This preview returns complete replies and does not write billing records.',
+  'workspace.playgroundLabModels': 'Load authorized models',
+  'workspace.playgroundLabCancel': 'Cancel waiting',
+  'workspace.playgroundLabDenied':
+    'This session or organization access is no longer valid. Refresh workspaces before trying again.',
+  'workspace.playgroundLabUnavailable':
+    'The preview service is unavailable. No other workspace or endpoint was used.',
+  'workspace.playgroundLabEmpty':
+    'This organization has no authorized preview models.',
+  'workspace.playgroundLabModel': 'Model',
+  'workspace.playgroundLabModelRequired': 'Select a model.',
+  'workspace.playgroundLabPrompt': 'Prompt',
+  'workspace.playgroundLabPromptRequired': 'Enter a prompt.',
+  'workspace.playgroundLabSend': 'Send',
+  'workspace.playgroundLabAnswer': 'Answer',
+  'workspace.playgroundLabUsage':
+    'Input: {input} tokens. Output: {output} tokens.',
+  'workspace.playgroundLabSending': 'Waiting for the complete answer.'
 };

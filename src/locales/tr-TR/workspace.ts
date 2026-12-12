@@ -52,5 +52,26 @@ export default {
   'workspace.deploymentNotReported': 'Bildirilmiyor',
   'workspace.deploymentBackend': 'Arka uç: {value}',
   'workspace.deploymentDesired': 'İstenen replikalar: {value}',
-  'workspace.deploymentReady': 'Hazır replikalar: {value}'
+  'workspace.deploymentReady': 'Hazır replikalar: {value}',
+  'workspace.playgroundLabNav': 'Kuruluş deneme alanı',
+  'workspace.playgroundLabTitle': 'Kuruluş deneme alanı (yalıtılmış önizleme)',
+  'workspace.playgroundLabAbout':
+    'Yalnızca bu kuruluş için yetkilendirilmiş modelleri kullanın. Yanıt tamamlandığında gösterilir ve faturalama kaydı oluşturulmaz.',
+  'workspace.playgroundLabModels': 'Yetkilendirilmiş modelleri yükle',
+  'workspace.playgroundLabCancel': 'Beklemeyi iptal et',
+  'workspace.playgroundLabDenied':
+    'Oturumun veya kuruluş erişiminin süresi doldu. Tekrar denemeden önce çalışma alanlarını yenileyin.',
+  'workspace.playgroundLabUnavailable':
+    'Önizleme hizmeti kullanılamıyor. Başka bir kuruluş veya uç nokta kullanılmadı.',
+  'workspace.playgroundLabEmpty':
+    'Bu kuruluşun önizleme için yetkilendirilmiş modeli yok.',
+  'workspace.playgroundLabModel': 'Model',
+  'workspace.playgroundLabModelRequired': 'Bir model seçin.',
+  'workspace.playgroundLabPrompt': 'İstem',
+  'workspace.playgroundLabPromptRequired': 'Bir istem girin.',
+  'workspace.playgroundLabSend': 'Gönder',
+  'workspace.playgroundLabAnswer': 'Yanıt',
+  'workspace.playgroundLabUsage':
+    'Girdi: {input} token. Çıktı: {output} token.',
+  'workspace.playgroundLabSending': 'Tam yanıt bekleniyor.'
 };

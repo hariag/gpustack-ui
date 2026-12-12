@@ -1,4 +1,4 @@
-/** Unwired, default-closed transport for the workspace playground lab. */
+/** Default-closed, same-origin transport for the workspace playground lab. */
 const MODELS = '/v2/workspace-playground-lab/models';
 const CHAT = '/v2/workspace-playground-lab/chat';
 const MAX_REPLY_BYTES = 128 * 1024;
@@ -6,7 +6,10 @@ const MAX_CHAT_BYTES = 16 * 1024;
 const MAX_PROMPT_CHARS = 4096;
 const MAX_MODELS = 16;
 
-type Transport = (path: string, init: RequestInit) => Promise<Response>;
+export type LabTransport = (
+  path: string,
+  init: RequestInit
+) => Promise<Response>;
 type Lane = 'models' | 'chat';
 
 export type LabAuthority = {
@@ -114,8 +117,8 @@ async function boundedJson(response: Response, current: () => void) {
 
 export function createWorkspacePlaygroundLab({
   enabled = false,
-  transport = fetch
-}: { enabled?: boolean; transport?: Transport } = {}) {
+  transport
+}: { enabled?: boolean; transport?: LabTransport } = {}) {
   let active: Active | undefined;
   let modelIds: Set<string> | undefined;
   const pending = new Map<Lane, Operation>();
@@ -129,6 +132,7 @@ export function createWorkspacePlaygroundLab({
   function enter(authority: LabAuthority | null) {
     const next =
       enabled === true &&
+      typeof transport === 'function' &&
       authority?.kind === 'organization' &&
       id(authority.organizationId) &&
       id(authority.actorId) &&
@@ -171,6 +175,7 @@ export function createWorkspacePlaygroundLab({
     body?: string
   ): Promise<LabResult<T>> {
     const qualified = scope();
+    const send = transport ?? problem('unavailable');
     cancel(lane);
     const operation: Operation = {
       scope: qualified,
@@ -190,7 +195,7 @@ export function createWorkspacePlaygroundLab({
     }
 
     try {
-      const response = await transport(path, {
+      const response = await send(path, {
         method: body === undefined ? 'GET' : 'POST',
         credentials: 'same-origin',
         mode: 'same-origin',

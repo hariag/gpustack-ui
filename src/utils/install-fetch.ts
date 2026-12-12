@@ -4,7 +4,7 @@ import { createTenantFetch } from './tenant-fetch';
 let installed = false;
 let nativeManagementFetch: typeof fetch | undefined;
 
-// Narrow, opt-in boundary for the read-only organization workbench. It sends a
+// Narrow, opt-in boundary for scoped workspace previews. Each sends a
 // captured scope and must not inherit the global enterprise header injector.
 export const getNativeManagementFetch = (): typeof fetch => {
   if (!nativeManagementFetch) throw new Error('Management transport not ready');

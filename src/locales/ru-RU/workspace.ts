@@ -54,5 +54,27 @@ export default {
   'workspace.deploymentNotReported': 'Не указано',
   'workspace.deploymentBackend': 'Бэкенд: {value}',
   'workspace.deploymentDesired': 'Желаемые реплики: {value}',
-  'workspace.deploymentReady': 'Готовые реплики: {value}'
+  'workspace.deploymentReady': 'Готовые реплики: {value}',
+  'workspace.playgroundLabNav': 'Тестирование в организации',
+  'workspace.playgroundLabTitle':
+    'Тестирование в организации (изолированное превью)',
+  'workspace.playgroundLabAbout':
+    'Используются только модели, разрешённые для этой организации. Ответ показывается целиком, записи о начислениях не создаются.',
+  'workspace.playgroundLabModels': 'Загрузить разрешённые модели',
+  'workspace.playgroundLabCancel': 'Отменить ожидание',
+  'workspace.playgroundLabDenied':
+    'Сеанс или доступ к организации больше не действуют. Обновите список пространств и повторите попытку.',
+  'workspace.playgroundLabUnavailable':
+    'Сервис превью недоступен. Другая организация или точка подключения не использовалась.',
+  'workspace.playgroundLabEmpty':
+    'У этой организации нет моделей, разрешённых для превью.',
+  'workspace.playgroundLabModel': 'Модель',
+  'workspace.playgroundLabModelRequired': 'Выберите модель.',
+  'workspace.playgroundLabPrompt': 'Промпт',
+  'workspace.playgroundLabPromptRequired': 'Введите промпт.',
+  'workspace.playgroundLabSend': 'Отправить',
+  'workspace.playgroundLabAnswer': 'Ответ',
+  'workspace.playgroundLabUsage':
+    'Входные токены: {input}. Выходные токены: {output}.',
+  'workspace.playgroundLabSending': 'Ожидание полного ответа.'
 };

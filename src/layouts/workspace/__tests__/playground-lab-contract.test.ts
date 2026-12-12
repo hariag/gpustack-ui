@@ -73,6 +73,16 @@ test('off, Personal, Platform and missing scopes issue no request', async () => 
   assert.equal(hits, 0);
 });
 
+test('opt-in without the dedicated transport still fails closed', async () => {
+  const lab = createWorkspacePlaygroundLab({ enabled: true });
+  lab.enter(a);
+  await assert.rejects(lab.models(), failure('unavailable'));
+  await assert.rejects(
+    lab.chat('team/model', 'prompt'),
+    failure('unavailable')
+  );
+});
+
 test('browser request options are scoped and never use the legacy endpoint', async () => {
   const requests: Array<[string, RequestInit]> = [];
   const lab = createWorkspacePlaygroundLab({

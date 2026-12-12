@@ -49,5 +49,24 @@ export default {
   'workspace.deploymentNotReported': '未报告',
   'workspace.deploymentBackend': '后端：{value}',
   'workspace.deploymentDesired': '期望副本数：{value}',
-  'workspace.deploymentReady': '就绪副本数：{value}'
+  'workspace.deploymentReady': '就绪副本数：{value}',
+  'workspace.playgroundLabNav': '组织试验场',
+  'workspace.playgroundLabTitle': '组织试验场（隔离预览）',
+  'workspace.playgroundLabAbout':
+    '只使用本组织获准的模型。本预览返回完整回答，不写入计费记录。',
+  'workspace.playgroundLabModels': '加载已授权模型',
+  'workspace.playgroundLabCancel': '取消等待',
+  'workspace.playgroundLabDenied': '会话或组织权限已失效，请刷新工作区后重试。',
+  'workspace.playgroundLabUnavailable':
+    '预览服务不可用，未改用其他组织或接口。',
+  'workspace.playgroundLabEmpty': '本组织没有获准用于预览的模型。',
+  'workspace.playgroundLabModel': '模型',
+  'workspace.playgroundLabModelRequired': '请选择模型。',
+  'workspace.playgroundLabPrompt': '提示词',
+  'workspace.playgroundLabPromptRequired': '请输入提示词。',
+  'workspace.playgroundLabSend': '发送',
+  'workspace.playgroundLabAnswer': '回答',
+  'workspace.playgroundLabUsage':
+    '输入 {input} 个 Token，输出 {output} 个 Token。',
+  'workspace.playgroundLabSending': '正在等待完整回答。'
 };

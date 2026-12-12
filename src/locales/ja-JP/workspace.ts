@@ -52,5 +52,26 @@ export default {
   'workspace.deploymentNotReported': '報告なし',
   'workspace.deploymentBackend': 'バックエンド：{value}',
   'workspace.deploymentDesired': '希望レプリカ数：{value}',
-  'workspace.deploymentReady': '準備済みレプリカ数：{value}'
+  'workspace.deploymentReady': '準備済みレプリカ数：{value}',
+  'workspace.playgroundLabNav': '組織プレイグラウンド',
+  'workspace.playgroundLabTitle': '組織プレイグラウンド（限定プレビュー）',
+  'workspace.playgroundLabAbout':
+    'この組織で許可されたモデルのみ使用できます。回答は一括で表示され、請求記録には追加されません。',
+  'workspace.playgroundLabModels': '許可されたモデルを読み込む',
+  'workspace.playgroundLabCancel': '待機をキャンセル',
+  'workspace.playgroundLabDenied':
+    'セッションまたは組織へのアクセス権が失効しました。ワークスペースを更新して再試行してください。',
+  'workspace.playgroundLabUnavailable':
+    'プレビューサービスを利用できません。別の組織や接続先には切り替えていません。',
+  'workspace.playgroundLabEmpty':
+    'この組織にはプレビューで使えるモデルがありません。',
+  'workspace.playgroundLabModel': 'モデル',
+  'workspace.playgroundLabModelRequired': 'モデルを選択してください。',
+  'workspace.playgroundLabPrompt': 'プロンプト',
+  'workspace.playgroundLabPromptRequired': 'プロンプトを入力してください。',
+  'workspace.playgroundLabSend': '送信',
+  'workspace.playgroundLabAnswer': '回答',
+  'workspace.playgroundLabUsage':
+    '入力：{input} トークン、出力：{output} トークン。',
+  'workspace.playgroundLabSending': '回答がすべて生成されるまで待機しています。'
 };

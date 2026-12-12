@@ -31,6 +31,12 @@ import {
   WORKSPACE_ORGANIZATIONS_PATH as organizationsPath,
   selectOrganizationDestination
 } from './navigation';
+import WorkspacePlaygroundLabPanel from './playground-lab';
+import {
+  resolvePlaygroundLabAuthority,
+  WORKSPACE_PLAYGROUND_LAB_PATH
+} from './playground-lab-access';
+import type { LabTransport } from './playground-lab-contract';
 import WorkspaceSelfUsage from './self-usage';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
 import { useWorkspaceQualification } from './use-workspace-qualification';
@@ -38,6 +44,13 @@ import WorkspaceVisibleClusters from './visible-clusters';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
 
 const keysPaths = ['/access-control/api-keys', '/api-keys'];
+const playgroundLabEnabled =
+  process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+  process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_LAB === 'true' &&
+  process.env.ENABLE_ENTERPRISE !== 'true';
+// Resolve lazily after the root has captured the unmodified same-origin fetch.
+const workspacePlaygroundTransport: LabTransport = (path, init) =>
+  getNativeManagementFetch()(path, init);
 
 export const WorkspacePlatformContext = createContext(false);
 
@@ -117,7 +130,8 @@ export default function GlobalWorkspace({
   const { formatMessage } = useIntl();
   const location = useLocation();
   const navigate = useNavigate();
-  const t = (key: string) => formatMessage({ id: `workspace.${key}` });
+  const t = (key: string, values?: Record<string, number>) =>
+    formatMessage({ id: `workspace.${key}` }, values);
   const key = `gpustack.ossWorkspace.v1.${actor.id}`;
   const [requested, setRequested] = useState(() =>
     readWorkspace(
@@ -131,12 +145,16 @@ export default function GlobalWorkspace({
   const rememberedHeading = useRef<string>();
   const beforeInvalidate = useCallback(() => {
     const focus = document.activeElement;
+    const isHeading = focus && /^H[1-6]$/.test(focus.tagName);
+    const isLabFocus = focus?.closest('[data-workspace-playground-lab]');
     if (
       focus &&
-      /^H[1-6]$/.test(focus.tagName) &&
-      scopeBodyRef.current?.contains(focus)
+      scopeBodyRef.current?.contains(focus) &&
+      (isHeading || isLabFocus)
     ) {
-      rememberedHeading.current = focus.tagName.toLowerCase();
+      rememberedHeading.current = isHeading
+        ? focus.tagName.toLowerCase()
+        : 'h2';
       scopeStatusRef.current?.focus();
     }
   }, []);
@@ -163,6 +181,12 @@ export default function GlobalWorkspace({
     }
   }
   const active = options.find((option) => option.value === requested);
+  const playgroundLabAuthority = resolvePlaygroundLabAuthority(
+    playgroundLabEnabled && qualification.kind === 'ready',
+    active,
+    actor.id,
+    qualification.generation
+  );
   const deploymentAccess = resolveDeploymentSummaryAccess(
     active,
     actor.is_admin &&
@@ -271,6 +295,14 @@ export default function GlobalWorkspace({
                 {t('deploymentsNav')}
               </Button>
             )}
+            {playgroundLabAuthority && (
+              <Button
+                type="link"
+                onClick={() => navigate(WORKSPACE_PLAYGROUND_LAB_PATH)}
+              >
+                {t('playgroundLabNav')}
+              </Button>
+            )}
             <Button type="link" onClick={() => navigate(SELF_TOKEN_USAGE_PATH)}>
               {t('selfUsage')}
             </Button>
@@ -324,6 +356,13 @@ export default function GlobalWorkspace({
             >
               {children}
             </WorkspacePlatformContext.Provider>
+          ) : playgroundLabAuthority &&
+            root === WORKSPACE_PLAYGROUND_LAB_PATH ? (
+            <WorkspacePlaygroundLabPanel
+              authority={playgroundLabAuthority}
+              t={t}
+              transport={workspacePlaygroundTransport}
+            />
           ) : deploymentAccess && root === WORKSPACE_DEPLOYMENTS_PATH ? (
             <WorkspaceDeploymentSummary
               organizationId={deploymentAccess.organizationId}
