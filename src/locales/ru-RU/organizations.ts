@@ -13,6 +13,8 @@ export default {
   'organizations.upsell.feature.isolation':
     'Разграничение API-ключей, развёртываний моделей и ресурсов по организациям',
   'organizations.upsell.cta': 'Подробнее об Enterprise',
+  'organizations.preview.loading': 'Загрузка организаций…',
+  'organizations.preview.pagination': 'Страницы списка организаций',
   'organizations.preview.title': 'Рабочая область организаций',
   'organizations.preview.badge': 'Предпросмотр: только чтение',
   'organizations.preview.scope': 'Область просмотра',

@@ -16,12 +16,14 @@ export function OrganizationSwitcher({
   mine,
   scope,
   organization,
+  busy,
   onNavigate
 }: {
   isAdmin: boolean;
   mine: MyOrganization[];
   scope: PreviewScope;
   organization?: Organization;
+  busy: boolean;
   onNavigate: (path: string) => void;
 }) {
   const intl = useIntl();
@@ -41,7 +43,7 @@ export function OrganizationSwitcher({
   }
   const value =
     scope.kind === 'organization'
-      ? `${ORGANIZATIONS_PATH}/${scope.id}/overview`
+      ? organization && `${ORGANIZATIONS_PATH}/${scope.id}/overview`
       : scope.kind === 'personal'
         ? `${ORGANIZATIONS_PATH}/personal/overview`
         : ORGANIZATIONS_PATH;
@@ -53,8 +55,14 @@ export function OrganizationSwitcher({
       <Select
         aria-labelledby="organization-preview-scope-label"
         style={{ width: 230, maxWidth: '100%' }}
-        value={value}
-        onChange={onNavigate}
+        value={value ?? null}
+        aria-disabled={busy}
+        loading={busy}
+        open={busy ? false : undefined}
+        placeholder={busy ? msg('loading') : undefined}
+        onChange={(path) => {
+          if (!busy && typeof path === 'string') onNavigate(path);
+        }}
         options={[
           {
             label: msg(isAdmin ? 'platform' : 'myOrgs'),

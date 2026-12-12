@@ -12,6 +12,8 @@ export default {
   'organizations.upsell.feature.isolation':
     'Scope API keys, model deployments, and resources per organization',
   'organizations.upsell.cta': 'Learn about Enterprise',
+  'organizations.preview.loading': 'Loading organizations…',
+  'organizations.preview.pagination': 'Organization list pagination',
   'organizations.preview.title': 'Organization workbench',
   'organizations.preview.badge': 'Read-only preview',
   'organizations.preview.scope': 'Viewing scope',

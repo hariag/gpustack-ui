@@ -12,6 +12,8 @@ export default {
   'organizations.upsell.feature.isolation':
     'API anahtarlarını, model dağıtımlarını ve kaynakları kuruluş bazında sınırlandırın',
   'organizations.upsell.cta': 'Enterprise hakkında bilgi alın',
+  'organizations.preview.loading': 'Kuruluşlar yükleniyor…',
+  'organizations.preview.pagination': 'Kuruluş listesi sayfaları',
   'organizations.preview.title': 'Kuruluş çalışma alanı',
   'organizations.preview.badge': 'Salt okunur önizleme',
   'organizations.preview.scope': 'Görüntüleme kapsamı',

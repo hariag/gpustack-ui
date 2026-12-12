@@ -20,6 +20,8 @@ import { isPrincipalId, ORGANIZATIONS_PATH } from './config';
 import { organizationMessage } from './config/messages';
 import type { PreviewActor } from './config/types';
 import { useOrganizationPreview } from './hooks/use-organization-preview';
+import { useOrganizationRouteFocus } from './hooks/use-organization-route-focus';
+import styles from './index.module.less';
 import { OrganizationMembers } from './members-tab';
 import { OrganizationOverview } from './overview-tab';
 import { parsePreviewScope } from './services/preview-state';
@@ -33,12 +35,19 @@ function Workbench({ actor }: { actor: PreviewActor }) {
   const page = isPrincipalId(requestedPage) ? requestedPage : 1;
   const query = (params.get('search') ?? '').trim().slice(0, 150);
   const scope = parsePreviewScope(location.pathname);
-  const { state, refresh } = useOrganizationPreview(
+  const { state, lastPagination, refresh } = useOrganizationPreview(
     actor,
     location.pathname,
     page,
     query
   );
+  const busy = state.kind === 'loading';
+  const { workbench, heading: destinationHeading } = useOrganizationRouteFocus(
+    actor,
+    location.pathname,
+    busy
+  );
+
   const setListQuery = (nextPage: number, nextQuery: string) => {
     const next = new URLSearchParams();
     if (nextPage > 1) next.set('page', String(nextPage));
@@ -48,7 +57,7 @@ function Workbench({ actor }: { actor: PreviewActor }) {
   };
   return (
     <PageBox>
-      <Flex vertical gap="large">
+      <Flex ref={workbench} vertical gap="large">
         <Flex justify="space-between" align="start" wrap="wrap" gap="middle">
           <Flex vertical gap="small" style={{ minWidth: 0 }}>
             <Flex align="center" wrap="wrap" gap="small">
@@ -61,22 +70,35 @@ function Workbench({ actor }: { actor: PreviewActor }) {
               {msg('scopeNote')}
             </Typography.Text>
           </Flex>
-          {state.kind === 'ready' && (
+          {state.kind !== 'error' && (
             <Flex align="end" gap="small" wrap="wrap">
               <OrganizationSwitcher
                 isAdmin={actor.isAdmin}
-                mine={state.data.mine}
+                mine={state.kind === 'ready' ? state.data.mine : []}
                 scope={scope}
-                organization={state.data.organization}
+                organization={
+                  state.kind === 'ready' ? state.data.organization : undefined
+                }
+                busy={busy}
                 onNavigate={(path) => history.push(path)}
               />
-              <Button onClick={refresh}>{msg('refresh')}</Button>
+              <Button
+                aria-disabled={busy}
+                onClick={() => {
+                  if (!busy) refresh();
+                }}
+              >
+                {msg('refresh')}
+              </Button>
             </Flex>
           )}
         </Flex>
 
-        {state.kind === 'loading' && (
-          <Card>
+        <div className={styles.status} role="status" aria-atomic="true">
+          {busy ? msg('loading') : ''}
+        </div>
+        {busy && scope.kind !== 'landing' && (
+          <Card aria-hidden="true">
             <Skeleton active title paragraph={{ rows: 4 }} />
           </Card>
         )}
@@ -85,13 +107,22 @@ function Workbench({ actor }: { actor: PreviewActor }) {
             status={
               state.status === 403 || state.status === 404 ? '403' : 'warning'
             }
-            title={msg(
-              state.status === 401
-                ? 'signInRequired'
-                : state.status === 403 || state.status === 404
-                  ? 'noAccess'
-                  : 'failed'
-            )}
+            title={
+              <Typography.Title
+                ref={destinationHeading}
+                className={styles.routeHeading}
+                tabIndex={-1}
+                level={3}
+              >
+                {msg(
+                  state.status === 401
+                    ? 'signInRequired'
+                    : state.status === 403 || state.status === 404
+                      ? 'noAccess'
+                      : 'failed'
+                )}
+              </Typography.Title>
+            }
             extra={
               state.status === 401 ? (
                 <Link to={DEFAULT_ENTER_PAGE.login}>{msg('signIn')}</Link>
@@ -106,12 +137,15 @@ function Workbench({ actor }: { actor: PreviewActor }) {
             }
           />
         )}
-        {state.kind === 'ready' && scope.kind === 'landing' && (
+        {state.kind !== 'error' && scope.kind === 'landing' && (
           <OrganizationList
-            data={state.data}
+            data={state.kind === 'ready' ? state.data : undefined}
             isAdmin={actor.isAdmin}
             page={page}
             query={query}
+            busy={busy}
+            lastPagination={lastPagination}
+            headingRef={destinationHeading}
             onQuery={(value) => setListQuery(1, value)}
             onPage={(value) => setListQuery(value, query)}
           />
@@ -120,7 +154,17 @@ function Workbench({ actor }: { actor: PreviewActor }) {
           <Alert
             type="info"
             showIcon
-            title={msg('personal')}
+            title={
+              <Typography.Title
+                ref={destinationHeading}
+                className={styles.routeHeading}
+                tabIndex={-1}
+                level={3}
+                style={{ margin: 0 }}
+              >
+                {msg('personal')}
+              </Typography.Title>
+            }
             description={msg('personalNote')}
           />
         )}
@@ -128,14 +172,17 @@ function Workbench({ actor }: { actor: PreviewActor }) {
           scope.kind === 'organization' &&
           state.data.organization && (
             <Flex vertical gap="middle">
-              <div aria-live="polite">
-                <Typography.Title
-                  level={3}
-                  style={{ margin: 0, overflowWrap: 'anywhere' }}
-                >
-                  {orgLabel(state.data.organization)}
-                </Typography.Title>
-              </div>
+              <Typography.Title
+                ref={destinationHeading}
+                className={styles.routeHeading}
+                tabIndex={-1}
+                level={3}
+                style={{ margin: 0, overflowWrap: 'anywhere' }}
+              >
+                {scope.panel === 'members'
+                  ? `${orgLabel(state.data.organization)} · ${msg('members')}`
+                  : orgLabel(state.data.organization)}
+              </Typography.Title>
               <nav aria-label={msg('sectionNavigation')}>
                 <Flex gap="large" wrap="wrap">
                   {(['overview', 'members'] as const).map((panel) => (

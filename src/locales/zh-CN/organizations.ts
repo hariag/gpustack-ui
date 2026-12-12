@@ -9,6 +9,8 @@ export default {
   'organizations.upsell.feature.isolation':
     '按组织隔离 API 密钥、模型部署与资源',
   'organizations.upsell.cta': '了解企业版',
+  'organizations.preview.loading': '正在加载组织…',
+  'organizations.preview.pagination': '组织列表分页',
   'organizations.preview.title': '组织工作台',
   'organizations.preview.badge': '只读预览',
   'organizations.preview.scope': '查看范围',

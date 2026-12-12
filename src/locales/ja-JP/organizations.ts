@@ -11,6 +11,8 @@ export default {
   'organizations.upsell.feature.isolation':
     'API キー、モデルのデプロイ、リソースを組織ごとに分離',
   'organizations.upsell.cta': 'Enterprise の詳細',
+  'organizations.preview.loading': '組織を読み込み中…',
+  'organizations.preview.pagination': '組織一覧のページ切り替え',
   'organizations.preview.title': '組織ワークベンチ',
   'organizations.preview.badge': '読み取り専用プレビュー',
   'organizations.preview.scope': '表示範囲',

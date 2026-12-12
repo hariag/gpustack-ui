@@ -12,7 +12,13 @@ import {
 
 type PreviewState =
   | { kind: 'loading'; key: string }
-  | { kind: 'ready'; key: string; data: PreviewData }
+  | {
+      kind: 'ready';
+      key: string;
+      view: string;
+      page: number;
+      data: PreviewData;
+    }
   | { kind: 'error'; key: string; status: number };
 
 export function useOrganizationPreview(
@@ -23,7 +29,8 @@ export function useOrganizationPreview(
 ) {
   const { id, isAdmin } = actor;
   const [attempt, setAttempt] = useState(0);
-  const key = JSON.stringify([id, isAdmin, pathname, page, query, attempt]);
+  const view = JSON.stringify([id, isAdmin, pathname]);
+  const key = JSON.stringify([view, page, query, attempt]);
   const [state, setState] = useState<PreviewState>({ kind: 'loading', key });
 
   // Route entry and explicit refresh are the only triggers. A render with a
@@ -42,7 +49,7 @@ export function useOrganizationPreview(
           query,
           controller.signal
         );
-        if (active) setState({ kind: 'ready', key, data });
+        if (active) setState({ kind: 'ready', key, view, page, data });
       } catch (error) {
         if (active && !controller.signal.aborted) {
           const status =
@@ -56,9 +63,19 @@ export function useOrganizationPreview(
       active = false;
       controller.abort();
     };
-  }, [id, isAdmin, pathname, page, query, key]);
+  }, [id, isAdmin, pathname, page, query, view, key]);
 
   const current: PreviewState =
     state.key === key ? state : { kind: 'loading', key };
-  return { state: current, refresh: () => setAttempt((value) => value + 1) };
+  // Only the same landing route may reuse the pagination geometry while
+  // loading. Never pass old rows, names, memberships or detail in this path.
+  const lastPagination =
+    state.kind === 'ready' && state.view === view && state.data.page
+      ? { page: state.page, total: state.data.page.total }
+      : undefined;
+  return {
+    state: current,
+    lastPagination,
+    refresh: () => setAttempt((value) => value + 1)
+  };
 }
