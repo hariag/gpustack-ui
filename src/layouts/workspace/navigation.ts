@@ -12,7 +12,7 @@ type MenuNode = { path?: string; children?: MenuNode[] };
 export function filterWorkspaceNavigation<T extends MenuNode>(
   menu: T[],
   workspace: string | undefined,
-  scopedOnlyEntry?: T
+  ...scopedOnlyEntries: T[]
 ): T[] {
   if (workspace === undefined || workspace === 'platform') return menu;
   if (!workspace) return [];
@@ -25,7 +25,7 @@ export function filterWorkspaceNavigation<T extends MenuNode>(
       return [{ ...node, path: workspace }];
     return node.path && scopedPaths.has(node.path) ? [node] : [];
   });
-  return scopedOnlyEntry ? [...filtered, scopedOnlyEntry] : filtered;
+  return [...filtered, ...scopedOnlyEntries];
 }
 
 export function selectOrganizationDestination(

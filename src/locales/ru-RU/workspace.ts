@@ -29,5 +29,16 @@ export default {
     'В этом рабочем пространстве нет доступных кластеров.',
   'workspace.clusterOwned': 'Принадлежит этому пространству',
   'workspace.clusterShared': 'Только доступ',
-  'workspace.clusterVisibleOnly': 'Доступен, владелец не указан'
+  'workspace.clusterVisibleOnly': 'Доступен, владелец не указан',
+  'workspace.selfUsage': 'Мои токены',
+  'workspace.selfUsageNote':
+    'Только чтение: токены вашей учётной записи в этом пространстве. Это не счёт или квота.',
+  'workspace.selfUsageDates':
+    'Даты: {start} – {end}. Учитывается часовой пояс отчётности сервера.',
+  'workspace.loadingUsage': 'Загружается ваше использование токенов…',
+  'workspace.emptyUsage':
+    'За эти даты использование токенов не зарегистрировано.',
+  'workspace.usageToken_input': 'Входные токены',
+  'workspace.usageToken_output': 'Выходные токены',
+  'workspace.usageToken_total': 'Всего токенов'
 };

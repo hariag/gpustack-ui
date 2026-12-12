@@ -28,5 +28,15 @@ export default {
   'workspace.emptyClusters': 'No clusters are visible in this workspace.',
   'workspace.clusterOwned': 'Owned by this workspace',
   'workspace.clusterShared': 'Access only',
-  'workspace.clusterVisibleOnly': 'Visible; ownership not reported'
+  'workspace.clusterVisibleOnly': 'Visible; ownership not reported',
+  'workspace.selfUsage': 'My Token Usage',
+  'workspace.selfUsageNote':
+    'Read-only: tokens recorded for your account in this workspace. This is not billing or quota.',
+  'workspace.selfUsageDates':
+    'Calendar dates: {start} to {end}. Records use the server’s reporting timezone.',
+  'workspace.loadingUsage': 'Loading your token usage…',
+  'workspace.emptyUsage': 'No token usage is recorded for these dates.',
+  'workspace.usageToken_input': 'Input tokens',
+  'workspace.usageToken_output': 'Output tokens',
+  'workspace.usageToken_total': 'Total tokens'
 };

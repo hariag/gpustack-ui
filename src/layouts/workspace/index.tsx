@@ -19,6 +19,8 @@ import {
   WORKSPACE_ORGANIZATIONS_PATH as organizationsPath,
   selectOrganizationDestination
 } from './navigation';
+import WorkspaceSelfUsage from './self-usage';
+import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
 import WorkspaceVisibleClusters from './visible-clusters';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
 
@@ -211,6 +213,9 @@ export default function GlobalWorkspace({
         />
         {active && active.value !== 'platform' && (
           <>
+            <Button type="link" onClick={() => navigate(SELF_TOKEN_USAGE_PATH)}>
+              {t('selfUsage')}
+            </Button>
             <Button type="link" onClick={() => navigate(VISIBLE_CLUSTERS_PATH)}>
               {t('visibleClusters')}
             </Button>
@@ -261,6 +266,8 @@ export default function GlobalWorkspace({
           <WorkspaceMyModels key={active.id} principalId={active.id} />
         ) : active.id && root === VISIBLE_CLUSTERS_PATH ? (
           <WorkspaceVisibleClusters key={active.id} principalId={active.id} />
+        ) : active.id && root === SELF_TOKEN_USAGE_PATH ? (
+          <WorkspaceSelfUsage key={active.id} principalId={active.id} />
         ) : keysPaths.includes(root) && active.id ? (
           <ScopedApiKeys id={active.id} />
         ) : (

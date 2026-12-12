@@ -25,5 +25,15 @@ export default {
   'workspace.emptyClusters': '当前工作空间没有可访问的集群。',
   'workspace.clusterOwned': '归当前空间所有',
   'workspace.clusterShared': '仅可访问',
-  'workspace.clusterVisibleOnly': '可访问，归属未返回'
+  'workspace.clusterVisibleOnly': '可访问，归属未返回',
+  'workspace.selfUsage': '我的 Token 用量',
+  'workspace.selfUsageNote':
+    '只读：当前工作空间中记在你名下的 Token 用量。不代表账单或配额。',
+  'workspace.selfUsageDates':
+    '查询日期：{start} 至 {end}。用量按服务端统计时区归集。',
+  'workspace.loadingUsage': '正在加载你的 Token 用量…',
+  'workspace.emptyUsage': '这些日期没有已记录的 Token 用量。',
+  'workspace.usageToken_input': '输入 Token',
+  'workspace.usageToken_output': '输出 Token',
+  'workspace.usageToken_total': 'Token 总量'
 };

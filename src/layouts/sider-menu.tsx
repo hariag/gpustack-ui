@@ -9,6 +9,7 @@ import { useAtom } from 'jotai';
 import React, { useMemo } from 'react';
 
 import { filterWorkspaceNavigation } from './workspace/navigation';
+import { SELF_TOKEN_USAGE_PATH } from './workspace/self-usage-contract';
 import { VISIBLE_CLUSTERS_PATH } from './workspace/visible-clusters-contract';
 
 interface MenuItem {
@@ -241,6 +242,14 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
       path: VISIBLE_CLUSTERS_PATH,
       selectedIcon: 'icon-cluster2-filled',
       defaultIcon: 'icon-cluster2-outline',
+      preload: false
+    },
+    {
+      key: 'workspace-self-token-usage',
+      name: intl.formatMessage({ id: 'workspace.selfUsage' }),
+      path: SELF_TOKEN_USAGE_PATH,
+      selectedIcon: 'icon-usage-filled',
+      defaultIcon: 'icon-usage-outlined',
       preload: false
     }
   );

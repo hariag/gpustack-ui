@@ -28,5 +28,15 @@ export default {
     'このワークスペースで利用可能なクラスターはありません。',
   'workspace.clusterOwned': 'このワークスペースが所有',
   'workspace.clusterShared': 'アクセスのみ',
-  'workspace.clusterVisibleOnly': '表示可能、所有者情報なし'
+  'workspace.clusterVisibleOnly': '表示可能、所有者情報なし',
+  'workspace.selfUsage': 'マイ トークン使用量',
+  'workspace.selfUsageNote':
+    '読み取り専用：このワークスペースで自分のアカウントに記録されたトークン。請求や上限ではありません。',
+  'workspace.selfUsageDates':
+    '対象日：{start} ～ {end}。記録にはサーバーの集計タイムゾーンが使われます。',
+  'workspace.loadingUsage': 'トークン使用量を読み込み中…',
+  'workspace.emptyUsage': 'この期間に記録されたトークン使用量はありません。',
+  'workspace.usageToken_input': '入力トークン',
+  'workspace.usageToken_output': '出力トークン',
+  'workspace.usageToken_total': '合計トークン'
 };

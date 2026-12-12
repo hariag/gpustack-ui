@@ -28,5 +28,15 @@ export default {
   'workspace.emptyClusters': 'Bu çalışma alanında erişilebilir küme yok.',
   'workspace.clusterOwned': 'Bu çalışma alanına ait',
   'workspace.clusterShared': 'Yalnızca erişim',
-  'workspace.clusterVisibleOnly': 'Görünür; sahip bilgisi yok'
+  'workspace.clusterVisibleOnly': 'Görünür; sahip bilgisi yok',
+  'workspace.selfUsage': 'Token Kullanımım',
+  'workspace.selfUsageNote':
+    'Salt okunur: bu çalışma alanında hesabınız için kaydedilen tokenlar. Fatura veya kota değildir.',
+  'workspace.selfUsageDates':
+    'Takvim günleri: {start} – {end}. Kayıtlar sunucunun raporlama saat dilimini kullanır.',
+  'workspace.loadingUsage': 'Token kullanımınız yükleniyor…',
+  'workspace.emptyUsage': 'Bu günler için kayıtlı token kullanımı yok.',
+  'workspace.usageToken_input': 'Girdi tokenları',
+  'workspace.usageToken_output': 'Çıktı tokenları',
+  'workspace.usageToken_total': 'Toplam token'
 };
