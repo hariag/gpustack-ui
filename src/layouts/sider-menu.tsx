@@ -1,7 +1,7 @@
 import { collapsedMenuGroupsAtom } from '@/atoms/settings';
 import { CaretDownOutlined } from '@ant-design/icons';
 import { IconFont, OverlayScroller } from '@gpustack/core-ui';
-import { Link, useAppData, useLocation } from '@umijs/max';
+import { Link, useAppData, useIntl, useLocation } from '@umijs/max';
 import { useDebounceFn } from 'ahooks';
 import { Tooltip } from 'antd';
 import { createStyles, type FullToken } from 'antd-style';
@@ -9,6 +9,7 @@ import { useAtom } from 'jotai';
 import React, { useMemo } from 'react';
 
 import { filterWorkspaceNavigation } from './workspace/navigation';
+import { VISIBLE_CLUSTERS_PATH } from './workspace/visible-clusters-contract';
 
 interface MenuItem {
   path?: string;
@@ -228,7 +229,21 @@ const useStyles = createStyles(
 
 const SiderMenu: React.FC<SiderMenuProps> = (props) => {
   const { menuData, collapsed, workspaceNavigation } = props;
-  const visibleItems = filterWorkspaceNavigation(menuData, workspaceNavigation);
+  const intl = useIntl();
+  // The legacy Resources group is admin-only. Add just the guarded,
+  // scoped read view to the member rail, never the management group.
+  const visibleItems = filterWorkspaceNavigation(
+    menuData,
+    workspaceNavigation,
+    {
+      key: 'workspace-visible-clusters',
+      name: intl.formatMessage({ id: 'workspace.visibleClusters' }),
+      path: VISIBLE_CLUSTERS_PATH,
+      selectedIcon: 'icon-cluster2-filled',
+      defaultIcon: 'icon-cluster2-outline',
+      preload: false
+    }
+  );
   const { styles, cx } = useStyles();
   const location = useLocation();
   const [storedCollapsedGroups, setCollapsedGroups] = useAtom(
@@ -316,7 +331,9 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
             className={cx(styles.menuItemWrapper, 'menu-item', {
               'menu-item-selected': selected
             })}
-            onMouseEnter={() => schedulePreload(to)}
+            onMouseEnter={
+              menuItem.preload === false ? undefined : () => schedulePreload(to)
+            }
             onMouseLeave={cancelPreload}
           >
             <IconFont

@@ -20,5 +20,13 @@ export default {
   'workspace.myModelsNote':
     'Salt okunur: paylaşılan modeller dahil erişilebilen ilk 50 model adı.',
   'workspace.loadingModels': 'Çalışma alanının modelleri yükleniyor…',
-  'workspace.emptyModels': 'Bu çalışma alanında erişilebilir model yok.'
+  'workspace.emptyModels': 'Bu çalışma alanında erişilebilir model yok.',
+  'workspace.visibleClusters': 'Görünür Kümeler',
+  'workspace.visibleClustersNote':
+    'Salt okunur: bu çalışma alanının erişebildiği ilk 50 küme. Görünürlük yönetim yetkisi vermez.',
+  'workspace.loadingClusters': 'Çalışma alanının kümeleri yükleniyor…',
+  'workspace.emptyClusters': 'Bu çalışma alanında erişilebilir küme yok.',
+  'workspace.clusterOwned': 'Bu çalışma alanına ait',
+  'workspace.clusterShared': 'Yalnızca erişim',
+  'workspace.clusterVisibleOnly': 'Görünür; sahip bilgisi yok'
 };

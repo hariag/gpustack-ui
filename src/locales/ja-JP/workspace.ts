@@ -19,5 +19,14 @@ export default {
   'workspace.myModelsNote':
     '読み取り専用：共有モデルを含む、ここでアクセス可能な最初の50件の名前です。',
   'workspace.loadingModels': 'このワークスペースのモデルを読み込み中…',
-  'workspace.emptyModels': 'このワークスペースで利用可能なモデルはありません。'
+  'workspace.emptyModels': 'このワークスペースで利用可能なモデルはありません。',
+  'workspace.visibleClusters': '表示可能なクラスター',
+  'workspace.visibleClustersNote':
+    '読み取り専用：このワークスペースでアクセスできる最初の50件。表示可能でも管理権限があるとは限りません。',
+  'workspace.loadingClusters': 'このワークスペースのクラスターを読み込み中…',
+  'workspace.emptyClusters':
+    'このワークスペースで利用可能なクラスターはありません。',
+  'workspace.clusterOwned': 'このワークスペースが所有',
+  'workspace.clusterShared': 'アクセスのみ',
+  'workspace.clusterVisibleOnly': '表示可能、所有者情報なし'
 };

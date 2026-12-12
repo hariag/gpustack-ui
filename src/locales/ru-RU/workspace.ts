@@ -20,5 +20,14 @@ export default {
   'workspace.myModelsNote':
     'Только чтение: первые 50 доступных моделей, включая общие модели.',
   'workspace.loadingModels': 'Загружаются модели рабочего пространства…',
-  'workspace.emptyModels': 'В этом рабочем пространстве нет доступных моделей.'
+  'workspace.emptyModels': 'В этом рабочем пространстве нет доступных моделей.',
+  'workspace.visibleClusters': 'Доступные кластеры',
+  'workspace.visibleClustersNote':
+    'Только чтение: первые 50 доступных кластеров. Доступ не означает право управления.',
+  'workspace.loadingClusters': 'Загружаются кластеры рабочего пространства…',
+  'workspace.emptyClusters':
+    'В этом рабочем пространстве нет доступных кластеров.',
+  'workspace.clusterOwned': 'Принадлежит этому пространству',
+  'workspace.clusterShared': 'Только доступ',
+  'workspace.clusterVisibleOnly': 'Доступен, владелец не указан'
 };

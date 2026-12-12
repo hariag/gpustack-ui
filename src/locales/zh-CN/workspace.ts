@@ -17,5 +17,13 @@ export default {
   'workspace.myModelsNote':
     '只读预览：显示当前空间可访问的前 50 个模型名称，包括共享模型。',
   'workspace.loadingModels': '正在加载当前工作空间的模型…',
-  'workspace.emptyModels': '当前工作空间没有可访问的模型。'
+  'workspace.emptyModels': '当前工作空间没有可访问的模型。',
+  'workspace.visibleClusters': '可见集群',
+  'workspace.visibleClustersNote':
+    '只读预览：显示当前工作空间可访问的前 50 个集群。可见不代表拥有管理权限。',
+  'workspace.loadingClusters': '正在加载当前工作空间的集群…',
+  'workspace.emptyClusters': '当前工作空间没有可访问的集群。',
+  'workspace.clusterOwned': '归当前空间所有',
+  'workspace.clusterShared': '仅可访问',
+  'workspace.clusterVisibleOnly': '可访问，归属未返回'
 };

@@ -20,5 +20,13 @@ export default {
   'workspace.myModelsNote':
     'Read-only preview: first 50 model names you can access here, including shared models.',
   'workspace.loadingModels': 'Loading models for this workspace…',
-  'workspace.emptyModels': 'No models are visible in this workspace.'
+  'workspace.emptyModels': 'No models are visible in this workspace.',
+  'workspace.visibleClusters': 'Visible Clusters',
+  'workspace.visibleClustersNote':
+    'Read-only preview: first 50 clusters this workspace can access. Visibility does not grant management rights.',
+  'workspace.loadingClusters': 'Loading clusters for this workspace…',
+  'workspace.emptyClusters': 'No clusters are visible in this workspace.',
+  'workspace.clusterOwned': 'Owned by this workspace',
+  'workspace.clusterShared': 'Access only',
+  'workspace.clusterVisibleOnly': 'Visible; ownership not reported'
 };

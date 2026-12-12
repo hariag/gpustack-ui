@@ -19,6 +19,9 @@ import {
   WORKSPACE_ORGANIZATIONS_PATH as organizationsPath,
   selectOrganizationDestination
 } from './navigation';
+import WorkspaceVisibleClusters from './visible-clusters';
+import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
+
 const keysPaths = ['/access-control/api-keys', '/api-keys'];
 
 export const WorkspacePlatformContext = createContext(false);
@@ -208,6 +211,9 @@ export default function GlobalWorkspace({
         />
         {active && active.value !== 'platform' && (
           <>
+            <Button type="link" onClick={() => navigate(VISIBLE_CLUSTERS_PATH)}>
+              {t('visibleClusters')}
+            </Button>
             <Button type="link" onClick={() => navigate(MY_MODELS_PATH)}>
               {t('myModels')}
             </Button>
@@ -253,6 +259,8 @@ export default function GlobalWorkspace({
           </WorkspacePlatformContext.Provider>
         ) : active.id && root === MY_MODELS_PATH ? (
           <WorkspaceMyModels key={active.id} principalId={active.id} />
+        ) : active.id && root === VISIBLE_CLUSTERS_PATH ? (
+          <WorkspaceVisibleClusters key={active.id} principalId={active.id} />
         ) : keysPaths.includes(root) && active.id ? (
           <ScopedApiKeys id={active.id} />
         ) : (
