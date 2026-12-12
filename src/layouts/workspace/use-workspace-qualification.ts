@@ -2,6 +2,7 @@ import { USER_INFO_KEY } from '@/atoms/user';
 import { getNativeManagementFetch } from '@/utils/install-fetch';
 import { nsKey } from '@gpustack/core-ui/utils';
 import { useEffect, useRef, useState } from 'react';
+import { bindWorkspacePageCacheLifecycle } from './page-cache-lifecycle';
 import {
   createWorkspaceQualification,
   qualifyWorkspace,
@@ -46,12 +47,18 @@ export function useWorkspaceQualification(
       if (document.visibilityState === 'hidden') controller.hide();
       else controller.refresh(true);
     };
+    const unbindPageCache = bindWorkspacePageCacheLifecycle(
+      window,
+      controller.hide,
+      refresh
+    );
     refreshRef.current = refresh;
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('storage', identityChanged);
     refresh();
     return () => {
+      unbindPageCache();
       controller.dispose();
       refreshRef.current = () => {};
       window.removeEventListener('focus', refresh);
