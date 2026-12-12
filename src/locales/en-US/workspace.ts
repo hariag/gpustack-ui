@@ -38,5 +38,9 @@ export default {
   'workspace.emptyUsage': 'No token usage is recorded for these dates.',
   'workspace.usageToken_input': 'Input tokens',
   'workspace.usageToken_output': 'Output tokens',
-  'workspace.usageToken_total': 'Total tokens'
+  'workspace.usageToken_total': 'Total tokens',
+  'workspace.refreshWorkspaces': 'Refresh workspaces',
+  'workspace.qualifying': 'Verifying your current workspaces…',
+  'workspace.sessionChanged':
+    'Your sign-in could not be verified here. Reload this tab to continue.'
 };

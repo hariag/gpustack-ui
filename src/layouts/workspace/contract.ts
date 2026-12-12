@@ -63,6 +63,12 @@ export function readWorkspace(
   }
 }
 
+export class WorkspaceCatalogError extends Error {
+  constructor(readonly status: number) {
+    super('workspace catalog unavailable');
+  }
+}
+
 export async function getCatalog(transport: typeof fetch, signal: AbortSignal) {
   const response = await transport(scopesEndpoint, {
     method: 'GET',
@@ -72,7 +78,7 @@ export async function getCatalog(transport: typeof fetch, signal: AbortSignal) {
     cache: 'no-store',
     headers: { Accept: 'application/json' }
   });
-  if (!response.ok) throw new Error('workspace catalog unavailable');
+  if (!response.ok) throw new WorkspaceCatalogError(response.status);
   return response.json();
 }
 

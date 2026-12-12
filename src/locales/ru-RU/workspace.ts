@@ -40,5 +40,9 @@ export default {
     'За эти даты использование токенов не зарегистрировано.',
   'workspace.usageToken_input': 'Входные токены',
   'workspace.usageToken_output': 'Выходные токены',
-  'workspace.usageToken_total': 'Всего токенов'
+  'workspace.usageToken_total': 'Всего токенов',
+  'workspace.refreshWorkspaces': 'Обновить рабочие пространства',
+  'workspace.qualifying': 'Проверяются рабочие пространства…',
+  'workspace.sessionChanged':
+    'В этой вкладке не удалось проверить вход. Перезагрузите вкладку.'
 };

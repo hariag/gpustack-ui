@@ -38,5 +38,9 @@ export default {
   'workspace.emptyUsage': 'Bu günler için kayıtlı token kullanımı yok.',
   'workspace.usageToken_input': 'Girdi tokenları',
   'workspace.usageToken_output': 'Çıktı tokenları',
-  'workspace.usageToken_total': 'Toplam token'
+  'workspace.usageToken_total': 'Toplam token',
+  'workspace.refreshWorkspaces': 'Çalışma alanlarını yenile',
+  'workspace.qualifying': 'Çalışma alanları doğrulanıyor…',
+  'workspace.sessionChanged':
+    'Bu sekmede oturum doğrulanamadı. Devam etmek için sekmeyi yeniden yükleyin.'
 };

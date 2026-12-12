@@ -35,5 +35,9 @@ export default {
   'workspace.emptyUsage': '这些日期没有已记录的 Token 用量。',
   'workspace.usageToken_input': '输入 Token',
   'workspace.usageToken_output': '输出 Token',
-  'workspace.usageToken_total': 'Token 总量'
+  'workspace.usageToken_total': 'Token 总量',
+  'workspace.refreshWorkspaces': '刷新工作空间',
+  'workspace.qualifying': '正在验证当前可用的工作空间…',
+  'workspace.sessionChanged':
+    '此标签页无法验证你的登录身份。请重新加载此页再继续。'
 };

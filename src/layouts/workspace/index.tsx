@@ -1,9 +1,16 @@
 import { getNativeManagementFetch } from '@/utils/install-fetch';
 import { useIntl, useLocation, useNavigate } from '@umijs/max';
 import { Alert, Button, Flex, Select, Spin, Typography } from 'antd';
-import { createContext, useEffect, useState, type ReactNode } from 'react';
 import {
-  getCatalog,
+  Fragment,
+  createContext,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode
+} from 'react';
+import {
   readScopedApiKeyNames,
   readWorkspace,
   scopedApiKeysRequest,
@@ -21,6 +28,7 @@ import {
 } from './navigation';
 import WorkspaceSelfUsage from './self-usage';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
+import { useWorkspaceQualification } from './use-workspace-qualification';
 import WorkspaceVisibleClusters from './visible-clusters';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
 
@@ -112,27 +120,36 @@ export default function GlobalWorkspace({
       key
     )
   );
-  const [catalog, setCatalog] = useState<unknown>();
-  const [catalogError, setCatalogError] = useState(false);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    getCatalog(getNativeManagementFetch(), controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setCatalog(data);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setCatalogError(true);
-      });
-    return () => controller.abort();
-  }, [revision]);
+  const scopeBodyRef = useRef<HTMLDivElement>(null);
+  const scopeStatusRef = useRef<HTMLDivElement>(null);
+  const scopeRefreshRef = useRef<HTMLButtonElement>(null);
+  const rememberedHeading = useRef<string>();
+  const beforeInvalidate = useCallback(() => {
+    const focus = document.activeElement;
+    if (
+      focus &&
+      /^H[1-6]$/.test(focus.tagName) &&
+      scopeBodyRef.current?.contains(focus)
+    ) {
+      rememberedHeading.current = focus.tagName.toLowerCase();
+      scopeStatusRef.current?.focus();
+    }
+  }, []);
+  const { state: qualification, refresh } = useWorkspaceQualification(
+    actor.id,
+    beforeInvalidate
+  );
   let options: Scope[] = [];
   let invalid = false;
-  if (catalog !== undefined) {
+  if (qualification.kind === 'ready') {
     try {
       options = workspaceChoices(
-        catalog,
-        { ...actor, is_admin: actor.is_admin && allowPlatform },
+        qualification.catalog.payload,
+        {
+          ...actor,
+          is_admin:
+            actor.is_admin && allowPlatform && qualification.catalog.isAdmin
+        },
         t('personal'),
         t('platform')
       );
@@ -141,6 +158,23 @@ export default function GlobalWorkspace({
     }
   }
   const active = options.find((option) => option.value === requested);
+  useEffect(() => {
+    const level = rememberedHeading.current;
+    if (!level || qualification.kind === 'loading') return;
+    rememberedHeading.current = undefined;
+    if (document.activeElement !== scopeStatusRef.current) return;
+    const body = scopeBodyRef.current;
+    const heading =
+      active &&
+      (body?.querySelector<HTMLElement>(level) ??
+        body?.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6'));
+    if (heading) {
+      if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+      heading.focus();
+    } else {
+      scopeRefreshRef.current?.focus();
+    }
+  }, [active, qualification.kind]);
   const workbenchPath = (scope: Scope) =>
     scope.value === 'personal'
       ? `${organizationsPath}/personal/overview`
@@ -179,11 +213,6 @@ export default function GlobalWorkspace({
       /* private browsing */
     }
   };
-  const retry = () => {
-    setCatalog(undefined);
-    setCatalogError(false);
-    setRevision(revision + 1);
-  };
   const showWorkbench =
     active &&
     onWorkbench &&
@@ -204,13 +233,21 @@ export default function GlobalWorkspace({
         </Typography.Text>
         <Select
           aria-labelledby="oss-workspace-label"
-          value={active?.value}
+          value={active?.value ?? null}
           options={options}
           placeholder={t('choose')}
-          disabled={!options.length}
-          onChange={select}
+          aria-disabled={!options.length}
+          onChange={(value) => value && select(value)}
           style={{ width: 'min(240px, 100%)' }}
         />
+        <Button
+          type="text"
+          ref={scopeRefreshRef}
+          onClick={refresh}
+          aria-disabled={qualification.kind === 'loading'}
+        >
+          {t('refreshWorkspaces')}
+        </Button>
         {active && active.value !== 'platform' && (
           <>
             <Button type="link" onClick={() => navigate(SELF_TOKEN_USAGE_PATH)}>
@@ -239,45 +276,50 @@ export default function GlobalWorkspace({
           {t('logout')}
         </Button>
       </Flex>
+      <div role="status" aria-atomic="true" ref={scopeStatusRef} tabIndex={-1}>
+        {qualification.kind === 'loading' ? t('qualifying') : ''}
+      </div>
       <div
+        ref={scopeBodyRef}
         style={{ flex: '1 1 auto', minHeight: 0, overflow: 'auto' }}
-        key={active?.value ?? 'blocked'}
       >
-        {catalogError || invalid ? (
-          <Alert
-            type="error"
-            showIcon
-            title={t('unavailable')}
-            action={<Button onClick={retry}>{t('retry')}</Button>}
-          />
-        ) : catalog === undefined ? (
-          <div role="status">
-            <Spin />
-          </div>
-        ) : !active ? (
-          <Alert type="warning" showIcon title={t('removed')} />
-        ) : active.value === 'platform' || showWorkbench ? (
-          <WorkspacePlatformContext.Provider
-            value={active.value === 'platform'}
-          >
-            {children}
-          </WorkspacePlatformContext.Provider>
-        ) : active.id && root === MY_MODELS_PATH ? (
-          <WorkspaceMyModels key={active.id} principalId={active.id} />
-        ) : active.id && root === VISIBLE_CLUSTERS_PATH ? (
-          <WorkspaceVisibleClusters key={active.id} principalId={active.id} />
-        ) : active.id && root === SELF_TOKEN_USAGE_PATH ? (
-          <WorkspaceSelfUsage key={active.id} principalId={active.id} />
-        ) : keysPaths.includes(root) && active.id ? (
-          <ScopedApiKeys id={active.id} />
-        ) : (
-          <Alert
-            type="info"
-            showIcon
-            title={t('unsupported')}
-            description={t('noFallback')}
-          />
-        )}
+        <Fragment
+          key={`${qualification.generation}:${active?.value ?? 'blocked'}`}
+        >
+          {qualification.kind === 'blocked' ? (
+            <Alert type="warning" showIcon title={t('sessionChanged')} />
+          ) : qualification.kind === 'error' || invalid ? (
+            <Alert
+              type="error"
+              showIcon
+              title={t('unavailable')}
+              action={<Button onClick={refresh}>{t('retry')}</Button>}
+            />
+          ) : qualification.kind === 'loading' ? null : !active ? (
+            <Alert type="warning" showIcon title={t('removed')} />
+          ) : active.value === 'platform' || showWorkbench ? (
+            <WorkspacePlatformContext.Provider
+              value={active.value === 'platform'}
+            >
+              {children}
+            </WorkspacePlatformContext.Provider>
+          ) : active.id && root === MY_MODELS_PATH ? (
+            <WorkspaceMyModels key={active.id} principalId={active.id} />
+          ) : active.id && root === VISIBLE_CLUSTERS_PATH ? (
+            <WorkspaceVisibleClusters key={active.id} principalId={active.id} />
+          ) : active.id && root === SELF_TOKEN_USAGE_PATH ? (
+            <WorkspaceSelfUsage key={active.id} principalId={active.id} />
+          ) : keysPaths.includes(root) && active.id ? (
+            <ScopedApiKeys id={active.id} />
+          ) : (
+            <Alert
+              type="info"
+              showIcon
+              title={t('unsupported')}
+              description={t('noFallback')}
+            />
+          )}
+        </Fragment>
       </div>
     </>
   );

@@ -38,5 +38,9 @@ export default {
   'workspace.emptyUsage': 'この期間に記録されたトークン使用量はありません。',
   'workspace.usageToken_input': '入力トークン',
   'workspace.usageToken_output': '出力トークン',
-  'workspace.usageToken_total': '合計トークン'
+  'workspace.usageToken_total': '合計トークン',
+  'workspace.refreshWorkspaces': 'ワークスペースを更新',
+  'workspace.qualifying': '現在のワークスペースを確認中…',
+  'workspace.sessionChanged':
+    'このタブでサインインを確認できませんでした。再読み込みしてください。'
 };
