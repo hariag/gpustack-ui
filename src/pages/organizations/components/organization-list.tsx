@@ -138,6 +138,7 @@ export function OrganizationList({
             tableName={PaginationKey.Organizations}
             columns={columns}
             dataSource={items}
+            loading={false}
             loadend
             rowKey="id"
             scroll={{ x: true }}

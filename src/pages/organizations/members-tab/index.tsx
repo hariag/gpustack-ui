@@ -143,6 +143,7 @@ export function OrganizationMembers({
             columns={columns}
             tableName={PaginationKey.OrganizationMembers}
             dataSource={items.map((item) => ({ ...item, key: rowKey(item) }))}
+            loading={false}
             loadend
             rowKey="key"
             scroll={{ x: true }}
