@@ -42,5 +42,15 @@ export default {
   'workspace.refreshWorkspaces': 'ワークスペースを更新',
   'workspace.qualifying': '現在のワークスペースを確認中…',
   'workspace.sessionChanged':
-    'このタブでサインインを確認できませんでした。再読み込みしてください。'
+    'このタブでサインインを確認できませんでした。再読み込みしてください。',
+  'workspace.deploymentsNav': 'デプロイ',
+  'workspace.deploymentSummary': 'デプロイ概要',
+  'workspace.deploymentSummaryNote':
+    '読み取り専用：この組織が所有する最初の50件。レプリカ数は健全性チェックではありません。',
+  'workspace.deploymentLoading': 'この組織のデプロイを読み込み中…',
+  'workspace.deploymentEmpty': 'この組織にデプロイはありません。',
+  'workspace.deploymentNotReported': '報告なし',
+  'workspace.deploymentBackend': 'バックエンド：{value}',
+  'workspace.deploymentDesired': '希望レプリカ数：{value}',
+  'workspace.deploymentReady': '準備済みレプリカ数：{value}'
 };

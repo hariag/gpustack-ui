@@ -2,8 +2,8 @@ import { getNativeManagementFetch } from '@/utils/install-fetch';
 import { useIntl, useLocation, useNavigate } from '@umijs/max';
 import { Alert, Button, Flex, Select, Spin, Typography } from 'antd';
 import {
-  Fragment,
   createContext,
+  Fragment,
   useCallback,
   useEffect,
   useRef,
@@ -19,6 +19,11 @@ import {
   type Scope
 } from './contract';
 
+import WorkspaceDeploymentSummary from './deployment-summary';
+import {
+  resolveDeploymentSummaryAccess,
+  WORKSPACE_DEPLOYMENTS_PATH
+} from './deployment-summary-contract';
 import WorkspaceMyModels from './my-models';
 import { MY_MODELS_PATH } from './my-models-contract';
 
@@ -106,7 +111,7 @@ export default function GlobalWorkspace({
   actor: Actor;
   allowPlatform: boolean;
   onLogout: () => void;
-  onNavigationScope: (scope: string) => void;
+  onNavigationScope: (scope: string, deploymentSummaryVisible: boolean) => void;
   children: ReactNode;
 }) {
   const { formatMessage } = useIntl();
@@ -158,6 +163,14 @@ export default function GlobalWorkspace({
     }
   }
   const active = options.find((option) => option.value === requested);
+  const deploymentAccess = resolveDeploymentSummaryAccess(
+    active,
+    actor.is_admin &&
+      allowPlatform &&
+      qualification.kind === 'ready' &&
+      qualification.catalog.isAdmin
+  );
+  const deploymentSummaryVisible = !!deploymentAccess;
   useEffect(() => {
     const level = rememberedHeading.current;
     if (!level || qualification.kind === 'loading') return;
@@ -187,9 +200,9 @@ export default function GlobalWorkspace({
       : workbenchPath(active)
     : '';
   useEffect(() => {
-    onNavigationScope(navigationScope);
-    return () => onNavigationScope('');
-  }, [navigationScope, onNavigationScope]);
+    onNavigationScope(navigationScope, deploymentSummaryVisible);
+    return () => onNavigationScope('', false);
+  }, [navigationScope, deploymentSummaryVisible, onNavigationScope]);
   const root = location.pathname.replace(/\/$/, '');
   const onWorkbench =
     root === organizationsPath || root.startsWith(`${organizationsPath}/`);
@@ -250,6 +263,14 @@ export default function GlobalWorkspace({
         </Button>
         {active && active.value !== 'platform' && (
           <>
+            {deploymentSummaryVisible && (
+              <Button
+                type="link"
+                onClick={() => navigate(WORKSPACE_DEPLOYMENTS_PATH)}
+              >
+                {t('deploymentsNav')}
+              </Button>
+            )}
             <Button type="link" onClick={() => navigate(SELF_TOKEN_USAGE_PATH)}>
               {t('selfUsage')}
             </Button>
@@ -303,6 +324,10 @@ export default function GlobalWorkspace({
             >
               {children}
             </WorkspacePlatformContext.Provider>
+          ) : deploymentAccess && root === WORKSPACE_DEPLOYMENTS_PATH ? (
+            <WorkspaceDeploymentSummary
+              organizationId={deploymentAccess.organizationId}
+            />
           ) : active.id && root === MY_MODELS_PATH ? (
             <WorkspaceMyModels key={active.id} principalId={active.id} />
           ) : active.id && root === VISIBLE_CLUSTERS_PATH ? (

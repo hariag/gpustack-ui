@@ -42,5 +42,15 @@ export default {
   'workspace.refreshWorkspaces': 'Çalışma alanlarını yenile',
   'workspace.qualifying': 'Çalışma alanları doğrulanıyor…',
   'workspace.sessionChanged':
-    'Bu sekmede oturum doğrulanamadı. Devam etmek için sekmeyi yeniden yükleyin.'
+    'Bu sekmede oturum doğrulanamadı. Devam etmek için sekmeyi yeniden yükleyin.',
+  'workspace.deploymentsNav': 'Dağıtımlar',
+  'workspace.deploymentSummary': 'Dağıtım Özeti',
+  'workspace.deploymentSummaryNote':
+    'Salt okunur: kuruluşa ait ilk 50 dağıtım. Replika sayısı bir sağlık denetimi değildir.',
+  'workspace.deploymentLoading': 'Bu kuruluşun dağıtımları yükleniyor…',
+  'workspace.deploymentEmpty': 'Bu kuruluşa ait dağıtım yok.',
+  'workspace.deploymentNotReported': 'Bildirilmiyor',
+  'workspace.deploymentBackend': 'Arka uç: {value}',
+  'workspace.deploymentDesired': 'İstenen replikalar: {value}',
+  'workspace.deploymentReady': 'Hazır replikalar: {value}'
 };

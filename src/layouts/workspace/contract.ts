@@ -2,7 +2,12 @@ const scopesEndpoint = '/v2/users/me/organizations';
 const keysEndpoint = '/v2/api-keys';
 
 export type Actor = { id: number; is_admin: boolean };
-export type Scope = { value: string; label: string; id?: number };
+export type Scope = {
+  value: string;
+  label: string;
+  id?: number;
+  role?: 'owner' | 'member';
+};
 
 export function workspaceChoices(
   payload: unknown,
@@ -42,7 +47,12 @@ export function workspaceChoices(
     const rawName = org.display_name || org.name;
     if (typeof rawName !== 'string' || !rawName.trim())
       throw new Error('empty workspace label');
-    choices.push({ value: `org:${org.id}`, label: rawName, id: org.id });
+    choices.push({
+      value: `org:${org.id}`,
+      label: rawName,
+      id: org.id,
+      role: entry.role
+    });
   }
   if (!foundPersonal) throw new Error('personal workspace absent');
   return [

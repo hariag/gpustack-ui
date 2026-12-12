@@ -44,5 +44,15 @@ export default {
   'workspace.refreshWorkspaces': 'Обновить рабочие пространства',
   'workspace.qualifying': 'Проверяются рабочие пространства…',
   'workspace.sessionChanged':
-    'В этой вкладке не удалось проверить вход. Перезагрузите вкладку.'
+    'В этой вкладке не удалось проверить вход. Перезагрузите вкладку.',
+  'workspace.deploymentsNav': 'Развёртывания',
+  'workspace.deploymentSummary': 'Обзор развёртываний',
+  'workspace.deploymentSummaryNote':
+    'Только чтение: первые 50 развёртываний этой организации. Число реплик не отражает работоспособность.',
+  'workspace.deploymentLoading': 'Загружаются развёртывания организации…',
+  'workspace.deploymentEmpty': 'У этой организации нет развёртываний.',
+  'workspace.deploymentNotReported': 'Не указано',
+  'workspace.deploymentBackend': 'Бэкенд: {value}',
+  'workspace.deploymentDesired': 'Желаемые реплики: {value}',
+  'workspace.deploymentReady': 'Готовые реплики: {value}'
 };

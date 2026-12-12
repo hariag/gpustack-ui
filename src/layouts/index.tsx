@@ -40,7 +40,14 @@ import {
 import { App, Button, ConfigProvider, Modal } from 'antd';
 import { useAtom } from 'jotai';
 import 'overlayscrollbars/overlayscrollbars.css';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { PageContainerInner } from '../pages/_components/page-box';
 import AccessLayout from './access-layout';
 import ErrorBoundary from './error-boundary';
@@ -130,7 +137,16 @@ export default (props: any) => {
   const intl = useIntl();
   const coreUIProviderProps = getCoreUIProviderProps(userSettings, intl);
   const { clientRoutes } = useAppData();
-  const [workspaceNavigation, setWorkspaceNavigation] = useState('');
+  const [workspaceNavigation, setWorkspaceNavigation] = useState({
+    scope: '',
+    deploymentSummaryVisible: false
+  });
+  const updateWorkspaceNavigation = useCallback(
+    (scope: string, deploymentSummaryVisible: boolean) => {
+      setWorkspaceNavigation({ scope, deploymentSummaryVisible });
+    },
+    []
+  );
   const requestResourceRef = useRef<boolean>(false);
 
   const { fetchResourceData, NoResourceModal, canAddResource } = useAddResource(
@@ -273,7 +289,10 @@ export default (props: any) => {
       <SiderMenu
         {...menuProps}
         workspaceNavigation={
-          ossWorkspaceEnabled ? workspaceNavigation : undefined
+          ossWorkspaceEnabled ? workspaceNavigation.scope : undefined
+        }
+        deploymentSummaryVisible={
+          ossWorkspaceEnabled && workspaceNavigation.deploymentSummaryVisible
         }
       />
     );
@@ -492,7 +511,7 @@ export default (props: any) => {
                         key={`${currentUser.id}:${currentUser.is_admin}`}
                         actor={currentUser}
                         onLogout={runtimeConfig.logout}
-                        onNavigationScope={setWorkspaceNavigation}
+                        onNavigationScope={updateWorkspaceNavigation}
                         allowPlatform={access?.canSeeAdmin === true}
                       >
                         {routeOutlet}

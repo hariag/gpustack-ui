@@ -27,8 +27,8 @@ test('same numeric Personal principal and platform org are distinct from admin P
     workspaceChoices(mine, { id: 42, is_admin }, 'Personal', 'Platform all');
   assert.deepEqual(choices(false), [
     { value: 'personal', label: 'Personal', id: 42 },
-    { value: 'org:7', label: 'org A', id: 7 },
-    { value: 'org:8', label: 'org B', id: 8 }
+    { value: 'org:7', label: 'org A', id: 7, role: 'owner' },
+    { value: 'org:8', label: 'org B', id: 8, role: 'member' }
   ]);
   assert.deepEqual(choices(true).at(-1), {
     value: 'platform',

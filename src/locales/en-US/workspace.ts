@@ -42,5 +42,15 @@ export default {
   'workspace.refreshWorkspaces': 'Refresh workspaces',
   'workspace.qualifying': 'Verifying your current workspaces…',
   'workspace.sessionChanged':
-    'Your sign-in could not be verified here. Reload this tab to continue.'
+    'Your sign-in could not be verified here. Reload this tab to continue.',
+  'workspace.deploymentsNav': 'Deployments',
+  'workspace.deploymentSummary': 'Deployment Summary',
+  'workspace.deploymentSummaryNote':
+    'Read-only preview: first 50 deployments owned by this organization. Replica counts are not a health check.',
+  'workspace.deploymentLoading': 'Loading this organization’s deployments…',
+  'workspace.deploymentEmpty': 'No deployments belong to this organization.',
+  'workspace.deploymentNotReported': 'Not reported',
+  'workspace.deploymentBackend': 'Backend: {value}',
+  'workspace.deploymentDesired': 'Desired replicas: {value}',
+  'workspace.deploymentReady': 'Ready replicas: {value}'
 };

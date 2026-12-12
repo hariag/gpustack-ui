@@ -8,6 +8,7 @@ import { createStyles, type FullToken } from 'antd-style';
 import { useAtom } from 'jotai';
 import React, { useMemo } from 'react';
 
+import { WORKSPACE_DEPLOYMENTS_PATH } from './workspace/deployment-summary-contract';
 import { filterWorkspaceNavigation } from './workspace/navigation';
 import { SELF_TOKEN_USAGE_PATH } from './workspace/self-usage-contract';
 import { VISIBLE_CLUSTERS_PATH } from './workspace/visible-clusters-contract';
@@ -26,6 +27,7 @@ interface SiderMenuProps {
   menuData: MenuItem[];
   collapsed?: boolean;
   workspaceNavigation?: string;
+  deploymentSummaryVisible?: boolean;
   initialState: Global.InitialStateType;
 }
 
@@ -229,7 +231,8 @@ const useStyles = createStyles(
 );
 
 const SiderMenu: React.FC<SiderMenuProps> = (props) => {
-  const { menuData, collapsed, workspaceNavigation } = props;
+  const { menuData, collapsed, workspaceNavigation, deploymentSummaryVisible } =
+    props;
   const intl = useIntl();
   // The legacy Resources group is admin-only. Add just the guarded,
   // scoped read view to the member rail, never the management group.
@@ -251,7 +254,19 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
       selectedIcon: 'icon-usage-filled',
       defaultIcon: 'icon-usage-outlined',
       preload: false
-    }
+    },
+    ...(deploymentSummaryVisible
+      ? [
+          {
+            key: 'workspace-deployments-summary',
+            name: intl.formatMessage({ id: 'workspace.deploymentsNav' }),
+            path: WORKSPACE_DEPLOYMENTS_PATH,
+            selectedIcon: 'icon-rocket-launch-fill',
+            defaultIcon: 'icon-rocket-launch1',
+            preload: false
+          }
+        ]
+      : [])
   );
   const { styles, cx } = useStyles();
   const location = useLocation();

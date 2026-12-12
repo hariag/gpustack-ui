@@ -39,5 +39,15 @@ export default {
   'workspace.refreshWorkspaces': '刷新工作空间',
   'workspace.qualifying': '正在验证当前可用的工作空间…',
   'workspace.sessionChanged':
-    '此标签页无法验证你的登录身份。请重新加载此页再继续。'
+    '此标签页无法验证你的登录身份。请重新加载此页再继续。',
+  'workspace.deploymentsNav': '模型部署',
+  'workspace.deploymentSummary': '部署摘要',
+  'workspace.deploymentSummaryNote':
+    '只读预览：显示归当前组织所有的前 50 个部署。副本数不等同于健康检查。',
+  'workspace.deploymentLoading': '正在加载当前组织的部署…',
+  'workspace.deploymentEmpty': '当前组织没有部署。',
+  'workspace.deploymentNotReported': '未报告',
+  'workspace.deploymentBackend': '后端：{value}',
+  'workspace.deploymentDesired': '期望副本数：{value}',
+  'workspace.deploymentReady': '就绪副本数：{value}'
 };
