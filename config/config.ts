@@ -23,7 +23,11 @@ export default defineConfig({
     type: 'hash'
   },
   define: {
-    'process.env.ENABLE_ENTERPRISE': process.env.ENABLE_ENTERPRISE
+    'process.env.ENABLE_ENTERPRISE': process.env.ENABLE_ENTERPRISE,
+    'process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH':
+      process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true'
+        ? 'true'
+        : 'false'
   },
   analyze: {
     analyzerMode: 'server',

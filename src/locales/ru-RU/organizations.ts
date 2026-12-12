@@ -12,5 +12,47 @@ export default {
     'Настройка квот ресурсов и Token для каждой организации',
   'organizations.upsell.feature.isolation':
     'Разграничение API-ключей, развёртываний моделей и ресурсов по организациям',
-  'organizations.upsell.cta': 'Подробнее об Enterprise'
+  'organizations.upsell.cta': 'Подробнее об Enterprise',
+  'organizations.preview.title': 'Рабочая область организаций',
+  'organizations.preview.badge': 'Предпросмотр: только чтение',
+  'organizations.preview.scope': 'Область просмотра',
+  'organizations.preview.scopeNote':
+    'Переключение организации действует только в этой рабочей области.',
+  'organizations.preview.platform': 'Платформа',
+  'organizations.preview.myOrgs': 'Мои организации',
+  'organizations.preview.personal': 'Личное',
+  'organizations.preview.personalNote':
+    'Личная область не является организацией и не имеет списка её участников.',
+  'organizations.preview.overview': 'Обзор',
+  'organizations.preview.members': 'Участники',
+  'organizations.preview.sectionNavigation': 'Разделы организации',
+  'organizations.preview.refresh': 'Обновить',
+  'organizations.preview.retry': 'Повторить',
+  'organizations.preview.back': 'К списку организаций',
+  'organizations.preview.signIn': 'Войти',
+  'organizations.preview.signInRequired':
+    'Войдите снова, чтобы открыть рабочую область',
+  'organizations.preview.noAccess': 'Эта организация вам недоступна',
+  'organizations.preview.failed': 'Не удалось загрузить данные организации',
+  'organizations.preview.role': 'Роль',
+  'organizations.preview.owner': 'Владелец',
+  'organizations.preview.member': 'Участник',
+  'organizations.preview.admin': 'Администратор платформы',
+  'organizations.preview.unassigned': 'Роль не указана',
+  'organizations.preview.user': 'Пользователь',
+  'organizations.preview.group': 'Группа пользователей',
+  'organizations.preview.type': 'Тип',
+  'organizations.preview.platformOrg': 'Встроенная организация платформы',
+  'organizations.preview.standardOrg': 'Организация',
+  'organizations.preview.displayName': 'Имя',
+  'organizations.preview.slug': 'Краткое имя',
+  'organizations.preview.description': 'Описание',
+  'organizations.preview.noDescription': 'Нет описания',
+  'organizations.preview.searchOrgs': 'Поиск организаций',
+  'organizations.preview.searchMembers': 'Поиск участников',
+  'organizations.preview.noOrgs': 'Нет доступных организаций',
+  'organizations.preview.noMembers': 'Нет записей об участниках',
+  'organizations.preview.noMatch': 'Совпадений нет',
+  'organizations.preview.memberNote':
+    'Группы отображаются как записи о членстве. Состав групп здесь не раскрывается.'
 };

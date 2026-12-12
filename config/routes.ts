@@ -1,6 +1,10 @@
 import { keepAliveRoutes } from './keep-alive';
 import { applyRouteExtensions } from './routes.extensions';
 
+const organizationWorkbenchEnabled =
+  process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+  process.env.ENABLE_ENTERPRISE !== 'true';
+
 const baseRoutes = [
   {
     name: 'dashboard',
@@ -493,13 +497,23 @@ const baseRoutes = [
         icon: 'icon-org-outlined',
         selectedIcon: 'icon-org-filled',
         defaultIcon: 'icon-org-outlined',
-        // OSS exposes the menu to platform admins as a teaser for the
-        // enterprise multi-tenancy module. The page itself just renders
-        // an upsell notice — the real CRUD UI lives in the enterprise
-        // plugin and shadows this route via `routes.extensions.ts`.
-        access: 'canSeeAdmin',
+        // When disabled, keep the existing platform-admin teaser. The
+        // enterprise extension retains its own route and permissions.
+        access: organizationWorkbenchEnabled
+          ? 'canSeeOrganizationWorkbench'
+          : 'canSeeAdmin',
         component: './organizations'
       },
+      ...(organizationWorkbenchEnabled
+        ? [
+            {
+              path: '/access-control/organizations/:orgId/:panel',
+              access: 'canSeeOrganizationWorkbench',
+              hideInMenu: true,
+              component: './organizations'
+            }
+          ]
+        : []),
       {
         name: 'users',
         path: '/access-control/users',

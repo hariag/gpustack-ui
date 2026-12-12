@@ -45,6 +45,11 @@ export default (initialState: {
   // widen these without editing this file. Default is a no-op.
   return applyAccessExtensions({
     canSeeAdmin: isPlatformAdmin,
+    canSeeOrganizationWorkbench:
+      process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+      process.env.ENABLE_ENTERPRISE !== 'true' &&
+      Number.isSafeInteger(initialState?.currentUser?.id) &&
+      (initialState?.currentUser?.id ?? 0) > 0,
     canSeeOrgAdmin: isPlatformAdmin,
     canSeeGpuService:
       isPlatformAdmin || hasKubernetesCluster !== false || hasResourceEvents,

@@ -1,80 +1,193 @@
-import { IconFont } from '@gpustack/core-ui';
-import { useIntl } from '@umijs/max';
-import { Button, Result, Typography } from 'antd';
-import PageBox from '../_components/page-box';
+import { DEFAULT_ENTER_PAGE } from '@/config/settings';
+import PageBox from '@/pages/_components/page-box';
+import { ThemeTag } from '@gpustack/core-ui';
+import {
+  history,
+  Link,
+  useAccess,
+  useIntl,
+  useLocation,
+  useModel
+} from '@umijs/max';
+import { Alert, Button, Card, Flex, Result, Skeleton, Typography } from 'antd';
+import { OrganizationList } from './components/organization-list';
+import {
+  OrganizationSwitcher,
+  orgLabel
+} from './components/organization-switcher';
+import OrganizationUpsell from './components/organization-upsell';
+import { isPrincipalId, ORGANIZATIONS_PATH } from './config';
+import { organizationMessage } from './config/messages';
+import type { PreviewActor } from './config/types';
+import { useOrganizationPreview } from './hooks/use-organization-preview';
+import { OrganizationMembers } from './members-tab';
+import { OrganizationOverview } from './overview-tab';
+import { parsePreviewScope } from './services/preview-state';
 
-// OSS-only upsell page for the multi-tenancy module. The real
-// Organizations CRUD UI ships in the enterprise plugin and shadows
-// this route via `routes.extensions.ts` — when the enterprise plugin
-// is loaded, the merger removes this entry by name. So this file is
-// what `canSeeAdmin` users see on the OSS build only.
-const Organizations: React.FC = () => {
+function Workbench({ actor }: { actor: PreviewActor }) {
   const intl = useIntl();
-  const features = [
-    'organizations.upsell.feature.orgs',
-    'organizations.upsell.feature.members',
-    'organizations.upsell.feature.quotas',
-    'organizations.upsell.feature.isolation'
-  ];
+  const msg = (key: string) => organizationMessage(intl, key);
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const requestedPage = Number(params.get('page'));
+  const page = isPrincipalId(requestedPage) ? requestedPage : 1;
+  const query = (params.get('search') ?? '').trim().slice(0, 150);
+  const scope = parsePreviewScope(location.pathname);
+  const { state, refresh } = useOrganizationPreview(
+    actor,
+    location.pathname,
+    page,
+    query
+  );
+  const setListQuery = (nextPage: number, nextQuery: string) => {
+    const next = new URLSearchParams();
+    if (nextPage > 1) next.set('page', String(nextPage));
+    if (nextQuery.trim()) next.set('search', nextQuery.trim().slice(0, 150));
+    const search = next.toString();
+    history.push(`${ORGANIZATIONS_PATH}${search ? `?${search}` : ''}`);
+  };
   return (
     <PageBox>
-      <div
-        style={{
-          // Use a viewport-relative min-height so flex centering has
-          // something to work against — percentage heights through
-          // PageBox's wrapper chain don't always resolve. The offset
-          // accounts for the global header + the page title bar.
-          minHeight: 'calc(100vh - 180px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-      >
-        <Result
-          icon={
-            <IconFont
-              type="icon-org-outlined"
-              style={{ fontSize: 64, color: 'var(--ant-color-primary)' }}
-            />
-          }
-          title={intl.formatMessage({ id: 'organizations.upsell.title' })}
-          subTitle={intl.formatMessage({ id: 'organizations.upsell.subtitle' })}
-          extra={
-            <div
-              style={{
-                maxWidth: 520,
-                margin: '0 auto',
-                textAlign: 'left'
-              }}
-            >
-              <Typography.Title level={5} style={{ marginBottom: 12 }}>
-                {intl.formatMessage({
-                  id: 'organizations.upsell.featuresTitle'
-                })}
+      <Flex vertical gap="large">
+        <Flex justify="space-between" align="start" wrap="wrap" gap="middle">
+          <Flex vertical gap="small" style={{ minWidth: 0 }}>
+            <Flex align="center" wrap="wrap" gap="small">
+              <Typography.Title level={2} style={{ margin: 0 }}>
+                {msg('title')}
               </Typography.Title>
-              <ul style={{ paddingLeft: 20, marginBottom: 24 }}>
-                {features.map((id) => (
-                  <li key={id} style={{ marginBottom: 6 }}>
-                    {intl.formatMessage({ id })}
-                  </li>
-                ))}
-              </ul>
-              <div style={{ textAlign: 'center', marginTop: 56 }}>
-                <Button
-                  type="primary"
-                  href="https://gpustack.ai/enterprise"
-                  target="_blank"
-                  rel="noreferrer"
+              <ThemeTag>{msg('badge')}</ThemeTag>
+            </Flex>
+            <Typography.Text type="secondary">
+              {msg('scopeNote')}
+            </Typography.Text>
+          </Flex>
+          {state.kind === 'ready' && (
+            <Flex align="end" gap="small" wrap="wrap">
+              <OrganizationSwitcher
+                isAdmin={actor.isAdmin}
+                mine={state.data.mine}
+                scope={scope}
+                organization={state.data.organization}
+                onNavigate={(path) => history.push(path)}
+              />
+              <Button onClick={refresh}>{msg('refresh')}</Button>
+            </Flex>
+          )}
+        </Flex>
+
+        {state.kind === 'loading' && (
+          <Card>
+            <Skeleton active title paragraph={{ rows: 4 }} />
+          </Card>
+        )}
+        {state.kind === 'error' && (
+          <Result
+            status={
+              state.status === 403 || state.status === 404 ? '403' : 'warning'
+            }
+            title={msg(
+              state.status === 401
+                ? 'signInRequired'
+                : state.status === 403 || state.status === 404
+                  ? 'noAccess'
+                  : 'failed'
+            )}
+            extra={
+              state.status === 401 ? (
+                <Link to={DEFAULT_ENTER_PAGE.login}>{msg('signIn')}</Link>
+              ) : (
+                <Flex justify="center" gap="middle" wrap="wrap">
+                  <Link to={ORGANIZATIONS_PATH}>{msg('back')}</Link>
+                  {state.status !== 403 && state.status !== 404 && (
+                    <Button onClick={refresh}>{msg('retry')}</Button>
+                  )}
+                </Flex>
+              )
+            }
+          />
+        )}
+        {state.kind === 'ready' && scope.kind === 'landing' && (
+          <OrganizationList
+            data={state.data}
+            isAdmin={actor.isAdmin}
+            page={page}
+            query={query}
+            onQuery={(value) => setListQuery(1, value)}
+            onPage={(value) => setListQuery(value, query)}
+          />
+        )}
+        {state.kind === 'ready' && scope.kind === 'personal' && (
+          <Alert
+            type="info"
+            showIcon
+            title={msg('personal')}
+            description={msg('personalNote')}
+          />
+        )}
+        {state.kind === 'ready' &&
+          scope.kind === 'organization' &&
+          state.data.organization && (
+            <Flex vertical gap="middle">
+              <div aria-live="polite">
+                <Typography.Title
+                  level={3}
+                  style={{ margin: 0, overflowWrap: 'anywhere' }}
                 >
-                  {intl.formatMessage({ id: 'organizations.upsell.cta' })}
-                </Button>
+                  {orgLabel(state.data.organization)}
+                </Typography.Title>
               </div>
-            </div>
-          }
-        />
-      </div>
+              <nav aria-label={msg('sectionNavigation')}>
+                <Flex gap="large" wrap="wrap">
+                  {(['overview', 'members'] as const).map((panel) => (
+                    <Link
+                      key={panel}
+                      aria-current={scope.panel === panel ? 'page' : undefined}
+                      to={`${ORGANIZATIONS_PATH}/${scope.id}/${panel}`}
+                    >
+                      {scope.panel === panel ? (
+                        <Typography.Text strong>{msg(panel)}</Typography.Text>
+                      ) : (
+                        msg(panel)
+                      )}
+                    </Link>
+                  ))}
+                </Flex>
+              </nav>
+              {scope.panel === 'overview' ? (
+                <OrganizationOverview
+                  organization={state.data.organization}
+                  role={state.data.role}
+                  isAdmin={actor.isAdmin}
+                />
+              ) : (
+                <OrganizationMembers
+                  key={scope.id}
+                  members={state.data.members ?? []}
+                />
+              )}
+            </Flex>
+          )}
+      </Flex>
     </PageBox>
   );
-};
+}
 
-export default Organizations;
+export default function Organizations() {
+  const { initialState } = useModel('@@initialState') || {};
+  const access = useAccess();
+  if (
+    process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH !== 'true' ||
+    process.env.ENABLE_ENTERPRISE === 'true'
+  ) {
+    return <OrganizationUpsell />;
+  }
+  const user = initialState?.currentUser;
+  if (!access.canSeeOrganizationWorkbench || !isPrincipalId(user?.id))
+    return null;
+  return (
+    <Workbench
+      key={`${user.id}:${user.is_admin}`}
+      actor={{ id: user.id, isAdmin: user.is_admin === true }}
+    />
+  );
+}
