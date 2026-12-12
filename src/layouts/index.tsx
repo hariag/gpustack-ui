@@ -40,7 +40,7 @@ import {
 import { App, Button, ConfigProvider, Modal } from 'antd';
 import { useAtom } from 'jotai';
 import 'overlayscrollbars/overlayscrollbars.css';
-import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { PageContainerInner } from '../pages/_components/page-box';
 import AccessLayout from './access-layout';
 import ErrorBoundary from './error-boundary';
@@ -50,6 +50,7 @@ import './Layout.css';
 import { LogoIcon, SLogoIcon } from './Logo';
 import SiderMenu from './sider-menu';
 import GlobalWorkspace from './workspace';
+import { MY_MODELS_PATH } from './workspace/my-models-contract';
 
 const ossWorkspaceEnabled =
   process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
@@ -129,6 +130,7 @@ export default (props: any) => {
   const intl = useIntl();
   const coreUIProviderProps = getCoreUIProviderProps(userSettings, intl);
   const { clientRoutes } = useAppData();
+  const [workspaceNavigation, setWorkspaceNavigation] = useState('');
   const requestResourceRef = useRef<boolean>(false);
 
   const { fetchResourceData, NoResourceModal, canAddResource } = useAddResource(
@@ -267,7 +269,14 @@ export default (props: any) => {
   };
 
   const menuContentRender = (menuProps: any, defaultDom: React.ReactNode) => {
-    return <SiderMenu {...menuProps}></SiderMenu>;
+    return (
+      <SiderMenu
+        {...menuProps}
+        workspaceNavigation={
+          ossWorkspaceEnabled ? workspaceNavigation : undefined
+        }
+      />
+    );
   };
 
   const onPageChange = async (route: any) => {
@@ -308,9 +317,11 @@ export default (props: any) => {
       // dead-ends in ``Exception`` 403 → redirect-to-``/`` →
       // re-push, looping into a blank screen. Honoring the resolved
       // predicate keeps the user on a route they can render.
-      const pathname = access?.canSeeAdmin
-        ? DEFAULT_ENTER_PAGE.adminForNormal
-        : DEFAULT_ENTER_PAGE.user;
+      const pathname = ossWorkspaceEnabled
+        ? MY_MODELS_PATH
+        : access?.canSeeAdmin
+          ? DEFAULT_ENTER_PAGE.adminForNormal
+          : DEFAULT_ENTER_PAGE.user;
       history.push(pathname);
     }
   };
@@ -318,9 +329,11 @@ export default (props: any) => {
   const onMenuHeaderClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    const pagepath = access?.canSeeAdmin
-      ? DEFAULT_ENTER_PAGE.adminForNormal
-      : DEFAULT_ENTER_PAGE.user;
+    const pagepath = ossWorkspaceEnabled
+      ? MY_MODELS_PATH
+      : access?.canSeeAdmin
+        ? DEFAULT_ENTER_PAGE.adminForNormal
+        : DEFAULT_ENTER_PAGE.user;
 
     navigate(pagepath);
   };
@@ -479,6 +492,7 @@ export default (props: any) => {
                         key={`${currentUser.id}:${currentUser.is_admin}`}
                         actor={currentUser}
                         onLogout={runtimeConfig.logout}
+                        onNavigationScope={setWorkspaceNavigation}
                         allowPlatform={access?.canSeeAdmin === true}
                       >
                         {routeOutlet}

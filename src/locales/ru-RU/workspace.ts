@@ -15,5 +15,10 @@ export default {
     'Страница не поддерживает выбранное рабочее пространство.',
   'workspace.noFallback': 'Данные из других пространств не загружались.',
   'workspace.workbench': 'Обзор организаций',
-  'workspace.logout': 'Выйти'
+  'workspace.logout': 'Выйти',
+  'workspace.myModels': 'Мои модели',
+  'workspace.myModelsNote':
+    'Только чтение: первые 50 доступных моделей, включая общие модели.',
+  'workspace.loadingModels': 'Загружаются модели рабочего пространства…',
+  'workspace.emptyModels': 'В этом рабочем пространстве нет доступных моделей.'
 };

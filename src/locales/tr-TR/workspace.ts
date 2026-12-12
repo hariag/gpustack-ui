@@ -15,5 +15,10 @@ export default {
     'Bu sayfa seçili çalışma alanını henüz desteklemiyor.',
   'workspace.noFallback': 'Diğer çalışma alanlarından veri yüklenmedi.',
   'workspace.workbench': 'Kuruluş yönetimi',
-  'workspace.logout': 'Çıkış yap'
+  'workspace.logout': 'Çıkış yap',
+  'workspace.myModels': 'Modellerim',
+  'workspace.myModelsNote':
+    'Salt okunur: paylaşılan modeller dahil erişilebilen ilk 50 model adı.',
+  'workspace.loadingModels': 'Çalışma alanının modelleri yükleniyor…',
+  'workspace.emptyModels': 'Bu çalışma alanında erişilebilir model yok.'
 };

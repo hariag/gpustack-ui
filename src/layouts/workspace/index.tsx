@@ -12,7 +12,13 @@ import {
   type Scope
 } from './contract';
 
-const organizationsPath = '/access-control/organizations';
+import WorkspaceMyModels from './my-models';
+import { MY_MODELS_PATH } from './my-models-contract';
+
+import {
+  WORKSPACE_ORGANIZATIONS_PATH as organizationsPath,
+  selectOrganizationDestination
+} from './navigation';
 const keysPaths = ['/access-control/api-keys', '/api-keys'];
 
 export const WorkspacePlatformContext = createContext(false);
@@ -81,11 +87,13 @@ export default function GlobalWorkspace({
   actor,
   allowPlatform,
   onLogout,
+  onNavigationScope,
   children
 }: {
   actor: Actor;
   allowPlatform: boolean;
   onLogout: () => void;
+  onNavigationScope: (scope: string) => void;
   children: ReactNode;
 }) {
   const { formatMessage } = useIntl();
@@ -134,6 +142,15 @@ export default function GlobalWorkspace({
       : scope.value === 'platform'
         ? organizationsPath
         : `${organizationsPath}/${scope.id}/overview`;
+  const navigationScope = active
+    ? active.value === 'platform'
+      ? 'platform'
+      : workbenchPath(active)
+    : '';
+  useEffect(() => {
+    onNavigationScope(navigationScope);
+    return () => onNavigationScope('');
+  }, [navigationScope, onNavigationScope]);
   const root = location.pathname.replace(/\/$/, '');
   const onWorkbench =
     root === organizationsPath || root.startsWith(`${organizationsPath}/`);
@@ -141,7 +158,16 @@ export default function GlobalWorkspace({
     const choice = options.find((option) => option.value === next);
     if (!choice) return;
     setRequested(next);
-    if (onWorkbench) navigate(workbenchPath(choice));
+    if (onWorkbench) {
+      navigate(
+        selectOrganizationDestination(
+          root,
+          active?.value.startsWith('org:') ? active.id : undefined,
+          choice.value.startsWith('org:') ? choice.id : undefined,
+          workbenchPath(choice)
+        )
+      );
+    }
     try {
       sessionStorage.setItem(key, next);
     } catch {
@@ -182,6 +208,9 @@ export default function GlobalWorkspace({
         />
         {active && active.value !== 'platform' && (
           <>
+            <Button type="link" onClick={() => navigate(MY_MODELS_PATH)}>
+              {t('myModels')}
+            </Button>
             <Button type="link" onClick={() => navigate(workbenchPath(active))}>
               {t('workbench')}
             </Button>
@@ -222,6 +251,8 @@ export default function GlobalWorkspace({
           >
             {children}
           </WorkspacePlatformContext.Provider>
+        ) : active.id && root === MY_MODELS_PATH ? (
+          <WorkspaceMyModels key={active.id} principalId={active.id} />
         ) : keysPaths.includes(root) && active.id ? (
           <ScopedApiKeys id={active.id} />
         ) : (

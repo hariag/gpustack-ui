@@ -12,5 +12,10 @@ export default {
   'workspace.unsupported': '此页面尚未接入当前工作空间。',
   'workspace.noFallback': '没有从其他工作空间加载数据。',
   'workspace.workbench': '组织工作台',
-  'workspace.logout': '退出登录'
+  'workspace.logout': '退出登录',
+  'workspace.myModels': '我的模型',
+  'workspace.myModelsNote':
+    '只读预览：显示当前空间可访问的前 50 个模型名称，包括共享模型。',
+  'workspace.loadingModels': '正在加载当前工作空间的模型…',
+  'workspace.emptyModels': '当前工作空间没有可访问的模型。'
 };

@@ -14,5 +14,10 @@ export default {
   'workspace.unsupported': 'このページは選択したワークスペースに未対応です。',
   'workspace.noFallback': '他のワークスペースのデータは読み込んでいません。',
   'workspace.workbench': '組織ワークベンチ',
-  'workspace.logout': 'ログアウト'
+  'workspace.logout': 'ログアウト',
+  'workspace.myModels': 'マイモデル',
+  'workspace.myModelsNote':
+    '読み取り専用：共有モデルを含む、ここでアクセス可能な最初の50件の名前です。',
+  'workspace.loadingModels': 'このワークスペースのモデルを読み込み中…',
+  'workspace.emptyModels': 'このワークスペースで利用可能なモデルはありません。'
 };

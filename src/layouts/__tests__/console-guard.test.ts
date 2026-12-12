@@ -123,6 +123,7 @@ function renderLayout(mode?: string) {
         h('div', { 'data-host-access-layout': true }, children)
     },
     './workspace': { default: passthrough },
+    './workspace/my-models-contract': { MY_MODELS_PATH: '/models/user-models' },
     './sider-menu': { default: mark('organization-switcher') }
   };
   const exports: any = {};

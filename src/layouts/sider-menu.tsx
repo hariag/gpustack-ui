@@ -8,7 +8,10 @@ import { createStyles, type FullToken } from 'antd-style';
 import { useAtom } from 'jotai';
 import React, { useMemo } from 'react';
 
+import { filterWorkspaceNavigation } from './workspace/navigation';
+
 interface MenuItem {
+  path?: string;
   icon?: string;
   selectedIcon?: string;
   defaultIcon?: string;
@@ -20,6 +23,7 @@ interface MenuItem {
 interface SiderMenuProps {
   menuData: MenuItem[];
   collapsed?: boolean;
+  workspaceNavigation?: string;
   initialState: Global.InitialStateType;
 }
 
@@ -223,7 +227,8 @@ const useStyles = createStyles(
 );
 
 const SiderMenu: React.FC<SiderMenuProps> = (props) => {
-  const { menuData, collapsed } = props;
+  const { menuData, collapsed, workspaceNavigation } = props;
+  const visibleItems = filterWorkspaceNavigation(menuData, workspaceNavigation);
   const { styles, cx } = useStyles();
   const location = useLocation();
   const [storedCollapsedGroups, setCollapsedGroups] = useAtom(
@@ -285,7 +290,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
     const selected =
       location.pathname === menuItem.path ||
       menuItem.subMenu?.includes(location.pathname);
-    const to = menuItem.path.replace('/*', '');
+    const to = menuItem.path?.replace('/*', '') ?? '/';
 
     // Keep this subtree identical in both states — the icon and the label
     // always render, and only their styles change. Branching the DOM on
@@ -343,7 +348,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
         }}
       >
         <div style={{ paddingRight: 8 }}>
-          {menuData.map((item: MenuItem, index: number) => (
+          {visibleItems.map((item: MenuItem, index: number) => (
             <div key={item.key}>
               {item.children && item.children.length > 0 ? (
                 <>

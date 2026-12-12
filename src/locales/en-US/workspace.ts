@@ -15,5 +15,10 @@ export default {
     'This page does not yet support the selected workspace.',
   'workspace.noFallback': 'No data was loaded from other workspaces.',
   'workspace.workbench': 'Organization workbench',
-  'workspace.logout': 'Log out'
+  'workspace.logout': 'Log out',
+  'workspace.myModels': 'My Models',
+  'workspace.myModelsNote':
+    'Read-only preview: first 50 model names you can access here, including shared models.',
+  'workspace.loadingModels': 'Loading models for this workspace…',
+  'workspace.emptyModels': 'No models are visible in this workspace.'
 };
