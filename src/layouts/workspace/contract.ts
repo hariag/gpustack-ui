@@ -1,0 +1,112 @@
+const scopesEndpoint = '/v2/users/me/organizations';
+const keysEndpoint = '/v2/api-keys';
+
+export type Actor = { id: number; is_admin: boolean };
+export type Scope = { value: string; label: string; id?: number };
+
+export function workspaceChoices(
+  payload: unknown,
+  actor: Actor,
+  personal: string,
+  platform: string
+): Scope[] {
+  if (
+    !Array.isArray(payload) ||
+    !Number.isSafeInteger(actor.id) ||
+    actor.id <= 0
+  ) {
+    throw new Error('invalid workspace catalog');
+  }
+  const choices: Scope[] = [];
+  const ids = new Set<number>();
+  let foundPersonal = false;
+  for (const entry of payload) {
+    const org = entry?.organization;
+    if (
+      !org ||
+      !Number.isSafeInteger(org.id) ||
+      org.id <= 0 ||
+      ids.has(org.id) ||
+      typeof org.is_personal !== 'boolean' ||
+      !['owner', 'member'].includes(entry?.role)
+    ) {
+      throw new Error('invalid workspace entry');
+    }
+    ids.add(org.id);
+    if (org.is_personal) {
+      if (org.id !== actor.id) throw new Error('workspace identity mismatch');
+      foundPersonal = true;
+      continue;
+    }
+    if (org.id === actor.id) throw new Error('workspace identity mismatch');
+    const rawName = org.display_name || org.name;
+    if (typeof rawName !== 'string' || !rawName.trim())
+      throw new Error('empty workspace label');
+    choices.push({ value: `org:${org.id}`, label: rawName, id: org.id });
+  }
+  if (!foundPersonal) throw new Error('personal workspace absent');
+  return [
+    { value: 'personal', label: personal, id: actor.id },
+    ...choices,
+    ...(actor.is_admin === true ? [{ value: 'platform', label: platform }] : [])
+  ];
+}
+
+export function readWorkspace(
+  source: Pick<Storage, 'getItem'>,
+  key: string
+): string {
+  try {
+    return source.getItem(key) ?? 'personal';
+  } catch {
+    return 'personal';
+  }
+}
+
+export async function getCatalog(transport: typeof fetch, signal: AbortSignal) {
+  const response = await transport(scopesEndpoint, {
+    method: 'GET',
+    signal,
+    credentials: 'same-origin',
+    redirect: 'error',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  });
+  if (!response.ok) throw new Error('workspace catalog unavailable');
+  return response.json();
+}
+
+export function scopedApiKeysRequest(
+  transport: typeof fetch,
+  id: number,
+  signal: AbortSignal
+): Promise<Response> {
+  if (!Number.isSafeInteger(id) || id <= 0)
+    throw new Error('workspace scope required');
+  return transport(`${keysEndpoint}?page=1&perPage=50`, {
+    method: 'GET',
+    signal,
+    credentials: 'same-origin',
+    redirect: 'error',
+    cache: 'no-store',
+    headers: { Accept: 'application/json', 'X-Organization-Id': String(id) }
+  });
+}
+
+export function readScopedApiKeyNames(data: unknown, id: number) {
+  const items = (data as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items)) throw new Error('workspace keys malformed');
+  const seen = new Set();
+  return items.map((value) => {
+    if (
+      value?.owner_principal_id !== id ||
+      !Number.isSafeInteger(value.id) ||
+      value.id <= 0 ||
+      typeof value.name !== 'string' ||
+      seen.has(value.id)
+    )
+      throw new Error('workspace keys scope mismatch');
+    seen.add(value.id);
+    return { id: Number(value.id), name: String(value.name) };
+  });
+}

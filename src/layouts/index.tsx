@@ -49,6 +49,11 @@ import { ExtraContent } from './extraRender';
 import './Layout.css';
 import { LogoIcon, SLogoIcon } from './Logo';
 import SiderMenu from './sider-menu';
+import GlobalWorkspace from './workspace';
+
+const ossWorkspaceEnabled =
+  process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+  process.env.ENABLE_ENTERPRISE !== 'true';
 
 const CHECK_RESOURCE_PATH = [
   '/resources/workers',
@@ -150,7 +155,12 @@ export default (props: any) => {
   const username = currentUser?.username;
 
   useEffect(() => {
-    if (!username || !setInitialState || probedForUserRef.current === username)
+    if (
+      ossWorkspaceEnabled ||
+      !username ||
+      !setInitialState ||
+      probedForUserRef.current === username
+    )
       return;
     let current = true;
     const initialize = async () => {
@@ -268,6 +278,7 @@ export default (props: any) => {
     // `currentUser.is_admin` — the raw field disagrees with the
     // routes the prompt sends you to (see use-add-resource).
     if (
+      !ossWorkspaceEnabled &&
       !CHECK_RESOURCE_PATH.includes(pathname) &&
       canAddResource &&
       !requestResourceRef.current &&
@@ -324,6 +335,22 @@ export default (props: any) => {
       collapsed: value
     });
   };
+
+  const routeOutlet = (
+    <Exception
+      route={matchedRoute}
+      notFound={runtimeConfig?.notFound}
+      noFound={runtimeConfig?.noFound}
+      unAccessible={runtimeConfig?.unAccessible}
+      noAccessible={runtimeConfig?.noAccessible}
+    >
+      <PageContainerInner>
+        <div>
+          <Outlet />
+        </div>
+      </PageContainerInner>
+    </Exception>
+  );
 
   return (
     <ConfigProvider
@@ -445,21 +472,21 @@ export default (props: any) => {
                 }}
               >
                 <PluginExtraFields name="GlobalBanner" />
-                <Exception
-                  route={matchedRoute}
-                  notFound={runtimeConfig?.notFound}
-                  noFound={runtimeConfig?.noFound}
-                  unAccessible={runtimeConfig?.unAccessible}
-                  noAccessible={runtimeConfig?.noAccessible}
-                >
-                  <PageContainerInner>
-                    <div>
-                      <Outlet />
-                    </div>
-                  </PageContainerInner>
-                </Exception>
+                {ossWorkspaceEnabled
+                  ? currentUser?.id &&
+                    !currentUser.require_password_change && (
+                      <GlobalWorkspace
+                        key={`${currentUser.id}:${currentUser.is_admin}`}
+                        actor={currentUser}
+                        onLogout={runtimeConfig.logout}
+                        allowPlatform={access?.canSeeAdmin === true}
+                      >
+                        {routeOutlet}
+                      </GlobalWorkspace>
+                    )
+                  : routeOutlet}
               </div>
-              {NoResourceModal}
+              {!ossWorkspaceEnabled && NoResourceModal}
               {contextHolder}
             </ProLayout>
           </Guard>

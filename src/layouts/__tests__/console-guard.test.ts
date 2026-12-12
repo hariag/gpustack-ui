@@ -122,11 +122,13 @@ function renderLayout(mode?: string) {
       default: ({ children }: any) =>
         h('div', { 'data-host-access-layout': true }, children)
     },
+    './workspace': { default: passthrough },
     './sider-menu': { default: mark('organization-switcher') }
   };
   const exports: any = {};
   runInNewContext(compiled, {
     React,
+    process: { env: {} },
     exports,
     require: (id: string) => {
       if (id.endsWith('.css') || id.endsWith('iconfont.js')) return {};

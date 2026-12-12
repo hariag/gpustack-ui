@@ -130,7 +130,13 @@ export default defineConfig({
   routePrefetch: {
     defaultPrefetch: 'intent'
   },
-  keepalive: keepAlive,
+  // Hidden cached pages must not keep polling the unscoped Platform view
+  // after the operator switches to a Personal or organization workspace.
+  keepalive:
+    process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+    process.env.ENABLE_ENTERPRISE !== 'true'
+      ? []
+      : keepAlive,
   locale: {
     antd: true,
     baseNavigator: true,

@@ -1,4 +1,5 @@
 import { DEFAULT_ENTER_PAGE } from '@/config/settings';
+import { WorkspacePlatformContext } from '@/layouts/workspace';
 import PageBox from '@/pages/_components/page-box';
 import { ThemeTag } from '@gpustack/core-ui';
 import {
@@ -10,11 +11,9 @@ import {
   useModel
 } from '@umijs/max';
 import { Alert, Button, Card, Flex, Result, Skeleton, Typography } from 'antd';
+import { useContext } from 'react';
 import { OrganizationList } from './components/organization-list';
-import {
-  OrganizationSwitcher,
-  orgLabel
-} from './components/organization-switcher';
+import { orgLabel } from './components/organization-switcher';
 import OrganizationUpsell from './components/organization-upsell';
 import { isPrincipalId, ORGANIZATIONS_PATH } from './config';
 import { organizationMessage } from './config/messages';
@@ -72,16 +71,6 @@ function Workbench({ actor }: { actor: PreviewActor }) {
           </Flex>
           {state.kind !== 'error' && (
             <Flex align="end" gap="small" wrap="wrap">
-              <OrganizationSwitcher
-                isAdmin={actor.isAdmin}
-                mine={state.kind === 'ready' ? state.data.mine : []}
-                scope={scope}
-                organization={
-                  state.kind === 'ready' ? state.data.organization : undefined
-                }
-                busy={busy}
-                onNavigate={(path) => history.push(path)}
-              />
               <Button
                 aria-disabled={busy}
                 onClick={() => {
@@ -222,6 +211,7 @@ function Workbench({ actor }: { actor: PreviewActor }) {
 export default function Organizations() {
   const { initialState } = useModel('@@initialState') || {};
   const access = useAccess();
+  const inPlatformView = useContext(WorkspacePlatformContext);
   if (
     process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH !== 'true' ||
     process.env.ENABLE_ENTERPRISE === 'true'
@@ -234,7 +224,7 @@ export default function Organizations() {
   return (
     <Workbench
       key={`${user.id}:${user.is_admin}`}
-      actor={{ id: user.id, isAdmin: user.is_admin === true }}
+      actor={{ id: user.id, isAdmin: user.is_admin === true && inPlatformView }}
     />
   );
 }
