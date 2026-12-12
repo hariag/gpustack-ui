@@ -42,29 +42,35 @@
 
 信息架构：保留现有 `#/access-control/organizations` 入口；子页使用 `#/access-control/organizations/:orgId/overview` 或 `#/access-control/organizations/:orgId/members`，只接受经授权的强类型 ID。Platform All 是“平台视图”而非虚拟组织，Personal 可表示用户主体而非 ORG。未知 ID、被移除或直接外链进入时：先清空旧数据，按身份检查，再给不泄露名称的无权限/不存在状态及返回列表；绝不悄悄切到 Personal/All 后保留原标题或写目标。工作台之外延续原控制台上下文，入口明确“组织切换只作用于本工作台”。
 
+**入口须单独放开，不扩大旁支权限。** [当前组织路由](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/config/routes.ts#L489-L511)绑定 `canSeeAdmin`；[OSS 的 `canSeeAdmin`](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/access.ts#L30-L54)等于平台管理员，`canManageCurrentOrg` 默认 false。若只替换页面，Owner / Member 依然进不去。O1 打开时，仅组织父路由、概览和成员子路由复用拟新增的“已登录且 OSS 工作台启用”入口条件。普通用户只能从本人组织列表进入，深链接必须再校验列表与服务端，本人无组织只见 Personal/空态。平台列表、用户目录、创建编辑及首任 Owner 设置另用 `useAccess` 的平台管理员门，由 API 再授权；不扩大 `canSeeAdmin`，不修改同级 Users 或全局组权限。开关关闭恢复原路径行为（管理员 teaser、普通用户不进入）；企业构建保持扩展路由优先，工作台不能在插件注册前短暂闪现或发起组织请求。
+
 桌面线框（1280 px，复用现有控制台壳）：
 ```
 GPUStack / 组织                   [当前组织：研发 A ▾]     [账户]
 左导航  组织    |  组织 / 研发 A
-                |  研发 A  [Owner]  @research-a
-                |  [概览] [成员]                            [联系管理员]
-                |  搜索名称           类型 [全部 ▾]       [刷新]
-                |  名称             类型         角色      操作
-                |  张三             用户         Owner     —
-                |  模型服务团队     用户组       Member    …
+                 |  研发 A  [所有者]  @research-a
+                 |  [概览] [成员]                    只读 · 请联系平台管理员
+                 |  搜索名称           类型 [全部 ▾]       [刷新]
+                 |  名称             类型         角色
+                 |  张三             用户         所有者
+                 |  模型服务团队     用户组       成员
 ```
 窄屏线框（375 px，输入和焦点不横向溢出）：
 ```
 [← 组织]         [研发 A ▾]
-研发 A [Owner]
+研发 A [所有者]
 [概览] [成员]
 [搜索成员               ] [筛选]
-[联系管理员]
-┌ 模型服务团队     [···] ┐
-│ 用户组 · Member        │
+只读 · 请联系平台管理员
+┌ 模型服务团队           ┐
+│ 用户组 · 成员           │
 └────────────────────────┘
 ```
-窄屏用卡片替代表格；平台管理员的添加成员操作打开可关闭的全宽抽屉，桌面用侧抽屉。Owner 在 O2a 看到只读说明和“联系管理员”，不会看到无权使用的表单。切换菜单按“组织 / 个人 / 平台”分组，不只靠色彩区分；读模块支持首屏 skeleton、空、错误重试、权限变化与无结果，不能把加载失败显示为“无组织”。抽屉支持方向键/Tab/Esc，初始和关闭归还焦点；错误/切换用 live region，页面标题与表头有可读语义；以简体中文和英文 locale 键落地。Owner 角色名称建议“所有者”，不要叫“组织管理员”。窗口缩窄仍保留危险动作目标和确认句。
+桌面列表用 `@gpustack/core-ui` 的 `SealTable`。组织列表和成员列表各有稳定 `PaginationKey.Organizations` / `PaginationKey.OrganizationMembers`，`tableName` 与之对齐。标识列和确有权限时才出现的操作列 `hideable: false`，操作列 `resizable: false`；先为每列设置 `minWidth`，仅需要时设 `span`；在表容器用 `scroll={{ x: true }}`，不用 `'max-content'`。长名用 `AutoTooltip`，筛选/搜索用 `FilterBar`。只读视图没有操作列或卡片菜单；窄屏卡片用语义列表，与桌面共用行数据与权限逻辑。布局用 Ant `Flex`、`Space`、`Row/Col` 及主题间距；样式用 `createStyles` / Less module，不新增 styled-components 或手写 flex 布局。
+
+**状态与语义。** loading 用 skeleton；真实无组织、筛选无结果、失败和失权各有文案与操作；已完成的空主列表用 `NoResult`。角色/组织范围用 `ThemeTag`，跟在姓名后的“组继承”说明用 `TextAttribute`；只有确有此类状态才用 `StatusDot`（固定枚举）或 `StatusTag`（可含脱敏动态细节），走 `StatusMaps`。正文辅助说明用 `colorTextSecondary`；不靠颜色分辨，不重复标题/详情计数；没有确认可用的联系入口时只给说明，不放死链接。
+
+**键盘和窄屏。** 切换器优先复用可访问控件；按钮和链接有原生语义，单图标 `IconFont` 按钮有可访问名称。导航链接标当前项；若用 Tabs 则使用现有组件并实测有名 tablist、单个 Tab 停靠点、箭头切换。表单用带标签的 `BaseSelect` / `Input` 与 `getRuleMessage`，抽屉用 `FormDrawer` / `ModalFooter` / `useBodyScroll`；按内容定宽，375px 可全宽。遵循默认 `dismissible={false}`（Escape/遮罩不关闭），提供键盘可操作的取消；若另审打开 dismissal，实测显式行为。入抽屉、取消后及触发按钮因切换/撤权被卸载都要有焦点落点（新标题或切换器），不靠低对比发光；切换和错误用 live region。角色叫“所有者/Owner”而非“组织管理员”，中英键同名配对，下拉标签用翻译键加 `locale: true`。
 
 管理员创建示例：检查名称 → 提交创建 → 用户明确选首任 Owner → 在新 ORG scope 下提交关系 → 用详情/成员回读确认。第二步失败显示“组织已创建，首任所有者未设置”，用该 ID 继续或刷新重查，不删除新组织、不重复创建。管理员恢复可从平台列表找到无 Owner 的组织并重新设置。若第一个请求响应丢失，只按短名查重并要求管理员确认实际现存组织和 ID，不自动接管或重复 POST。
 
@@ -74,7 +80,9 @@ GPUStack / 组织                   [当前组织：研发 A ▾]     [账户]
 1. 用独立 `organizationClient(scope,sessionEpoch)` 与精确同源路由白名单，实现不注入 vs 显式 scope；所有 scoped path 的 ORG ID 必须与快照一致，不准 fallback、全局 interceptor 加头或失败后重试无头请求。不转发给 /v1、下载、事件流或外部域。header 字面量为 `X-Organization-Id`，HTTP 名称大小写不敏感；Org 值为十进制 principal ID。平台管理员显式选择 Personal 时用自己 USER principal ID；普通用户 Personal 走已验证的无头默认。O0 在真实网关锁定该合同。登录初始化完成前不发 scope 请求；me 列表和平台列表分别无 header。UI 不接受 org ID 或缓存中的角色充当证明。必须确保局部 client 不再经过会重写快照的全局 `window.fetch` 租户包装；用经验证的未包装 transport 或明确绕过契约，以最终发出的请求头验证，而不是只看调用处参数。
 2. 类型明确 `PlatformAll | Personal(userPrincipalId) | Organization(orgPrincipalId)`；组织状态 `bootstrapping→ready→switching→ready/forbidden`。重新交验目标，切换立即卸载旧内容/抽屉，取消请求并递增 generation；旧请求即使不能取消，也不得提交数据、错误、401 登出或 toast。现有 Umi 全局 401 逻辑并不天然知道 generation：组织请求用可识别代际的专用 transport，对当前 401 才使用既有登录失效处理。
 3. cache key 含 instance/origin、actor、session epoch、scope 类型/ID、endpoint 和规范化 query；保留受控内存短期缓存，先校验授权再展示，不写组织响应/权限进 localStorage；退出更换 epoch 与全量清理。多 tab 各自路由，不把切换广播为另一个 tab 的 active org；认证退出/失效继续依既有机制传播并清理。
-4. 禁用或按 actor/scope 重挂组织路由 keep-alive；体现在 UI 可清空草稿与 selection。写请求点击时固定 org/target/session 快照，提交期间显示目标并防重，切换不重放、不发布到另一组织；网络掉线后的未知结果只能在原 scope 回读再决定，不自动重试写。跨 tab 的冲突提示刷新。未经逐页验证，不扩展至模型、试验场、集群、用量。
+4. 组织页不加入 keep-alive；按 actor / scope / generation 切换重挂。守卫通过的路由进入、打开抽屉、搜索、翻页、切换、明确刷新和写后回读分别用命令式处理器触发请求，不用 `useEffect` 依赖请求函数、表单值或 memo 来串联业务；共享表格内部首屏 lifecycle 不充当鉴权。
+5. **两层失效。** 请求捕获 actor / session epoch / 类型化 scope / 页面 generation；抽屉还捕获 form session（每次开关轮换）和当前搜索的 request sequence（输入变化立即失效，即使防抖尚未发新请求）。A→B→A、同组织关开抽屉及乱序搜索都不接受旧结果。代号匹配才可接收候选、写 Form、更新 loading/错误或发提示。选择与表单值在同一处理器更新；只匹配明确 principal ID，失配清为 `undefined`，不选第一项。首位 Owner 是独立动作和固定受控角色，普通增员默认 Member，不以候选兜底。
+6. **写入冻结目标。** 点击确认时核对当前授权、scope、目标 ID、表单会话及候选有效性；`useSubmitLock` 贯穿校验、异步提交与失败释放。pending 显示动作和目标，浏览器取消不等同服务端撤销。写后若超时，只能在原 scope 回读确认，不自动重发、不把结果转到另一组织。首位 Owner 恢复沿用已回读组织 ID，不把两步当事务。旧回包不得更新缓存、消息或焦点。未经逐页验证，不扩展至模型、试验场、集群、用量。
 
 UI 入口：[routes](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/config/routes.ts)、[organizations](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/pages/organizations/index.tsx)、[access](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/access.ts)、[app](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/app.tsx)、[user atom](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/atoms/user.ts)、[layout](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/layouts/index.tsx)、[request config](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/request-config.tsx)、[extensions](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/request.extensions.ts)、[tenant fetch](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/utils/tenant-fetch.ts)、[keep-alive](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/config/keep-alive.ts)。可复用既有 `currentOrganizationIdAtom` 的显示偏好与兼容点，但不把全局 `currentOrganizationId`、`organizationList`、localStorage 或 enterprise 注入视为权限事实，均不得覆盖已捕获的类型化请求 scope。
 
@@ -89,12 +97,16 @@ UI 入口：[routes](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee50
 | 阶段 | 确切入口/新增文件建议 | 门槛及回滚 |
 |---|---|---|
 | O0 合同 | 在 UI 新增 `src/pages/organizations/__tests__/contract.test.ts` 与脱敏 API fixtures；对照固定后端路由、OpenAPI、实际身份 | 两仓版本配对，确认权限/业务码/头；仅测试，不开启功能 |
-| O1 只读 | `config/routes.ts`、`src/pages/organizations/index.tsx` 加概览/成员页和 `components/OrganizationSwitcher.tsx`；新增 `src/services/organizations/client.ts` 和 `src/atoms/organization.ts`；`src/access.ts` 和 `src/locales` 按既有结构接入 | 匿名/无组织/成员/Owner/平台管理员，加延迟切换和跨用户缓存隔离；禁用独立工作台开关退回旧入口，不保留前端权限缓存 |
-| O2a 平台管理员写 | `src/pages/organizations/components/{CreateOrganization,EditOrganization,AddMembers}.tsx`，复用 O1 client | 双步骤实际回读成功；先只增用户并指定首位个人 Owner。管理员入口不受普通租户目录依赖；关写入口不回滚已写关系，不做自动清理。 |
+| O1 只读 | `config/routes.ts` 与 `src/access.ts` 仅接工作台开放条件；`src/pages/organizations` 就近承载工作台、scope 与 tabs，见下文；在既有双语组织 locale 追加键 | 匿名/无组织/成员/Owner/平台管理员，延迟切换与跨用户缓存隔离；关闭独立工作台开关恢复旧入口，不留权限缓存 |
+| O2a 平台管理员写 | `components/add-organization-modal.tsx`（新建和编辑），`forms/index.tsx`；`members-tab/components/add-organization-member-modal.tsx` 与该 tab 的 `forms/index.tsx`（成员添加与独立的首任 Owner 操作） | 双步骤实际回读；只增加用户并可指定首位个人 Owner。关闭写入口不回滚已写关系、不自动清理。 |
 | O2b 委派增员 | 独立审批后接最小候选目录或邀请合同、服务端 role/候选选择策略 | 真实非管理员身份验证 UI/API、组目录边界和被拒请求没有副作用；不能靠按钮隐藏降权。未通过时 Owner 保持只读。 |
-| O3 危险写 | `components/{RemoveMember,ChangeMemberRole,DeleteOrganization}.tsx`，按操作分别启用 | 真实 PG 并发、占用冲突、键权限与审计脱敏过关；未过保持隐藏，不改变后台本有授权；功能旗标可逐项回滚 |
+| O3 危险写 | 组织删除就近于列表，成员移除/变更就近于 `members-tab`，删除/移除用 `DeleteModal`；按钮危险态与普通确认区分，按操作分别启用 | 真实 PG 并发、占用冲突、键权限与审计脱敏过关；未过保持隐藏，不改变后台本有授权；功能旗标可逐项回滚 |
 | O4 全站与数据面隔离，单独立项 | 密钥、部署、资源、试验场、下载/监控、集群逐入口确认真正 scope | 不继承 O1 的“已隔离”声明；原有共享资源、平台特权和物理数据面单独验收。 |
 | O5 按组织配额，单独立项 | 后端的资源准入与 Token 额度分别评审；已有用量统计不改名为配额 | 行为必须是超限拒绝、零上游调度/推理、并发下不超额；没有后端执行不先上线配置表单。 |
+
+**模块职责。** 保留组织页 `index.tsx` 为路由入口。共享职责放在 `components/organization-switcher.tsx`、`config/index.ts`（常量/枚举/映射）、`config/types.ts`（API DTO、`FormData`、`ListItem`）、`hooks/use-organization-scope.ts`、`services/organization-client.ts`。概览在 `overview-tab/index.tsx`，成员在 `members-tab/index.tsx`，各自按需有 `components/`、`forms/`、`config/`、`hooks/`、`services/`，不相互导入；共享的整条依赖链才上提。列表列定义用 `use-organization-columns.tsx` / `use-organization-member-columns.tsx`，组件和 hook 按职责命名而不为短小 JSX 强拆文件。现有字段用普通抽屉表单，不为小表单加 tab；将来 schema 有明确分组才用 `ScrollSpyTabs`。不建全局 `apis` 或组织 Atom，不先造组/邀请/配额的占位表单。
+
+**复用次序和传输。** [现有 Users](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/pages/users/index.tsx#L181-L213)使用 core-ui `SealTable`，不是 CRUD skill 中遗留的 antd 主表推荐；以根规范、design-review 和现行代码为准。平台列表复用 [useTableFetch](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/hooks/use-table-fetch.ts#L60-L104) 的 `fetchAPI` 注入本地白名单服务，不开 watch/polling。其普通请求序号和 Axios cancel token 不能代替组织快照；验证实际取消或至少丢弃旧结果。成员接口返回已授权数组；仅在已授权响应内做本地筛选/分页，不造假分页响应来套 hook。大型组织性能不足时另审服务端分页，不在未授权目录补数据。可用 `useQueryData` 的 `fetchDetail` 注入方式，但先证实走同一局部 transport、无旧回包回写，绝不用未检验的全局 Umi 请求器。表头宽度是 UI 偏好，可复用稳定 `tableName` 持久化；组织的当前页、筛选、响应、权限和草稿不随之持久化或跨 scope 共享。
 
 前端回滚切功能开关/前端发布版本，不迁移数据或删除关系；上线前记录前端/后端 SHA 和开关，灰度停止依据：任何跨租户响应、旧在途 401 将当前会话登出、错误写入组织、无活动 Owner 或持续不可恢复。错误指标用原因类、路径模板、相关 ID/耗时，不能记录 token、目录个人资料、body 或 key 名称；上报范围可哈希。静态检查复用 [仓库企业污染检查](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/scripts/check-enterprise-pollution.cjs)，保留 [enterprise-ready 注册等待机制](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/plugins/enterprise-ready.ts) 与 `routes.extensions.ts` 的覆盖顺序。在 OSS 默认不加载企业模块、不设置 `ENABLE_ENTERPRISE=true`；企业构建仍可按既有扩展覆盖入口，不能把开启企业变量当作实现。
 
@@ -105,19 +117,19 @@ UI 入口：[routes](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee50
 | ID | 入口 → 操作 → 必须看到 |
 |---|---|
 | AC01 | 匿名、N、MA 分别登录工作台。匿名不取组织 API；N 只见 Personal 与空态；MA 只见 A，Owner 操作不出现且服务端拒绝 |
-| AC02 | P、OA、GA、MA 用各自独立浏览器上下文进入同一 A，记录可见操作和真实后端响应；组继承 Owner 不等于平台管理员；浏览器内 OA/GA/MA 的概览只从 me 读取，不请求管理员详情 |
+| AC02 | P、OA、GA、MA 独立浏览器从菜单、带 ID 深链接和直接刷新进入 A，记录真实响应。OA/GA/MA 概览只从 me 读取，不请求管理详情；Users/全局组旁支权限不变；企业版与关闭开关时路由不误放。 |
 | AC03 | MAB 在 A→B 快速切换，测试代理推迟 A 的数据/401/500；B 上无 A 文案、数据、toast、登出；分别测试两标签页、浏览器前进后退、刷新、退出换账号 |
 | AC04 | MA 打开 B 深链接并走直接 API 现有鉴权回归，后台拒绝且页面不带 B 数据。租户 A/B 与 Personal/All 分别断言实际请求；任何错误不使用无 header 自动降级 |
 | AC05 | P 创建 C；首任 Owner 成功，切换真实 Owner 身份验收。模拟创建后掉响应和关系绑定失败，核实唯一组织 ID、可续办、无自动删除/重复创建 |
-| AC06 | O2a：P 搜索并添加用户，OA/GA 页面不加载全局用户/组目录也不展开组成员；再验重复、未知、批量失败和缓存清理。O2b 另验后端最小目录与成员角色约束。；目录响应不泄露在日志/报表 |
+| AC06 | O2a：P 搜索并添加用户，OA/GA 页面不加载全局用户/组目录也不展开组成员；再验重复、未知、批量失败和缓存清理。O2b 另验后端最小目录与成员角色约束；目录响应不泄露在日志/报表 |
 | AC07 | 平台 All、Personal、组织切换分别断言实际响应与 API scope；API key/SYSTEM 在集成测试按归属执行，不使用 UI Header 授权限 |
 | AC08 | O3：已有 key 或组等阻塞时，成员/组织关系不变，用户收到可行动提示、无 key 名称泄露；删除平台组织不可用且服务端拒绝；不走自动撤权 |
 | AC09 | O3：同步发起两条删/降权，在两连接 PostgreSQL + 真后端上用回读证明仍至少一个活跃 Owner；另测组 Owner 最后有效成员移除路线；若未通过该门不上线 |
-| AC10 | 桌面 1280 与 Windows Chromium/Edge 375 窄屏、键盘和至少一次辅助技术：角色标签、表格/卡片、焦点恢复、无无意横向滚动，中文英文切换 |
-| AC11 | 模拟切换时在途写请求、用户失权、超时和重复提交；只有原 org/原对象可发生一次变更，不被新页当成功 |
+| AC10 | 桌面 1280 与 Windows Chromium/Edge 375 窄屏，含长组织名与至少一次辅助技术；仅表容器横滚，卡片无隐性操作。所有可点击控件均可键盘到达且有可见焦点；核对标签、对比、取消和焦点恢复（含触发项卸载）、切换朗读、五类状态与中英文。 |
+| AC11 | 测 A→B→A、同 org 换人；可控回包验证同组织重开抽屉、连搜、候选失配、重复提交、撤权和丢响应。旧回包不选人、不传播 401/toast；只原目标允许单次变更，未知在原 scope 回读。 |
 | AC12 | 打开/关闭工作台及各写开关，验证既有模型/试验场/下载/SSO/企业扩展入口不被改写；用同一真实角色经正常 GUI 入口记录脱敏回执 |
 
-在实现分支用仓库原有包管理与 [`scripts/test.mjs`](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/scripts/test.mjs) 的 `pnpm test [path]` 跑定向和全量单测、项目已有类型检查及构建；静态/组件测试不计为真实浏览器。新增浏览器验收应使用独立浏览器 context 加真实登录，而非注入角色；合同测试用受控 fixtures。证据表每行填 fixture、用户入口、请求方法/路径/响应码、回读值、后端/前端 commit、运行时间和截图或日志索引，密钥及个人数据全部脱敏。当前 AC01–AC12：NOT RUN。此前已有管理员对 `GET /v2/organizations`、`GET /v2/users/me/organizations` 的 200 只读回执，不覆盖上述角色、写入或验收。
+在实现分支用仓库原有包管理与 [`scripts/test.mjs`](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/scripts/test.mjs) 的 `pnpm test [path]` 跑定向和全量单测，追加 `pnpm check:locales`、项目类型检查及 `pnpm build`；静态/组件测试不计为真实浏览器。新增浏览器验收应使用独立浏览器 context 加真实登录，而非注入角色；合同测试用受控 fixtures。证据表每行填 fixture、用户入口、请求方法/路径/响应码、回读值、后端/前端 commit、运行时间和截图或日志索引，密钥及个人数据全部脱敏。当前 AC01–AC12：NOT RUN。此前已有管理员对 `GET /v2/organizations`、`GET /v2/users/me/organizations` 的 200 只读回执，不覆盖上述角色、写入或验收。
 
 ## 8. 评审决定
 
@@ -126,7 +138,7 @@ UI 入口：[routes](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee50
 3. 同意 O3 需实际 PostgreSQL 少一 Owner 的并发证据；需要后端改动则另提交方案，而非用 UI 绕过？
 4. 同意账务仅保留稳定组织 ID 约定；不以个人 scope、显示名、头、New API group 作为账务映射？是否希望“可访问集群”纳入一期可选只读？
 
-## 9. 十轮设计复核记录
+## 9. 十六轮设计复核记录
 
 | 轮次 | 反查/反例 | 定稿调整 |
 |---|---|---|
@@ -145,7 +157,11 @@ UI 入口：[routes](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee50
 | R12 用户旅程与目录边界 | 多角色走查发现基本旅程可走，但平台目录和旧回包不是按钮能修复的边界 | 把 Owner 增员迁到 O2b、平台写收敛到 O2a，补局部传输与组生命周期门槛 |
 | R13 企业多租户对标 | 工作台、组织用量统计与全站硬隔离/硬配额不能互相替代 | 区分 O4 全站隔离与 O5 两种配额，补否决门及双租户验收 |
 
-以上是十三轮设计复核及修订，不是实施完成、真实 GUI 验收通过或上线批准。
+| R14 仓库规范：入口和页面结构 | 原路由仍是平台管理员专用；CRUD skill 的主表建议与根规范及现有屏幕冲突 | 单独放开工作台入口，不放宽旁支；确定 SealTable、tab 模块边界与组件复用 |
+| R15 仓库规范：请求与表单 | 页级 generation 不足以隔离本组织内弹窗重开、搜索乱序；旧回包仍可能触发错误处理 | 加 form session 和查询序号；action 驱动、局部传输、锁提交和原 scope 回读 |
+| R16 仓库规范：用户可用性与上线门 | 只读线框有无权动作，默认抽屉不支持 Escape；缺可量的键盘、状态、主题和双语验收 | 加角色可见动作、焦点与关闭合同、真实浏览器覆盖及验收命令 |
+
+以上是十六轮设计复核及修订，不是实施完成、真实 GUI 验收通过或上线批准。
 
 ## 10. 角色旅程复核与越界发现
 
@@ -185,3 +201,22 @@ UI 入口：[routes](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee50
 **对标验收门槛：** 用 A/B 两组织、同名模型和不同数据标记，分别走自有、另一组织独占、显式共享、角色或密钥撤销四条路径。GPU/CPU/存储上限与 Token 上限各做并发预留、释放、额度变更、超期和重复案例。被拒请求没有上游推理或资源调度副作用。O4/O5 没有真实验收前，页面不应展示看似已经生效的租户隔离/配额声明。
 
 **本轮建议：** 用户批准后先做 O0–O1 和 O2a；Owner 从只读工作台起步，不先开放目录、危险写或配额。O2b–O5 各自另审，待有真实双租户及发放/撤销证据再扩大。
+
+## 12. 按 .claude 三轮专项复审
+
+固定前端基线 [CLAUDE.md](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/CLAUDE.md) 和 `.claude/skills` 下的 [create-crud-page](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/.claude/skills/create-crud-page/SKILL.md)、[form-patterns](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/.claude/skills/form-patterns/SKILL.md)、[design-review](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/.claude/skills/design-review/SKILL.md)。三个 skill 在方案分支与 main 的目录树一致。以下按 P0–P3 排列，定位指向被审草稿或既有实现；修订写入本稿，代码与浏览器仍待实现和验证。
+
+1. **[P1][入口不可达 · R14]** [旧设计 §3](https://github.com/hariag/gpustack-ui/blob/fe4b71370df9b4463594563434414fc60a017be3/docs/design/organization-admin-ui.md#L33-L43)让 Owner/Member 从原菜单进入，[当前路由](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/config/routes.ts#L489-L511)只接平台管理员。修正：仅工作台另接入口条件，`useAccess` 和组织 API 再授权具体操作，不扩展旁支。
+2. **[P1][候选回写 · R15]** [旧设计 §4](https://github.com/hariag/gpustack-ui/blob/fe4b71370df9b4463594563434414fc60a017be3/docs/design/organization-admin-ui.md#L71-L77)的页级 generation 无法区分同组织两次开窗及同窗搜索，旧候选可能回写表单。修正：form session、搜索序号、明确 ID、失配清空；提交固定目标，原 scope 回读。
+3. **[P2][主表 · R14]** [旧线框](https://github.com/hariag/gpustack-ui/blob/fe4b71370df9b4463594563434414fc60a017be3/docs/design/organization-admin-ui.md#L45-L67)没有确定表格原语和滚动，照 CRUD skill 旧例会错用 antd Table。修正：以 [Users](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/pages/users/index.tsx#L181-L213)、[Workers](https://github.com/hariag/gpustack-ui/blob/09d7f7995a89ee509361770cf35ee7129f590fd9/src/pages/resources/components/workers.tsx#L385-L416)为例，用 `SealTable`、独立 `PaginationKey`、列下限和表内滚动。
+4. **[P2][文件职责 · R14]** [旧实施表](https://github.com/hariag/gpustack-ui/blob/fe4b71370df9b4463594563434414fc60a017be3/docs/design/organization-admin-ui.md#L87-L97)把 tab、请求与状态扁平化或提到全局。修正：独立概览/成员 tab；共享服务局限在组织模块，沿用 `add-*-modal`、`use-*-columns` 与配置/类型分工。
+5. **[P2][只读与键盘 · R16]** [旧窄屏与键盘说明](https://github.com/hariag/gpustack-ui/blob/fe4b71370df9b4463594563434414fc60a017be3/docs/design/organization-admin-ui.md#L56-L67)给只读者画了操作，还把 Escape 写成必然关闭，违背默认抽屉合同。修正：移除无权操作；显式取消、实测焦点归还及触发器消失后的焦点。
+6. **[P2][反馈及双语 · R16]** [旧设计 §3](https://github.com/hariag/gpustack-ui/blob/fe4b71370df9b4463594563434414fc60a017be3/docs/design/organization-admin-ui.md#L45-L67)没有明确标签语义与状态反馈。修正：角色与继承分别用 `ThemeTag` / `TextAttribute`，按真实状态用 `StatusDot` / `StatusTag`；`NoResult` 不掩盖加载失败，CI 与真实界面分别核对双语。
+
+| 轮 | 内存走查断言 | 后续验收 |
+|---|---|---|
+| R14 | 9 项：匿名、两个非平台角色、无组织、无权深链接、平台列表、旁支、开关、企业覆盖 | AC01/02/04/12，真实登录从菜单和深链走完 |
+| R15 | 12 项：跨组织/账号/切回、同组织重开、搜索竞速、当前与旧 401、无候选及提交分支 | AC03/05/06/11，受控回包及实际网络请求 |
+| R16 | 9 项：加载、无组织、无匹配、失败、撤权五态，角色、来源、固定状态、错误详情四类标签 | AC10，真实 Chromium/Edge 验证桌面/375、键盘、朗读、双语 |
+
+合计 **6 项发现（0 P0、2 P1、4 P2、0 P3）**；30 个内存规则断言用于走查修订后的设计，不是运行结果，AC01–AC12 仍未运行。既有 O2b–O5 的后端隔离、危险写入和配额门槛不降级。未修改 `.claude`、主分支或业务代码；仍须评审后再实施。
