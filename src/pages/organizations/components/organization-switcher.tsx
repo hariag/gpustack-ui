@@ -59,6 +59,9 @@ export function OrganizationSwitcher({
         aria-disabled={busy}
         loading={busy}
         open={busy ? false : undefined}
+        // The leaving popup otherwise keeps the previous organization names
+        // visible during its exit animation, after the scope has changed.
+        transitionName=""
         placeholder={busy ? msg('loading') : undefined}
         onChange={(path) => {
           if (!busy && typeof path === 'string') onNavigate(path);
