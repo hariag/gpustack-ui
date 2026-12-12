@@ -1,6 +1,5 @@
 import { PaginationKey } from '@/config/settings';
 import {
-  AutoTooltip,
   NoResult,
   Table as SealTable,
   ThemeTag,
@@ -20,6 +19,7 @@ import {
 import { ORGANIZATION_PAGE_SIZE, ORGANIZATIONS_PATH } from '../config';
 import { organizationMessage } from '../config/messages';
 import type { Organization, OrgRole, PreviewData } from '../config/types';
+import styles from './organization-list.module.less';
 import { orgLabel } from './organization-switcher';
 
 type RowItem = Organization & { role?: OrgRole };
@@ -46,7 +46,11 @@ export function OrganizationList({
     data.page?.items ??
     data.mine.map(({ organization, role }) => ({ ...organization, role }));
   const open = (item: Organization) => (
-    <Link to={`${ORGANIZATIONS_PATH}/${item.id}/overview`}>
+    <Link
+      className={styles.organizationName}
+      title={orgLabel(item)}
+      to={`${ORGANIZATIONS_PATH}/${item.id}/overview`}
+    >
       {orgLabel(item)}
     </Link>
   );
@@ -57,11 +61,9 @@ export function OrganizationList({
       key: 'name',
       minWidth: 185,
       hideable: false,
-      render: (_, item) => (
-        <AutoTooltip ghost title={orgLabel(item)}>
-          {open(item)}
-        </AutoTooltip>
-      )
+      // The core tooltip's ghost text ignores pointer events. The anchor
+      // must remain the interactive target in both a table cell and a card.
+      render: (_, item) => open(item)
     },
     {
       title: msg('slug'),
