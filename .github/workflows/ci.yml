@@ -82,7 +82,8 @@ jobs:
   build-publish:
     needs:
       - deps
-    if: github.event_name == 'push'
+    # The upstream COS destination must not receive artifacts from forks.
+    if: github.repository == 'gpustack/gpustack-ui' && github.event_name == 'push'
     timeout-minutes: 30
     runs-on: ubuntu-22.04
     steps:
@@ -131,7 +132,7 @@ jobs:
 
   trigger-backend:
     needs: build-publish
-    if: (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')) || github.event_name == 'workflow_dispatch'
+    if: github.repository == 'gpustack/gpustack-ui' && ((github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')) || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-22.04
     steps:
       - name: Dispatch backend build

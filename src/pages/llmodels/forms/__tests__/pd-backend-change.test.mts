@@ -660,3 +660,24 @@ test('unmounting during a pending backend change skips delayed form writes and o
     '--after-unmount-param'
   ]);
 });
+
+test('selecting a Dynamo backend seeds its matching managed P/D topology', async () => {
+  const { changeBackend, ref, root } = await renderForm();
+  try {
+    await changeBackend('Dynamo');
+    const mode = () =>
+      ref.current.form.getFieldValue(['disaggregation', 'mode']);
+    assert.equal(mode(), 'dynamo-nixl');
+    assert.equal(ref.current.form.getFieldValue('roles').length, 3);
+
+    await changeBackend('Dynamo SGLang');
+    assert.equal(mode(), 'dynamo-sglang-nixl');
+    assert.equal(ref.current.form.getFieldValue('roles').length, 3);
+
+    await changeBackend('vLLM');
+    assert.equal(mode(), undefined);
+    assert.equal(ref.current.form.getFieldValue('roles'), null);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

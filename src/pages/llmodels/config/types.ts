@@ -871,6 +871,8 @@ export interface CatalogSpec {
     ngram_min_match_length: number;
     ngram_max_match_length: number;
   };
+  roles?: RoleSpec[] | null;
+  disaggregation?: DisaggregationSpec | null;
   backend: string;
   backend_version?: string | null;
   // A spec pins either a backend version or an image, never both.
