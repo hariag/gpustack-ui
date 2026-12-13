@@ -18,6 +18,7 @@ import {
   type LabResult,
   type LabTransport
 } from './playground-lab-contract';
+import type { PlaygroundEntry } from './playground-lab-entry';
 
 type Translate = (key: string, values?: Record<string, number>) => string;
 type Fields = { model: string; prompt: string };
@@ -35,15 +36,15 @@ function PlaygroundLabSession({
   authority,
   t,
   transport,
-  streamEnabled
+  entry
 }: {
   authority: LabAuthority;
   t: Translate;
   transport: LabTransport;
-  streamEnabled: boolean;
+  entry: PlaygroundEntry;
 }) {
   const [lab] = useState(() =>
-    createWorkspacePlaygroundLab({ enabled: true, transport, streamEnabled })
+    createWorkspacePlaygroundLab({ entry, transport })
   );
   const [form] = Form.useForm<Fields>();
   const [view, setView] = useState<View>(initial);
@@ -262,20 +263,20 @@ export default function WorkspacePlaygroundLabPanel({
   authority,
   t,
   transport,
-  streamEnabled = false
+  entry
 }: {
   authority: LabAuthority;
   t: Translate;
   transport: LabTransport;
-  streamEnabled?: boolean;
+  entry: PlaygroundEntry;
 }) {
   return (
     <PlaygroundLabSession
-      key={`${authority.actorId}:${authority.sessionEpoch}:${authority.organizationId}`}
+      key={`${entry}:${authority.actorId}:${authority.sessionEpoch}:${authority.organizationId}`}
       authority={authority}
       t={t}
       transport={transport}
-      streamEnabled={streamEnabled}
+      entry={entry}
     />
   );
 }

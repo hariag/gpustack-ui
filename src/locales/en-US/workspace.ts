@@ -56,7 +56,7 @@ export default {
   'workspace.playgroundLabNav': 'Workspace playground',
   'workspace.playgroundLabTitle': 'Workspace playground (isolated preview)',
   'workspace.playgroundLabAbout':
-    'Use only models authorized for this organization. This preview returns complete replies and does not write billing records.',
+    'Use only models authorized for this organization. This preview does not write billing records.',
   'workspace.playgroundLabModels': 'Load authorized models',
   'workspace.playgroundLabCancel': 'Cancel waiting',
   'workspace.playgroundLabDenied':

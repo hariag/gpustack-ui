@@ -28,6 +28,10 @@ export default defineConfig({
       process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true'
         ? 'true'
         : 'false',
+    'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_DEDICATED_INGRESS':
+      process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_DEDICATED_INGRESS === 'true'
+        ? 'true'
+        : 'false',
     'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM':
       process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM === 'true'
         ? 'true'

@@ -4,6 +4,7 @@ import { afterEach, test } from 'node:test';
 import { act, createElement, StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { LabAuthority, LabTransport } from '../playground-lab-contract';
+import type { PlaygroundEntry } from '../playground-lab-entry';
 
 const window = new JSDOM('<!doctype html><div id="fixture"></div>', {
   url: 'http://127.0.0.1/',
@@ -66,14 +67,18 @@ function button(text: string) {
   return el;
 }
 
-async function render(authority: LabAuthority, transport: LabTransport) {
+async function render(
+  authority: LabAuthority,
+  transport: LabTransport,
+  entry: PlaygroundEntry = 'lab-json'
+) {
   root ??= createRoot(element);
   await act(async () => {
     root?.render(
       createElement(
         StrictMode,
         null,
-        createElement(Panel, { authority, t: format, transport })
+        createElement(Panel, { authority, t: format, transport, entry })
       )
     );
   });
@@ -184,4 +189,35 @@ test('server denial blocks reload and send until a new qualification epoch', asy
   assert.doesNotMatch(element.textContent ?? '', /playgroundLabDenied/);
   assert.equal(button('playgroundLabModels').disabled, false);
   assert.equal(requests, 1);
+});
+
+test('changing the configured ingress destroys the previous lease without prefetching', async () => {
+  const waiting = defer();
+  const calls: Array<[string, AbortSignal | null | undefined]> = [];
+  const transport: LabTransport = async (path, init) => {
+    calls.push([path, init.signal]);
+    return calls.length === 1
+      ? waiting.promise
+      : Response.json({ organization_id: 32, items: [] });
+  };
+  await render(a, transport);
+  await act(async () => button('playgroundLabModels').click());
+  await render(a, transport, 'dedicated-stream');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1]?.aborted, true);
+  await act(async () =>
+    waiting.send(
+      Response.json({
+        organization_id: 32,
+        items: [{ id: 'a/model', label: 'Previously configured only' }]
+      })
+    )
+  );
+  await act(async () => button('playgroundLabModels').click());
+  assert.deepEqual(
+    calls.map(([path]) => path),
+    ['/v2/workspace-playground-lab/models', '/v2/workspace-playground/models']
+  );
+  assert.match(element.textContent ?? '', /playgroundLabEmpty/);
+  assert.doesNotMatch(element.textContent ?? '', /Previously configured only/);
 });

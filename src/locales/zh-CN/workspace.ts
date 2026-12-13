@@ -53,7 +53,7 @@ export default {
   'workspace.playgroundLabNav': '组织试验场',
   'workspace.playgroundLabTitle': '组织试验场（隔离预览）',
   'workspace.playgroundLabAbout':
-    '只使用本组织获准的模型。本预览返回完整回答，不写入计费记录。',
+    '只使用本组织获准的模型。本预览不写入计费记录。',
   'workspace.playgroundLabModels': '加载已授权模型',
   'workspace.playgroundLabCancel': '取消等待',
   'workspace.playgroundLabDenied': '会话或组织权限已失效，请刷新工作区后重试。',

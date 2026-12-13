@@ -26,7 +26,7 @@ const done = ['finish', 42, 'b/shared', 1, 26, 11];
 test('existing storage and buffered route unchanged by default', async () => {
   const calls: Array<[string, RequestInit]> = [];
   const l = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async (p, q) => {
       calls.push([p, q]);
       return p.endsWith('/models')
@@ -54,8 +54,7 @@ test('existing storage and buffered route unchanged by default', async () => {
 test('explicit opt-in retains same origin, pinned org and original bytes', async () => {
   const calls: Array<[string, RequestInit]> = [];
   const l = createWorkspacePlaygroundLab({
-    enabled: true,
-    streamEnabled: true,
+    entry: 'lab-stream',
     transport: async (p, q) => {
       calls.push([p, q]);
       return p.endsWith('/models')
@@ -98,8 +97,7 @@ test('explicit opt-in retains same origin, pinned org and original bytes', async
 test('missing streaming endpoint does not fall back and model allowlist remains enforced', async () => {
   const calls: string[] = [];
   const l = createWorkspacePlaygroundLab({
-    enabled: true,
-    streamEnabled: true,
+    entry: 'lab-stream',
     transport: async (p) => {
       calls.push(p);
       return p.endsWith('/models')
@@ -127,8 +125,7 @@ test('partial lease becomes stale and blocks queued text/commit after scope tran
   let c!: ReadableStreamDefaultController<Uint8Array>;
   let signal: AbortSignal | null | undefined;
   const l = createWorkspacePlaygroundLab({
-    enabled: true,
-    streamEnabled: true,
+    entry: 'lab-stream',
     transport: async (p, q) => {
       if (p.endsWith('/models')) return models();
       signal = q.signal;

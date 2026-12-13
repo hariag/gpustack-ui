@@ -59,7 +59,7 @@ export default {
   'workspace.playgroundLabTitle':
     'Тестирование в организации (изолированное превью)',
   'workspace.playgroundLabAbout':
-    'Используются только модели, разрешённые для этой организации. Ответ показывается целиком, записи о начислениях не создаются.',
+    'Используются только модели, разрешённые для этой организации. Записи о начислениях не создаются.',
   'workspace.playgroundLabModels': 'Загрузить разрешённые модели',
   'workspace.playgroundLabCancel': 'Отменить ожидание',
   'workspace.playgroundLabDenied':

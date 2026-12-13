@@ -56,7 +56,7 @@ export default {
   'workspace.playgroundLabNav': 'Kuruluş deneme alanı',
   'workspace.playgroundLabTitle': 'Kuruluş deneme alanı (yalıtılmış önizleme)',
   'workspace.playgroundLabAbout':
-    'Yalnızca bu kuruluş için yetkilendirilmiş modelleri kullanın. Yanıt tamamlandığında gösterilir ve faturalama kaydı oluşturulmaz.',
+    'Yalnızca bu kuruluş için yetkilendirilmiş modelleri kullanın. Bu önizleme faturalama kaydı oluşturmaz.',
   'workspace.playgroundLabModels': 'Yetkilendirilmiş modelleri yükle',
   'workspace.playgroundLabCancel': 'Beklemeyi iptal et',
   'workspace.playgroundLabDenied':

@@ -54,7 +54,7 @@ test('off, Personal, Platform and missing scopes issue no request', async () => 
   const off = createWorkspacePlaygroundLab({ transport });
   off.enter(a);
   await assert.rejects(off.models(), failure('unavailable'));
-  const lab = createWorkspacePlaygroundLab({ enabled: true, transport });
+  const lab = createWorkspacePlaygroundLab({ entry: 'lab-json', transport });
   for (const scope of [
     null,
     { ...a, organizationId: a.actorId },
@@ -74,7 +74,7 @@ test('off, Personal, Platform and missing scopes issue no request', async () => 
 });
 
 test('opt-in without the dedicated transport still fails closed', async () => {
-  const lab = createWorkspacePlaygroundLab({ enabled: true });
+  const lab = createWorkspacePlaygroundLab({ entry: 'lab-json' });
   lab.enter(a);
   await assert.rejects(lab.models(), failure('unavailable'));
   await assert.rejects(
@@ -86,7 +86,7 @@ test('opt-in without the dedicated transport still fails closed', async () => {
 test('browser request options are scoped and never use the legacy endpoint', async () => {
   const requests: Array<[string, RequestInit]> = [];
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async (path, init) => {
       requests.push([path, init]);
       return path === MODELS ? models() : terminal();
@@ -123,7 +123,7 @@ test('delayed list from an old organization cannot populate the new context', as
   const slow = hold();
   let oldSignal: AbortSignal | null | undefined;
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async (path, init) => {
       if (new Headers(init.headers).get('X-Organization-Id') === '32') {
         oldSignal = init.signal;
@@ -156,7 +156,7 @@ test('session change invalidates a completed reply and a pending reply at the sa
   let chats = 0;
   let oldSignal: AbortSignal | null | undefined;
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async (path, init) => {
       if (path === MODELS) return models();
       if (++chats === 1) return terminal();
@@ -178,7 +178,7 @@ test('session change invalidates a completed reply and a pending reply at the sa
 test('late 401 never clears a newer qualified organization', async () => {
   const slow = hold();
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async (_path, init) =>
       new Headers(init.headers).get('X-Organization-Id') === '32'
         ? slow.wait
@@ -197,7 +197,7 @@ test('current 401 or 403 clears the active lab without fallback', async () => {
   for (const status of [401, 403]) {
     let calls = 0;
     const lab = createWorkspacePlaygroundLab({
-      enabled: true,
+      entry: 'lab-json',
       transport: async (path) => {
         calls++;
         return path === MODELS ? models() : new Response(null, { status });
@@ -215,7 +215,7 @@ test('current 401 or 403 clears the active lab without fallback', async () => {
 test('nonqualified alias, blank input and oversized multibyte prompts do not dispatch', async () => {
   let calls = 0;
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async () => {
       calls++;
       return models();
@@ -236,7 +236,7 @@ test('nonqualified alias, blank input and oversized multibyte prompts do not dis
 
 test('wrong-scope data and wrong-model completion fail closed', async () => {
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async (path) =>
       path === MODELS ? models() : terminal(32, 'unapproved/other')
   });
@@ -252,7 +252,7 @@ test('oversized streaming body is stopped without an unbounded read', async () =
   let reads = 0;
   let canceled = false;
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async () =>
       new Response(
         new ReadableStream({
@@ -282,7 +282,7 @@ test('body still downloading after revocation cannot supply an old completion', 
   });
   const encoding = new TextEncoder();
   const lab = createWorkspacePlaygroundLab({
-    enabled: true,
+    entry: 'lab-json',
     transport: async (path) => {
       if (path === MODELS) return models();
       return new Response(
@@ -314,7 +314,7 @@ test('route unavailable or redirect never retries a legacy endpoint', async () =
   for (const transportError of [false, true]) {
     const paths: string[] = [];
     const lab = createWorkspacePlaygroundLab({
-      enabled: true,
+      entry: 'lab-json',
       transport: async (path) => {
         paths.push(path);
         if (transportError) throw new TypeError('redirect refused by browser');

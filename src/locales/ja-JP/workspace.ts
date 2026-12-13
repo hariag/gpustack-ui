@@ -56,7 +56,7 @@ export default {
   'workspace.playgroundLabNav': '組織プレイグラウンド',
   'workspace.playgroundLabTitle': '組織プレイグラウンド（限定プレビュー）',
   'workspace.playgroundLabAbout':
-    'この組織で許可されたモデルのみ使用できます。回答は一括で表示され、請求記録には追加されません。',
+    'この組織で許可されたモデルのみ使用できます。このプレビューは請求記録に追加されません。',
   'workspace.playgroundLabModels': '許可されたモデルを読み込む',
   'workspace.playgroundLabCancel': '待機をキャンセル',
   'workspace.playgroundLabDenied':

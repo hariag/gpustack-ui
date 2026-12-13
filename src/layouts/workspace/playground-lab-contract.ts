@@ -1,9 +1,11 @@
 /** Default-closed, same-origin transport for the workspace playground lab. */
+import {
+  workspacePlaygroundEndpoints,
+  type PlaygroundEndpoint,
+  type PlaygroundEntry
+} from './playground-lab-entry';
 import { readWorkspaceStream } from './playground-lab-stream';
 
-const MODELS = '/v2/workspace-playground-lab/models';
-const CHAT = '/v2/workspace-playground-lab/chat';
-const STREAM = '/v2/workspace-playground-lab/chat-stream';
 const MAX_REPLY_BYTES = 128 * 1024;
 const MAX_CHAT_BYTES = 16 * 1024;
 const MAX_PROMPT_CHARS = 4096;
@@ -119,14 +121,13 @@ async function boundedJson(response: Response, current: () => void) {
 }
 
 export function createWorkspacePlaygroundLab({
-  enabled = false,
-  transport,
-  streamEnabled = false
+  entry,
+  transport
 }: {
-  enabled?: boolean;
+  entry?: PlaygroundEntry;
   transport?: LabTransport;
-  streamEnabled?: boolean;
 } = {}) {
+  const endpoints = workspacePlaygroundEndpoints(entry);
   let active: Active | undefined;
   let modelIds: Set<string> | undefined;
   const pending = new Map<Lane, Operation>();
@@ -139,7 +140,7 @@ export function createWorkspacePlaygroundLab({
 
   function enter(authority: LabAuthority | null) {
     const next =
-      enabled === true &&
+      endpoints !== undefined &&
       typeof transport === 'function' &&
       authority?.kind === 'organization' &&
       id(authority.organizationId) &&
@@ -178,7 +179,7 @@ export function createWorkspacePlaygroundLab({
 
   async function request<T>(
     lane: Lane,
-    path: typeof MODELS | typeof CHAT | typeof STREAM,
+    path: PlaygroundEndpoint,
     parse: (payload: unknown, organizationId: number) => T,
     body?: string,
     read?: (
@@ -259,7 +260,8 @@ export function createWorkspacePlaygroundLab({
     scope();
     modelIds = undefined;
     cancel('chat');
-    return request('models', MODELS, (payload, organizationId) => {
+    const routes = endpoints ?? problem('unavailable');
+    return request('models', routes.models, (payload, organizationId) => {
       const data = record(payload);
       if (
         data.organization_id !== organizationId ||
@@ -298,9 +300,10 @@ export function createWorkspacePlaygroundLab({
     if (new TextEncoder().encode(body).byteLength > MAX_CHAT_BYTES) {
       return problem('invalid');
     }
+    const routes = endpoints ?? problem('unavailable');
     return request(
       'chat',
-      streamEnabled === true ? STREAM : CHAT,
+      routes.chat,
       (payload, organizationId) => {
         const data = record(payload);
         const usage = record(data.usage);
@@ -322,7 +325,7 @@ export function createWorkspacePlaygroundLab({
         };
       },
       body,
-      streamEnabled === true
+      routes.stream
         ? async (response, current, qualified) => {
             const completion = await readWorkspaceStream(
               response,

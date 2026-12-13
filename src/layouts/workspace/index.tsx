@@ -37,6 +37,7 @@ import {
   WORKSPACE_PLAYGROUND_LAB_PATH
 } from './playground-lab-access';
 import type { LabTransport } from './playground-lab-contract';
+import { selectWorkspacePlaygroundEntry } from './playground-lab-entry';
 import WorkspaceSelfUsage from './self-usage';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
 import { useWorkspaceQualification } from './use-workspace-qualification';
@@ -44,10 +45,6 @@ import WorkspaceVisibleClusters from './visible-clusters';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
 
 const keysPaths = ['/access-control/api-keys', '/api-keys'];
-const playgroundLabEnabled =
-  process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
-  process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_LAB === 'true' &&
-  process.env.ENABLE_ENTERPRISE !== 'true';
 // Resolve lazily after the root has captured the unmodified same-origin fetch.
 const workspacePlaygroundTransport: LabTransport = (path, init) =>
   getNativeManagementFetch()(path, init);
@@ -181,8 +178,18 @@ export default function GlobalWorkspace({
     }
   }
   const active = options.find((option) => option.value === requested);
+  const playgroundEntry = selectWorkspacePlaygroundEntry({
+    workbench: process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH,
+    enterprise: process.env.ENABLE_ENTERPRISE,
+    dedicatedIngress:
+      process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_DEDICATED_INGRESS,
+    lab: process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_LAB,
+    labStreaming: process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM,
+    protocol:
+      typeof window === 'undefined' ? undefined : window.location.protocol
+  });
   const playgroundLabAuthority = resolvePlaygroundLabAuthority(
-    playgroundLabEnabled && qualification.kind === 'ready',
+    playgroundEntry !== undefined && qualification.kind === 'ready',
     active,
     actor.id,
     qualification.generation
@@ -356,15 +363,14 @@ export default function GlobalWorkspace({
             >
               {children}
             </WorkspacePlatformContext.Provider>
-          ) : playgroundLabAuthority &&
+          ) : playgroundEntry &&
+            playgroundLabAuthority &&
             root === WORKSPACE_PLAYGROUND_LAB_PATH ? (
             <WorkspacePlaygroundLabPanel
               authority={playgroundLabAuthority}
               t={t}
               transport={workspacePlaygroundTransport}
-              streamEnabled={
-                process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM === 'true'
-              }
+              entry={playgroundEntry}
             />
           ) : deploymentAccess && root === WORKSPACE_DEPLOYMENTS_PATH ? (
             <WorkspaceDeploymentSummary
