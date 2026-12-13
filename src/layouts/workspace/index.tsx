@@ -362,6 +362,9 @@ export default function GlobalWorkspace({
               authority={playgroundLabAuthority}
               t={t}
               transport={workspacePlaygroundTransport}
+              streamEnabled={
+                process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM === 'true'
+              }
             />
           ) : deploymentAccess && root === WORKSPACE_DEPLOYMENTS_PATH ? (
             <WorkspaceDeploymentSummary

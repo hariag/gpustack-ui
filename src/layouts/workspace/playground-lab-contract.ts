@@ -1,6 +1,9 @@
 /** Default-closed, same-origin transport for the workspace playground lab. */
+import { readWorkspaceStream } from './playground-lab-stream';
+
 const MODELS = '/v2/workspace-playground-lab/models';
 const CHAT = '/v2/workspace-playground-lab/chat';
+const STREAM = '/v2/workspace-playground-lab/chat-stream';
 const MAX_REPLY_BYTES = 128 * 1024;
 const MAX_CHAT_BYTES = 16 * 1024;
 const MAX_PROMPT_CHARS = 4096;
@@ -117,8 +120,13 @@ async function boundedJson(response: Response, current: () => void) {
 
 export function createWorkspacePlaygroundLab({
   enabled = false,
-  transport
-}: { enabled?: boolean; transport?: LabTransport } = {}) {
+  transport,
+  streamEnabled = false
+}: {
+  enabled?: boolean;
+  transport?: LabTransport;
+  streamEnabled?: boolean;
+} = {}) {
   let active: Active | undefined;
   let modelIds: Set<string> | undefined;
   const pending = new Map<Lane, Operation>();
@@ -170,9 +178,14 @@ export function createWorkspacePlaygroundLab({
 
   async function request<T>(
     lane: Lane,
-    path: typeof MODELS | typeof CHAT,
+    path: typeof MODELS | typeof CHAT | typeof STREAM,
     parse: (payload: unknown, organizationId: number) => T,
-    body?: string
+    body?: string,
+    read?: (
+      response: Response,
+      current: () => void,
+      scope: Active
+    ) => Promise<T>
   ): Promise<LabResult<T>> {
     const qualified = scope();
     const send = transport ?? problem('unavailable');
@@ -202,7 +215,7 @@ export function createWorkspacePlaygroundLab({
         cache: 'no-store',
         redirect: 'error',
         headers: {
-          Accept: 'application/json',
+          Accept: read ? 'application/x-ndjson' : 'application/json',
           'X-Organization-Id': String(qualified.organizationId),
           ...(body === undefined ? {} : { 'Content-Type': 'application/json' })
         },
@@ -222,12 +235,17 @@ export function createWorkspacePlaygroundLab({
         void response.body?.cancel().catch(() => {});
         return problem('unavailable');
       }
-      const payload = await boundedJson(response, current);
+      let value: T;
+      if (read) {
+        value = await read(response, current, qualified);
+      } else {
+        const payload = await boundedJson(response, current);
+        // The await may cross an invalidation before a parse mutates modelIds.
+        current();
+        value = parse(payload, qualified.organizationId);
+      }
       current();
-      return {
-        lease: qualified.lease,
-        value: parse(payload, qualified.organizationId)
-      };
+      return { lease: qualified.lease, value };
     } catch (error) {
       if (error instanceof WorkspacePlaygroundLabError) throw error;
       current();
@@ -264,7 +282,8 @@ export function createWorkspacePlaygroundLab({
 
   async function chat(
     modelId: string,
-    prompt: string
+    prompt: string,
+    onDelta?: (delta: LabResult<string>) => void
   ): Promise<LabResult<LabCompletion>> {
     scope();
     if (
@@ -281,7 +300,7 @@ export function createWorkspacePlaygroundLab({
     }
     return request(
       'chat',
-      CHAT,
+      streamEnabled === true ? STREAM : CHAT,
       (payload, organizationId) => {
         const data = record(payload);
         const usage = record(data.usage);
@@ -302,7 +321,18 @@ export function createWorkspacePlaygroundLab({
           outputTokens: usage.output_tokens
         };
       },
-      body
+      body,
+      streamEnabled === true
+        ? async (response, current, qualified) => {
+            const completion = await readWorkspaceStream(
+              response,
+              { organizationId: qualified.organizationId, modelId },
+              current,
+              (text) => onDelta?.({ lease: qualified.lease, value: text })
+            );
+            return { modelId, ...completion };
+          }
+        : undefined
     );
   }
 

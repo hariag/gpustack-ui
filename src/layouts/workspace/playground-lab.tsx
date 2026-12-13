@@ -26,6 +26,7 @@ type View = {
   phase: Phase;
   models: LabModel[];
   answer?: LabResult<LabCompletion>;
+  partial?: LabResult<string>;
 };
 
 const initial: View = { phase: 'initial', models: [] };
@@ -33,14 +34,16 @@ const initial: View = { phase: 'initial', models: [] };
 function PlaygroundLabSession({
   authority,
   t,
-  transport
+  transport,
+  streamEnabled
 }: {
   authority: LabAuthority;
   t: Translate;
   transport: LabTransport;
+  streamEnabled: boolean;
 }) {
   const [lab] = useState(() =>
-    createWorkspacePlaygroundLab({ enabled: true, transport })
+    createWorkspacePlaygroundLab({ enabled: true, transport, streamEnabled })
   );
   const [form] = Form.useForm<Fields>();
   const [view, setView] = useState<View>(initial);
@@ -102,7 +105,24 @@ function PlaygroundLabSession({
     if (ticket === undefined) return;
     setView({ phase: 'send', models: view.models });
     try {
-      const answer = await lab.chat(model, prompt);
+      const answer = await lab.chat(model, prompt, (delta) => {
+        if (generation.current !== ticket || !lab.isCurrent(delta)) return;
+        setView((latest) => {
+          if (
+            generation.current !== ticket ||
+            !lab.isCurrent(delta) ||
+            latest.phase !== 'send'
+          )
+            return latest;
+          return {
+            ...latest,
+            partial: {
+              lease: delta.lease,
+              value: (latest.partial?.value ?? '') + delta.value
+            }
+          };
+        });
+      });
       if (generation.current === ticket && lab.isCurrent(answer)) {
         setView({ phase: 'ready', models: view.models, answer });
       }
@@ -121,6 +141,10 @@ function PlaygroundLabSession({
     setView(initial);
   }
 
+  const partial =
+    view.partial && lab.isCurrent(view.partial)
+      ? view.partial.value
+      : undefined;
   const waiting = view.phase === 'load' || view.phase === 'send';
   const canSend = view.phase === 'ready' && view.models.length > 0;
   const answer =
@@ -198,6 +222,19 @@ function PlaygroundLabSession({
             {t('playgroundLabSend')}
           </Button>
         </Form>
+        {partial && (
+          <section
+            aria-label={t('playgroundLabSending')}
+            aria-busy="true"
+            data-workspace-playground-partial
+          >
+            <Typography.Paragraph
+              style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+            >
+              {partial}
+            </Typography.Paragraph>
+          </section>
+        )}
         <div aria-live="polite" aria-atomic="true">
           {answer && (
             <section aria-label={t('playgroundLabAnswer')}>
@@ -224,11 +261,13 @@ function PlaygroundLabSession({
 export default function WorkspacePlaygroundLabPanel({
   authority,
   t,
-  transport
+  transport,
+  streamEnabled = false
 }: {
   authority: LabAuthority;
   t: Translate;
   transport: LabTransport;
+  streamEnabled?: boolean;
 }) {
   return (
     <PlaygroundLabSession
@@ -236,6 +275,7 @@ export default function WorkspacePlaygroundLabPanel({
       authority={authority}
       t={t}
       transport={transport}
+      streamEnabled={streamEnabled}
     />
   );
 }
