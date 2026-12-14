@@ -643,6 +643,13 @@ export default {
   'benchmark.env.runtimeVersion': 'Çalışma Zamanı Sürümü',
   'benchmark.env.driverVersion': 'Sürücü Sürümü',
   'benchmark.env.cpuCounts': 'CPU Çekirdekleri',
+  'benchmark.table.export.config': 'Yapılandırmayı Dışa Aktar',
+  'benchmark.button.import': 'Yapılandırmayı İçe Aktar',
+  'benchmark.import.select': 'Yapılandırma seçin',
+  'benchmark.import.invalid':
+    'GPUStack üzerinden dışa aktarılan karşılaştırma yapılandırmasının JSON dosyasını seçin.',
+  'benchmark.import.review':
+    'İçe aktarmayı onayladığınızda bir karşılaştırma testi oluşturulur ve çalıştırma kuyruğuna alınır. Yük ayarlarını ve ortam değişkenlerini inceleyip bu sunucudan bir hedef seçin.',
   'benchmark.table.export.results': 'Sonuçları Dışa Aktar',
   'benchmark.form.nonLlmModel.tips':
     'Kıyaslama şu anda yalnızca LLM modellerini destekliyor',
