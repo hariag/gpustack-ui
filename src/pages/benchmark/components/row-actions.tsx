@@ -9,6 +9,10 @@ import { BENCHMARKS_API } from '../apis';
 import { BenchmarkStatusValueMap } from '../config';
 import { BenchmarkListItem as ListItem } from '../config/types';
 
+const exportIcon = (
+  <IconFont type="icon-export" style={{ lineHeight: 1, fontSize: 16 }} />
+);
+
 const actionList = [
   {
     label: 'common.button.viewlog',
@@ -38,12 +42,15 @@ const actionList = [
     status: [BenchmarkStatusValueMap.QUEUED, BenchmarkStatusValueMap.Running]
   },
   {
+    key: 'export-config',
+    label: 'benchmark.table.export.config',
+    icon: exportIcon
+  },
+  {
     key: 'export',
     label: 'benchmark.table.export.results',
     status: [BenchmarkStatusValueMap.Completed],
-    icon: (
-      <IconFont type="icon-export" style={{ lineHeight: 1, fontSize: 16 }} />
-    )
+    icon: exportIcon
   },
   {
     label: 'common.button.downloadLog',
