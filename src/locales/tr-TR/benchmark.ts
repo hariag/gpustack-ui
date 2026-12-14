@@ -649,7 +649,7 @@ export default {
   'benchmark.import.invalid':
     'GPUStack üzerinden dışa aktarılan karşılaştırma yapılandırmasının JSON dosyasını seçin.',
   'benchmark.import.review':
-    'Çalıştırmadan önce yük ayarlarını ve ortam değişkenlerini inceleyin. Bu sunucudan bir hedef seçin.',
+    'İçe aktarmayı onayladığınızda bir karşılaştırma testi oluşturulur ve çalıştırma kuyruğuna alınır. Yük ayarlarını ve ortam değişkenlerini inceleyip bu sunucudan bir hedef seçin.',
   'benchmark.table.export.results': 'Sonuçları Dışa Aktar',
   'benchmark.form.nonLlmModel.tips':
     'Kıyaslama şu anda yalnızca LLM modellerini destekliyor',

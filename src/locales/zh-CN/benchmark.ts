@@ -615,7 +615,7 @@ export default {
   'benchmark.import.select': '选择配置',
   'benchmark.import.invalid': '请选择 GPUStack 导出的基准测试配置 JSON 文件。',
   'benchmark.import.review':
-    '请检查负载设置和环境变量，并在当前服务器上选择测试目标。',
+    '确认导入会创建一项基准测试，并加入运行队列。请先检查负载设置和环境变量，再选择当前服务器上的测试目标。',
   'benchmark.table.export.results': '导出结果',
   'benchmark.form.nonLlmModel.tips': '基准测试目前仅支持 LLM 模型',
   'benchmark.detail.result.duration': '耗时',
