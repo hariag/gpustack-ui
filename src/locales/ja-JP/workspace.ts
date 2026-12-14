@@ -73,5 +73,22 @@ export default {
   'workspace.playgroundLabAnswer': '回答',
   'workspace.playgroundLabUsage':
     '入力：{input} トークン、出力：{output} トークン。',
-  'workspace.playgroundLabSending': '回答がすべて生成されるまで待機しています。'
+  'workspace.playgroundLabSending':
+    '回答がすべて生成されるまで待機しています。',
+  'workspace.playgroundLabCheckSubmission': '前回のリクエストを確認',
+  'workspace.playgroundLabRecoveryAbout':
+    '確認は状態の照会のみで、再送しません。送信すると新しい推論を開始します。待機を終了しても推論は取り消されません。',
+  'workspace.playgroundLabCheckingSubmission': '前回のリクエストを確認中…',
+  'workspace.playgroundLabEngineConfirmed':
+    'モデルは処理を完了しました。前回の回答は復元できません。',
+  'workspace.playgroundLabUnconfirmed':
+    '処理の実行を確認できません。リクエストは再送していません。',
+  'workspace.playgroundLabNoSubmission':
+    'このタブに現在のワークスペースで確認できる最近のリクエストはありません。',
+  'workspace.playgroundLabStatusUnavailable':
+    '状態を照会できません。リクエストの有効期限が切れた可能性があります。再送はしていません。',
+  'workspace.playgroundLabStorageUnavailable':
+    'ブラウザーが復元用の識別子を保存できなかったため、モデルにはリクエストを送信していません。',
+  'workspace.playgroundLabNewSubmission': '新しいリクエストを送信',
+  'workspace.playgroundLabStopWaiting': '待機を終了'
 };

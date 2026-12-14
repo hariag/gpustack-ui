@@ -5,6 +5,7 @@ import { act, createElement, StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { LabAuthority, LabTransport } from '../playground-lab-contract';
 import type { PlaygroundEntry } from '../playground-lab-entry';
+import { rememberSubmission } from '../playground-lab-recovery';
 
 const window = new JSDOM('<!doctype html><div id="fixture"></div>', {
   url: 'http://127.0.0.1/',
@@ -99,6 +100,7 @@ afterEach(async () => {
     await act(async () => previous?.unmount());
   } finally {
     globalThis.fetch = originalFetch;
+    window.sessionStorage.clear();
   }
 });
 
@@ -220,4 +222,43 @@ test('changing the configured ingress destroys the previous lease without prefet
   );
   assert.match(element.textContent ?? '', /playgroundLabEmpty/);
   assert.doesNotMatch(element.textContent ?? '', /Previously configured only/);
+});
+
+test('recovery panel checks only on click after refresh and does not announce a stale result', async () => {
+  const ref = '39ef9b29-13c2-4358-918a-d33ed7847ef6';
+  assert.ok(rememberSubmission(() => window.sessionStorage, a, ref));
+  const waiting = defer();
+  const requests: Array<[string, RequestInit]> = [];
+  const transport: LabTransport = async (path, init) => {
+    requests.push([path, init]);
+    if (requests.length === 2) return waiting.promise;
+    return Response.json({ status: 'engine_confirmed' });
+  };
+  await render(a, transport, 'dedicated-recovery');
+  assert.equal(requests.length, 0);
+  await act(async () => button('playgroundLabCheckSubmission').click());
+  assert.match(element.textContent ?? '', /playgroundLabEngineConfirmed/);
+  assert.equal(requests[0][0], '/v2/workspace-playground/submission-status');
+  assert.equal(requests[0][1].method, 'GET');
+  assert.equal(requests[0][1].body, undefined);
+  assert.equal(
+    new Headers(requests[0][1].headers).get('X-Workspace-Submission-Id'),
+    ref
+  );
+  await render({ ...a, sessionEpoch: 2 }, transport, 'dedicated-recovery');
+  assert.doesNotMatch(
+    element.textContent ?? '',
+    /playgroundLabEngineConfirmed/
+  );
+  assert.equal(requests.length, 1);
+  await act(async () => button('playgroundLabCheckSubmission').click());
+  await render(b, transport, 'dedicated-recovery');
+  assert.equal(requests[1][1].signal?.aborted, true);
+  await act(async () =>
+    waiting.send(Response.json({ status: 'execution_unconfirmed' }))
+  );
+  assert.doesNotMatch(element.textContent ?? '', /playgroundLabUnconfirmed/);
+  await act(async () => button('playgroundLabCheckSubmission').click());
+  assert.match(element.textContent ?? '', /playgroundLabNoSubmission/);
+  assert.equal(requests.length, 2);
 });

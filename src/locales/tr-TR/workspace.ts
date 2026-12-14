@@ -73,5 +73,21 @@ export default {
   'workspace.playgroundLabAnswer': 'Yanıt',
   'workspace.playgroundLabUsage':
     'Girdi: {input} token. Çıktı: {output} token.',
-  'workspace.playgroundLabSending': 'Tam yanıt bekleniyor.'
+  'workspace.playgroundLabSending': 'Tam yanıt bekleniyor.',
+  'workspace.playgroundLabCheckSubmission': 'Son isteği kontrol et',
+  'workspace.playgroundLabRecoveryAbout':
+    'Kontrol yalnızca durumu sorgular, isteği yeniden göndermez. Göndermek yeni bir çalıştırma başlatır. Beklemeyi bırakmak çalıştırmayı iptal etmez.',
+  'workspace.playgroundLabCheckingSubmission': 'Son istek kontrol ediliyor…',
+  'workspace.playgroundLabEngineConfirmed':
+    'Model işlemi tamamladı. Önceki yanıt geri getirilemez.',
+  'workspace.playgroundLabUnconfirmed':
+    'Çalıştırma doğrulanamadı. İstek yeniden gönderilmedi.',
+  'workspace.playgroundLabNoSubmission':
+    'Bu sekmede geçerli çalışma alanı için kontrol edilebilecek yakın tarihli bir istek yok.',
+  'workspace.playgroundLabStatusUnavailable':
+    'Durum alınamıyor. İsteğin süresi dolmuş olabilir; istek yeniden gönderilmedi.',
+  'workspace.playgroundLabStorageUnavailable':
+    'Tarayıcı kurtarma kimliğini kaydedemedi. İstek modele gönderilmedi.',
+  'workspace.playgroundLabNewSubmission': 'Yeni istek gönder',
+  'workspace.playgroundLabStopWaiting': 'Beklemeyi bırak'
 };

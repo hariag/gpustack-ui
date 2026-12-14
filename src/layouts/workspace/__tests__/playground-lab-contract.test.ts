@@ -286,27 +286,31 @@ test('body still downloading after revocation cannot supply an old completion', 
     transport: async (path) => {
       if (path === MODELS) return models();
       return new Response(
-        new ReadableStream<Uint8Array>({
-          start(controller) {
-            release = (value) => {
-              controller.enqueue(value);
-              controller.close();
-            };
+        new ReadableStream<Uint8Array>(
+          {
+            start(controller) {
+              release = (value) => {
+                controller.enqueue(value);
+                controller.close();
+              };
+            },
+            pull() {
+              received();
+            }
           },
-          pull() {
-            received();
-          }
-        }),
+          { highWaterMark: 0 }
+        ),
         { headers: { 'content-type': 'application/json' } }
       );
     }
   });
   lab.enter(a);
   await lab.models();
+  const reply = encoding.encode(await terminal().text());
   const pending = lab.chat('team/model', 'prompt');
   await announced;
   lab.enter(null);
-  release(encoding.encode(await terminal().text()));
+  release(reply);
   await assert.rejects(pending, failure('stale'));
 });
 

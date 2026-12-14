@@ -8,7 +8,7 @@ import {
   Select,
   Typography
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   WorkspacePlaygroundLabError,
   createWorkspacePlaygroundLab,
@@ -16,6 +16,7 @@ import {
   type LabCompletion,
   type LabModel,
   type LabResult,
+  type LabSubmissionStatus,
   type LabTransport
 } from './playground-lab-contract';
 import type { PlaygroundEntry } from './playground-lab-entry';
@@ -28,6 +29,7 @@ type View = {
   models: LabModel[];
   answer?: LabResult<LabCompletion>;
   partial?: LabResult<string>;
+  recovery?: LabSubmissionStatus | 'checking' | 'unavailable' | 'storage';
 };
 
 const initial: View = { phase: 'initial', models: [] };
@@ -46,12 +48,13 @@ function PlaygroundLabSession({
   const [lab] = useState(() =>
     createWorkspacePlaygroundLab({ entry, transport })
   );
+  const recoveryEnabled = entry === 'dedicated-recovery';
   const [form] = Form.useForm<Fields>();
   const [view, setView] = useState<View>(initial);
   const busy = useRef(false);
   const generation = useRef(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => {
       generation.current += 1;
       busy.current = false;
@@ -76,7 +79,14 @@ function PlaygroundLabSession({
     const denied =
       error instanceof WorkspacePlaygroundLabError && error.reason === 'denied';
     form.setFieldValue('model', undefined);
-    setView({ phase: denied ? 'denied' : 'error', models: [] });
+    const storage =
+      error instanceof WorkspacePlaygroundLabError &&
+      error.reason === 'storage';
+    setView({
+      phase: denied ? 'denied' : 'error',
+      models: [],
+      recovery: storage ? 'storage' : undefined
+    });
   }
 
   async function loadModels() {
@@ -134,6 +144,31 @@ function PlaygroundLabSession({
     }
   }
 
+  async function checkSubmission() {
+    if (!recoveryEnabled) return;
+    const ticket = begin();
+    if (ticket === undefined) return;
+    setView((previous) => ({ ...previous, recovery: 'checking' }));
+    try {
+      const status = await lab.status();
+      if (generation.current === ticket && lab.isCurrent(status)) {
+        setView((previous) => ({ ...previous, recovery: status.value }));
+      }
+    } catch (error) {
+      if (generation.current !== ticket) return;
+      if (
+        error instanceof WorkspacePlaygroundLabError &&
+        error.reason === 'denied'
+      ) {
+        fail(ticket, error);
+        return;
+      }
+      setView((previous) => ({ ...previous, recovery: 'unavailable' }));
+    } finally {
+      end(ticket);
+    }
+  }
+
   function cancelWait() {
     generation.current++;
     busy.current = false;
@@ -146,8 +181,9 @@ function PlaygroundLabSession({
     view.partial && lab.isCurrent(view.partial)
       ? view.partial.value
       : undefined;
-  const waiting = view.phase === 'load' || view.phase === 'send';
-  const canSend = view.phase === 'ready' && view.models.length > 0;
+  const checking = view.recovery === 'checking';
+  const waiting = view.phase === 'load' || view.phase === 'send' || checking;
+  const canSend = !waiting && view.phase === 'ready' && view.models.length > 0;
   const answer =
     view.answer && lab.isCurrent(view.answer) ? view.answer.value : undefined;
 
@@ -168,14 +204,76 @@ function PlaygroundLabSession({
           >
             {t('playgroundLabModels')}
           </Button>
+          {recoveryEnabled && (
+            <Button
+              onClick={checkSubmission}
+              aria-label={t('playgroundLabCheckSubmission')}
+              aria-busy={checking}
+              loading={checking}
+              disabled={waiting || view.phase === 'denied' || Boolean(answer)}
+            >
+              {t('playgroundLabCheckSubmission')}
+            </Button>
+          )}
           {waiting && (
-            <Button onClick={cancelWait}>{t('playgroundLabCancel')}</Button>
+            <Button onClick={cancelWait}>
+              {t(
+                recoveryEnabled
+                  ? 'playgroundLabStopWaiting'
+                  : 'playgroundLabCancel'
+              )}
+            </Button>
           )}
         </Flex>
+        {recoveryEnabled && (
+          <Typography.Text type="secondary">
+            {t('playgroundLabRecoveryAbout')}
+          </Typography.Text>
+        )}
+        <div>
+          {view.recovery === 'checking' && (
+            <span role="status">{t('playgroundLabCheckingSubmission')}</span>
+          )}
+          {view.recovery === 'engine_confirmed' && (
+            <Alert
+              type="info"
+              showIcon
+              title={t('playgroundLabEngineConfirmed')}
+            />
+          )}
+          {view.recovery === 'execution_unconfirmed' && (
+            <Alert
+              type="warning"
+              showIcon
+              title={t('playgroundLabUnconfirmed')}
+            />
+          )}
+          {view.recovery === 'missing' && (
+            <Alert
+              type="info"
+              showIcon
+              title={t('playgroundLabNoSubmission')}
+            />
+          )}
+          {view.recovery === 'unavailable' && (
+            <Alert
+              type="warning"
+              showIcon
+              title={t('playgroundLabStatusUnavailable')}
+            />
+          )}
+          {view.recovery === 'storage' && (
+            <Alert
+              type="error"
+              showIcon
+              title={t('playgroundLabStorageUnavailable')}
+            />
+          )}
+        </div>
         {view.phase === 'denied' && (
           <Alert type="warning" showIcon title={t('playgroundLabDenied')} />
         )}
-        {view.phase === 'error' && (
+        {view.phase === 'error' && view.recovery !== 'storage' && (
           <Alert type="error" showIcon title={t('playgroundLabUnavailable')} />
         )}
         {view.phase === 'ready' && view.models.length === 0 && (
@@ -220,7 +318,11 @@ function PlaygroundLabSession({
             disabled={!canSend}
             loading={view.phase === 'send'}
           >
-            {t('playgroundLabSend')}
+            {t(
+              recoveryEnabled
+                ? 'playgroundLabNewSubmission'
+                : 'playgroundLabSend'
+            )}
           </Button>
         </Form>
         {partial && (

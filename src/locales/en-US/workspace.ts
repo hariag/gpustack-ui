@@ -73,5 +73,21 @@ export default {
   'workspace.playgroundLabAnswer': 'Answer',
   'workspace.playgroundLabUsage':
     'Input: {input} tokens. Output: {output} tokens.',
-  'workspace.playgroundLabSending': 'Waiting for the complete answer.'
+  'workspace.playgroundLabSending': 'Waiting for the complete answer.',
+  'workspace.playgroundLabCheckSubmission': 'Check last request',
+  'workspace.playgroundLabRecoveryAbout':
+    'Checking only looks up the status; it never sends the request again. Sending starts a new run. Stopping the wait does not cancel the run.',
+  'workspace.playgroundLabCheckingSubmission': 'Checking the last request…',
+  'workspace.playgroundLabEngineConfirmed':
+    'The model finished. The previous answer cannot be recovered.',
+  'workspace.playgroundLabUnconfirmed':
+    'Execution could not be confirmed. The request has not been sent again.',
+  'workspace.playgroundLabNoSubmission':
+    'This tab has no recent request to check for this workspace.',
+  'workspace.playgroundLabStatusUnavailable':
+    'Status is unavailable. The request may have expired; it has not been sent again.',
+  'workspace.playgroundLabStorageUnavailable':
+    'This browser could not save a recovery reference. The request was not sent to the model.',
+  'workspace.playgroundLabNewSubmission': 'Send a new request',
+  'workspace.playgroundLabStopWaiting': 'Stop waiting'
 };

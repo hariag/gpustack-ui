@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   readScopedApiKeyNames,
   readWorkspace,
@@ -38,6 +39,10 @@ import {
 } from './playground-lab-access';
 import type { LabTransport } from './playground-lab-contract';
 import { selectWorkspacePlaygroundEntry } from './playground-lab-entry';
+import {
+  forgetActorSubmissions,
+  recoveryStorage
+} from './playground-lab-recovery';
 import WorkspaceSelfUsage from './self-usage';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
 import { useWorkspaceQualification } from './use-workspace-qualification';
@@ -136,6 +141,7 @@ export default function GlobalWorkspace({
       key
     )
   );
+  const [leaving, setLeaving] = useState(false);
   const scopeBodyRef = useRef<HTMLDivElement>(null);
   const scopeStatusRef = useRef<HTMLDivElement>(null);
   const scopeRefreshRef = useRef<HTMLButtonElement>(null);
@@ -183,13 +189,15 @@ export default function GlobalWorkspace({
     enterprise: process.env.ENABLE_ENTERPRISE,
     dedicatedIngress:
       process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_DEDICATED_INGRESS,
+    submissionRecovery:
+      process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_SUBMISSION_RECOVERY,
     lab: process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_LAB,
     labStreaming: process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM,
     protocol:
       typeof window === 'undefined' ? undefined : window.location.protocol
   });
   const playgroundLabAuthority = resolvePlaygroundLabAuthority(
-    playgroundEntry !== undefined && qualification.kind === 'ready',
+    !leaving && playgroundEntry !== undefined && qualification.kind === 'ready',
     active,
     actor.id,
     qualification.generation
@@ -331,7 +339,17 @@ export default function GlobalWorkspace({
           size="small"
           type="text"
           style={{ marginInlineStart: 'auto' }}
-          onClick={onLogout}
+          onClick={() => {
+            if (playgroundEntry === 'dedicated-recovery') {
+              flushSync(() => setLeaving(true));
+              try {
+                forgetActorSubmissions(recoveryStorage, actor.id);
+              } catch {
+                // Browser storage must never obstruct logout.
+              }
+            }
+            onLogout();
+          }}
         >
           {t('logout')}
         </Button>

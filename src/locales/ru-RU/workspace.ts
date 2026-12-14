@@ -76,5 +76,21 @@ export default {
   'workspace.playgroundLabAnswer': 'Ответ',
   'workspace.playgroundLabUsage':
     'Входные токены: {input}. Выходные токены: {output}.',
-  'workspace.playgroundLabSending': 'Ожидание полного ответа.'
+  'workspace.playgroundLabSending': 'Ожидание полного ответа.',
+  'workspace.playgroundLabCheckSubmission': 'Проверить последний запрос',
+  'workspace.playgroundLabRecoveryAbout':
+    'Проверка только запрашивает статус и не отправляет запрос повторно. Отправка запускает новый запрос. Прекращение ожидания не отменяет выполнение.',
+  'workspace.playgroundLabCheckingSubmission': 'Проверяем последний запрос…',
+  'workspace.playgroundLabEngineConfirmed':
+    'Модель завершила обработку. Предыдущий ответ восстановить нельзя.',
+  'workspace.playgroundLabUnconfirmed':
+    'Выполнение не подтверждено. Запрос не был отправлен повторно.',
+  'workspace.playgroundLabNoSubmission':
+    'В этой вкладке нет недавнего запроса для текущего рабочего пространства.',
+  'workspace.playgroundLabStatusUnavailable':
+    'Статус недоступен. Срок действия запроса мог истечь; запрос не отправлялся повторно.',
+  'workspace.playgroundLabStorageUnavailable':
+    'Браузер не смог сохранить идентификатор для восстановления. Запрос не отправлен модели.',
+  'workspace.playgroundLabNewSubmission': 'Отправить новый запрос',
+  'workspace.playgroundLabStopWaiting': 'Прекратить ожидание'
 };

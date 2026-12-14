@@ -4,6 +4,14 @@ import {
   type PlaygroundEndpoint,
   type PlaygroundEntry
 } from './playground-lab-entry';
+import {
+  forgetSubmission,
+  isSubmissionReference,
+  recentSubmission,
+  recoveryStorage,
+  rememberSubmission,
+  type LabStorage
+} from './playground-lab-recovery';
 import { readWorkspaceStream } from './playground-lab-stream';
 
 const MAX_REPLY_BYTES = 128 * 1024;
@@ -15,7 +23,12 @@ export type LabTransport = (
   path: string,
   init: RequestInit
 ) => Promise<Response>;
-type Lane = 'models' | 'chat';
+type Lane = 'models' | 'chat' | 'status';
+const REFERENCE = 'X-Workspace-Submission-Id';
+export type LabSubmissionStatus =
+  | 'execution_unconfirmed'
+  | 'engine_confirmed'
+  | 'missing';
 
 export type LabAuthority = {
   kind: 'organization';
@@ -37,12 +50,14 @@ export type LabCompletion = {
 };
 
 export class WorkspacePlaygroundLabError extends Error {
-  constructor(reason: 'unavailable' | 'stale' | 'denied' | 'invalid') {
+  constructor(
+    reason: 'unavailable' | 'stale' | 'denied' | 'invalid' | 'storage'
+  ) {
     super(reason);
     this.reason = reason;
   }
 
-  readonly reason: 'unavailable' | 'stale' | 'denied' | 'invalid';
+  readonly reason: 'unavailable' | 'stale' | 'denied' | 'invalid' | 'storage';
 }
 
 function problem(reason: WorkspacePlaygroundLabError['reason']): never {
@@ -79,14 +94,18 @@ function label(value: unknown): value is string {
   );
 }
 
-async function boundedJson(response: Response, current: () => void) {
+async function boundedJson(
+  response: Response,
+  current: () => void,
+  limit = MAX_REPLY_BYTES
+) {
   const mime = response.headers.get('content-type');
   const length = response.headers.get('content-length');
   const media = mime?.split(';', 1)[0].trim().toLowerCase();
   if (
     media !== 'application/json' ||
     (length !== null &&
-      (!/^[0-9]+$/u.test(length) || Number(length) > MAX_REPLY_BYTES)) ||
+      (!/^[0-9]+$/u.test(length) || Number(length) > limit)) ||
     !response.body
   ) {
     void response.body?.cancel().catch(() => {});
@@ -106,7 +125,7 @@ async function boundedJson(response: Response, current: () => void) {
       done = result.done;
       if (!result.done) {
         total += result.value.byteLength;
-        if (total > MAX_REPLY_BYTES) return problem('invalid');
+        if (total > limit) return problem('invalid');
         text += decoder.decode(result.value, { stream: true });
       }
     }
@@ -122,12 +141,15 @@ async function boundedJson(response: Response, current: () => void) {
 
 export function createWorkspacePlaygroundLab({
   entry,
-  transport
+  transport,
+  storage = recoveryStorage
 }: {
   entry?: PlaygroundEntry;
   transport?: LabTransport;
+  storage?: LabStorage;
 } = {}) {
   const endpoints = workspacePlaygroundEndpoints(entry);
+  const recovery = endpoints && 'prepare' in endpoints ? endpoints : undefined;
   let active: Active | undefined;
   let modelIds: Set<string> | undefined;
   const pending = new Map<Lane, Operation>();
@@ -166,6 +188,7 @@ export function createWorkspacePlaygroundLab({
     modelIds = undefined;
     cancel('models');
     cancel('chat');
+    cancel('status');
   }
 
   function scope() {
@@ -186,7 +209,8 @@ export function createWorkspacePlaygroundLab({
       response: Response,
       current: () => void,
       scope: Active
-    ) => Promise<T>
+    ) => Promise<T>,
+    submission?: { model: string } | { ref: string }
   ): Promise<LabResult<T>> {
     const qualified = scope();
     const send = transport ?? problem('unavailable');
@@ -208,19 +232,26 @@ export function createWorkspacePlaygroundLab({
       if (!stillCurrent()) return problem('stale');
     }
 
-    try {
-      const response = await send(path, {
-        method: body === undefined ? 'GET' : 'POST',
+    async function responseFrom(
+      target: PlaygroundEndpoint,
+      json: string | undefined,
+      accept: string,
+      ref?: string
+    ) {
+      current();
+      const response = await send(target, {
+        method: json === undefined ? 'GET' : 'POST',
         credentials: 'same-origin',
         mode: 'same-origin',
         cache: 'no-store',
         redirect: 'error',
         headers: {
-          Accept: read ? 'application/x-ndjson' : 'application/json',
+          Accept: accept,
           'X-Organization-Id': String(qualified.organizationId),
-          ...(body === undefined ? {} : { 'Content-Type': 'application/json' })
+          ...(json === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(ref ? { [REFERENCE]: ref } : {})
         },
-        body,
+        body: json,
         signal: operation.controller.signal
       });
       if (!stillCurrent()) {
@@ -229,18 +260,79 @@ export function createWorkspacePlaygroundLab({
       }
       if (response.status === 401 || response.status === 403) {
         void response.body?.cancel().catch(() => {});
+        if (recovery) {
+          try {
+            forgetSubmission(storage, qualified);
+          } catch {
+            // Permission is denied independently of local browser storage.
+          }
+        }
         enter(null);
         return problem('denied');
+      }
+      if (lane === 'status' && ref && response.status === 404) {
+        // The server intentionally makes absence, expiry and revoked model
+        // access indistinguishable. Never keep offering that reference.
+        try {
+          if (recentSubmission(storage, qualified) === ref) {
+            forgetSubmission(storage, qualified);
+          }
+        } catch {
+          // A blocked store does not make the status available.
+        }
       }
       if (response.status !== 200 || response.redirected) {
         void response.body?.cancel().catch(() => {});
         return problem('unavailable');
       }
+      return response;
+    }
+
+    try {
+      let ref = submission && 'ref' in submission ? submission.ref : undefined;
+      if (submission && 'model' in submission && recovery) {
+        try {
+          // A blocked store should not spend a submission allocation.
+          recentSubmission(storage, qualified);
+        } catch {
+          return problem('storage');
+        }
+        const prepared = await responseFrom(
+          recovery.prepare,
+          JSON.stringify({ model: submission.model }),
+          'application/json'
+        );
+        const response = record(await boundedJson(prepared, current, 128));
+        current();
+        if (
+          Object.keys(response).length !== 1 ||
+          !isSubmissionReference(response.ref)
+        ) {
+          return problem('invalid');
+        }
+        ref = response.ref;
+        try {
+          if (!rememberSubmission(storage, qualified, ref))
+            return problem('storage');
+        } catch {
+          return problem('storage');
+        }
+      }
+      const response = await responseFrom(
+        path,
+        body,
+        read ? 'application/x-ndjson' : 'application/json',
+        ref
+      );
       let value: T;
       if (read) {
         value = await read(response, current, qualified);
       } else {
-        const payload = await boundedJson(response, current);
+        const payload = await boundedJson(
+          response,
+          current,
+          lane === 'status' ? 128 : MAX_REPLY_BYTES
+        );
         // The await may cross an invalidation before a parse mutates modelIds.
         current();
         value = parse(payload, qualified.organizationId);
@@ -301,6 +393,7 @@ export function createWorkspacePlaygroundLab({
       return problem('invalid');
     }
     const routes = endpoints ?? problem('unavailable');
+    if (recovery) cancel('status');
     return request(
       'chat',
       routes.chat,
@@ -335,9 +428,40 @@ export function createWorkspacePlaygroundLab({
             );
             return { modelId, ...completion };
           }
-        : undefined
+        : undefined,
+      recovery ? { model: modelId } : undefined
     );
   }
 
-  return { enter, isCurrent, models, chat };
+  async function status(): Promise<LabResult<LabSubmissionStatus>> {
+    const qualified = scope();
+    if (!recovery || pending.has('chat')) return problem('unavailable');
+    let ref: string | undefined;
+    try {
+      ref = recentSubmission(storage, qualified);
+    } catch {
+      return problem('storage');
+    }
+    if (!ref) return { lease: qualified.lease, value: 'missing' };
+    return request(
+      'status',
+      recovery.status,
+      (payload) => {
+        const data = record(payload);
+        if (
+          Object.keys(data).length !== 1 ||
+          (data.status !== 'execution_unconfirmed' &&
+            data.status !== 'engine_confirmed')
+        ) {
+          return problem('invalid');
+        }
+        return data.status;
+      },
+      undefined,
+      undefined,
+      { ref }
+    );
+  }
+
+  return { enter, isCurrent, models, chat, status };
 }

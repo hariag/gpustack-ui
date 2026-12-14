@@ -68,5 +68,19 @@ export default {
   'workspace.playgroundLabAnswer': '回答',
   'workspace.playgroundLabUsage':
     '输入 {input} 个 Token，输出 {output} 个 Token。',
-  'workspace.playgroundLabSending': '正在等待完整回答。'
+  'workspace.playgroundLabSending': '正在等待完整回答。',
+  'workspace.playgroundLabCheckSubmission': '检查上次请求',
+  'workspace.playgroundLabRecoveryAbout':
+    '检查只查询状态，不会重发。再次发送会启动一次新推理；停止等待不会取消服务端推理。',
+  'workspace.playgroundLabCheckingSubmission': '正在查询上次请求…',
+  'workspace.playgroundLabEngineConfirmed': '模型已完成，无法恢复原回复。',
+  'workspace.playgroundLabUnconfirmed': '执行情况未确认，未重新发送。',
+  'workspace.playgroundLabNoSubmission':
+    '此标签页没有当前工作空间的近期请求可查。',
+  'workspace.playgroundLabStatusUnavailable':
+    '无法查询状态，请求可能已过期。没有重新发送。',
+  'workspace.playgroundLabStorageUnavailable':
+    '浏览器无法保存恢复标识，未向模型发送请求。',
+  'workspace.playgroundLabNewSubmission': '发送新请求',
+  'workspace.playgroundLabStopWaiting': '停止等待'
 };
