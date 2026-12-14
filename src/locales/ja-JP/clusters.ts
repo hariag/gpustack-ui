@@ -68,7 +68,7 @@ export default {
   'clusters.addworker.hygonNotes-02':
     'デバイスの検出に失敗する場合は、<span class="bold-text">--env ROCM_SMI_LIB_PATH=/opt/hyhal/lib</span> を削除してみてください。',
   'clusters.addworker.ascendNotes':
-    'Ascend A5（Ascend 950）を使用する場合は、<span class="bold-text">--volume /:/host:ro</span> を追加してホストのルートディレクトリ <span class="bold-text">/</span> を読み取り専用でマウントし、GPUStack が <span class="bold-text">/etc/hccl_rootinfo.json</span>、<span class="bold-text">/lib/route.conf</span>、および <span class="bold-text">/etc/hixlep</span>（ホストに存在する場合）などのホスト設定ファイルを確認できるようにしてください。',
+    'Ascend A5（Ascend 950）を使用する場合は、<span class="bold-text">--volume /:/host:ro</span> を追加してホストのルートディレクトリ <span class="bold-text">/</span> を読み取り専用でマウントし、GPUStack が <span class="bold-text">/etc/hccl_rootinfo.json</span>、<span class="bold-text">/lib/route.conf</span>、および <span class="bold-text">/etc/hixlep</span>（ホストに存在する場合）などのホスト設定ファイルを確認できるようにしてください。 このディレクトリを自動マウントしないランタイム（0.2.10 など）で Host RoCE を使用する場合は、<span class="bold-text">--volume /etc/hixlep:/etc/hixlep:ro</span> を指定して、読み取り専用の明示的なマウントを維持してください。',
   'clusters.addworker.selectCluster': 'クラスターを選択',
   'clusters.addworker.selectCluster.tips':
     '<span class="bold-text">Docker 以外</span>のクラスターでは、クラスター画面からクラスターを登録するか、Worker プールを管理してください。',
