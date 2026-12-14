@@ -1,5 +1,6 @@
 const scopesEndpoint = '/v2/users/me/organizations';
 const keysEndpoint = '/v2/api-keys';
+export const SCOPED_API_KEYS_PAGE_SIZE = 50;
 
 export type Actor = { id: number; is_admin: boolean };
 export type Scope = {
@@ -95,23 +96,31 @@ export async function getCatalog(transport: typeof fetch, signal: AbortSignal) {
 export function scopedApiKeysRequest(
   transport: typeof fetch,
   id: number,
-  signal: AbortSignal
+  signal: AbortSignal,
+  page = 1
 ): Promise<Response> {
   if (!Number.isSafeInteger(id) || id <= 0)
     throw new Error('workspace scope required');
-  return transport(`${keysEndpoint}?page=1&perPage=50`, {
-    method: 'GET',
-    signal,
-    credentials: 'same-origin',
-    redirect: 'error',
-    cache: 'no-store',
-    headers: { Accept: 'application/json', 'X-Organization-Id': String(id) }
-  });
+  if (!Number.isSafeInteger(page) || page < 1)
+    throw new Error('invalid workspace keys page');
+  signal.throwIfAborted();
+  return transport(
+    `${keysEndpoint}?page=${page}&perPage=${SCOPED_API_KEYS_PAGE_SIZE}`,
+    {
+      method: 'GET',
+      signal,
+      credentials: 'same-origin',
+      redirect: 'error',
+      cache: 'no-store',
+      headers: { Accept: 'application/json', 'X-Organization-Id': String(id) }
+    }
+  );
 }
 
 export function readScopedApiKeyNames(data: unknown, id: number) {
   const items = (data as { items?: unknown } | null)?.items;
-  if (!Array.isArray(items)) throw new Error('workspace keys malformed');
+  if (!Array.isArray(items) || items.length > SCOPED_API_KEYS_PAGE_SIZE)
+    throw new Error('workspace keys malformed');
   const seen = new Set();
   return items.map((value) => {
     if (
@@ -125,4 +134,39 @@ export function readScopedApiKeyNames(data: unknown, id: number) {
     seen.add(value.id);
     return { id: Number(value.id), name: String(value.name) };
   });
+}
+
+export async function readScopedApiKeyPage(
+  transport: typeof fetch,
+  id: number,
+  signal: AbortSignal,
+  page: number
+) {
+  async function request(current: number) {
+    const response = await scopedApiKeysRequest(transport, id, signal, current);
+    if (!response.ok) throw new Error('workspace keys unavailable');
+    const payload = await response.json();
+    signal.throwIfAborted();
+    const info = payload?.pagination;
+    if (
+      info?.page !== current ||
+      info.perPage !== SCOPED_API_KEYS_PAGE_SIZE ||
+      !Number.isSafeInteger(info.total) ||
+      info.total < 0
+    ) {
+      throw new Error('invalid workspace keys pagination');
+    }
+    return {
+      page: current,
+      total: Number(info.total),
+      rows: readScopedApiKeyNames(payload, id)
+    };
+  }
+
+  const result = await request(page);
+  return page > 1 &&
+    result.rows.length === 0 &&
+    result.total <= (page - 1) * SCOPED_API_KEYS_PAGE_SIZE
+    ? request(1)
+    : result;
 }

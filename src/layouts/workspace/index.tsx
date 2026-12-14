@@ -1,6 +1,6 @@
 import { getNativeManagementFetch } from '@/utils/install-fetch';
 import { useIntl, useLocation, useNavigate } from '@umijs/max';
-import { Alert, Button, Flex, Select, Spin, Typography } from 'antd';
+import { Alert, Button, Flex, Select, Typography } from 'antd';
 import {
   createContext,
   Fragment,
@@ -12,9 +12,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import {
-  readScopedApiKeyNames,
   readWorkspace,
-  scopedApiKeysRequest,
   workspaceChoices,
   type Actor,
   type Scope
@@ -43,6 +41,7 @@ import {
   forgetActorSubmissions,
   recoveryStorage
 } from './playground-lab-recovery';
+import ScopedApiKeys from './scoped-api-keys';
 import WorkspaceSelfUsage from './self-usage';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
 import { useWorkspaceQualification } from './use-workspace-qualification';
@@ -55,66 +54,6 @@ const workspacePlaygroundTransport: LabTransport = (path, init) =>
   getNativeManagementFetch()(path, init);
 
 export const WorkspacePlatformContext = createContext(false);
-
-function ScopedApiKeys({ id }: { id: number }) {
-  const { formatMessage } = useIntl();
-  const t = (key: string) => formatMessage({ id: `workspace.${key}` });
-  const [rows, setRows] = useState<{ id: number; name: string }[]>();
-  const [error, setError] = useState(false);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      const response = await scopedApiKeysRequest(
-        getNativeManagementFetch(),
-        id,
-        controller.signal
-      );
-      if (!response.ok) throw new Error('workspace keys unavailable');
-      const keys = readScopedApiKeyNames(await response.json(), id);
-      if (!controller.signal.aborted) setRows(keys);
-    })().catch(() => {
-      if (!controller.signal.aborted) setError(true);
-    });
-    return () => controller.abort();
-  }, [id, revision]);
-  return (
-    <section style={{ padding: 'var(--ant-padding)' }}>
-      <Typography.Title level={2}>{t('keys')}</Typography.Title>
-      <Typography.Paragraph>{t('readOnly')}</Typography.Paragraph>
-      {error ? (
-        <Alert
-          type="error"
-          showIcon
-          title={t('unavailable')}
-          action={
-            <Button
-              onClick={() => {
-                setError(false);
-                setRows(undefined);
-                setRevision(revision + 1);
-              }}
-            >
-              {t('retry')}
-            </Button>
-          }
-        />
-      ) : !rows ? (
-        <div role="status">
-          <Spin />
-        </div>
-      ) : rows.length ? (
-        <ul>
-          {rows.map((key) => (
-            <li key={key.id}>{key.name}</li>
-          ))}
-        </ul>
-      ) : (
-        <Typography.Paragraph>{t('emptyKeys')}</Typography.Paragraph>
-      )}
-    </section>
-  );
-}
 
 export default function GlobalWorkspace({
   actor,
@@ -401,7 +340,7 @@ export default function GlobalWorkspace({
           ) : active.id && root === SELF_TOKEN_USAGE_PATH ? (
             <WorkspaceSelfUsage key={active.id} principalId={active.id} />
           ) : keysPaths.includes(root) && active.id ? (
-            <ScopedApiKeys id={active.id} />
+            <ScopedApiKeys key={active.id} id={active.id} />
           ) : (
             <Alert
               type="info"
