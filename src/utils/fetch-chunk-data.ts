@@ -139,17 +139,39 @@ export const fetchChunkedDataPostFormData = async (params: {
   };
 };
 
+const isAbortError = (error: unknown, signal?: AbortSignal): boolean => {
+  if (signal?.aborted) return true;
+  if (!error || typeof error !== 'object') return false;
+  return (error as { name?: unknown }).name === 'AbortError';
+};
+
 export const readStreamData = async (
   reader: ReadableStreamDefaultReader<Uint8Array>,
   decoder: TextDecoder,
   callback: (data: any) => void,
-  throttleDelay = 200
+  throttleDelay = 200,
+  signal?: AbortSignal
 ) => {
   const pending: unknown[] = [];
-  const flush = () => {
-    for (const event of pending.splice(0)) callback(event);
+  let hasCallbackError = false;
+  let callbackError: unknown;
+  const flush = (cancelOnError = true) => {
+    for (const event of pending.splice(0)) {
+      if (hasCallbackError) return;
+      try {
+        callback(event);
+      } catch (error) {
+        hasCallbackError = true;
+        callbackError = error;
+        throttledFlush.cancel();
+        if (cancelOnError) {
+          void reader.cancel?.(error).catch(() => {});
+        }
+        return;
+      }
+    }
   };
-  const throttledFlush = throttle(flush, throttleDelay);
+  const throttledFlush = throttle(() => flush(true), throttleDelay);
   const queueFrame = (frame: string) => {
     const event = parseStreamEvent(frame);
     if (event !== undefined) pending.push(event);
@@ -161,6 +183,8 @@ export const readStreamData = async (
   try {
     while (true) {
       const { done, value } = await reader.read();
+      if (hasCallbackError) throw callbackError;
+
       const text = decoder.decode(value, { stream: !done });
       if (jsonBody === undefined) {
         const first = text.trimStart()[0];
@@ -201,11 +225,24 @@ export const readStreamData = async (
           else if (!jsonBody) queueFrame(buffer);
         }
         throttledFlush.cancel();
-        flush();
+        flush(false);
+        if (hasCallbackError) throw callbackError;
         break;
       }
-      if (pending.length) throttledFlush();
+      if (pending.length) {
+        throttledFlush();
+        if (hasCallbackError) throw callbackError;
+      }
     }
+  } catch (error) {
+    throttledFlush.cancel();
+    if (hasCallbackError) {
+      throw callbackError;
+    }
+    if (!isAbortError(error, signal)) {
+      flush(false);
+    }
+    throw error;
   } finally {
     throttledFlush.cancel();
   }
