@@ -3,9 +3,11 @@ import { SESSION_KEY_SOURCE } from '../config';
 import {
   DecisionServicePluginConfig,
   RoutePlugins,
+  RoutePluginsPayload,
   SessionAffinityPluginConfig,
   SessionKeyItem
 } from '../config/types';
+import { buildLbPayload, clearLbGroups, toFormGroups } from './lb-groups';
 
 // sessionKeys form shape: { type: 'header' | 'bodyKey', key: string }.
 // Server shape: exactly one of { header } / { bodyKey } per entry.
@@ -59,23 +61,43 @@ export const toServerSessionKeys = (
         : { header: item.key }
     );
 
+// A stored plugin config may omit `enabled` (the API's PUT examples do): it
+// is enabled server-side all the same. Written out as an explicit boolean
+// when the config enters the form, so the card shows the plugin on and the
+// submit diff -- which reads `.enabled` -- does not take its disabled branch
+// and delete a plugin the user never touched. Only an explicit false stays
+// off. Applied to the stored config on both sides of the submit diff, so an
+// untouched route still compares equal and writes nothing.
+const present = <T extends { enabled?: boolean }>(config: T): T => ({
+  ...config,
+  enabled: config?.enabled !== false
+});
+
 export const toFormPlugins = (plugins?: RoutePlugins | null) => {
   if (!plugins) {
     return undefined;
   }
   const formPlugins: Record<string, any> = {};
+  // The detail section wraps the stored config in { mode, config }; the form
+  // edits the flat config shape a PUT sends, with group rows in place of the
+  // server's definitions.
+  if (plugins.lb) {
+    const config = _.cloneDeep(plugins.lb.config || {});
+    const groups = toFormGroups(config.groups);
+    formPlugins.lb = { ...config, groups };
+  }
   // No `weight ?? 1` backfill: an unset weight stays undefined so the
   // Advanced seam's open-seeding (value != null) keeps it collapsed, and
   // "not configured" keeps its meaning. The form seeds 1 explicitly the
   // moment the plugins become configurable (handleModeChange / card enable).
   if (plugins['session-affinity']) {
     formPlugins['session-affinity'] = {
-      ...plugins['session-affinity'],
+      ...present(plugins['session-affinity']),
       sessionKeys: toFormSessionKeys(plugins['session-affinity']?.sessionKeys)
     };
   }
   if (plugins['least-load']) {
-    formPlugins['least-load'] = { ...plugins['least-load'] };
+    formPlugins['least-load'] = present(plugins['least-load']);
   }
   if (plugins['decision-service']) {
     // criteria is edited as rows; the server map is converted to row form.
@@ -88,7 +110,7 @@ export const toFormPlugins = (plugins?: RoutePlugins | null) => {
       ...systemone.modelSelection,
       criteria: toFormCriteria(systemone.modelSelection?.criteria)
     };
-    formPlugins['decision-service'] = systemone;
+    formPlugins['decision-service'] = present(systemone);
   }
   return formPlugins;
 };
@@ -125,12 +147,25 @@ const buildSessionAffinity = (
 
 // Build the PUT `plugins` object following the API's three-state contract:
 // absent = leave untouched, object = replace config, null = delete config.
-// The `lb` plugin has no form UI — its config is never touched here.
+// `lb` is the one section never deleted from here; it is written only to
+// carry group definitions or to strip them (see the lb branch below).
 export const buildPluginsPayload = (
   formPlugins: Record<string, any> | undefined,
   originalPlugins: RoutePlugins | undefined
-): RoutePlugins | undefined => {
-  const payload: RoutePlugins = {};
+): RoutePluginsPayload | undefined => {
+  const payload: RoutePluginsPayload = {};
+
+  // lb. The form owns the section in both Route By modes (groups narrow
+  // first; Weight or Policy picks among the survivors), so the definitions
+  // always ride along. A missing lb section means the store was never
+  // initialised; the stored definitions are then cleared so the route serves
+  // what the form shows. The section itself is never nulled.
+  const lbPayload = formPlugins?.lb
+    ? buildLbPayload(formPlugins.lb, originalPlugins?.lb?.config)
+    : clearLbGroups(originalPlugins?.lb?.config);
+  if (lbPayload) {
+    payload.lb = lbPayload;
+  }
 
   // session-affinity. Enabled but with no session keys yet (e.g. the user
   // toggled back to weighted mode mid-edit) is treated as not configured —
@@ -141,7 +176,7 @@ export const buildPluginsPayload = (
     !!saForm?.enabled && toServerSessionKeys(saForm?.sessionKeys).length > 0;
   if (saConfigured) {
     const serverConfig: any = buildSessionAffinity(saForm);
-    if (!_.isEqual(serverConfig, saOriginal)) {
+    if (!_.isEqual(serverConfig, saOriginal && present(saOriginal))) {
       payload['session-affinity'] = serverConfig;
     }
   } else if (saOriginal && saOriginal.enabled !== false) {
@@ -160,7 +195,7 @@ export const buildPluginsPayload = (
       enabled: true,
       weight: toServerWeight(llForm?.weight)
     });
-    if (!_.isEqual(serverConfig, llOriginal)) {
+    if (!_.isEqual(serverConfig, llOriginal && present(llOriginal))) {
       payload['least-load'] = serverConfig;
     }
   } else if (llOriginal && llOriginal.enabled !== false) {
@@ -199,7 +234,7 @@ export const buildPluginsPayload = (
         criteria
       })
     });
-    if (!_.isEqual(serverConfig, soOriginal)) {
+    if (!_.isEqual(serverConfig, soOriginal && present(soOriginal))) {
       payload['decision-service'] = serverConfig;
     }
   } else if (soOriginal && soOriginal.enabled !== false) {
