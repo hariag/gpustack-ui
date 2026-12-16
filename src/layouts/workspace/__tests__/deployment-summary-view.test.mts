@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { act, createElement, StrictMode, type ReactNode } from 'react';
 
+const destinations: string[] = [];
 const captured: [string, string | null][] = [];
 const endpoint = '/v2/models/workspace-summary?page=1&perPage=50';
 let actorId = 12;
@@ -64,8 +65,12 @@ mock.module('@umijs/max', {
         data?.value === undefined ? id : `${id}:${data.value}`,
       formatNumber: String
     }),
-    useLocation: () => ({ pathname: '/models/deployments' }),
-    useNavigate: () => () => {}
+    useLocation: () => ({
+      pathname: '/models/deployments',
+      search: '?search=scope-a',
+      hash: '#scope-a'
+    }),
+    useNavigate: () => (path: string) => destinations.push(path)
   }
 });
 mock.module('@/utils/install-fetch', {
@@ -190,6 +195,16 @@ test('direct route is owner-only, aborts on switching into Member, and never pul
     await mount(12, false);
     assert.deepEqual(summaryCalls(), [[endpoint, '32']]);
     assert.match(target.textContent!, /A row/);
+    assert.equal(
+      target
+        .querySelector('[data-workspace-role]')
+        ?.getAttribute('data-workspace-role'),
+      'owner'
+    );
+    assert.doesNotMatch(
+      target.querySelector('header')?.textContent ?? '',
+      /workspace\.(keys|myModels|deploymentsNav|playgroundLabNav)/
+    );
     assert.match(
       target.textContent!,
       /workspace.deploymentDesired:workspace.deploymentNotReported/
@@ -208,6 +223,16 @@ test('direct route is owner-only, aborts on switching into Member, and never pul
     assert.doesNotMatch(target.textContent!, /A row/);
     await select('org:33');
     assert.equal(held.signal?.aborted, true);
+    assert.equal(
+      destinations.at(-1),
+      '/access-control/organizations/33/overview'
+    );
+    assert.equal(
+      target
+        .querySelector('[data-workspace-role]')
+        ?.getAttribute('data-workspace-role'),
+      'member'
+    );
     await act(async () => held.complete(rows(32, 'Delayed A')));
     assert.match(target.textContent!, /workspace.unsupported/);
     assert.doesNotMatch(

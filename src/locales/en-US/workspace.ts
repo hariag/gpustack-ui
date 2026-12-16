@@ -1,4 +1,9 @@
 export default {
+  'workspace.organizationOverview': 'Workspace overview',
+  'workspace.activeWorkspace': 'Current workspace: {name}',
+  'workspace.organizationsTitle': 'Organizations',
+  'workspace.organizationsAbout':
+    'This page shows organization settings and membership. Switch workspaces in the console header.',
   'workspace.switch': 'Workspace',
   'workspace.choose': 'Select a workspace',
   'workspace.personal': 'Personal',

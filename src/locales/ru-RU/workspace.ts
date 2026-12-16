@@ -1,4 +1,9 @@
 export default {
+  'workspace.organizationOverview': 'Обзор пространства',
+  'workspace.activeWorkspace': 'Текущее пространство: {name}',
+  'workspace.organizationsTitle': 'Организации',
+  'workspace.organizationsAbout':
+    'Здесь доступны сведения об организации и участниках. Пространство можно сменить в верхней панели консоли.',
   'workspace.switch': 'Рабочее пространство',
   'workspace.choose': 'Выберите рабочее пространство',
   'workspace.personal': 'Личное',

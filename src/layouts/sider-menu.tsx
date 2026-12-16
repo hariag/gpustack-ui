@@ -8,10 +8,11 @@ import { createStyles, type FullToken } from 'antd-style';
 import { useAtom } from 'jotai';
 import React, { useMemo } from 'react';
 
-import { WORKSPACE_DEPLOYMENTS_PATH } from './workspace/deployment-summary-contract';
-import { filterWorkspaceNavigation } from './workspace/navigation';
-import { SELF_TOKEN_USAGE_PATH } from './workspace/self-usage-contract';
-import { VISIBLE_CLUSTERS_PATH } from './workspace/visible-clusters-contract';
+import {
+  LEGACY_WORKSPACE_KEYS_PATH,
+  WORKSPACE_KEYS_PATH,
+  workspaceNavigationSections
+} from './workspace/navigation';
 
 interface MenuItem {
   path?: string;
@@ -83,6 +84,10 @@ const useStyles = createStyles(
            the whole list into a parallelogram and fights the horizontal
            reveal. Snapping the vertical layout in one frame leaves the rail's
            width as the only thing in motion. */
+        &[role='button']:focus-visible {
+          outline: 2px solid var(--ant-color-primary);
+          outline-offset: -2px;
+        }
         &:hover {
           .group-title-text {
             color: var(--ant-color-text);
@@ -234,40 +239,26 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
   const { menuData, collapsed, workspaceNavigation, deploymentSummaryVisible } =
     props;
   const intl = useIntl();
-  // The legacy Resources group is admin-only. Add just the guarded,
-  // scoped read view to the member rail, never the management group.
-  const visibleItems = filterWorkspaceNavigation(
-    menuData,
-    workspaceNavigation,
-    {
-      key: 'workspace-visible-clusters',
-      name: intl.formatMessage({ id: 'workspace.visibleClusters' }),
-      path: VISIBLE_CLUSTERS_PATH,
-      selectedIcon: 'icon-cluster2-filled',
-      defaultIcon: 'icon-cluster2-outline',
-      preload: false
-    },
-    {
-      key: 'workspace-self-token-usage',
-      name: intl.formatMessage({ id: 'workspace.selfUsage' }),
-      path: SELF_TOKEN_USAGE_PATH,
-      selectedIcon: 'icon-usage-filled',
-      defaultIcon: 'icon-usage-outlined',
-      preload: false
-    },
-    ...(deploymentSummaryVisible
-      ? [
-          {
-            key: 'workspace-deployments-summary',
-            name: intl.formatMessage({ id: 'workspace.deploymentsNav' }),
-            path: WORKSPACE_DEPLOYMENTS_PATH,
-            selectedIcon: 'icon-rocket-launch-fill',
-            defaultIcon: 'icon-rocket-launch1',
-            preload: false
-          }
-        ]
-      : [])
-  );
+  const visibleItems: MenuItem[] =
+    workspaceNavigation === undefined || workspaceNavigation === 'platform'
+      ? menuData
+      : workspaceNavigationSections({
+          scope: workspaceNavigation,
+          deploymentSummaryVisible: deploymentSummaryVisible === true
+        }).map(({ key, label, items }) => ({
+          key: `workspace-${key}`,
+          name: intl.formatMessage({ id: label }),
+          children: items.map(
+            ({ key, label, path, defaultIcon, selectedIcon }) => ({
+              key: `workspace-${key}`,
+              name: intl.formatMessage({ id: label }),
+              path,
+              defaultIcon,
+              selectedIcon,
+              preload: false
+            })
+          )
+        }));
   const { styles, cx } = useStyles();
   const location = useLocation();
   const [storedCollapsedGroups, setCollapsedGroups] = useAtom(
@@ -328,6 +319,10 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
   const menuItemRender = (menuItem: MenuItem, key: string) => {
     const selected =
       location.pathname === menuItem.path ||
+      (workspaceNavigation &&
+        workspaceNavigation !== 'platform' &&
+        location.pathname === LEGACY_WORKSPACE_KEYS_PATH &&
+        menuItem.path === WORKSPACE_KEYS_PATH) ||
       menuItem.subMenu?.includes(location.pathname);
     const to = menuItem.path?.replace('/*', '') ?? '/';
 
@@ -352,6 +347,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
           <Link
             to={to}
             target={menuItem.target}
+            aria-current={selected ? 'page' : undefined}
             className={cx(styles.menuItemWrapper, 'menu-item', {
               'menu-item-selected': selected
             })}
@@ -397,6 +393,21 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
                     className={cx(styles.groupTitle, {
                       'menu-item-group-title-collapsed': collapsed
                     })}
+                    {...(workspaceNavigation &&
+                    workspaceNavigation !== 'platform' &&
+                    !collapsed
+                      ? {
+                          role: 'button',
+                          tabIndex: 0,
+                          'aria-expanded': !collapseKeys.has(item.key),
+                          onKeyDown: (event: React.KeyboardEvent) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              handleToggleGroup(event, item);
+                            }
+                          }
+                        }
+                      : {})}
                     onClick={(e) => handleToggleGroup(e, item)}
                   >
                     {/* Mounted in both states and hidden by style, so toggling

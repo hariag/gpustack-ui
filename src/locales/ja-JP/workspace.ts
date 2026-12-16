@@ -1,4 +1,9 @@
 export default {
+  'workspace.organizationOverview': 'ワークスペースの概要',
+  'workspace.activeWorkspace': '現在のワークスペース：{name}',
+  'workspace.organizationsTitle': '組織',
+  'workspace.organizationsAbout':
+    '組織情報とメンバーを確認できます。コンソールの上部でワークスペースを切り替えられます。',
   'workspace.switch': 'ワークスペース',
   'workspace.choose': 'ワークスペースを選択',
   'workspace.personal': '個人',

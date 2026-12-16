@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filterWorkspaceNavigation } from '../navigation';
+import { workspaceNavigationSections } from '../navigation';
 import {
   projectVisibleClusters,
   readVisibleClusters,
@@ -75,27 +75,16 @@ test('projection classifies only reported ownership and throws away every unrela
   );
 });
 
-test('an absent workspace and Platform do not inherit the scoped-only entry', () => {
-  const menus = [
-    {
-      path: '/resources',
-      children: [
-        { path: '/resources/clusters/list' },
-        { path: '/resources/workers' }
-      ]
-    }
-  ];
-  const entry = { path: VISIBLE_CLUSTERS_PATH };
-  assert.equal(filterWorkspaceNavigation(menus, undefined, entry), menus);
-  assert.equal(filterWorkspaceNavigation(menus, 'platform', entry), menus);
-  assert.deepEqual(filterWorkspaceNavigation(menus, '', entry), []);
+test('the Resources group exposes only the scoped cluster list, not workers or credentials', () => {
+  const sections = workspaceNavigationSections({
+    scope: '/access-control/organizations/83/overview',
+    deploymentSummaryVisible: true
+  });
   assert.deepEqual(
-    filterWorkspaceNavigation(
-      menus,
-      '/access-control/organizations/83/overview',
-      entry
-    ),
-    [entry]
+    sections
+      .find(({ key }) => key === 'resources')
+      ?.items.map(({ path }) => path),
+    [VISIBLE_CLUSTERS_PATH]
   );
 });
 

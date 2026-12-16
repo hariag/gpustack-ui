@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filterWorkspaceNavigation } from '../navigation';
+import { workspaceNavigationSections } from '../navigation';
 import {
   projectSelfUsage,
   readSelfTokenUsage,
@@ -125,23 +125,18 @@ test('denied and cancelled queries never retry unscoped, switch method, or retur
   assert.equal(dispatches, 2);
 });
 
-test('usage is one safe scoped entry, not the old billing menu, and not visible before validation', () => {
-  const menus = [
-    {
-      path: '/usage',
-      children: [{ path: '/usage/overview' }, { path: '/usage/billing' }]
-    }
-  ];
-  const entry = { path: SELF_TOKEN_USAGE_PATH };
-  assert.equal(filterWorkspaceNavigation(menus, undefined, entry), menus);
-  assert.equal(filterWorkspaceNavigation(menus, 'platform', entry), menus);
-  assert.deepEqual(filterWorkspaceNavigation(menus, '', entry), []);
+test('personal usage is a single native scoped page with no billing entry', () => {
+  const sections = workspaceNavigationSections({
+    scope: '/access-control/organizations/personal/overview',
+    deploymentSummaryVisible: false
+  });
   assert.deepEqual(
-    filterWorkspaceNavigation(
-      menus,
-      '/access-control/organizations/personal/overview',
-      entry
-    ),
-    [entry]
+    sections.find(({ key }) => key === 'usage')?.items.map(({ path }) => path),
+    [SELF_TOKEN_USAGE_PATH]
+  );
+  assert(
+    !sections
+      .flatMap(({ items }) => items)
+      .some(({ path }) => path.endsWith('/members'))
   );
 });

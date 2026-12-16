@@ -1,4 +1,9 @@
 export default {
+  'workspace.organizationOverview': '工作区概览',
+  'workspace.activeWorkspace': '当前工作区：{name}',
+  'workspace.organizationsTitle': '组织管理',
+  'workspace.organizationsAbout':
+    '在此查看组织信息和成员。可在控制台顶部切换工作区。',
   'workspace.switch': '工作空间',
   'workspace.choose': '选择工作空间',
   'workspace.personal': '个人',

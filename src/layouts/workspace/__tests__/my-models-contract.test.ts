@@ -5,8 +5,8 @@ import {
   readWorkspaceModels
 } from '../my-models-contract';
 import {
-  filterWorkspaceNavigation,
-  selectOrganizationDestination
+  selectOrganizationDestination,
+  workspaceNavigationSections
 } from '../navigation';
 
 test('single exact GET sends explicit captured scope for personal and org', async () => {
@@ -96,37 +96,37 @@ test('projection admits visible foreign models, retains only names and render ke
   );
 });
 
-test('scope sidebar retains My Models only, keys and explicit selected workbench, without mutating platform menu', () => {
-  const menu = [
-    {
-      path: '/models',
-      children: [
-        { path: '/models/user-models' },
-        { path: '/models/deployments' }
-      ]
-    },
-    {
-      path: '/access-control',
-      children: [
-        { path: '/access-control/organizations' },
-        { path: '/access-control/api-keys' }
-      ]
-    },
-    { path: '/dashboard' }
-  ];
-  const workspace = '/access-control/organizations/9/overview';
-  const scoped = filterWorkspaceNavigation(menu, workspace);
-  assert.deepEqual(scoped, [
-    { path: '/models', children: [{ path: '/models/user-models' }] },
-    {
-      path: '/access-control',
-      children: [{ path: workspace }, { path: '/access-control/api-keys' }]
-    }
+test('scope sidebar groups only supported destinations at their native paths', () => {
+  const overview = '/access-control/organizations/9/overview';
+  const sections = workspaceNavigationSections({
+    scope: overview,
+    deploymentSummaryVisible: false
+  });
+  assert.deepEqual(
+    sections.map((x) => x.key),
+    ['models', 'resources', 'usage', 'access']
+  );
+  const paths = sections.flatMap((x) => x.items.map((i) => i.path));
+  assert.deepEqual(paths, [
+    '/models/user-models',
+    '/resources/clusters/list',
+    '/usage/overview',
+    overview,
+    '/access-control/organizations/9/members',
+    '/access-control/api-keys'
   ]);
-  assert.deepEqual(filterWorkspaceNavigation(menu, ''), []);
-  assert.equal(filterWorkspaceNavigation(menu, undefined), menu);
-  assert.equal(filterWorkspaceNavigation(menu, 'platform'), menu);
-  assert.equal(menu[1].children?.[0].path, '/access-control/organizations');
+  assert.equal(new Set(paths).size, paths.length);
+  assert.deepEqual(
+    workspaceNavigationSections({ scope: '', deploymentSummaryVisible: true }),
+    []
+  );
+  assert.deepEqual(
+    workspaceNavigationSections({
+      scope: 'platform',
+      deploymentSummaryVisible: true
+    }),
+    []
+  );
 });
 
 test('switching between validated orgs preserves Members, but a foreign deep link cannot pick it', () => {

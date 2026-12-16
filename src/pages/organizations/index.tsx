@@ -61,12 +61,12 @@ function Workbench({ actor }: { actor: PreviewActor }) {
           <Flex vertical gap="small" style={{ minWidth: 0 }}>
             <Flex align="center" wrap="wrap" gap="small">
               <Typography.Title level={2} style={{ margin: 0 }}>
-                {msg('title')}
+                {intl.formatMessage({ id: 'workspace.organizationsTitle' })}
               </Typography.Title>
               <ThemeTag>{msg('badge')}</ThemeTag>
             </Flex>
             <Typography.Text type="secondary">
-              {msg('scopeNote')}
+              {intl.formatMessage({ id: 'workspace.organizationsAbout' })}
             </Typography.Text>
           </Flex>
           {state.kind !== 'error' && (

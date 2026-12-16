@@ -6,6 +6,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode
@@ -27,8 +28,11 @@ import WorkspaceMyModels from './my-models';
 import { MY_MODELS_PATH } from './my-models-contract';
 
 import {
+  destinationForWorkspaceChange,
+  LEGACY_WORKSPACE_KEYS_PATH,
   WORKSPACE_ORGANIZATIONS_PATH as organizationsPath,
-  selectOrganizationDestination
+  WORKSPACE_KEYS_PATH,
+  workspaceOverviewPath
 } from './navigation';
 import WorkspacePlaygroundLabPanel from './playground-lab';
 import {
@@ -48,7 +52,7 @@ import { useWorkspaceQualification } from './use-workspace-qualification';
 import WorkspaceVisibleClusters from './visible-clusters';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
 
-const keysPaths = ['/access-control/api-keys', '/api-keys'];
+const keysPaths = [WORKSPACE_KEYS_PATH, LEGACY_WORKSPACE_KEYS_PATH];
 // Resolve lazily after the root has captured the unmodified same-origin fetch.
 const workspacePlaygroundTransport: LabTransport = (path, init) =>
   getNativeManagementFetch()(path, init);
@@ -166,18 +170,12 @@ export default function GlobalWorkspace({
       scopeRefreshRef.current?.focus();
     }
   }, [active, qualification.kind]);
-  const workbenchPath = (scope: Scope) =>
-    scope.value === 'personal'
-      ? `${organizationsPath}/personal/overview`
-      : scope.value === 'platform'
-        ? organizationsPath
-        : `${organizationsPath}/${scope.id}/overview`;
   const navigationScope = active
     ? active.value === 'platform'
       ? 'platform'
-      : workbenchPath(active)
+      : workspaceOverviewPath(active)
     : '';
-  useEffect(() => {
+  useLayoutEffect(() => {
     onNavigationScope(navigationScope, deploymentSummaryVisible);
     return () => onNavigationScope('', false);
   }, [navigationScope, deploymentSummaryVisible, onNavigationScope]);
@@ -186,18 +184,20 @@ export default function GlobalWorkspace({
     root === organizationsPath || root.startsWith(`${organizationsPath}/`);
   const select = (next: string) => {
     const choice = options.find((option) => option.value === next);
-    if (!choice) return;
+    if (!choice || active?.value === next) return;
+    const destination = destinationForWorkspaceChange(root, active, choice, {
+      deploymentSummaryVisible: !!resolveDeploymentSummaryAccess(
+        choice,
+        actor.is_admin &&
+          allowPlatform &&
+          qualification.kind === 'ready' &&
+          qualification.catalog.isAdmin
+      )
+    });
     setRequested(next);
-    if (onWorkbench) {
-      navigate(
-        selectOrganizationDestination(
-          root,
-          active?.value.startsWith('org:') ? active.id : undefined,
-          choice.value.startsWith('org:') ? choice.id : undefined,
-          workbenchPath(choice)
-        )
-      );
-    }
+    // Scope changes never carry view filters, search, or hashes across scopes.
+    if (destination !== location.pathname || location.search || location.hash)
+      navigate(destination);
     try {
       sessionStorage.setItem(key, next);
     } catch {
@@ -207,7 +207,7 @@ export default function GlobalWorkspace({
   const showWorkbench =
     active &&
     onWorkbench &&
-    (root === workbenchPath(active) ||
+    (root === workspaceOverviewPath(active) ||
       (active.value.startsWith('org:') &&
         root === `${organizationsPath}/${active.id}/members`));
   return (
@@ -216,7 +216,11 @@ export default function GlobalWorkspace({
         align="center"
         gap="small"
         wrap="wrap"
-        style={{ padding: 'var(--ant-padding-sm) var(--ant-padding)' }}
+        style={{
+          padding: 'var(--ant-padding-sm) var(--ant-padding)',
+          background: 'var(--ant-color-bg-container)',
+          borderBlockEnd: '1px solid var(--ant-color-border-secondary)'
+        }}
         component="header"
       >
         <Typography.Text strong id="oss-workspace-label">
@@ -228,6 +232,9 @@ export default function GlobalWorkspace({
           options={options}
           placeholder={t('choose')}
           aria-disabled={!options.length}
+          open={options.length ? undefined : false}
+          showSearch
+          optionFilterProp="label"
           onChange={(value) => value && select(value)}
           style={{ width: 'min(240px, 100%)' }}
         />
@@ -239,40 +246,15 @@ export default function GlobalWorkspace({
         >
           {t('refreshWorkspaces')}
         </Button>
-        {active && active.value !== 'platform' && (
-          <>
-            {deploymentSummaryVisible && (
-              <Button
-                type="link"
-                onClick={() => navigate(WORKSPACE_DEPLOYMENTS_PATH)}
-              >
-                {t('deploymentsNav')}
-              </Button>
-            )}
-            {playgroundLabAuthority && (
-              <Button
-                type="link"
-                onClick={() => navigate(WORKSPACE_PLAYGROUND_LAB_PATH)}
-              >
-                {t('playgroundLabNav')}
-              </Button>
-            )}
-            <Button type="link" onClick={() => navigate(SELF_TOKEN_USAGE_PATH)}>
-              {t('selfUsage')}
-            </Button>
-            <Button type="link" onClick={() => navigate(VISIBLE_CLUSTERS_PATH)}>
-              {t('visibleClusters')}
-            </Button>
-            <Button type="link" onClick={() => navigate(MY_MODELS_PATH)}>
-              {t('myModels')}
-            </Button>
-            <Button type="link" onClick={() => navigate(workbenchPath(active))}>
-              {t('workbench')}
-            </Button>
-            <Button type="link" onClick={() => navigate('/api-keys')}>
-              {t('keys')}
-            </Button>
-          </>
+        {active && (
+          <Typography.Text
+            type="secondary"
+            data-workspace-role={active.role ?? active.value}
+          >
+            {formatMessage({
+              id: `organizations.preview.${active.role ?? (active.value === 'platform' ? 'admin' : 'personal')}`
+            })}
+          </Typography.Text>
         )}
         <Button
           size="small"
@@ -293,8 +275,21 @@ export default function GlobalWorkspace({
           {t('logout')}
         </Button>
       </Flex>
-      <div role="status" aria-atomic="true" ref={scopeStatusRef} tabIndex={-1}>
-        {qualification.kind === 'loading' ? t('qualifying') : ''}
+      <div
+        className="workspace-scope-announcement"
+        role="status"
+        aria-atomic="true"
+        ref={scopeStatusRef}
+        tabIndex={-1}
+      >
+        {qualification.kind === 'loading'
+          ? t('qualifying')
+          : active
+            ? formatMessage(
+                { id: 'workspace.activeWorkspace' },
+                { name: active.label }
+              )
+            : ''}
       </div>
       <div
         ref={scopeBodyRef}
@@ -347,6 +342,11 @@ export default function GlobalWorkspace({
               showIcon
               title={t('unsupported')}
               description={t('noFallback')}
+              action={
+                <Button onClick={() => navigate(workspaceOverviewPath(active))}>
+                  {formatMessage({ id: 'organizations.preview.overview' })}
+                </Button>
+              }
             />
           )}
         </Fragment>

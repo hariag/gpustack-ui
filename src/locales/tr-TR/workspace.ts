@@ -1,4 +1,9 @@
 export default {
+  'workspace.organizationOverview': 'Çalışma alanına genel bakış',
+  'workspace.activeWorkspace': 'Geçerli çalışma alanı: {name}',
+  'workspace.organizationsTitle': 'Kuruluşlar',
+  'workspace.organizationsAbout':
+    'Kuruluş bilgilerini ve üyeleri burada görüntüleyin. Çalışma alanını konsolun üst çubuğundan değiştirin.',
   'workspace.switch': 'Çalışma alanı',
   'workspace.choose': 'Çalışma alanı seçin',
   'workspace.personal': 'Kişisel',
