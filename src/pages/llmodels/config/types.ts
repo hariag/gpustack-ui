@@ -1,12 +1,38 @@
 import type { BackendVersionDefinition } from '@/pages/backends/config/types';
 import type { PDDeploymentResolution } from '../apis/pd-deployments';
 
+export interface ExtendedKVCacheConfig {
+  enabled: boolean;
+  mode?: 'local' | 'shared' | null;
+  cache_service_id?: number | null;
+  chunk_size?: number | null;
+  ram_ratio?: number | null;
+  ram_size?: number | null;
+}
+
+export interface SpeculativeConfig {
+  enabled: boolean;
+  algorithm?: string | null;
+  draft_model?: string | null;
+  num_draft_tokens?: number | null;
+  ngram_min_match_length?: number | null;
+  ngram_max_match_length?: number | null;
+}
+
 export interface ListItem {
   pd_revision_status?: PDRevisionStatus | null;
   pd_running_plan?: PDPlanSummary | null;
   revision_history_limit?: number;
   source: string;
   backend: string;
+  backend_parameters?: string[] | null;
+  placement_strategy?: string | null;
+  restart_on_error?: boolean | null;
+  env?: Record<string, string> | null;
+  cpu_offloading?: boolean | null;
+  distributed_inference_across_workers?: boolean | null;
+  extended_kv_cache?: ExtendedKVCacheConfig | null;
+  speculative_config?: SpeculativeConfig | null;
   categories?: string[];
   reranker: boolean;
   image_only?: boolean;
@@ -26,16 +52,7 @@ export interface ListItem {
   enable_model_route?: boolean;
   replicas: number;
   s3Address: string;
-  lora_list: Array<{
-    huggingface_filename: string;
-    local_path: string;
-    lora_name: string;
-    lora_repo_name: string;
-    model_file_id: string;
-    model_scope_file_path: string;
-    path: string;
-    source: string;
-  }>;
+  lora_list: LoraListItem[] | null;
   owner_principal_id?: number;
   name: string;
   description: string;
@@ -55,11 +72,12 @@ export interface ListItem {
   native_anthropic_api?: boolean;
   generic_proxy?: boolean;
   gpu_selector?: {
-    gpu_ids: string[];
-    gpus_per_replica?: number;
-  };
+    gpu_ids?: string[] | null;
+    gpus_per_replica?: number | null;
+    label_selector?: Record<string, string> | null;
+  } | null;
   gpu_type_selector?: GPUTypeSelector | null;
-  worker_selector?: object;
+  worker_selector?: Record<string, string> | null;
   // The schedule owns the live target while enabled. Pause and resume leave
   // its configuration unchanged; paused deployments always target zero.
   scaling_schedule?: ScalingSchedule | null;
@@ -134,6 +152,7 @@ export interface RoleSpec {
   gpu_selector?: {
     gpu_ids?: string[] | null;
     gpus_per_replica?: number | null;
+    label_selector?: Record<string, string> | null;
   } | null;
   worker_selector?: Record<string, any> | null;
   // The only entry point for a heterogeneous group, and the precondition for
@@ -160,6 +179,8 @@ export interface RoleSpec {
 // same shape and nothing has to guess which fields to drop.
 export interface RoleFormItem extends RoleSpec {
   overrides?: Record<string, boolean>;
+  // The UI only edits Eagle3 drafts. An API-created MTP role can pin its own.
+  savedMtpDraftModel?: string;
   // Router only: "managed by the system" versus hand-written.
   managed?: boolean;
 }
@@ -494,13 +515,13 @@ export type SourceType =
 
 export interface LoraListItem {
   lora_name: string;
-  lora_repo_name: string;
-  source: 'huggingface' | 'model_scope';
-  huggingface_filename: string;
-  model_scope_file_path: string;
-  local_path: string;
-  path: string;
-  model_file_id: number;
+  lora_repo_name?: string | null;
+  source?: string;
+  huggingface_filename?: string | null;
+  model_scope_file_path?: string | null;
+  local_path?: string | null;
+  path?: string | null;
+  model_file_id?: number | null;
 }
 export type RuntimeChoice = {
   image_name: string | null;
@@ -538,7 +559,7 @@ export interface FormData {
   s3_address: string;
   ollama_library_model_name: string;
   distributed_inference_across_workers?: boolean;
-  lora_list: LoraListItem[];
+  lora_list: LoraListItem[] | null;
   local_path?: string;
   model_scope_model_id?: string;
   model_scope_file_path?: string;
@@ -916,7 +937,23 @@ export interface EvaluateSpec {
   size?: number;
 }
 
+export interface PlacementPreview {
+  requested_replicas: number;
+  placeable_replicas: number;
+  instances: {
+    role?: string | null;
+    workers: {
+      worker_name: string;
+      gpu_indexes: number[];
+      gpu_type?: string | null;
+    }[];
+    parallelism?: Record<string, number> | null;
+    vram: number;
+  }[];
+}
+
 export interface EvaluateResult {
+  placement_preview?: PlacementPreview | null;
   compatible: boolean;
   compatibility_messages: string[];
   scheduling_messages: string[];

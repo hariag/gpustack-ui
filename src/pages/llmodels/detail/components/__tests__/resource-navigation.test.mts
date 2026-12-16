@@ -17,7 +17,13 @@ mock.module('@gpustack/core-ui', {
     CardWrapper: passthrough,
     CopyButton: () => null,
     icons: { Permission: null },
-    SectionTitle: passthrough,
+    SectionTitle: ({ children, extra }: any) =>
+      createElement(
+        'div',
+        { 'data-section-title': true },
+        children,
+        extra && createElement('div', { 'data-section-extra': true }, extra)
+      ),
     TextAttribute: passthrough,
     ThemeTag: passthrough,
     StatusDot: () => null,
@@ -50,7 +56,10 @@ mock.module('antd-style', {
   }
 });
 mock.module('@umijs/max', {
-  namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
+  namedExports: {
+    Link: ({ to, children }: any) => createElement('a', { href: to }, children),
+    useIntl: () => ({ formatMessage: ({ id }: any) => id })
+  }
 });
 const Typography = Object.assign(passthrough, {
   Text: passthrough,
@@ -62,6 +71,8 @@ mock.module('antd', {
     Alert: () => null,
     Flex: passthrough,
     Col: passthrough,
+    Popover: ({ children, content }: any) =>
+      createElement(Fragment, null, children, content),
     Row: passthrough,
     Space: passthrough,
     Tooltip: passthrough,
@@ -105,7 +116,28 @@ const metadata = {
   error: null,
   data: {
     clusterName: 'Readable cluster',
-    target: { route_name: 'actual-route' },
+    target: {
+      model_id: 7,
+      route_id: 10,
+      route_name: 'actual-route',
+      state: 'active',
+      access_policy: 'authed',
+      created_model_id: 7,
+      is_primary: true,
+      is_lora: false
+    },
+    routes: [
+      {
+        model_id: 7,
+        route_id: 10,
+        route_name: 'actual-route',
+        state: 'active',
+        access_policy: 'authed',
+        created_model_id: 7,
+        is_primary: true,
+        is_lora: false
+      }
+    ],
     cacheServices: {}
   }
 };
@@ -124,7 +156,16 @@ mock.module(
     import.meta.url
   ).href,
   {
-    defaultExport: () => null
+    namedExports: {
+      __esModule: true,
+      default: ({ showActions }: any) =>
+        createElement('div', {
+          'data-revisions-body': true,
+          'data-show-actions': String(showActions)
+        }),
+      ReadOnlyRevisionActions: () =>
+        createElement('span', { 'data-revision-actions': true })
+    }
   }
 );
 let savedPlan: any;
@@ -509,6 +550,49 @@ test('actual running is a separate card and describes the running plan before th
   const stopped = renderToStaticMarkup(createElement(ConfigurationTab));
   assert.match(stopped, /modelMonitoring\.pdNoRunningPlan/);
   assert.doesNotMatch(stopped, /example\.org\/running-router:1/);
+});
+
+test('configuration tab displays live route access policy instead of deprecated model.access_policy', () => {
+  prepare();
+  context.model.data.access_policy = 'authed';
+  const html = renderToStaticMarkup(
+    createElement(ConfigurationTab, {
+      deploymentMetadata: {
+        ...metadata.data,
+        routes: [
+          {
+            model_id: 7,
+            route_id: 10,
+            route_name: 'actual-route',
+            state: 'active',
+            access_policy: 'public',
+            created_model_id: 7,
+            is_primary: true,
+            is_lora: false
+          }
+        ]
+      }
+    })
+  );
+  assert.ok(html.includes('models.accessSettings.public'));
+  assert.ok(!html.includes('models.accessSettings.authed'));
+  assert.ok(
+    html.includes(
+      'data-section-extra="true"><span data-revision-actions="true"'
+    )
+  );
+  assert.ok(html.includes('data-show-actions="false"'));
+
+  const noRoutesHtml = renderToStaticMarkup(
+    createElement(ConfigurationTab, {
+      deploymentMetadata: {
+        ...metadata.data,
+        target: null,
+        routes: []
+      }
+    })
+  );
+  assert.ok(!noRoutesHtml.includes('models.accessSettings.authed'));
 });
 
 test('hardware charts show all associated resources without a GPU selector or a host-follow-GPU restriction', () => {
