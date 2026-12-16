@@ -81,6 +81,18 @@ export const buildLoadSweepOption = (
     latencyThreshold
   ]);
   const firstBreach = sloBreachOnset(points);
+  const throughputMax = linearMax(points.map((p) => p.tps));
+
+  // Anchor labels close to the edges inward so they clear the y-axis ticks.
+  const edgeAlign = (index: number, margin: number) => {
+    if (points.length <= 1) return 'center';
+    const fraction = index / (points.length - 1);
+    return fraction < margin
+      ? 'left'
+      : fraction > 1 - margin
+        ? 'right'
+        : 'center';
+  };
 
   const shadeRange = (
     from: number,
@@ -90,7 +102,7 @@ export const buildLoadSweepOption = (
       color: string;
       opacity?: number;
       labelColor: string;
-      position: 'insideBottomLeft' | 'insideBottomRight';
+      row: number;
     }
   ) => [
     {
@@ -98,8 +110,10 @@ export const buildLoadSweepOption = (
       itemStyle: { color: appearance.color, opacity: appearance.opacity ?? 1 },
       label: {
         show: true,
-        position: appearance.position,
-        distance: 6,
+        position: 'insideBottom',
+        // Leave the baseline to isolated point labels and stagger nearby runs.
+        distance: 34 + 16 * appearance.row,
+        align: edgeAlign((from + to) / 2, 0.15),
         color: appearance.labelColor,
         fontSize: 11,
         fontWeight: 600 as const,
@@ -109,48 +123,34 @@ export const buildLoadSweepOption = (
     { xAxis: to }
   ];
 
-  const consecutiveStatusRanges = (kind: 'overloaded' | 'declining') => {
-    const ranges: [number, number][] = [];
-    let start = -1;
-    for (let i = 0; i <= points.length; i++) {
-      if (i < points.length && points[i].status === kind) {
-        if (start < 0) start = i;
-      } else if (start >= 0) {
-        if (i - start > 1) {
-          ranges.push([start, i - 1]);
-        }
-        start = -1;
-      }
+  const areas = [];
+  const inStatusArea = points.map(() => false);
+  for (let start = 0; start < points.length; ) {
+    const kind = points[start].status;
+    let end = start;
+    while (end + 1 < points.length && points[end + 1].status === kind) end++;
+    if (end > start && (kind === 'overloaded' || kind === 'declining')) {
+      inStatusArea.fill(true, start, end + 1);
+      areas.push(
+        shadeRange(start, end, labels[kind], {
+          color: kind === 'declining' ? C.amber : C.overloadArea,
+          opacity: kind === 'declining' ? 0.06 : 1,
+          labelColor: kind === 'declining' ? C.text : C.red,
+          row: areas.length % 2
+        })
+      );
     }
-    return ranges;
-  };
-  const statusRanges = {
-    declining: consecutiveStatusRanges('declining'),
-    overloaded: consecutiveStatusRanges('overloaded')
-  };
-  const shadeStatus = (kind: 'overloaded' | 'declining') =>
-    statusRanges[kind].map(([start, end]) =>
-      shadeRange(start, end, labels[kind], {
-        color: kind === 'declining' ? C.amber : C.overloadArea,
-        opacity: kind === 'declining' ? 0.06 : 1,
-        labelColor: kind === 'declining' ? C.text : C.red,
-        position: 'insideBottomRight'
+    start = end + 1;
+  }
+  if (firstBreach >= 0) {
+    areas.unshift(
+      shadeRange(firstBreach, cats.length - 1, labels.sloBreached, {
+        color: C.sloArea,
+        labelColor: C.red,
+        row: Math.min(areas.length, 2)
       })
     );
-
-  const areas = [
-    ...(firstBreach >= 0
-      ? [
-          shadeRange(firstBreach, cats.length - 1, labels.sloBreached, {
-            color: C.sloArea,
-            labelColor: C.red,
-            position: 'insideBottomLeft'
-          })
-        ]
-      : []),
-    ...shadeStatus('declining'),
-    ...shadeStatus('overloaded')
-  ];
+  }
   const markAreas = areas.length ? { silent: true, data: areas } : undefined;
   return {
     animation: false,
@@ -172,7 +172,7 @@ export const buildLoadSweepOption = (
       nameGap: 26,
       nameTextStyle: { color: C.text, fontSize: 12 },
       axisTick: { show: false },
-      axisLabel: { color: C.text },
+      axisLabel: { color: C.text, hideOverlap: true },
       axisLine: { lineStyle: { color: axisLineColor } },
       boundaryGap: false
     },
@@ -180,7 +180,7 @@ export const buildLoadSweepOption = (
       {
         type: 'value',
         min: 0,
-        max: linearMax(points.map((p) => p.tps)),
+        max: throughputMax,
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: { color: C.text, formatter: (v: number) => fmtTps(v) },
@@ -271,6 +271,9 @@ export const buildLoadSweepOption = (
         itemStyle: { color: C.blue },
         areaStyle: { color: C.blue, opacity: 0.06 },
         symbolSize: 6,
+        // ECharts otherwise drops markers (including Peak) with skipped ticks.
+        showAllSymbol: true,
+        labelLayout: { hideOverlap: true },
         markArea: markAreas,
         markLine:
           selectedId != null && points.some((point) => point.id === selectedId)
@@ -310,50 +313,40 @@ export const buildLoadSweepOption = (
               : p.isDeclining
                 ? 'triangle'
                 : 'diamond';
-          // A centered label on the first or last stage runs into the y-axis (on
-          // the right it lands on top of the axis ticks). Anchor it away from the
-          // edge instead of letting it overhang.
-          const atEnd = i === points.length - 1;
-          const atStart = i === 0;
-          // A continuous decline is labeled once by its shaded region. Keep
-          // isolated decline labels and every point's marker and tooltip.
-          const declineInArea = statusRanges.declining.some(
-            ([start, end]) => i >= start && i <= end
-          );
+          // Only the run's status is shared. Peak and SLO capacity still
+          // belong to individual points, as do every marker and tooltip.
+          const label = [
+            isSloCapacityPoint(p) ? `★ ${labels.primary}` : '',
+            p.isPeak ? labels.peak : '',
+            p.isOverloaded && !inStatusArea[i] ? labels.overloaded : '',
+            p.isDeclining && !inStatusArea[i] ? labels.declining : ''
+          ]
+            .filter(Boolean)
+            // A capacity label plus a decline can span the entire plot.
+            .join(p.isDeclining ? '\n' : ' · ');
+          // Put capacity below a near-flat peak, with isolated statuses one
+          // row farther down. Near the baseline keep all text above the axis.
+          const above = p.isPeak || (p.tps ?? 0) < (throughputMax ?? 1) / 4;
           return {
             value: p.tps,
             symbol,
             symbolRotate:
               p.isDeclining && !isSloCapacityPoint(p) && !p.isPeak ? 180 : 0,
-            // The Best marker is the page's single answer, so it outsizes both
-            // the curve's own symbols and the small charts' 8px echo of it.
-            symbolSize: isSloCapacityPoint(p) ? 10 : 8,
+            // ECharts prioritizes labels by symbol area. Isolated status
+            // labels yield to both capacity and peak when they overlap.
+            symbolSize: isSloCapacityPoint(p) ? 10 : p.isPeak ? 9 : 8,
             itemStyle: {
               color: isSloCapacityPoint(p) ? '#f5a623' : '#fff',
               borderColor: color,
               borderWidth: 2
             },
             label: {
-              show: true,
-              formatter: [
-                isSloCapacityPoint(p) ? `★ ${labels.primary}` : '',
-                p.isPeak ? labels.peak : '',
-                p.isOverloaded ? labels.overloaded : '',
-                p.isDeclining && !declineInArea ? labels.declining : ''
-              ]
-                .filter(Boolean)
-                .join(' · '),
-              // Best above, the other two below: on a saturated curve they sit
-              // one category apart and would otherwise overlap.
-              position: (isSloCapacityPoint(p) ? 'top' : 'bottom') as
-                | 'top'
-                | 'bottom',
-              distance: 10,
-              align: (atEnd ? 'right' : atStart ? 'left' : 'center') as
-                | 'right'
-                | 'left'
-                | 'center',
-              offset: [atEnd ? -4 : atStart ? 4 : 0, 0] as [number, number],
+              show: !!label,
+              formatter: label,
+              position: above ? 'top' : 'bottom',
+              distance: above || isSloCapacityPoint(p) ? 10 : 30,
+              align: edgeAlign(i, 0.25),
+              padding: [0, 10],
               color: isSloCapacityPoint(p) ? '#b8860b' : color,
               fontSize: 14,
               fontWeight: 'bold' as const
