@@ -9,8 +9,8 @@ export default {
   'workspace.personal': 'Personal',
   'workspace.platform': 'Platform (all organizations)',
   'workspace.keys': 'API keys',
-  'workspace.readOnly':
-    'Read-only preview: first 50 key names. Key values are never shown.',
+  'workspace.keysScope':
+    'Key metadata for the selected workspace. Secret values are not displayed.',
   'workspace.unavailable': 'Workspace data could not be verified.',
   'workspace.retry': 'Retry',
   'workspace.emptyKeys': 'No API keys in this workspace.',

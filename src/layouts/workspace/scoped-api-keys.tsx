@@ -1,6 +1,8 @@
 import { getNativeManagementFetch } from '@/utils/install-fetch';
+import { SyncOutlined } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
-import { Alert, Button, Pagination, Spin, Typography } from 'antd';
+import { Alert, Button, Card, Flex, Table, Typography } from 'antd';
+import dayjs from 'dayjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readScopedApiKeyPage, SCOPED_API_KEYS_PAGE_SIZE } from './contract';
 
@@ -8,11 +10,13 @@ export default function ScopedApiKeys({ id }: { id: number }) {
   const { formatMessage } = useIntl();
   const t = (key: string) => formatMessage({ id: `workspace.${key}` });
   const [view, setView] = useState<{
+    scope?: number;
     page: number;
     total: number;
-    rows?: { id: number; name: string }[];
+    rows?: Awaited<ReturnType<typeof readScopedApiKeyPage>>['rows'];
     error?: boolean;
   }>({ page: 1, total: 0 });
+  const current = view.scope === id ? view : { page: 1, total: 0 };
   const requestRef = useRef<AbortController>();
 
   const loadPage = useCallback(
@@ -20,10 +24,7 @@ export default function ScopedApiKeys({ id }: { id: number }) {
       requestRef.current?.abort();
       const controller = new AbortController();
       requestRef.current = controller;
-      setView((previous) => ({
-        page,
-        total: previous.error ? 0 : previous.total
-      }));
+      setView({ scope: id, page, total: 0 });
       try {
         const result = await readScopedApiKeyPage(
           getNativeManagementFetch(),
@@ -31,10 +32,10 @@ export default function ScopedApiKeys({ id }: { id: number }) {
           controller.signal,
           page
         );
-        if (!controller.signal.aborted) setView(result);
+        if (!controller.signal.aborted) setView({ ...result, scope: id });
       } catch {
         if (!controller.signal.aborted)
-          setView({ page, total: 0, error: true });
+          setView({ scope: id, page, total: 0, error: true });
       }
     },
     [id]
@@ -45,44 +46,90 @@ export default function ScopedApiKeys({ id }: { id: number }) {
     return () => requestRef.current?.abort();
   }, [loadPage]);
 
+  const label = (id: string) => formatMessage({ id });
+  const date = (value: string | null | undefined) =>
+    value === null
+      ? label('apikeys.form.expiration.never')
+      : value
+        ? dayjs(value).format('YYYY-MM-DD HH:mm')
+        : '—';
+  const loading = !current.rows && !current.error;
+
   return (
     <section
       style={{ padding: 'var(--ant-padding)' }}
-      aria-busy={!view.rows && !view.error}
+      aria-busy={loading}
+      aria-label={t('keys')}
     >
-      <Typography.Title level={2}>{t('keys')}</Typography.Title>
-      <Typography.Paragraph>{t('readOnly')}</Typography.Paragraph>
-      {view.error ? (
-        <Alert
-          type="error"
-          showIcon
-          title={t('unavailable')}
-          action={
-            <Button onClick={() => loadPage(view.page)}>{t('retry')}</Button>
-          }
-        />
-      ) : !view.rows ? (
-        <div role="status">
-          <Spin aria-label={t('keys')} />
-        </div>
-      ) : view.rows.length ? (
-        <ul>
-          {view.rows.map((key) => (
-            <li key={key.id}>{key.name}</li>
-          ))}
-        </ul>
-      ) : (
-        <Typography.Paragraph>{t('emptyKeys')}</Typography.Paragraph>
-      )}
-      {!view.error && view.total > SCOPED_API_KEYS_PAGE_SIZE && (
-        <Pagination
-          current={view.page}
-          pageSize={SCOPED_API_KEYS_PAGE_SIZE}
-          total={view.total}
-          showSizeChanger={false}
-          onChange={loadPage}
-        />
-      )}
+      <Card>
+        <Flex align="center" justify="space-between" gap="small" wrap="wrap">
+          <Typography.Title level={2} style={{ margin: 0 }}>
+            {t('keys')}
+          </Typography.Title>
+          <Button
+            icon={<SyncOutlined />}
+            loading={loading}
+            onClick={() => void loadPage(current.page)}
+          >
+            {label('common.button.refresh')}
+          </Button>
+        </Flex>
+        <Typography.Paragraph type="secondary">
+          {t('keysScope')}
+        </Typography.Paragraph>
+        {current.error ? (
+          <Alert
+            type="error"
+            showIcon
+            title={t('unavailable')}
+            action={
+              <Button onClick={() => void loadPage(current.page)}>
+                {t('retry')}
+              </Button>
+            }
+          />
+        ) : (
+          <Table
+            rowKey="id"
+            size="middle"
+            loading={loading}
+            dataSource={current.rows ?? []}
+            scroll={{ x: 650 }}
+            columns={[
+              {
+                title: label('common.table.name'),
+                dataIndex: 'name',
+                ellipsis: true
+              },
+              {
+                title: label('common.table.creator'),
+                dataIndex: 'creator',
+                ellipsis: true,
+                render: (value) => value || '—'
+              },
+              {
+                title: label('common.table.createTime'),
+                dataIndex: 'createdAt',
+                render: date
+              },
+              {
+                title: label('apikeys.form.expiretime'),
+                dataIndex: 'expiresAt',
+                render: date
+              }
+            ]}
+            locale={{ emptyText: loading ? null : t('emptyKeys') }}
+            pagination={{
+              current: current.page,
+              pageSize: SCOPED_API_KEYS_PAGE_SIZE,
+              total: current.total,
+              showSizeChanger: false,
+              hideOnSinglePage: true,
+              onChange: loadPage
+            }}
+          />
+        )}
+      </Card>
     </section>
   );
 }

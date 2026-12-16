@@ -9,8 +9,8 @@ export default {
   'workspace.personal': '個人',
   'workspace.platform': 'プラットフォーム（すべての組織）',
   'workspace.keys': 'API キー',
-  'workspace.readOnly':
-    '読み取り専用：最初の50件の名前を表示します。キーの値は表示しません。',
+  'workspace.keysScope':
+    '選択したワークスペースのキー情報を表示します。シークレット値は表示されません。',
   'workspace.unavailable': 'ワークスペースのデータを検証できませんでした。',
   'workspace.retry': '再試行',
   'workspace.emptyKeys': 'このワークスペースに API キーはありません。',

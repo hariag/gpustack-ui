@@ -118,6 +118,10 @@ export function scopedApiKeysRequest(
 }
 
 export function readScopedApiKeyNames(data: unknown, id: number) {
+  return readScopedApiKeyRows(data, id).map(({ id, name }) => ({ id, name }));
+}
+
+export function readScopedApiKeyRows(data: unknown, id: number) {
   const items = (data as { items?: unknown } | null)?.items;
   if (!Array.isArray(items) || items.length > SCOPED_API_KEYS_PAGE_SIZE)
     throw new Error('workspace keys malformed');
@@ -132,7 +136,18 @@ export function readScopedApiKeyNames(data: unknown, id: number) {
     )
       throw new Error('workspace keys scope mismatch');
     seen.add(value.id);
-    return { id: Number(value.id), name: String(value.name) };
+    const timestamp = (input: unknown) =>
+      typeof input === 'string' && Number.isFinite(Date.parse(input))
+        ? input
+        : undefined;
+    return {
+      id: Number(value.id),
+      name: String(value.name),
+      creator:
+        typeof value.user_name === 'string' ? value.user_name : undefined,
+      createdAt: timestamp(value.created_at),
+      expiresAt: value.expires_at === null ? null : timestamp(value.expires_at)
+    };
   });
 }
 
@@ -159,7 +174,7 @@ export async function readScopedApiKeyPage(
     return {
       page: current,
       total: Number(info.total),
-      rows: readScopedApiKeyNames(payload, id)
+      rows: readScopedApiKeyRows(payload, id)
     };
   }
 
