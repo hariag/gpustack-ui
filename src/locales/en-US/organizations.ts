@@ -1,4 +1,32 @@
 export default {
+  'organizations.create.title': 'Create organization',
+  'organizations.create.about':
+    'Create an organization and assign its first Owner in the same operation.',
+  'organizations.create.name': 'Organization ID',
+  'organizations.create.invalidName':
+    'Lowercase letters, digits and hyphens only. Start with a letter, end with a letter or digit, and choose a non-reserved name.',
+  'organizations.create.displayName': 'Display name',
+  'organizations.create.invalidDisplayName':
+    'Choose a non-reserved display name.',
+  'organizations.create.description': 'Description',
+  'organizations.create.owner': 'First Owner',
+  'organizations.create.ownerAbout':
+    'Choose an active local account with a configured sign-in credential. No account is selected automatically.',
+  'organizations.create.search': 'Search eligible Owners',
+  'organizations.create.choose': 'Select a first Owner',
+  'organizations.create.empty': 'No eligible local accounts match this search.',
+  'organizations.create.unavailable':
+    'First-Owner creation is not available on this server or for this session.',
+  'organizations.create.directoryError':
+    'Could not load eligible Owners. Run the search again.',
+  'organizations.create.denied':
+    'Organization creation is not allowed for this session.',
+  'organizations.create.invalid':
+    'The server rejected these details. Check the name and reselect an eligible Owner.',
+  'organizations.create.conflict':
+    'This organization ID already exists or is in use. Choose another name.',
+  'organizations.create.unconfirmed':
+    'Could not confirm whether the organization was created. Close this form and search the list by its ID before trying again.',
   'organizations.upsell.title': 'Organizations are an Enterprise feature',
   'organizations.upsell.subtitle':
     'Multi-tenancy lets you isolate users, resources, and quotas across teams. Upgrade to GPUStack Enterprise to manage organizations.',

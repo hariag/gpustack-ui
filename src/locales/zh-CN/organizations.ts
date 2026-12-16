@@ -1,4 +1,28 @@
 export default {
+  'organizations.create.title': '创建组织',
+  'organizations.create.about':
+    '创建组织时同时指定首位所有者，两步由服务器一次完成。',
+  'organizations.create.name': '组织标识',
+  'organizations.create.invalidName':
+    '只能使用小写字母、数字和连字符，以字母开头、以字母或数字结尾，且不能使用保留名。',
+  'organizations.create.displayName': '显示名称',
+  'organizations.create.invalidDisplayName': '请使用非保留的显示名称。',
+  'organizations.create.description': '描述',
+  'organizations.create.owner': '首位所有者',
+  'organizations.create.ownerAbout':
+    '请选择有有效登录凭据的本地活跃账户。系统不会自动选择。',
+  'organizations.create.search': '搜索符合条件的所有者',
+  'organizations.create.choose': '选择首位所有者',
+  'organizations.create.empty': '未找到符合条件的本地账户。',
+  'organizations.create.unavailable':
+    '当前服务器或会话不支持创建组织并指定首位所有者。',
+  'organizations.create.directoryError': '无法加载候选所有者，请重新搜索。',
+  'organizations.create.denied': '当前会话无权创建组织。',
+  'organizations.create.invalid':
+    '服务器拒绝了该信息，请检查名称并重新选择符合条件的所有者。',
+  'organizations.create.conflict': '该组织标识已存在或正在使用，请更换标识。',
+  'organizations.create.unconfirmed':
+    '无法确认组织是否已创建。请关闭表单，按组织标识查询列表后再试。',
   'organizations.upsell.title': '组织是企业版功能',
   'organizations.upsell.subtitle':
     '多租户可在团队间隔离用户、资源与配额。升级到 GPUStack 企业版即可管理组织。',

@@ -11,7 +11,8 @@ import {
   useModel
 } from '@umijs/max';
 import { Alert, Button, Card, Flex, Result, Skeleton, Typography } from 'antd';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
+import CreateOrganization from './components/create-organization';
 import { OrganizationList } from './components/organization-list';
 import { orgLabel } from './components/organization-switcher';
 import OrganizationUpsell from './components/organization-upsell';
@@ -41,6 +42,9 @@ function Workbench({ actor }: { actor: PreviewActor }) {
     query
   );
   const busy = state.kind === 'loading';
+  const [creating, setCreating] = useState(false);
+  const platformListReady =
+    actor.isAdmin && scope.kind === 'landing' && state.kind === 'ready';
   const { workbench, heading: destinationHeading } = useOrganizationRouteFocus(
     actor,
     location.pathname,
@@ -63,7 +67,13 @@ function Workbench({ actor }: { actor: PreviewActor }) {
               <Typography.Title level={2} style={{ margin: 0 }}>
                 {intl.formatMessage({ id: 'workspace.organizationsTitle' })}
               </Typography.Title>
-              <ThemeTag>{msg('badge')}</ThemeTag>
+              <ThemeTag>
+                {msg(
+                  actor.isAdmin && scope.kind === 'landing'
+                    ? 'platform'
+                    : 'badge'
+                )}
+              </ThemeTag>
             </Flex>
             <Typography.Text type="secondary">
               {intl.formatMessage({ id: 'workspace.organizationsAbout' })}
@@ -71,6 +81,11 @@ function Workbench({ actor }: { actor: PreviewActor }) {
           </Flex>
           {state.kind !== 'error' && (
             <Flex align="end" gap="small" wrap="wrap">
+              {platformListReady && (
+                <Button type="primary" onClick={() => setCreating(true)}>
+                  {intl.formatMessage({ id: 'organizations.create.title' })}
+                </Button>
+              )}
               <Button
                 aria-disabled={busy}
                 onClick={() => {
@@ -83,6 +98,16 @@ function Workbench({ actor }: { actor: PreviewActor }) {
           )}
         </Flex>
 
+        {creating && platformListReady && (
+          <CreateOrganization
+            actorId={actor.id}
+            onCancel={() => setCreating(false)}
+            onCreated={(id) => {
+              setCreating(false);
+              history.push(`${ORGANIZATIONS_PATH}/${id}/members`);
+            }}
+          />
+        )}
         <div className={styles.status} role="status" aria-atomic="true">
           {busy ? msg('loading') : ''}
         </div>

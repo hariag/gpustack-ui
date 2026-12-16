@@ -1,4 +1,30 @@
 export default {
+  'organizations.create.title': 'Kuruluş oluştur',
+  'organizations.create.about':
+    'Kuruluşu oluşturun ve ilk sahibini aynı işlemde atayın.',
+  'organizations.create.name': 'Kuruluş kimliği',
+  'organizations.create.invalidName':
+    'Küçük harf, rakam ve kısa çizgi kullanın. Harfle başlayın, harf veya rakamla bitirin. Ayrılmış ad kullanmayın.',
+  'organizations.create.displayName': 'Görünen ad',
+  'organizations.create.invalidDisplayName': 'Ayrılmamış bir görünen ad seçin.',
+  'organizations.create.description': 'Açıklama',
+  'organizations.create.owner': 'İlk sahip',
+  'organizations.create.ownerAbout':
+    'Oturum açma bilgileri etkin olan yerel bir hesap seçin. Hesap otomatik olarak seçilmez.',
+  'organizations.create.search': 'Uygun sahipleri ara',
+  'organizations.create.choose': 'İlk sahibi seçin',
+  'organizations.create.empty': 'Aramaya uyan yerel hesap yok.',
+  'organizations.create.unavailable':
+    'Bu sunucuda veya oturumda ilk sahip ile kuruluş oluşturulamıyor.',
+  'organizations.create.directoryError':
+    'Adaylar yüklenemedi. Aramayı tekrarlayın.',
+  'organizations.create.denied': 'Bu oturumda kuruluş oluşturma yetkiniz yok.',
+  'organizations.create.invalid':
+    'Sunucu bilgileri reddetti. Adı kontrol edin ve uygun bir sahip seçin.',
+  'organizations.create.conflict':
+    'Bu kuruluş kimliği zaten kullanılıyor. Başka bir ad seçin.',
+  'organizations.create.unconfirmed':
+    'Kuruluşun oluşturulduğu doğrulanamadı. Tekrar denemeden önce formu kapatıp listede kuruluş kimliğini arayın.',
   'organizations.upsell.title': 'Kuruluşlar bir Enterprise özelliğidir',
   'organizations.upsell.subtitle':
     "Çok kiracılılık, kullanıcıları, kaynakları ve kotaları ekipler arasında yalıtmanızı sağlar. Kuruluşları yönetmek için GPUStack Enterprise'a yükseltin.",

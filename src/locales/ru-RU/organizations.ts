@@ -1,4 +1,32 @@
 export default {
+  'organizations.create.title': 'Создать организацию',
+  'organizations.create.about':
+    'Создайте организацию и назначьте первого владельца одной операцией.',
+  'organizations.create.name': 'Идентификатор организации',
+  'organizations.create.invalidName':
+    'Используйте строчные латинские буквы, цифры и дефисы. Начинайте с буквы, заканчивайте буквой или цифрой. Зарезервированные имена недоступны.',
+  'organizations.create.displayName': 'Отображаемое имя',
+  'organizations.create.invalidDisplayName':
+    'Укажите незарезервированное отображаемое имя.',
+  'organizations.create.description': 'Описание',
+  'organizations.create.owner': 'Первый владелец',
+  'organizations.create.ownerAbout':
+    'Выберите активную локальную учётную запись с настроенными данными для входа. Автоматического выбора нет.',
+  'organizations.create.search': 'Найти подходящих владельцев',
+  'organizations.create.choose': 'Выберите первого владельца',
+  'organizations.create.empty': 'Нет подходящих локальных учётных записей.',
+  'organizations.create.unavailable':
+    'Создание с первым владельцем недоступно на этом сервере или в этом сеансе.',
+  'organizations.create.directoryError':
+    'Не удалось загрузить список кандидатов. Повторите поиск.',
+  'organizations.create.denied':
+    'В этом сеансе нет права создавать организации.',
+  'organizations.create.invalid':
+    'Сервер отклонил данные. Проверьте имя и повторно выберите владельца.',
+  'organizations.create.conflict':
+    'Этот идентификатор уже используется. Выберите другой.',
+  'organizations.create.unconfirmed':
+    'Не удалось подтвердить создание. Закройте форму и найдите организацию по идентификатору перед повторной попыткой.',
   'organizations.upsell.title':
     'Управление организациями доступно в GPUStack Enterprise',
   'organizations.upsell.subtitle':
