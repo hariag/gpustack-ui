@@ -15,6 +15,7 @@ import {
   Input,
   Pagination,
   Row,
+  Select,
   Typography
 } from 'antd';
 import { useState } from 'react';
@@ -22,10 +23,14 @@ import { ORGANIZATION_PAGE_SIZE } from '../config';
 import { organizationMessage } from '../config/messages';
 import type { OrganizationMember } from '../config/types';
 
-const label = (member: OrganizationMember) =>
-  member.principal_display_name ||
-  member.principal_name ||
-  String(member.principal_id);
+import {
+  filterRoster,
+  rosterLabel as label,
+  type RosterFilter
+} from './roster';
+
+const initialFilters: RosterFilter = { query: '', role: 'all', kind: 'all' };
+
 const rowKey = (member: OrganizationMember) =>
   `${member.principal_kind}:${member.principal_id}`;
 
@@ -37,16 +42,16 @@ export function OrganizationMembers({
   const intl = useIntl();
   const msg = (key: string) => organizationMessage(intl, key);
   const screens = Grid.useBreakpoint();
-  const [view, setView] = useState({ query: '', page: 1 });
-  const query = view.query.trim().toLocaleLowerCase();
-  const matching = members.filter(
-    (member) =>
-      !query ||
-      [label(member), member.principal_name].some((value) =>
-        value?.toLocaleLowerCase().includes(query)
-      )
+  const [view, setView] = useState({ ...initialFilters, page: 1 });
+  const matching = filterRoster(members, view);
+  const filtered = Boolean(
+    view.query.trim() || view.kind !== 'all' || view.role !== 'all'
   );
-  const first = (view.page - 1) * ORGANIZATION_PAGE_SIZE;
+  const page = Math.min(
+    view.page,
+    Math.max(1, Math.ceil(matching.length / ORGANIZATION_PAGE_SIZE))
+  );
+  const first = (page - 1) * ORGANIZATION_PAGE_SIZE;
   const items = matching.slice(first, first + ORGANIZATION_PAGE_SIZE);
   const roleLabel = (member: OrganizationMember) =>
     msg(member.role ?? 'unassigned');
@@ -81,7 +86,7 @@ export function OrganizationMembers({
   const pagination = (
     <Pagination
       simple={screens.sm === false}
-      current={view.page}
+      current={page}
       pageSize={ORGANIZATION_PAGE_SIZE}
       total={matching.length}
       hideOnSinglePage
@@ -101,12 +106,56 @@ export function OrganizationMembers({
             placeholder={msg('searchMembers')}
             value={view.query}
             onChange={(event) =>
-              setView({ query: event.target.value, page: 1 })
+              setView({ ...view, query: event.target.value, page: 1 })
             }
             allowClear
             style={{ width: 240, maxWidth: '100%' }}
           />
         </Flex>
+        <Flex wrap="wrap" gap="small">
+          <Select<RosterFilter['kind']>
+            aria-label={msg('type')}
+            value={view.kind}
+            onChange={(kind) => setView({ ...view, kind, page: 1 })}
+            options={[
+              {
+                value: 'all',
+                label: intl.formatMessage(
+                  { id: 'common.select.all' },
+                  { type: msg('type') }
+                )
+              },
+              ...(['user', 'group'] as const).map((value) => ({
+                value,
+                label: msg(value)
+              }))
+            ]}
+            style={{ minWidth: 145, maxWidth: '100%' }}
+          />
+          <Select<RosterFilter['role']>
+            aria-label={msg('role')}
+            value={view.role}
+            onChange={(role) => setView({ ...view, role, page: 1 })}
+            options={[
+              {
+                value: 'all',
+                label: intl.formatMessage(
+                  { id: 'common.select.all' },
+                  { type: msg('role') }
+                )
+              },
+              ...(['owner', 'member', 'unassigned'] as const).map((value) => ({
+                value,
+                label: msg(value)
+              }))
+            ]}
+            style={{ minWidth: 145, maxWidth: '100%' }}
+          />
+        </Flex>
+        <Typography.Text type="secondary" role="status">
+          {intl.formatNumber(matching.length)} /{' '}
+          {intl.formatNumber(members.length)}
+        </Typography.Text>
         <Typography.Text type="secondary">{msg('memberNote')}</Typography.Text>
         {items.length === 0 ? (
           <NoResult
@@ -115,7 +164,11 @@ export function OrganizationMembers({
             dataSource={[]}
             title={msg('noMembers')}
             noFoundText={msg('noMatch')}
-            filters={query ? { search: query } : {}}
+            filters={
+              filtered
+                ? { search: view.query || view.kind + ':' + view.role }
+                : {}
+            }
           />
         ) : screens.sm === false ? (
           <Row gutter={[12, 12]} role="list">
