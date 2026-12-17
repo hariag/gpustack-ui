@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { LoraListItem } from '../../../config/types';
 import { rolesSpecToForm } from '../../../forms/roles/transform';
 import {
   hasRecreateRelevantChanges,
@@ -171,6 +172,30 @@ test('scaling prefill or decode replicas on a PD deployment does not require rec
   }
 });
 
+test('role speculation ignores unset subfields but detects changes in draft depth and inheritance', () => {
+  const original = basePDOriginal();
+  const mtp = { enabled: true, algorithm: 'mtp' };
+  const saved = { ...mtp, num_draft_tokens: null, draft_model: null };
+  const originalValues = {
+    ...original,
+    roles: original.roles.map((role) =>
+      role.name === 'decode' ? { ...role, speculative_config: saved } : role
+    )
+  };
+  const live = livePDForm(original, { prefillReplicas: 2 });
+  const changed = () => hasRecreateRelevantChanges({ ...live, originalValues });
+  live.allStoreValues.roles[1].speculative_config = mtp;
+  assert.equal(changed(), false);
+  live.allStoreValues.roles[1].speculative_config = {
+    ...mtp,
+    num_draft_tokens: 3
+  };
+  assert.equal(changed(), true);
+  live.allStoreValues.roles[1].speculative_config = mtp;
+  live.allStoreValues.roles[0].speculative_config = { enabled: false };
+  assert.equal(changed(), true);
+});
+
 test('custom PD mode with undefined vendor does not trigger false recreation warning on scale', () => {
   const original = {
     ...basePDOriginal(),
@@ -311,6 +336,100 @@ test('monolithic deployments still ignore top-level replicas and flag parameter 
   );
 });
 
+test('monolithic speculative_config and extended_kv_cache ignore API null subfields while flagging real edits', () => {
+  const original = {
+    name: 'qwen3-0.6b',
+    backend: 'vLLM',
+    replicas: 1,
+    description: 'old',
+    scheduleType: 'auto',
+    worker_selector: null,
+    env: null,
+    speculative_config: {
+      enabled: true,
+      algorithm: 'eagle3',
+      draft_model: 'org/draft',
+      num_draft_tokens: 4,
+      ngram_min_match_length: null,
+      ngram_max_match_length: null
+    },
+    extended_kv_cache: {
+      enabled: true,
+      mode: 'shared',
+      cache_service_id: 5,
+      ram_ratio: null,
+      ram_size: null,
+      chunk_size: null
+    }
+  };
+
+  const registeredCurrent = {
+    ...original,
+    replicas: 2,
+    speculative_config: {
+      enabled: true,
+      algorithm: 'eagle3',
+      draft_model: 'org/draft',
+      num_draft_tokens: 4
+    },
+    extended_kv_cache: {
+      enabled: true,
+      mode: 'shared',
+      cache_service_id: 5
+    }
+  };
+
+  assert.equal(
+    hasRecreateRelevantChanges({
+      currentValues: registeredCurrent,
+      originalValues: original
+    }),
+    false
+  );
+
+  // Changing a speculative subfield or disabling it must still require recreation.
+  assert.equal(
+    hasRecreateRelevantChanges({
+      currentValues: {
+        ...registeredCurrent,
+        speculative_config: {
+          ...registeredCurrent.speculative_config,
+          num_draft_tokens: 6
+        }
+      },
+      originalValues: original
+    }),
+    true
+  );
+  assert.equal(
+    hasRecreateRelevantChanges({
+      currentValues: {
+        ...registeredCurrent,
+        speculative_config: { enabled: false }
+      },
+      originalValues: original
+    }),
+    true
+  );
+
+  // Disabled forms ({ enabled: false } vs null/absent) stay equal on monolithic models.
+  assert.equal(
+    hasRecreateRelevantChanges({
+      currentValues: {
+        ...registeredCurrent,
+        speculative_config: { enabled: false },
+        extended_kv_cache: { enabled: false }
+      },
+      originalValues: {
+        ...original,
+        speculative_config: null,
+        extended_kv_cache: { enabled: false, mode: 'local', ram_ratio: 1.2 }
+      }
+    }),
+    false
+  );
+});
+
 test('explicitly clearing env or worker_selector to null is detected while omitted keys fall back', () => {
   const pdOriginal = basePDOriginal();
   const pdLive = livePDForm(pdOriginal, { prefillReplicas: 2 });
@@ -441,6 +560,92 @@ test('backend-defaulted disaggregation and null-vs-undefined nested fields do no
     }),
     true
   );
+});
+
+test('LoRA comparison ignores API nulls, runtime metadata and equivalent source and path representations', () => {
+  const remote = {
+    lora_name: 'hf',
+    lora_repo_name: 'org/hf',
+    huggingface_filename: 'hf/adapter.bin'
+  };
+  const originalValues = {
+    env: null,
+    worker_selector: null,
+    lora_list: [
+      {
+        ...remote,
+        source: 'HuggingFace',
+        local_path: null,
+        model_scope_file_path: null,
+        path: '/cache/hf',
+        model_file_id: 42
+      },
+      {
+        lora_name: 'local',
+        lora_repo_name: '/models/local',
+        source: 'local_path'
+      },
+      {
+        lora_name: 'explicit',
+        lora_repo_name: null,
+        source: 'local_path',
+        local_path: '/models/explicit'
+      }
+    ]
+  };
+  const local = [
+    { lora_name: 'local', source: 'LOCAL_PATH', local_path: '/models/local' },
+    { ...originalValues.lora_list[2], lora_repo_name: '/models/explicit' }
+  ];
+  const requiresRecreate = (lora_list: LoraListItem[]) =>
+    hasRecreateRelevantChanges({
+      currentValues: { lora_list },
+      originalValues
+    });
+  assert.equal(requiresRecreate([remote, ...local]), false);
+  assert.equal(requiresRecreate([{ ...remote, source: '' }, ...local]), false);
+
+  for (const patch of [
+    { lora_name: 'renamed' },
+    { source: 'model_scope' },
+    { lora_repo_name: 'org/other' },
+    { huggingface_filename: 'hf/other.bin' },
+    { huggingface_filename: null }
+  ]) {
+    assert.equal(requiresRecreate([{ ...remote, ...patch }, ...local]), true);
+  }
+  assert.equal(
+    requiresRecreate([remote, { ...local[0], local_path: '/other' }, local[1]]),
+    true
+  );
+});
+
+test('repairing a legacy LoRA that resolves to the base path requires recreation with or without Advanced mounted', () => {
+  const base = { local_path: '/models/base', env: null, worker_selector: null };
+  const adapter = {
+    source: 'local_path',
+    lora_name: 'adapter',
+    local_path: base.local_path,
+    lora_repo_name: '/models/adapter'
+  };
+  const originalValues = { ...base, lora_list: [adapter] };
+  const repaired = {
+    ...base,
+    lora_list: [{ ...adapter, local_path: adapter.lora_repo_name }]
+  };
+  for (const [currentValues, allStoreValues] of [
+    [repaired, repaired],
+    [base, originalValues]
+  ]) {
+    assert.equal(
+      hasRecreateRelevantChanges({
+        currentValues,
+        allStoreValues,
+        originalValues
+      }),
+      true
+    );
+  }
 });
 
 test('isRoleNonRecreateOnlyChange matches only role replica patches', () => {

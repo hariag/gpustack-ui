@@ -1,13 +1,26 @@
+import { PageAction } from '@/config';
 import { MetadataList } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
+import pickBy from 'lodash/pickBy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFormContext } from '../config/form-context';
 import { FormData, LoraListItem } from '../config/types';
 import useQueryModelLoraList from '../services/use-query-lora-list';
+import {
+  getLoraFileField,
+  getLoraSource,
+  normalizeLoraAdapter
+} from './lora-form-values';
 import LoraItem from './lora-list-item';
 
-type ItemValue = { value: any[]; lora_name: string; source: string };
+type ItemValue = Pick<
+  LoraListItem,
+  'lora_name' | 'huggingface_filename' | 'model_scope_file_path' | 'local_path'
+> & {
+  value: string[];
+  source: string;
+};
 
 const ModelLoraList = () => {
   const intl = useIntl();
@@ -18,10 +31,8 @@ const ModelLoraList = () => {
 
   const base = huggingfaceRepoId || modelScopeModelId || localPath || '';
 
-  console.log('fetching lora list with base', base, form.getFieldsValue());
-
   const { dataList: defaultDataList, fetchData } = useQueryModelLoraList();
-  const { submitAttempted } = useFormContext();
+  const { action, onValuesChange, submitAttempted } = useFormContext();
   const validated = !!submitAttempted;
 
   const [itemList, setItemList] = useState<ItemValue[]>([]);
@@ -34,18 +45,29 @@ const ModelLoraList = () => {
     }
     initializedRef.current = true;
     const existing = (form.getFieldValue('lora_list') || []) as LoraListItem[];
-    if (existing.length > 0) {
-      setItemList(
-        existing.map((it) => ({
-          value:
-            it.source && it.lora_repo_name
-              ? [it.source, it.lora_repo_name]
-              : [],
-          lora_name: it.lora_name || '',
-          source: it.source || ''
-        }))
-      );
+    if (!existing.length) return;
+    const basePath = form.getFieldValue('local_path');
+    const adapters = existing.map((entry) =>
+      normalizeLoraAdapter(entry, basePath)
+    );
+    if (adapters.some((entry, index) => entry !== existing[index])) {
+      form.setFieldValue('lora_list', adapters);
     }
+    setItemList(
+      adapters.map((entry) => {
+        const source = getLoraSource(entry.source);
+        const selection =
+          source === 'local_path' ? entry.local_path : entry.lora_repo_name;
+        return {
+          value: source && selection ? [source, selection] : [],
+          lora_name: entry.lora_name || '',
+          source,
+          local_path: entry.local_path,
+          huggingface_filename: entry.huggingface_filename,
+          model_scope_file_path: entry.model_scope_file_path
+        };
+      })
+    );
   }, []);
 
   useEffect(() => {
@@ -107,15 +129,29 @@ const ModelLoraList = () => {
 
   const syncFormField = (newItemList: ItemValue[]) => {
     const newFormList = newItemList
-      .map((it) => ({
-        source: (it.source || it.value?.[0] || '') as
-          | 'huggingface'
-          | 'model_scope',
-        lora_repo_name: it.value?.[1] || '',
-        lora_name: it.lora_name || ''
-      }))
+      .map((item) => {
+        const fileField = getLoraFileField(item.source);
+        const fileFields = pickBy(
+          {
+            local_path:
+              item.source === 'local_path' ? item.value[1] : item.local_path,
+            huggingface_filename: item.huggingface_filename,
+            model_scope_file_path: item.model_scope_file_path
+          },
+          (value, key) => value != null && (!fileField || key === fileField)
+        );
+        return {
+          source: item.source,
+          lora_repo_name: item.value[1] || '',
+          lora_name: item.lora_name,
+          ...fileFields
+        };
+      })
       .filter((it) => it.lora_repo_name?.trim() || it.lora_name?.trim());
     form.setFieldValue('lora_list', newFormList);
+    if (action === PageAction.EDIT) {
+      onValuesChange?.({ lora_list: newFormList }, form.getFieldsValue());
+    }
   };
 
   useEffect(() => {
@@ -124,12 +160,22 @@ const ModelLoraList = () => {
     }
   }, [itemList, validated]);
 
-  const handleItemChange = (
-    index: number,
-    partial: { value?: any[]; lora_name?: string }
-  ) => {
+  const handleItemChange = (index: number, partial: Partial<ItemValue>) => {
     const newItemList = [...itemList];
-    newItemList[index] = { ...newItemList[index], ...partial };
+    const previous = itemList[index];
+    const next = { ...previous, ...partial };
+    if (next.source) {
+      next.source = getLoraSource(next.source);
+    }
+    if (
+      next.source !== previous.source ||
+      next.value[1] !== previous.value[1]
+    ) {
+      delete next.local_path;
+      delete next.huggingface_filename;
+      delete next.model_scope_file_path;
+    }
+    newItemList[index] = next;
     setItemList(newItemList);
     syncFormField(newItemList);
   };
