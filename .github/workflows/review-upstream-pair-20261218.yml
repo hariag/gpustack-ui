@@ -1,0 +1,81 @@
+name: Isolated GPUStack upstream UI pair
+on:
+  push:
+    branches: ['review/upstream-pair-20261218']
+    paths: ['.github/workflows/review-upstream-pair-20261218.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.3.0'
+          run_install: false
+      - name: Reconstruct both pinned parents and verify the reviewed source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/ui"
+          git init -q "$repo"
+          cd "$repo"
+          git fetch --no-tags --depth=135 https://github.com/hariag/gpustack-ui.git refs/pull/8/head:refs/remotes/review/draft
+          git fetch --no-tags --depth=135 https://github.com/gpustack/gpustack-ui.git refs/heads/main:refs/remotes/review/upstream
+          draft="$(git rev-parse refs/remotes/review/draft)"
+          upstream="$(git rev-parse refs/remotes/review/upstream)"
+          test "$draft" = 6db9589a1db063f64fd172601b328c8978b7e2fa
+          test "$upstream" = 919be638e5cffbd55ff1e2e3224a50864a63c768
+          tree="$(git merge-tree --write-tree "$draft" "$upstream")"
+          test "$tree" = 843915e6189da99c1c34e0ef3b78a7952bb63e49
+          git diff --check "$draft" "$tree"
+          git diff --exit-code "$draft" "$tree" -- .github/ package.json pnpm-lock.yaml scripts/
+          commit="$(printf '%s\n' 'Sync pinned upstream cluster monitoring into the existing UI review' | git -c user.name=dot -c user.email=dot@users.noreply.github.com commit-tree "$tree" -p "$draft" -p "$upstream")"
+          git update-ref refs/heads/review-paired-tree "$commit"
+          git checkout -q review-paired-tree
+          printf 'PAIR_UI_SOURCE %s %s %s %s\n' "$commit" "$tree" "$draft" "$upstream"
+      - name: Install the exact frozen workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ui"
+          node --version
+          pnpm --version
+          CI=true pnpm install --frozen-lockfile
+          git diff --exit-code -- pnpm-lock.yaml
+      - name: Exercise cluster monitoring and all fork regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ui"
+          pnpm test src/pages/cluster-management
+          pnpm test
+          pnpm check:locales
+      - name: Build the exact candidate without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ui"
+          pnpm build
+      - name: Preserve the green two-parent commit without updating the draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ui"
+          mkdir "$RUNNER_TEMP/result"
+          git bundle create "$RUNNER_TEMP/result/pair-ui.bundle" refs/heads/review-paired-tree ^refs/remotes/review/draft ^refs/remotes/review/upstream
+          git bundle verify "$RUNNER_TEMP/result/pair-ui.bundle"
+          git show -s --format='%H %T %P' > "$RUNNER_TEMP/result/git-proof.txt"
+          cd "$RUNNER_TEMP/result"
+          sha256sum pair-ui.bundle >> git-proof.txt
+          echo PAIR_UI_TREE_BUILD_AND_TESTS_OK
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpu-pair-ui-pinned-git-bundle
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+          retention-days: 7
