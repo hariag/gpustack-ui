@@ -840,10 +840,19 @@ test('unmapped vendor and precise capability bounds remain visible', () => {
 
 test('the recipe picker preserves localized names and hints for Dynamo catalog modes', () => {
   const [dynamo, sglang] = deploymentTitles(
-    [variant({ mode: 'dynamo-pd' }), variant({ mode: 'dynamo-sglang-pd' })],
+    [
+      variant({ repo_id: '', backend: 'Dynamo', mode: 'dynamo-pd' }),
+      variant({
+        repo_id: 'Qwen/Qwen3-0.6B',
+        backend: 'Dynamo SGLang',
+        mode: 'dynamo-sglang-pd'
+      })
+    ],
     ({ id }) => id
   );
 
+  assert.equal(dynamo.checkpoint, 'models.recipe.manage.anyModel');
+  assert.equal(sglang.checkpoint, 'Qwen3-0.6B');
   assert.equal(dynamo.mode, 'models.form.mode.dynamoPd');
   assert.equal(dynamo.tips, 'models.form.mode.dynamoPd.tips');
   assert.equal(sglang.mode, 'models.form.mode.dynamoSglangPd');
