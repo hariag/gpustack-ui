@@ -186,6 +186,12 @@ export interface PDEffects {
   modelSchedulingCleared?: boolean;
 }
 
+export type PDToggle = (
+  next: boolean,
+  isCurrent?: () => boolean,
+  install?: () => void
+) => Promise<void>;
+
 interface PDDisaggregationProps {
   /**
    * Which half of this block to render.
@@ -215,6 +221,12 @@ interface PDDisaggregationProps {
    */
   onModeChange?: (mode: string | null, data?: PDMode) => void;
   /**
+   * The switch's own action, for the toggle mount point: turning PD on or
+   * off from outside the switch, as a recipe applying a group does, takes
+   * the same path as the user's click, notices and stashed fields included.
+   */
+  toggleRef?: React.MutableRefObject<PDToggle | null>;
+  /**
    * Notices held by the parent form about configuration removed by PD.
    * They arrive as props because the body does not handle the enable action.
    */
@@ -230,6 +242,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     disabledReason,
     onEffectsChange,
     onModeChange,
+    toggleRef,
     recipes,
     variant = 'toggle'
   } = props;
@@ -779,7 +792,11 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     };
   }, []);
 
-  const handleEnableChange = async (value: string) => {
+  const handleEnableChange = async (
+    value: string,
+    isCurrent?: () => boolean,
+    install?: () => void
+  ) => {
     const session = ++toggleSession.current;
     const next = value === PDEnableValueMap.Disaggregated;
     // The model-level cache does not survive the switch: its benefit is
@@ -799,6 +816,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
       // notification below resolves a recipe name against it.
       modes = await getPDModes();
       if (
+        (isCurrent && !isCurrent()) ||
         toggleSession.current !== session ||
         form.getFieldValue('backend') !== backend ||
         form.getFieldValue('cluster_id') !== clusterId
@@ -810,6 +828,7 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     // restores saved initialValues when conditional fields unregister.
     // Only this user action flushes; mount notifications remain asynchronous.
     flushSync(() => {
+      install?.();
       // Seed the role set here, not in the roles section's mount effect: that
       // section only mounts when its panel is expanded, so a user who turns PD
       // on and submits without opening it would send `disaggregation` with no
@@ -1367,6 +1386,19 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
    * immediately turns it back off, leaving the switch blue and the rest of
    * the form in the off state.
    */
+  React.useLayoutEffect(() => {
+    if (variant !== 'toggle' || !toggleRef) return;
+    toggleRef.current = (next, isCurrent, install) =>
+      handleEnableChange(
+        next ? PDEnableValueMap.Disaggregated : PDEnableValueMap.Off,
+        isCurrent,
+        install
+      );
+    return () => {
+      toggleRef.current = null;
+    };
+  });
+
   if (variant === 'toggle') {
     const toggle = (
       // A row of its own, label left and switch right, like every other

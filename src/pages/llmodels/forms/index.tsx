@@ -75,7 +75,10 @@ import { normalizeLoraAdapter } from './lora-form-values';
 import PDDeploymentPreview, {
   type PDPlanReview
 } from './pd-deployment-preview';
-import PDDisaggregation, { PDEffects } from './pd-disaggregation';
+import PDDisaggregation, {
+  PDEffects,
+  type PDToggle
+} from './pd-disaggregation';
 import Performance from './performance';
 import Roles from './roles';
 import {
@@ -138,6 +141,7 @@ interface DataFormProps {
   onSourceChange?: (value: string) => void;
   onOk: (values: FormData) => void;
   onBackendChange?: (value: string) => void;
+  onRecipeApply?: () => void;
   getBackendSwitchBaseline?: () => BackendSwitchBaseline;
   onClusterChange?: (value: number) => void;
   onFinishFailed?: (errorInfo: any) => void;
@@ -299,6 +303,22 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       catalogEvaluationOptOut.current = value ?? null;
     }
     return env;
+  };
+
+  // The PD switch's action, registered by the switch while it is mounted.
+  const pdToggleRef = React.useRef<PDToggle | null>(null);
+  // Whether the switch was there to act; it is not before it first renders.
+  const recipeEdited = React.useRef(false);
+  const setPDEnabled = async (
+    next: boolean,
+    isCurrent?: () => boolean,
+    install?: () => void
+  ) => {
+    if (!pdToggleRef.current) {
+      return false;
+    }
+    await pdToggleRef.current(next, isCurrent, install);
+    return true;
   };
 
   const clearIncompatibleRoleCaches = (mode?: PDMode) => {
@@ -565,7 +585,11 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     });
   };
 
-  const handleBackendChange = async (val: string, option?: BackendOption) => {
+  const handleBackendChange = async (
+    val: string,
+    option?: BackendOption,
+    isCurrent?: () => boolean
+  ) => {
     const session = ++backendChangeSessionRef.current;
     setImageModePicked(false);
     // A new engine replaces engine-specific settings, including the deferred
@@ -627,7 +651,10 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     await new Promise((resolve) => {
       setTimeout(resolve, 100);
     });
-    if (backendChangeSessionRef.current !== session) {
+    if (
+      backendChangeSessionRef.current !== session ||
+      (isCurrent && !isCurrent())
+    ) {
       return;
     }
     if (clearPD && nextDefaults.roles?.length) {
@@ -653,14 +680,16 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       ...updateGPUSelector(val)
     });
 
-    if (nextDynamoMode && switchingDynamo) {
+    if (!isCurrent && nextDynamoMode && switchingDynamo) {
       applyManagedPD({
         mode: nextDynamoMode,
         topology: 'pd',
         vendor: 'nvidia'
       });
     }
-    onBackendChange?.(val);
+    // A recipe applies its complete configuration after switching engines.
+    // Only an independent backend selection should request new defaults.
+    if (!isCurrent) onBackendChange?.(val);
   };
 
   const initialPDEnabled = Boolean(
@@ -1205,6 +1234,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       applyRuntimeChoice: (runtime: RuntimeChoice) => {
         applyRuntimeChoice(runtime);
       },
+      setPDEnabled,
       setFieldValue: (name: string | (string | number)[], value: any) => {
         form.setFieldValue(name, value);
       },
@@ -1259,6 +1289,9 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         clearCacheFormValues: clearCacheFormValues,
         imageModePicked: imageModePicked,
         setImageModePicked: setImageModePicked,
+        setPDEnabled,
+        recipeEdited,
+        onRecipeApply: props.onRecipeApply,
         /**
          * The WRAPPED handler, not the raw prop.
          *
@@ -1298,7 +1331,26 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
           onFinish={handleOk}
           preserve={false}
           clearOnDestroy={true}
-          onValuesChange={handleOnValuesChange}
+          onValuesChange={(changed, all) => {
+            if (
+              Object.keys(changed).some(
+                (field) =>
+                  ![
+                    'name',
+                    'description',
+                    'enable_model_route',
+                    'source',
+                    'huggingface_repo_id',
+                    'model_scope_model_id',
+                    'local_path',
+                    'organization_id',
+                    'cluster_id'
+                  ].includes(field)
+              )
+            )
+              recipeEdited.current = true;
+            handleOnValuesChange(changed, all);
+          }}
           onFinishFailed={handleOnFinishFailed}
           scrollToFirstError={true}
           initialValues={{
@@ -1397,6 +1449,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
                         <>
                           <PDDisaggregation
                             variant="toggle"
+                            toggleRef={pdToggleRef}
                             onEffectsChange={handlePDEffectsChange}
                           ></PDDisaggregation>
                           {pdEffects.enabled && (

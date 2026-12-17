@@ -31,10 +31,12 @@ import {
   isModelServable,
   isPDModel,
   modelCategoriesMap,
-  modelReplicaCounts
+  modelReplicaCounts,
+  modelSourceMap
 } from '../config';
 import { generateSource } from '../config/button-actions';
 import { ListItem, RoleSpec } from '../config/types';
+import { backendOptionsMap } from '../constants/backend-parameters';
 import {
   canPauseDeployment,
   canResumeDeployment,
@@ -162,6 +164,12 @@ const ActionList: ActionItem[] = [
     icon: icons.CopyOutlined
   },
   {
+    key: 'saveRecipe',
+    label: 'models.recipe.manage.saveFromDeployment',
+    // The icon of the recipes it joins, on the Model Catalog page.
+    icon: <IconFont type="icon-receipt_outlined" />
+  },
+  {
     key: 'export',
     label: 'models.button.exportYaml',
     icon: icons.DownloadOutlined
@@ -186,6 +194,8 @@ interface ModelsColumnsHookProps {
   // Per-role scaling from the replica cell. Separate from the column's
   // `editable` hook, which is a single number and cannot express a shape.
   onUpdateRoles: (record: ListItem, roles: RoleSpec[]) => Promise<void>;
+  // Whether a deployment can be saved as a deployment recipe: an admin's.
+  canSaveRecipe?: boolean;
 }
 
 const useModelsColumns = ({
@@ -193,7 +203,8 @@ const useModelsColumns = ({
   clusterList,
   sortOrder,
   targetList,
-  onUpdateRoles
+  onUpdateRoles,
+  canSaveRecipe
 }: ModelsColumnsHookProps & { targetList: any[] }): TableColumnProps[] => {
   const intl = useIntl();
   const systemConfig = useAtomValue(systemConfigAtom);
@@ -235,6 +246,19 @@ const useModelsColumns = ({
       }
       if (action.key === 'metrics') {
         return systemConfig?.showMonitoring;
+      }
+      if (action.key === 'saveRecipe') {
+        return (
+          !!canSaveRecipe &&
+          record.backend !== backendOptionsMap.custom &&
+          record.disaggregation?.mode !== 'custom' &&
+          record.source !== modelSourceMap.ollama_library_value &&
+          !record.roles?.some(
+            (role: RoleSpec) =>
+              role.name === 'encoder' ||
+              (role.name !== 'router' && role.backend != null)
+          )
+        );
       }
 
       return true;
@@ -516,6 +540,7 @@ const useModelsColumns = ({
     ];
   }, [
     sortOrder,
+    canSaveRecipe,
     clusterList,
     intl,
     handleSelect,

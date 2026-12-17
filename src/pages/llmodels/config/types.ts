@@ -595,11 +595,11 @@ export interface FormData {
   };
   speculative_config: {
     enabled: boolean;
-    algorithm: string;
-    draft_model: string;
-    num_draft_tokens: number;
-    ngram_min_match_length: number;
-    ngram_max_match_length: number;
+    algorithm?: string;
+    draft_model?: string;
+    num_draft_tokens?: number;
+    ngram_min_match_length?: number;
+    ngram_max_match_length?: number;
   };
   scaling_schedule?: ScalingSchedule | null;
   max_context_len: number;
@@ -834,7 +834,7 @@ export interface GPUListItem {
 
 export interface CatalogItem {
   name: string;
-  id: number;
+  id: number | null;
   description: string;
   experimental?: boolean | null;
   deployment_notes?: string;
@@ -850,6 +850,9 @@ export interface CatalogItem {
   // Which source materialized this entry.
   source_name?: string;
   source_type?: string;
+  // The deployment recipe the card deploys through. A model only upstream
+  // recipes cover has no id.
+  recipe_id?: string | null;
 }
 
 export interface CatalogSpec {
@@ -886,11 +889,11 @@ export interface CatalogSpec {
   };
   speculative_config: {
     enabled: boolean;
-    algorithm: string;
-    draft_model: string;
-    num_draft_tokens: number;
-    ngram_min_match_length: number;
-    ngram_max_match_length: number;
+    algorithm?: string;
+    draft_model?: string;
+    num_draft_tokens?: number;
+    ngram_min_match_length?: number;
+    ngram_max_match_length?: number;
   };
   roles?: RoleSpec[] | null;
   disaggregation?: DisaggregationSpec | null;
