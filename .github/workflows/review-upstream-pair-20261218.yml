@@ -33,6 +33,7 @@ jobs:
           base_tree="$(git merge-tree --write-tree "$draft" "$upstream")"
           test "$base_tree" = fe7d08ab01c28aab97fc7add973e5302eed0121a
           git diff --exit-code "$draft" "$base_tree" -- .github/ package.json pnpm-lock.yaml scripts/
+          export GIT_INDEX_FILE="$RUNNER_TEMP/gpustack-ui-rebuild.index"
           git read-tree "$base_tree"
           old='resolution: {tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}'
           new='resolution: {integrity: sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==, tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}'
@@ -48,7 +49,11 @@ jobs:
           merge="$(printf '%s\n' 'Merge the pinned upstream UI into the review candidate' | git -c user.name=dot -c user.email=dot@users.noreply.github.com commit-tree "$base_tree" -p "$draft" -p "$upstream")"
           commit="$(printf '%s\n' 'Pin publisher-verified SheetJS tarball integrity' | git -c user.name=dot -c user.email=dot@users.noreply.github.com commit-tree "$tree" -p "$merge")"
           git update-ref refs/heads/review-paired-tree "$commit"
+          unset GIT_INDEX_FILE
           git checkout -q review-paired-tree
+          test -f package.json
+          test "$(git rev-parse 'HEAD^{tree}')" = "$tree"
+          test -z "$(git status --porcelain)"
           printf 'PAIR_UI_SOURCE %s %s %s %s %s\n' "$commit" "$tree" "$merge" "$draft" "$upstream"
       - name: Install the exact frozen workspace
         shell: bash
