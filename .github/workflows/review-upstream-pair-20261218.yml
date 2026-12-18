@@ -24,20 +24,32 @@ jobs:
           repo="$RUNNER_TEMP/ui"
           git init -q "$repo"
           cd "$repo"
-          git fetch --no-tags --depth=135 https://github.com/hariag/gpustack-ui.git refs/pull/8/head:refs/remotes/review/draft
-          git fetch --no-tags --depth=135 https://github.com/gpustack/gpustack-ui.git refs/heads/main:refs/remotes/review/upstream
-          draft="$(git rev-parse refs/remotes/review/draft)"
-          upstream="$(git rev-parse refs/remotes/review/upstream)"
-          test "$draft" = 6db9589a1db063f64fd172601b328c8978b7e2fa
-          test "$upstream" = 919be638e5cffbd55ff1e2e3224a50864a63c768
-          tree="$(git merge-tree --write-tree "$draft" "$upstream")"
-          test "$tree" = 843915e6189da99c1c34e0ef3b78a7952bb63e49
+          draft=2e3a2ee89a6fab35396b8a29a13273a6991ff6a3
+          upstream=4a8242cb75ce9df894e5d4a67c8dc5fed5520187
+          git fetch --no-tags --depth=160 https://github.com/hariag/gpustack-ui.git "$draft:refs/remotes/review/draft"
+          git fetch --no-tags --depth=160 https://github.com/gpustack/gpustack-ui.git "$upstream:refs/remotes/review/upstream"
+          test "$(git rev-parse refs/remotes/review/draft)" = "$draft"
+          test "$(git rev-parse refs/remotes/review/upstream)" = "$upstream"
+          base_tree="$(git merge-tree --write-tree "$draft" "$upstream")"
+          test "$base_tree" = fe7d08ab01c28aab97fc7add973e5302eed0121a
+          git diff --exit-code "$draft" "$base_tree" -- .github/ package.json pnpm-lock.yaml scripts/
+          git read-tree "$base_tree"
+          old='resolution: {tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}'
+          new='resolution: {integrity: sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==, tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}'
+          git show "$base_tree:pnpm-lock.yaml" > "$RUNNER_TEMP/pair-original-lock.yaml"
+          test "$(grep -Fc "$old" "$RUNNER_TEMP/pair-original-lock.yaml")" = 1
+          blob="$(sed "s|$old|$new|" "$RUNNER_TEMP/pair-original-lock.yaml" | git hash-object -w --stdin)"
+          test "$blob" = e655ff9be45b72e2d57ab611815a89a2522c819d
+          git update-index --cacheinfo "100644,$blob,pnpm-lock.yaml"
+          tree="$(git write-tree)"
+          test "$tree" = 7422c2b638822430335c8594208f015bacece324
+          test "$(git diff --name-only "$base_tree" "$tree")" = pnpm-lock.yaml
           git diff --check "$draft" "$tree"
-          git diff --exit-code "$draft" "$tree" -- .github/ package.json pnpm-lock.yaml scripts/
-          commit="$(printf '%s\n' 'Sync pinned upstream cluster monitoring into the existing UI review' | git -c user.name=dot -c user.email=dot@users.noreply.github.com commit-tree "$tree" -p "$draft" -p "$upstream")"
+          merge="$(printf '%s\n' 'Merge the pinned upstream UI into the review candidate' | git -c user.name=dot -c user.email=dot@users.noreply.github.com commit-tree "$base_tree" -p "$draft" -p "$upstream")"
+          commit="$(printf '%s\n' 'Pin publisher-verified SheetJS tarball integrity' | git -c user.name=dot -c user.email=dot@users.noreply.github.com commit-tree "$tree" -p "$merge")"
           git update-ref refs/heads/review-paired-tree "$commit"
           git checkout -q review-paired-tree
-          printf 'PAIR_UI_SOURCE %s %s %s %s\n' "$commit" "$tree" "$draft" "$upstream"
+          printf 'PAIR_UI_SOURCE %s %s %s %s %s\n' "$commit" "$tree" "$merge" "$draft" "$upstream"
       - name: Install the exact frozen workspace
         shell: bash
         run: |
@@ -52,6 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/ui"
+          pnpm test src/layouts
           pnpm test src/pages/cluster-management
           pnpm test
           pnpm check:locales
@@ -61,7 +74,7 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/ui"
           pnpm build
-      - name: Preserve the green two-parent commit without updating the draft
+      - name: Preserve the verified candidate history without updating the draft
         shell: bash
         run: |
           set -euo pipefail
