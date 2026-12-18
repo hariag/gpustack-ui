@@ -49,6 +49,7 @@ import AccessLayout from './access-layout';
 import ErrorBoundary from './error-boundary';
 import Exception from './Exception';
 import { ExtraContent } from './extraRender';
+import { hideEmptyMenuGroups } from './hide-empty-menu-groups';
 import './Layout.css';
 import { LogoIcon, SLogoIcon } from './Logo';
 import SiderMenu from './sider-menu';
@@ -282,6 +283,20 @@ export default (props: any) => {
     [route, location.pathname]
   );
 
+  // For ProLayout's menu only: `matchedRoute` keeps reading the original
+  // `route` so `<Exception>` 403/404 handling stays decoupled from menu
+  // visibility, while page titles keep working because `hideEmptyMenuGroups`
+  // only marks empty groups `hideInMenu` rather than removing nodes from
+  // ProLayout's `breadcrumbMap`. Memoized to avoid re-deriving `menuRoute` on
+  // unrelated layout re-renders while `route` is unchanged.
+  const menuRoute = useMemo(() => {
+    if (!route?.children) {
+      return route;
+    }
+    const children = hideEmptyMenuGroups(route.children);
+    return { ...route, children, routes: children };
+  }, [route]);
+
   const collapsed = useMemo(() => {
     return userSettings.collapsed || false;
   }, [userSettings.collapsed]);
@@ -432,7 +447,7 @@ export default (props: any) => {
               fixedHeader={false}
               headerRender={false}
               breadcrumbRender={false}
-              route={route}
+              route={menuRoute}
               location={location}
               title={userConfig.title}
               navTheme={userSettings.theme}
