@@ -569,6 +569,7 @@ export interface FormData {
     gpu_type?: string;
     gpu_count?: number;
     gpus_per_replica?: number | null;
+    label_selector?: Record<string, string> | null;
   } | null;
   gpu_type_selector?: GPUTypeSelector | null;
   placement_strategy?: string;
@@ -595,11 +596,11 @@ export interface FormData {
   };
   speculative_config: {
     enabled: boolean;
-    algorithm: string;
-    draft_model: string;
-    num_draft_tokens: number;
-    ngram_min_match_length: number;
-    ngram_max_match_length: number;
+    algorithm?: string;
+    draft_model?: string;
+    num_draft_tokens?: number;
+    ngram_min_match_length?: number;
+    ngram_max_match_length?: number;
   };
   scaling_schedule?: ScalingSchedule | null;
   max_context_len: number;
@@ -830,11 +831,16 @@ export interface GPUListItem {
   worker_id: number;
   worker_name: string;
   worker_ip: string;
+  labels?: Record<string, string>;
+  maintenance?: {
+    enabled: boolean;
+    message?: string | null;
+  } | null;
 }
 
 export interface CatalogItem {
   name: string;
-  id: number;
+  id: number | null;
   description: string;
   experimental?: boolean | null;
   deployment_notes?: string;
@@ -850,6 +856,9 @@ export interface CatalogItem {
   // Which source materialized this entry.
   source_name?: string;
   source_type?: string;
+  // The deployment recipe the card deploys through. A model only upstream
+  // recipes cover has no id.
+  recipe_id?: string | null;
 }
 
 export interface CatalogSpec {
@@ -872,8 +881,9 @@ export interface CatalogSpec {
   distributed_inference_across_workers: boolean;
   worker_selector: Record<string, any>;
   gpu_selector: {
-    gpu_ids: string[];
-    gpus_per_replica: number;
+    gpu_ids?: string[];
+    gpus_per_replica?: number | null;
+    label_selector?: Record<string, string> | null;
   };
   extended_kv_cache: {
     enabled: boolean;
@@ -886,11 +896,11 @@ export interface CatalogSpec {
   };
   speculative_config: {
     enabled: boolean;
-    algorithm: string;
-    draft_model: string;
-    num_draft_tokens: number;
-    ngram_min_match_length: number;
-    ngram_max_match_length: number;
+    algorithm?: string;
+    draft_model?: string;
+    num_draft_tokens?: number;
+    ngram_min_match_length?: number;
+    ngram_max_match_length?: number;
   };
   roles?: RoleSpec[] | null;
   disaggregation?: DisaggregationSpec | null;
@@ -924,8 +934,9 @@ export interface EvaluateSpec {
   distributed_inference_across_workers?: boolean;
   worker_selector?: Record<string, any>;
   gpu_selector?: {
-    gpu_ids: string[];
-    gpus_per_replica: number;
+    gpu_ids?: string[];
+    gpus_per_replica?: number | null;
+    label_selector?: Record<string, string> | null;
   };
   backend?: string;
   backend_version?: string | null;

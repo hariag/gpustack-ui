@@ -13,6 +13,7 @@ import {
   ROUTER_DEFAULT_MEMORY,
   ScheduleValueMap,
   SpeculativeAlgorithmMap,
+  takesDraftModel,
   WORKER_NAME_LABEL
 } from '../../config';
 import {
@@ -21,7 +22,11 @@ import {
   RoleFormItem,
   RoleSpec
 } from '../../config/types';
-import { generateGPUIds, generateGPUSelector } from '../../utils';
+import {
+  generateGPUIds,
+  generateGPUSelector,
+  getGPULabelSelector
+} from '../../utils';
 import { SKIP_MODEL_EVALUATION_ENV } from '../../utils/model-evaluation';
 import { isGPUDeploymentRole } from '../../utils/pd-role-backends';
 import { flagLines } from './reseed-injection';
@@ -88,7 +93,7 @@ const activeRoleSpeculation = (role: RoleFormItem) => {
     config.algorithm === SpeculativeAlgorithmMap.MTP &&
     role.savedMtpDraftModel &&
     role.savedMtpDraftModel === config.draft_model;
-  if (config.algorithm !== SpeculativeAlgorithmMap.Eagle3 && !savedMtpDraft) {
+  if (!takesDraftModel(config.algorithm) && !savedMtpDraft) {
     delete active.draft_model;
   }
   return active;
@@ -206,7 +211,9 @@ export const rolesSpecToForm = (
   ).map((role: RoleSpec) => {
     const isVGPU = !!role.gpu_type_selector?.type;
     const hasGPUIds = !!role.gpu_selector?.gpu_ids?.length;
-    const normalizedRole = hasGPUIds ? role : { ...role, gpu_selector: null };
+    const normalizedRole = hasGPUIds
+      ? role
+      : { ...role, gpu_selector: getGPULabelSelector(role.gpu_selector) };
     const overrides = Object.values(OverrideGroupMap).reduce(
       (acc: Record<string, boolean>, group) => {
         // The cache group has no switch, so its flag is never read back; keep
@@ -230,7 +237,7 @@ export const rolesSpecToForm = (
             gpus_per_replica: role.gpu_selector?.gpus_per_replica ?? null
           }
         : role.gpu_selector
-      : null;
+      : normalizedRole.gpu_selector;
 
     return {
       ...role,

@@ -991,3 +991,19 @@ test('selecting a Dynamo backend seeds its matching managed P/D topology', async
     await act(async () => root.unmount());
   }
 });
+
+test('a recipe engine switch does not install Dynamo defaults or trigger compatibility before the recipe owns the group', async () => {
+  const { root, ref, evaluated } = await renderForm();
+  try {
+    await act(async () => {
+      ref.current.form.setFieldValue('backend', 'Dynamo');
+      await context.onBackendChange('Dynamo', { isBuiltIn: true }, () => true);
+    });
+
+    assert.equal(ref.current.form.getFieldValue('disaggregation'), null);
+    assert.equal(ref.current.form.getFieldValue('roles'), null);
+    assert.deepEqual(evaluated, []);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

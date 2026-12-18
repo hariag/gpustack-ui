@@ -61,7 +61,7 @@ mock.module('@gpustack/core-ui', {
     LabelInfo: empty,
     AutoComplete: InputField,
     CheckboxField: InputField,
-    Input: { Input: InputField },
+    Input: { Input: InputField, TextArea: InputField },
     InputNumber: InputField,
     Select: ({ value, onChange, options, label }: any) =>
       createElement(
@@ -1884,5 +1884,40 @@ test('the Dynamo SGLang catalog preset creates a signed three-role deployment wi
     enablePreviewCommit = false;
     lastPreviewDraft = undefined;
     modes.pop();
+  }
+});
+
+test('changing PD recipes replaces deployment env and preserves the selected transport across clusters', async () => {
+  const { leaveRecipeGroup, enterRecipeGroup } =
+    await import('../../components/recipe/apply-roles.ts');
+  const form = await renderForm(false, true);
+  const apply = async (name: 'A' | 'B', cluster_id: number, mode: string) => {
+    await act(async () => {
+      await leaveRecipeGroup(form.ref.current);
+    });
+    await form.applyCatalogSpec({ ...catalogSpec(name), cluster_id });
+    await act(async () => {
+      await enterRecipeGroup(form.ref.current, {
+        disaggregation: { mode },
+        roles: [{ name: 'prefill' }, { name: 'decode' }, { name: 'router' }]
+      });
+    });
+  };
+  try {
+    await apply('A', 1, 'vllm-nixl');
+    await apply('B', 2, 'vllm-mooncake');
+    const payload = await form.submit();
+    assert.deepEqual(payload.env, catalogSpec('B').env);
+    assert.equal(payload.disaggregation.mode, 'vllm-mooncake');
+    await act(async () => {
+      await leaveRecipeGroup(form.ref.current);
+    });
+    assert.equal(form.switchChecked(), 'false');
+    assert.deepEqual(
+      form.values().backend_parameters,
+      catalogSpec('B').backend_parameters
+    );
+  } finally {
+    await form.unmount();
   }
 });

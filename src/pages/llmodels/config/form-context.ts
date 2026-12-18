@@ -1,6 +1,7 @@
 import { PageActionType } from '@/config/types';
 import React from 'react';
 import type { BackendSwitchBaseline } from '../forms/backend-switch-confirm';
+import { RecipeFit, RecipeOptionItem } from './recipes';
 import { BackendOption, ClusterOption, DeployFormKey, FormData } from './types';
 
 type EmptyObject = Record<never, never>;
@@ -22,6 +23,7 @@ interface FormContextProps {
   realAction?: PageActionType;
   gpuOptions: CascaderOption[];
   workerLabelOptions: CascaderOption[];
+  gpuLabelOptions?: CascaderOption[];
   // The cluster dropdown's own options: fields deeper in the form read the
   // selected cluster's `provider` off this list to gate what it can offer.
   clusterList: ClusterOption[];
@@ -39,15 +41,46 @@ interface FormContextProps {
   imageModePicked: boolean;
   setImageModePicked: React.Dispatch<React.SetStateAction<boolean>>;
   onValuesChange?: (changedValues: any, allValues: any) => void;
-  onBackendChange: (backend: string, option: any) => void | Promise<void>;
+  onBackendChange: (
+    backend: string,
+    option: any,
+    isCurrent?: () => boolean
+  ) => void | Promise<void>;
   getBackendSwitchBaseline?: () => BackendSwitchBaseline;
+  // Manual edits take precedence over a pending default recipe.
+  recipeEdited?: React.MutableRefObject<boolean>;
+  onRecipeApply?: () => void;
+  // Turns prefill/decode disaggregation on or off as the form's own switch
+  // does; false when the switch has not rendered to act.
+  setPDEnabled?: (
+    next: boolean,
+    isCurrent?: () => boolean,
+    install?: () => void
+  ) => Promise<boolean>;
+}
+
+/** The recipe configuration a catalog deployment is set up with. */
+export interface CatalogRecipeConfig {
+  // The configurations offered, and the one applied by ``optionKey``.
+  options?: RecipeOptionItem[];
+  value?: string;
+  // The one applied was changed in the builder from how it is written.
+  adjusted?: boolean;
+  fit?: RecipeFit;
+  // What the configuration needs that the cluster does not give it.
+  notices?: string[];
+  // The model has recipes, none of which deploys on the cluster.
+  unfit?: boolean;
+  loading: boolean;
 }
 
 interface CatalogFormContextProps {
   sizeOptions: Global.BaseOption<number>[];
   quantizationOptions: Global.BaseOption<string>[];
-  modeList: Global.BaseOption<string, { isBuiltIn: boolean; tips: string }>[];
-  onModeChange: (val: string) => void;
+  recipeConfig?: CatalogRecipeConfig;
+  onRecipeSelect?: (item: RecipeOptionItem) => void;
+  // Opens the recipe builder.
+  onRecipeConfigChange?: () => void;
   onSizeChange?: (val: number) => void;
   onQuantizationChange?: (val: string) => void;
 }

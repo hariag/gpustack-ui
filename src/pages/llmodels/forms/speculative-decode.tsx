@@ -2,19 +2,32 @@ import {
   AutoComplete,
   CheckboxField,
   InputNumber as CInputNumber,
-  Select as SealSelect,
   useAppUtils
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Switch, Tooltip } from 'antd';
 import _ from 'lodash';
-import { useMemo, useRef } from 'react';
-import { SpeculativeAlgorithmMap as AlgorithmMap } from '../config';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  SpeculativeAlgorithmMap as AlgorithmMap,
+  takesDraftModel
+} from '../config';
 import { useFormContext } from '../config/form-context';
 import { FormData } from '../config/types';
 import { backendOptionsMap } from '../constants/backend-parameters';
 import useQueryDraftModels from '../hooks/use-query-draftModels';
 import { RoleSection } from './roles/override-section';
+
+// GPUStack's own three, then the backends' own most recipes use. Each is
+// shown as the field holds it and the backend takes it; any other is typed
+// in, e.g. eagle for EAGLE-1/2, which few recipes use.
+const algorithmOptions = [
+  AlgorithmMap.Eagle3,
+  AlgorithmMap.MTP,
+  AlgorithmMap.Ngram,
+  'dflash',
+  'dspark'
+].map((value) => ({ label: value, value }));
 
 interface SpeculativeDecodeProps {
   /**
@@ -96,6 +109,10 @@ const SpeculativeDecode: React.FC<SpeculativeDecodeProps> = ({
     path('speculative_config', 'algorithm'),
     form
   );
+  const draftModel = Form.useWatch(
+    path('speculative_config', 'draft_model'),
+    form
+  );
   const speculativeConfigRef = useRef<any>({});
 
   const { draftModelList, loading, resetDraftModels, onSearch } =
@@ -103,10 +120,16 @@ const SpeculativeDecode: React.FC<SpeculativeDecodeProps> = ({
       source
     });
 
-  const onValuesChangeDebounced = _.debounce(() => {
-    const allValues = form.getFieldsValue();
-    onValuesChange?.({}, allValues);
-  }, 150);
+  const notify = useRef(onValuesChange);
+  notify.current = onValuesChange;
+  const onValuesChangeDebounced = useMemo(
+    () => _.debounce(() => notify.current?.({}, form.getFieldsValue()), 150),
+    [form]
+  );
+  useEffect(
+    () => () => onValuesChangeDebounced.cancel(),
+    [onValuesChangeDebounced]
+  );
 
   const handleSpeculativeEnabledChange = (e: any) => {
     if (e.target.checked) {
@@ -130,7 +153,7 @@ const SpeculativeDecode: React.FC<SpeculativeDecodeProps> = ({
   };
 
   const handleAlgorithemChange = (value: string) => {
-    if (value === AlgorithmMap.Eagle3) {
+    if (value?.toLowerCase() === AlgorithmMap.Eagle3) {
       resetDraftModels();
     }
   };
@@ -157,6 +180,12 @@ const SpeculativeDecode: React.FC<SpeculativeDecodeProps> = ({
   }, [backend, flatBackendOptions]);
 
   const unsupported = intl.formatMessage({ id: 'models.form.kvCache.tips2' });
+  const isVLLM = backend === backendOptionsMap.vllm;
+  const draftRequired = !algorithm || algorithm === AlgorithmMap.Eagle3;
+  // Without an algorithm, only a draft model already given is shown: the
+  // algorithm is empty for a moment while the section's value is restored,
+  // and the field must not mount and write itself in then.
+  const showDraftModel = algorithm ? takesDraftModel(algorithm) : !!draftModel;
 
   // In a card the enable control is a `Switch` in the title row, the shape the
   // shared KV cache block uses: a card title plus a labelled "Enable X" row is
@@ -210,43 +239,59 @@ const SpeculativeDecode: React.FC<SpeculativeDecodeProps> = ({
         <>
           <Form.Item<FormData>
             name={path('speculative_config', 'algorithm')}
+            dependencies={[path('speculative_config', 'draft_model')]}
+            // Held lower-cased, as the server stores it, so EAGLE3 typed in
+            // is eagle3 to every check below.
+            normalize={(value) =>
+              typeof value === 'string' ? value.toLowerCase() : value
+            }
             rules={[
-              {
-                required: true,
+              ({ getFieldValue }) => ({
+                // vLLM takes the method from a draft model's config.
+                required: !(
+                  isVLLM &&
+                  getFieldValue(path('speculative_config', 'draft_model'))
+                ),
                 message: getRuleMessage(
-                  'select',
-                  'models.form.algorithm',
-                  false
+                  ['select', 'input'],
+                  'models.form.algorithm'
                 )
-              }
+              })
             ]}
           >
-            <SealSelect
-              required
+            <AutoComplete
+              required={!(isVLLM && draftModel)}
+              allowClear
+              trim={false}
               onChange={handleAlgorithemChange}
               label={intl.formatMessage({ id: 'models.form.algorithm' })}
-              options={[
-                { label: 'Eagle3', value: AlgorithmMap.Eagle3 },
-                { label: 'MTP', value: AlgorithmMap.MTP },
-                { label: 'N-gram', value: AlgorithmMap.Ngram }
-              ]}
-            ></SealSelect>
+              description={intl.formatMessage({
+                id: 'models.form.algorithm.tips'
+              })}
+              options={algorithmOptions}
+            ></AutoComplete>
           </Form.Item>
-          {algorithm === AlgorithmMap.Eagle3 && (
+          {showDraftModel && (
             <Form.Item<FormData>
               name={path('speculative_config', 'draft_model')}
+              dependencies={[path('speculative_config', 'algorithm')]}
               rules={[
-                {
-                  required: true,
-                  message: getRuleMessage(
-                    ['select', 'input'],
-                    'models.form.draftModel'
-                  )
+                ({ getFieldValue }) => {
+                  const method = getFieldValue(
+                    path('speculative_config', 'algorithm')
+                  );
+                  return {
+                    required: !method || method === AlgorithmMap.Eagle3,
+                    message: getRuleMessage(
+                      ['select', 'input'],
+                      'models.form.draftModel'
+                    )
+                  };
                 }
               ]}
             >
               <AutoComplete
-                required
+                required={draftRequired}
                 allowClear
                 loading={loading}
                 trim={false}
@@ -271,11 +316,15 @@ const SpeculativeDecode: React.FC<SpeculativeDecodeProps> = ({
           <Form.Item<FormData>
             name={path('speculative_config', 'num_draft_tokens')}
           >
+            {/* Left empty, the backend takes its own count, as a recipe
+                that tunes it among the parameters does. */}
             <CInputNumber
               label={intl.formatMessage({ id: 'models.form.numDraftTokens' })}
+              description={intl.formatMessage({
+                id: 'models.form.numDraftTokens.tips'
+              })}
               min={1}
               step={1}
-              required
               precision={0}
             />
           </Form.Item>

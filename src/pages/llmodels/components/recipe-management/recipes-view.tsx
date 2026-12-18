@@ -1,0 +1,675 @@
+import { getCurrentOrg } from '@/atoms/user';
+import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
+import {
+  downloadFile,
+  filenameFromDisposition,
+  readResponseError
+} from '@/utils/download-stream';
+import { SearchOutlined } from '@ant-design/icons';
+import {
+  DropdownButtons,
+  Table as SealTable,
+  icons,
+  useTableRowSelection,
+  type TableColumnProps,
+  type TableOrder
+} from '@gpustack/core-ui';
+import { useAccess, useIntl } from '@umijs/max';
+import { useDebounceFn } from 'ahooks';
+import {
+  Button,
+  Checkbox,
+  Flex,
+  Input,
+  Modal,
+  Select,
+  Space,
+  Tag,
+  Tooltip,
+  message
+} from 'antd';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  deleteCustomRecipe,
+  exportRecipes,
+  queryCustomRecipe,
+  queryRecipe,
+  queryRecipeVariants,
+  updateCustomRecipe
+} from '../../apis/recipes';
+import {
+  CUSTOM_RECIPE_SOURCE,
+  CustomRecipeRecord,
+  RecipeDetail,
+  RecipeSourceFilter,
+  RecipeSourceLabels,
+  RecipeVariant,
+  RecipeVariantRow,
+  RecipeVendorLabels,
+  TITLE_SEPARATOR,
+  titleTail,
+  variantTitle,
+  verificationLabel
+} from '../../config/recipes';
+import {
+  VariantFormValues,
+  copyName,
+  managementId,
+  variantToForm,
+  withoutVariant
+} from './custom-recipe';
+import ImportRecipesModal from './import-recipes-modal';
+import RecipeVariantDrawer, { emptyVariantForm } from './recipe-variant-drawer';
+import { saveCustomVariant } from './save-variant';
+
+const VERIFIED = ['upstream-verified', 'gpustack-verified'];
+const BACKENDS = ['vLLM', 'SGLang', 'MindIE', 'VoxBox'];
+const PAGE_SIZE = 20;
+
+interface Filters {
+  search: string;
+  source?: RecipeSourceFilter;
+  backend?: string;
+  vendor?: string;
+  verified: boolean;
+}
+
+interface Sort {
+  field?: string;
+  order?: 'ascend' | 'descend' | null;
+}
+
+const sortBy = ({ field, order }: Sort) =>
+  field && order ? `${order === 'descend' ? '-' : ''}${field}` : undefined;
+
+// A row's key, which names the configuration to export: recipe ids are
+// repositories, which hold no "::".
+const KEY_SEPARATOR = '::';
+const rowKey = (row: RecipeVariantRow) =>
+  `${row.recipe_id}${KEY_SEPARATOR}${row.variant.name}`;
+const refOf = (key: React.Key) => {
+  const [recipeId, ...name] = String(key).split(KEY_SEPARATOR);
+  return { recipe_id: recipeId, name: name.join(KEY_SEPARATOR) };
+};
+
+interface DrawerState {
+  open: boolean;
+  title?: string;
+  // The recipe a configuration is copied from or belongs to; none for a
+  // new one.
+  recipe?: RecipeDetail;
+  initialValues?: VariantFormValues;
+  // The configuration it starts from, for what the drawer does not edit.
+  base?: RecipeVariant;
+  // The configuration being edited, and the custom recipe holding it.
+  editing?: { record: CustomRecipeRecord; name: string };
+}
+
+/**
+ * Every configuration a deployment can use, flat, its model a column: those
+ * for any model first. Anyone who deploys can deploy one; admins and Org
+ * owners add their own, copy any other to start from, and edit or delete
+ * theirs. An Org owner's belong to the Org, which alone sees them.
+ */
+const RecipesView: React.FC<{
+  onDeploy?: (recipe: { id: string; title: string }, variant: string) => void;
+}> = ({ onDeploy }) => {
+  const intl = useIntl();
+  const canManage = !!useAccess().canSeeOrgAdmin;
+  const [rows, setRows] = useState<RecipeVariantRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState<Filters>({
+    search: '',
+    verified: false
+  });
+  const owner = getCurrentOrg()?.id ?? null;
+  const [loading, setLoading] = useState(false);
+  // Set once the first listing lands, so the table shows no empty state
+  // before it.
+  const [loadend, setLoadend] = useState(false);
+  const [drawer, setDrawer] = useState<DrawerState>({ open: false });
+  const [sort, setSort] = useState<Sort>({});
+  const rowSelection = useTableRowSelection();
+  const selected = rowSelection.selectedRowKeys;
+  const [importing, setImporting] = useState(false);
+  // Only the newest listing may land: a slower, older one would show what
+  // the filters no longer ask for.
+  const requestRef = useRef(0);
+  const drawerRequest = useRef(0);
+
+  // The table reads each row's key off the row itself.
+  const tableRows = useMemo(
+    () => rows.map((row) => ({ ...row, key: rowKey(row) })),
+    [rows]
+  );
+
+  const handleTableSort = (order: TableOrder | Array<TableOrder>) => {
+    const {
+      columnKey,
+      field,
+      order: direction
+    } = Array.isArray(order) ? order[0] || { order: null } : order;
+    const next = { field: columnKey || field, order: direction };
+    cancelSearch();
+    setSort(next);
+    setPage(1);
+    load(1, filters, next);
+  };
+
+  const load = async (
+    nextPage = page,
+    nextFilters = filters,
+    nextSort = sort
+  ) => {
+    const requestId = ++requestRef.current;
+    setLoading(true);
+    try {
+      const list = await queryRecipeVariants({
+        page: nextPage,
+        perPage: PAGE_SIZE,
+        search: nextFilters.search.trim() || undefined,
+        source: nextFilters.source,
+        backend: nextFilters.backend,
+        vendor: nextFilters.vendor,
+        verified: nextFilters.verified || undefined,
+        sort_by: sortBy(nextSort)
+      });
+      if (requestId !== requestRef.current) {
+        return;
+      }
+      const count = list.pagination?.total || 0;
+      const lastPage = Math.max(1, Math.ceil(count / PAGE_SIZE));
+      if (!list.items?.length && nextPage > lastPage) {
+        setPage(lastPage);
+        await load(lastPage, nextFilters, nextSort);
+        return;
+      }
+      setRows(list.items || []);
+      setTotal(count);
+    } catch (error) {
+      const detail = await readResponseError(error);
+      if (requestId !== requestRef.current) return;
+      setRows([]);
+      setTotal(0);
+      rowSelection.clearSelections();
+      message.error(
+        detail || intl.formatMessage({ id: 'models.recipe.manage.loadFailed' })
+      );
+    } finally {
+      if (requestId === requestRef.current) {
+        setLoading(false);
+        setLoadend(true);
+      }
+    }
+  };
+
+  const { run: search, cancel: cancelSearch } = useDebounceFn(
+    (next: Filters) => {
+      setPage(1);
+      load(1, next);
+    },
+    { wait: 300 }
+  );
+
+  useEffect(() => {
+    load(1);
+    return () => {
+      drawerRequest.current++;
+      requestRef.current += 1;
+    };
+  }, []);
+
+  const changeFilters = (patch: Partial<Filters>) => {
+    const next = { ...filters, ...patch };
+    setFilters(next);
+    if ('search' in patch) {
+      requestRef.current += 1;
+      search(next);
+      return;
+    }
+    cancelSearch();
+    setPage(1);
+    load(1, next);
+  };
+
+  const handleExport = async (keys: React.Key[]) => {
+    try {
+      const { data, headers } = await exportRecipes({
+        variants: keys.map(refOf)
+      });
+      downloadFile(
+        data,
+        filenameFromDisposition(headers?.['content-disposition']) ||
+          'recipes.yaml'
+      );
+    } catch (error) {
+      const detail = await readResponseError(error);
+      message.error(
+        detail || intl.formatMessage({ id: 'common.message.downloadFailed' })
+      );
+    }
+  };
+
+  const sourceLabel = (source: string) =>
+    RecipeSourceLabels[source] ||
+    intl.formatMessage({
+      id: `models.recipe.manage.source.${source}`,
+      defaultMessage: source
+    });
+
+  const handleSubmit = async (values: VariantFormValues) => {
+    const ticket = drawerRequest.current;
+    try {
+      await saveCustomVariant({
+        values,
+        recipe: drawer.recipe,
+        base: drawer.base,
+        editing: drawer.editing
+      });
+    } catch {
+      // The API client displays the error. Preserve the draft for retry.
+      return;
+    }
+    if (ticket !== drawerRequest.current) return;
+    message.success(intl.formatMessage({ id: 'common.message.success' }));
+    setDrawer({ open: false });
+    // A configuration renamed is no longer the one selected.
+    rowSelection.clearSelections();
+    await load();
+  };
+
+  const handleDelete = (record: CustomRecipeRecord, variant: RecipeVariant) => {
+    Modal.confirm({
+      title: intl.formatMessage({ id: 'models.recipe.manage.delete' }),
+      content: intl.formatMessage(
+        { id: 'models.recipe.manage.delete.confirm' },
+        { name: variant.name }
+      ),
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        const rest = withoutVariant(record.recipe, variant.name);
+        if (rest.variants.length) {
+          await updateCustomRecipe(record.id, rest, record.revision);
+        } else {
+          await deleteCustomRecipe(record.id, record.revision);
+        }
+        message.success(intl.formatMessage({ id: 'common.message.success' }));
+        rowSelection.clearSelections();
+        await load();
+      }
+    });
+  };
+
+  const openNew = () => {
+    drawerRequest.current++;
+    setDrawer({
+      open: true,
+      title: intl.formatMessage({ id: 'models.recipe.manage.new' }),
+      initialValues: emptyVariantForm()
+    });
+  };
+
+  const openCopy = (row: RecipeVariantRow, recipe: RecipeDetail) => {
+    setDrawer({
+      open: true,
+      recipe,
+      title: intl.formatMessage({ id: 'models.recipe.manage.copy' }),
+      base: row.variant,
+      initialValues: {
+        ...variantToForm(row.variant),
+        scope: row.generic ? 'any' : 'model',
+        // What follows the parts the form chooses: one of your own's name,
+        // else what the original is tuned for and its strategy.
+        name: copyName(
+          row.variant.origin.source === CUSTOM_RECIPE_SOURCE
+            ? row.variant.name
+            : titleTail(row.variant, intl.formatMessage).join(TITLE_SEPARATOR),
+          recipe.variants.map((v) => v.name)
+        )
+      }
+    });
+  };
+
+  const openEdit = (
+    row: RecipeVariantRow,
+    record: CustomRecipeRecord,
+    recipe: RecipeDetail
+  ) => {
+    setDrawer({
+      open: true,
+      recipe,
+      title: intl.formatMessage({ id: 'models.recipe.manage.edit' }),
+      base: row.variant,
+      initialValues: {
+        ...variantToForm(row.variant),
+        scope: row.generic ? 'any' : 'model'
+      },
+      editing: { record, name: row.variant.name }
+    });
+  };
+
+  const takenNames = (drawer.recipe?.variants || [])
+    .map((v) => v.name)
+    .filter((name) => name !== drawer.editing?.name);
+
+  const renderSource = (variant: RecipeVariant) => (
+    <Space size={4} wrap>
+      <span>{sourceLabel(variant.origin.source)}</span>
+      {VERIFIED.includes(variant.verification) && (
+        <Tooltip title={verificationLabel(variant, intl.formatMessage)}>
+          <Tag variant="filled" color="success" style={{ marginInlineEnd: 0 }}>
+            {intl.formatMessage({ id: 'models.recipe.manage.verified' })}
+          </Tag>
+        </Tooltip>
+      )}
+    </Space>
+  );
+
+  // The row's actions, in the order the list's other pages give theirs: the
+  // first is the button, the rest are in its menu. One for any model names
+  // no model to deploy from here; any can be cloned to start another from,
+  // or exported on its own as the toolbar exports the selected ones.
+  const actionsOf = (row: RecipeVariantRow) => {
+    const record = canManage ? managementId(row.variant, owner) : undefined;
+    return [
+      onDeploy &&
+        !row.generic && {
+          label: 'common.button.deploy',
+          key: 'deploy',
+          icon: icons.Deployment
+        },
+      record && {
+        label: 'common.button.edit',
+        key: 'edit',
+        icon: icons.EditOutlined
+      },
+      canManage && {
+        label: 'common.button.clone',
+        key: 'copy',
+        icon: icons.CopyOutlined
+      },
+      {
+        label: 'models.button.exportYaml',
+        key: 'export',
+        icon: icons.DownloadOutlined
+      },
+      record && {
+        label: 'common.button.delete',
+        key: 'delete',
+        icon: icons.DeleteOutlined,
+        props: { danger: true }
+      }
+    ].filter(Boolean) as {
+      label: string;
+      key: string;
+      icon: React.ReactNode;
+      props?: { danger?: boolean };
+    }[];
+  };
+
+  const handleAction = async (key: string, row: RecipeVariantRow) => {
+    const ticket = ++drawerRequest.current;
+    if (key === 'deploy') {
+      onDeploy?.(
+        { id: row.recipe_id, title: row.recipe_title },
+        row.variant.name
+      );
+      return;
+    }
+    if (key === 'export') {
+      return handleExport([rowKey(row)]);
+    }
+    try {
+      if (key === 'copy') {
+        const recipe = await queryRecipe(row.recipe_id);
+        if (ticket === drawerRequest.current) openCopy(row, recipe);
+        return;
+      }
+      const id = managementId(row.variant, owner);
+      if (!id) return;
+      const record = await queryCustomRecipe(id);
+      if (ticket !== drawerRequest.current) return;
+      if (record.revision !== row.variant.origin.revision) {
+        message.warning(
+          intl.formatMessage({ id: 'models.recipe.manage.changed' })
+        );
+        await load();
+        return;
+      }
+      if (key === 'delete') {
+        handleDelete(record, row.variant);
+      } else if (key === 'edit') {
+        const recipe = await queryRecipe(row.recipe_id);
+        if (ticket === drawerRequest.current) openEdit(row, record, recipe);
+      }
+    } catch {
+      // Both detail endpoints report failures through the API client.
+    }
+  };
+
+  const columns: TableColumnProps[] = [
+    {
+      title: intl.formatMessage({ id: 'models.recipe.manage.recipe' }),
+      dataIndex: 'title',
+      key: 'title',
+      hideable: false,
+      minWidth: 280,
+      span: 3,
+      sorter: true,
+      sortOrder: sort.field === 'title' ? sort.order : null,
+      // The key, as YAML and the API name it, on hover: one of your own
+      // shows its name already.
+      render: (_: unknown, row: RecipeVariantRow) => (
+        <Tooltip
+          title={
+            row.variant.origin.source === CUSTOM_RECIPE_SOURCE
+              ? ''
+              : row.variant.name
+          }
+          placement="topLeft"
+        >
+          <span>{variantTitle(row.variant, intl.formatMessage)}</span>
+        </Tooltip>
+      )
+    },
+    {
+      title: intl.formatMessage({ id: 'models.recipe.manage.model' }),
+      dataIndex: 'model',
+      key: 'model',
+      minWidth: 160,
+      sorter: true,
+      sortOrder: sort.field === 'model' ? sort.order : null,
+      render: (_: unknown, row: RecipeVariantRow) =>
+        row.generic
+          ? intl.formatMessage({ id: 'models.recipe.manage.any' })
+          : row.recipe_title
+    },
+    {
+      title: intl.formatMessage({ id: 'models.recipe.manage.version' }),
+      dataIndex: 'backend_version',
+      key: 'backend_version',
+      minWidth: 210,
+      sorter: true,
+      sortOrder: sort.field === 'backend_version' ? sort.order : null,
+      render: (_: unknown, row: RecipeVariantRow) =>
+        row.variant.backend_version || '-'
+    },
+    {
+      title: intl.formatMessage({ id: 'models.recipe.manage.sourceColumn' }),
+      dataIndex: 'source',
+      key: 'source',
+      minWidth: 180,
+      sorter: true,
+      sortOrder: sort.field === 'source' ? sort.order : null,
+      render: (_: unknown, row: RecipeVariantRow) => renderSource(row.variant)
+    },
+    {
+      title: intl.formatMessage({ id: 'common.table.operation' }),
+      dataIndex: 'operation',
+      key: 'operation',
+      hideable: false,
+      resizable: false,
+      width: 150,
+      render: (_: unknown, row: RecipeVariantRow) => {
+        const items = actionsOf(row);
+        return items.length ? (
+          <DropdownButtons
+            items={items}
+            onSelect={(key) => handleAction(key, row)}
+          />
+        ) : null;
+      }
+    }
+  ];
+
+  return (
+    <>
+      <Flex justify="space-between" gap={16} wrap style={{ marginBottom: 16 }}>
+        <Space size={12} wrap>
+          <Input
+            allowClear
+            prefix={<SearchOutlined />}
+            style={{ width: 230 }}
+            placeholder={intl.formatMessage({
+              id: 'models.recipe.manage.search'
+            })}
+            value={filters.search}
+            onChange={(e) => changeFilters({ search: e.target.value })}
+          />
+          <Select<RecipeSourceFilter>
+            allowClear
+            style={{ width: 160 }}
+            value={filters.source}
+            onChange={(source) => changeFilters({ source })}
+            placeholder={intl.formatMessage({
+              id: 'models.recipe.manage.filter.all'
+            })}
+            options={[
+              {
+                label: intl.formatMessage({
+                  id: 'models.recipe.manage.filter.platform'
+                }),
+                value: 'platform'
+              },
+              {
+                label: intl.formatMessage({
+                  id: 'models.recipe.manage.filter.custom'
+                }),
+                value: 'custom'
+              },
+              {
+                label: intl.formatMessage({ id: 'models.recipe.generic' }),
+                value: 'generic'
+              }
+            ]}
+          />
+          <Select
+            allowClear
+            style={{ width: 140 }}
+            value={filters.backend}
+            onChange={(backend) => changeFilters({ backend })}
+            placeholder={intl.formatMessage({ id: 'models.form.backend' })}
+            options={BACKENDS.map((b) => ({ label: b, value: b }))}
+          />
+          <Select
+            allowClear
+            style={{ width: 140 }}
+            value={filters.vendor}
+            onChange={(vendor) => changeFilters({ vendor })}
+            placeholder={intl.formatMessage({
+              id: 'models.recipe.manage.vendor'
+            })}
+            options={Object.entries(RecipeVendorLabels).map(
+              ([value, label]) => ({ label, value })
+            )}
+          />
+          <Checkbox
+            checked={filters.verified}
+            onChange={(e) => changeFilters({ verified: e.target.checked })}
+          >
+            {intl.formatMessage({ id: 'models.recipe.manage.verifiedOnly' })}
+          </Checkbox>
+        </Space>
+        <Space size={12} wrap>
+          {canManage && (
+            <Button onClick={() => setImporting(true)}>
+              {intl.formatMessage({ id: 'models.button.importYaml' })}
+            </Button>
+          )}
+          <Tooltip
+            title={
+              selected.length
+                ? ''
+                : intl.formatMessage({ id: 'models.recipe.manage.exportTips' })
+            }
+          >
+            <Button
+              disabled={!selected.length}
+              onClick={() => handleExport(selected)}
+            >
+              {intl.formatMessage({ id: 'models.button.exportYaml' })}
+              {selected.length ? ` (${selected.length})` : ''}
+            </Button>
+          </Tooltip>
+          {canManage && (
+            <Button type="primary" onClick={openNew}>
+              {intl.formatMessage({ id: 'models.recipe.manage.new' })}
+            </Button>
+          )}
+        </Space>
+      </Flex>
+      <SealTable
+        tableName={PaginationKey.Recipes}
+        rowKey="key"
+        columns={columns}
+        dataSource={tableRows}
+        rowSelection={rowSelection}
+        loading={loading}
+        loadend={loadend}
+        sortDirections={TABLE_SORT_DIRECTIONS}
+        showSorterTooltip={false}
+        scroll={{ x: true }}
+        onTableSort={handleTableSort}
+        pagination={{
+          current: page,
+          pageSize: PAGE_SIZE,
+          total,
+          showSizeChanger: false,
+          hideOnSinglePage: true,
+          onChange: (next) => {
+            cancelSearch();
+            setPage(next);
+            load(next);
+          }
+        }}
+      />
+      <RecipeVariantDrawer
+        open={drawer.open}
+        title={drawer.title || ''}
+        recipe={drawer.recipe}
+        initialValues={drawer.initialValues}
+        takenNames={takenNames}
+        base={drawer.base}
+        // A configuration's model is chosen when it is created; a copy or an
+        // edit stays with the one it has.
+        scopeEditable={!drawer.recipe}
+        onCancel={() => {
+          drawerRequest.current++;
+          setDrawer({ open: false });
+        }}
+        onOk={handleSubmit}
+      />
+      <ImportRecipesModal
+        open={importing}
+        onCancel={() => setImporting(false)}
+        onImported={() => {
+          setImporting(false);
+          load();
+        }}
+      />
+    </>
+  );
+};
+
+export default RecipesView;

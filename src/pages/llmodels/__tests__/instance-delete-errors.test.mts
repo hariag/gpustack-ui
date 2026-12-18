@@ -51,6 +51,7 @@ const cancelInstances = mock.fn();
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({ formatMessage: ({ id }: any) => id }),
+    useAccess: () => ({ canSeeOrgAdmin: false }),
     useNavigate: () => empty,
     useSearchParams: () => [new URLSearchParams()]
   }
@@ -272,6 +273,9 @@ moduleMock('../hooks/use-no-resource-result.tsx', {
   })
 });
 moduleMock('../hooks/use-models-columns.tsx', { defaultExport: () => [] });
+moduleMock('../components/recipe-management/use-save-as-recipe.tsx', {
+  defaultExport: () => ({ open: () => {}, drawer: null })
+});
 moduleMock('../instance-view/use-instance-columns.tsx', {
   defaultExport: ({ handleSelect, modelList }: any) => {
     instanceAction = handleSelect;
