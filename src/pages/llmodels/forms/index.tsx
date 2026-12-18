@@ -183,7 +183,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   const { getScrollElementScrollableHeight } = useWrapperContext();
   const { backendOptions, flatBackendOptions, getBackendOptions } =
     useQueryBackends();
-  const { getGPUOptionList, gpuOptions, workerLabelOptions } =
+  const { getGPUOptionList, gpuOptions, workerLabelOptions, gpuLabelOptions } =
     useGenerateGPUOptions();
   const [form] = Form.useForm();
   const { imageModePicked, setImageModePicked, applyRuntimeChoice } =
@@ -345,6 +345,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     const schedulingCleared =
       !!next.clearModelScheduling &&
       (!!gpuSelection?.gpu_ids?.length ||
+        !_.isEmpty(gpuSelection?.label_selector) ||
         !!form.getFieldValue('gpu_type_selector')?.type ||
         !_.isEmpty(form.getFieldValue('worker_selector')));
     setPDEffects((previous) => ({
@@ -518,7 +519,8 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
 
   // voxbox is not support multi gpu
   const updateGPUSelector = (backend: string) => {
-    const gpuids = form.getFieldValue(['gpu_selector', 'gpu_ids']) || [];
+    const currentSelector = form.getFieldValue('gpu_selector');
+    const gpuids = currentSelector?.gpu_ids || [];
 
     if (backend === backendOptionsMap.voxBox && gpuids.length > 0) {
       return {
@@ -528,8 +530,16 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         }
       };
     }
+    if (gpuids.length > 0) {
+      return {
+        gpu_selector: {
+          gpu_ids: gpuids,
+          gpus_per_replica: currentSelector?.gpus_per_replica ?? null
+        }
+      };
+    }
     return {
-      gpu_selector: { gpu_ids: gpuids }
+      gpu_selector: currentSelector ?? null
     };
   };
 
@@ -1031,6 +1041,10 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     return result[0] || '';
   };
 
+  const isGPULabelSelectorField = (field: string) =>
+    field === 'gpu_selector.label_selector' ||
+    field.startsWith('gpu_selector.label_selector.');
+
   /**
    * auto check compatibility or notify recreate when certain fields change
    * @param changedValues
@@ -1045,6 +1059,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
 
     if (
       DO_NOT_TRIGGER_CHECK_COMPATIBILITY.includes(fieldName) ||
+      isGPULabelSelectorField(fieldName) ||
       (action === PageAction.EDIT &&
         (DO_NOT_NOTIFY_RECREATE.includes(fieldName) ||
           isRoleNonRecreateOnlyChange(changedValues)))
@@ -1063,9 +1078,10 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       if (roleChange && Object.keys(roleChange).length === 1) {
         const roleField = getFieldPaths(roleChange);
         if (
-          (roleField.startsWith('extended_kv_cache.') ||
+          isGPULabelSelectorField(roleField) ||
+          ((roleField.startsWith('extended_kv_cache.') ||
             roleField.startsWith('speculative_config.')) &&
-          DO_NOT_TRIGGER_CHECK_COMPATIBILITY.includes(roleField)
+            DO_NOT_TRIGGER_CHECK_COMPATIBILITY.includes(roleField))
         ) {
           return;
         }
@@ -1283,6 +1299,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         backendOptions: backendOptions,
         flatBackendOptions: flatBackendOptions,
         workerLabelOptions: workerLabelOptions,
+        gpuLabelOptions: gpuLabelOptions,
         initialValues: initialValues,
         modelContextData: modelContextData,
         submitAttempted: submitAttempted,
