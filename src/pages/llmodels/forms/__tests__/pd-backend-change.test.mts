@@ -1,4 +1,3 @@
-import { atom } from 'jotai';
 import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { after, mock, test } from 'node:test';
@@ -16,6 +15,13 @@ let addAdapter: () => void;
 let adapterRows: any[];
 let adapterOptions: LoraOptionGroup[] = [];
 let mountAdvanced = true;
+// Driven by a real input event, which is what marks the mode as the user's.
+const ModeField = ({ value, onChange }: any) =>
+  createElement('input', {
+    id: 'request-priority-mode',
+    value: value ?? '',
+    onInput: (event: any) => onChange(event.target.value)
+  });
 const modes = [
   { name: 'vllm-nixl', backends: ['vLLM'], display_name: 'vLLM + NIXL' },
   { name: 'sglang-nixl', backends: ['SGLang'], display_name: 'SGLang + NIXL' }
@@ -89,9 +95,6 @@ mock.module(new URL('../../../../config/index.ts', import.meta.url).href, {
     PageAction: { CREATE: 'create', EDIT: 'edit' },
     StatusMaps: {}
   }
-});
-mock.module(new URL('../../../../atoms/models.ts', import.meta.url).href, {
-  namedExports: { workerListAtom: atom([]) }
 });
 mock.module(
   new URL('../../../cluster-management/config/index.ts', import.meta.url).href,
@@ -215,13 +218,22 @@ mock.module(
 const { default: ModelLoraList } = await import('../model-lora-list');
 mock.module(new URL('../advance-config.tsx', import.meta.url).href, {
   defaultExport: ({ pdActive }: any) =>
-    pdActive
-      ? null
-      : createElement(
-          'div',
-          { 'data-field': 'lora_list' },
-          createElement(ModelLoraList)
-        )
+    createElement(
+      'div',
+      null,
+      createElement(
+        Form.Item,
+        { name: 'request_priority_mode' },
+        createElement(ModeField)
+      ),
+      pdActive
+        ? null
+        : createElement(
+            'div',
+            { 'data-field': 'lora_list' },
+            createElement(ModelLoraList)
+          )
+    )
 });
 for (const path of [
   '../performance.tsx',
@@ -1003,6 +1015,45 @@ test('a recipe engine switch does not install Dynamo defaults or trigger compati
     assert.equal(ref.current.form.getFieldValue('disaggregation'), null);
     assert.equal(ref.current.form.getFieldValue('roles'), null);
     assert.deepEqual(evaluated, []);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+test('switching engines settles the request priority mode on the new engines', async () => {
+  const { root, ref, toggle, changeBackend } = await renderForm();
+  try {
+    const mode = () => ref.current.form.getFieldValue('request_priority_mode');
+    const choose = async (value: string) => {
+      await act(async () => {
+        const input = dom.window.document.getElementById(
+          'request-priority-mode'
+        ) as any;
+        input.value = value;
+        input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+      });
+    };
+    // An ordinary deployment's engines are its backend alone: the PD role
+    // list is empty there and says nothing about them.
+    await changeBackend('llama-box');
+    assert.equal(mode(), 'OFF');
+    await changeBackend('SGLang');
+    assert.equal(mode(), 'AUTO');
+    await changeBackend('vLLM');
+    assert.equal(mode(), 'AUTO');
+
+    // A mode the user chose follows them across engines, and across one
+    // that cannot be saved with any: the field is not even shown there.
+    await choose('OFF');
+    await changeBackend('llama-box');
+    await changeBackend('SGLang');
+    assert.equal(mode(), 'OFF');
+
+    // Under PD the engine roles decide, the router left out.
+    await choose('AUTO');
+    await toggle();
+    await changeBackend('vLLM');
+    assert.equal(mode(), 'AUTO');
   } finally {
     await act(async () => root.unmount());
   }
