@@ -1,4 +1,16 @@
 export default {
+  'workspace.ownerWrite.actions': '操作',
+  'workspace.ownerWrite.promote': '设为所有者',
+  'workspace.ownerWrite.remove': '移除成员',
+  'workspace.ownerWrite.revoke': '撤销密钥',
+  'workspace.ownerWrite.confirmPromotion':
+    '此成员将获得本组织的管理权限。是否继续？',
+  'workspace.ownerWrite.conflict':
+    '此操作与组织当前状态冲突。移除成员时，请先检查其在本组织的 API 密钥，或者刷新成员名单后重试。',
+  'workspace.ownerWrite.denied':
+    '无法核验组织或操作对象，或你已无权操作。请刷新后重试。',
+  'workspace.ownerWrite.failed': '无法核验操作结果。请先刷新页面再重试。',
+  'workspace.ownerWrite.reviewKeys': '查看本组织的 API 密钥',
   'workspace.switch': '工作空间',
   'workspace.choose': '选择工作空间',
   'workspace.personal': '个人',

@@ -1,4 +1,6 @@
 import { PaginationKey } from '@/config/settings';
+import OwnerAction from '@/layouts/workspace/owner-action';
+import type { OwnerScope } from '@/layouts/workspace/owner-write';
 import {
   AutoTooltip,
   NoResult,
@@ -35,9 +37,13 @@ const rowKey = (member: OrganizationMember) =>
   `${member.principal_kind}:${member.principal_id}`;
 
 export function OrganizationMembers({
-  members
+  members,
+  ownerScope,
+  refresh
 }: {
   members: OrganizationMember[];
+  ownerScope?: OwnerScope;
+  refresh?: () => void;
 }) {
   const intl = useIntl();
   const msg = (key: string) => organizationMessage(intl, key);
@@ -55,6 +61,34 @@ export function OrganizationMembers({
   const items = matching.slice(first, first + ORGANIZATION_PAGE_SIZE);
   const roleLabel = (member: OrganizationMember) =>
     msg(member.role ?? 'unassigned');
+  const rowActions = (member: OrganizationMember) => {
+    if (
+      !ownerScope ||
+      !refresh ||
+      member.principal_kind !== 'user' ||
+      member.role !== 'member' ||
+      ownerScope.actorId === member.principal_id
+    )
+      return null;
+    return (
+      <Flex gap="small" wrap="wrap">
+        <OwnerAction
+          scope={ownerScope}
+          kind="promote"
+          id={member.principal_id}
+          name={label(member)}
+          onSettled={refresh}
+        />
+        <OwnerAction
+          scope={ownerScope}
+          kind="remove"
+          id={member.principal_id}
+          name={label(member)}
+          onSettled={refresh}
+        />
+      </Flex>
+    );
+  };
   const columns: TableColumnProps[] = [
     {
       title: msg('displayName'),
@@ -83,6 +117,16 @@ export function OrganizationMembers({
       render: (_, member) => <ThemeTag>{roleLabel(member)}</ThemeTag>
     }
   ];
+  if (ownerScope)
+    columns.push({
+      title: intl.formatMessage({ id: 'workspace.ownerWrite.actions' }),
+      key: 'actions',
+      dataIndex: 'actions',
+      minWidth: 210,
+      hideable: false,
+      resizable: false,
+      render: (_, member) => rowActions(member)
+    });
   const pagination = (
     <Pagination
       simple={screens.sm === false}
@@ -187,6 +231,7 @@ export function OrganizationMembers({
                   <Typography.Text type="secondary">
                     {msg(item.principal_kind)}
                   </Typography.Text>
+                  {rowActions(item)}
                 </Card>
               </Col>
             ))}

@@ -1,4 +1,17 @@
 export default {
+  'workspace.ownerWrite.actions': '操作',
+  'workspace.ownerWrite.promote': '所有者にする',
+  'workspace.ownerWrite.remove': 'メンバーを削除',
+  'workspace.ownerWrite.revoke': 'キーを取り消す',
+  'workspace.ownerWrite.confirmPromotion':
+    'このメンバーは組織の管理権限を取得します。続行しますか？',
+  'workspace.ownerWrite.conflict':
+    '現在の組織状態と競合しています。メンバー削除では既存の組織 API キーを確認するか、一覧を更新して再試行してください。',
+  'workspace.ownerWrite.denied':
+    '組織または対象を確認できないか、権限がありません。更新して再試行してください。',
+  'workspace.ownerWrite.failed':
+    '結果を確認できませんでした。ページを更新してから再試行してください。',
+  'workspace.ownerWrite.reviewKeys': '組織の API キーを確認',
   'workspace.switch': 'ワークスペース',
   'workspace.choose': 'ワークスペースを選択',
   'workspace.personal': '個人',

@@ -1,5 +1,6 @@
 import { DEFAULT_ENTER_PAGE } from '@/config/settings';
 import { WorkspacePlatformContext } from '@/layouts/workspace';
+import { WorkspaceOwnerContext } from '@/layouts/workspace/owner-write';
 import PageBox from '@/pages/_components/page-box';
 import { ThemeTag } from '@gpustack/core-ui';
 import {
@@ -27,6 +28,7 @@ import { parsePreviewScope } from './services/preview-state';
 
 function Workbench({ actor }: { actor: PreviewActor }) {
   const intl = useIntl();
+  const ownerScope = useContext(WorkspaceOwnerContext);
   const msg = (key: string) => organizationMessage(intl, key);
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -199,6 +201,14 @@ function Workbench({ actor }: { actor: PreviewActor }) {
                 <OrganizationMembers
                   key={scope.id}
                   members={state.data.members ?? []}
+                  ownerScope={
+                    state.data.role === 'owner' &&
+                    ownerScope?.organizationId === scope.id &&
+                    ownerScope.actorId === actor.id
+                      ? ownerScope
+                      : undefined
+                  }
+                  refresh={refresh}
                 />
               )}
             </Flex>

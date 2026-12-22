@@ -31,6 +31,7 @@ mock.module('@/utils/install-fetch', {
 });
 mock.module('@gpustack/core-ui', {
   namedExports: {
+    DeleteModal: () => null,
     AutoTooltip: ({ children }: { children: React.ReactNode }) => children,
     NoResult: ({ title }: { title: string }) => createElement('p', {}, title),
     Table: ({

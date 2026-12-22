@@ -1,4 +1,17 @@
 export default {
+  'workspace.ownerWrite.actions': 'Действия',
+  'workspace.ownerWrite.promote': 'Назначить владельцем',
+  'workspace.ownerWrite.remove': 'Удалить участника',
+  'workspace.ownerWrite.revoke': 'Отозвать ключ',
+  'workspace.ownerWrite.confirmPromotion':
+    'Участник получит права управления организацией. Продолжить?',
+  'workspace.ownerWrite.conflict':
+    'Действие конфликтует с текущим состоянием. Перед удалением участника проверьте его ключи организации или обновите список и повторите попытку.',
+  'workspace.ownerWrite.denied':
+    'Не удалось проверить организацию, объект или ваши права. Обновите страницу и повторите попытку.',
+  'workspace.ownerWrite.failed':
+    'Результат не подтверждён. Обновите страницу, прежде чем повторить попытку.',
+  'workspace.ownerWrite.reviewKeys': 'Проверить ключи API организации',
   'workspace.switch': 'Рабочее пространство',
   'workspace.choose': 'Выберите рабочее пространство',
   'workspace.personal': 'Личное',

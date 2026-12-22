@@ -1,4 +1,17 @@
 export default {
+  'workspace.ownerWrite.actions': 'Actions',
+  'workspace.ownerWrite.promote': 'Make owner',
+  'workspace.ownerWrite.remove': 'Remove member',
+  'workspace.ownerWrite.revoke': 'Revoke key',
+  'workspace.ownerWrite.confirmPromotion':
+    'This person will gain management permissions in this organization. Continue?',
+  'workspace.ownerWrite.conflict':
+    'This action conflicts with the current organization state. For member removal, review their organization keys, or refresh the roster and retry.',
+  'workspace.ownerWrite.denied':
+    'The organization or target could not be verified, or you no longer have permission. Refresh and retry.',
+  'workspace.ownerWrite.failed':
+    'The result could not be verified. Refresh the page before retrying.',
+  'workspace.ownerWrite.reviewKeys': 'Review organization API keys',
   'workspace.switch': 'Workspace',
   'workspace.choose': 'Select a workspace',
   'workspace.personal': 'Personal',

@@ -12,8 +12,16 @@ import { Alert, Button, Card, Flex, Grid, Pagination, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readScopedApiKeyPage, SCOPED_API_KEYS_PAGE_SIZE } from './contract';
+import OwnerAction from './owner-action';
+import type { OwnerScope } from './owner-write';
 
-export default function ScopedApiKeys({ id }: { id: number }) {
+export default function ScopedApiKeys({
+  id,
+  ownerScope
+}: {
+  id: number;
+  ownerScope?: OwnerScope;
+}) {
   const { formatMessage } = useIntl();
   const screens = Grid.useBreakpoint();
   const t = (key: string) => formatMessage({ id: `workspace.${key}` });
@@ -101,6 +109,25 @@ export default function ScopedApiKeys({ id }: { id: number }) {
       render: date
     }
   ];
+
+  if (ownerScope?.organizationId === id)
+    columns.push({
+      title: t('ownerWrite.actions'),
+      key: 'actions',
+      dataIndex: 'actions',
+      minWidth: 105,
+      hideable: false,
+      resizable: false,
+      render: (_, row) => (
+        <OwnerAction
+          scope={ownerScope}
+          kind="revoke"
+          id={row.id}
+          name={row.name}
+          onSettled={() => void loadPage(current.page)}
+        />
+      )
+    });
 
   return (
     <section

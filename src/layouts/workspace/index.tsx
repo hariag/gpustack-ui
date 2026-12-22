@@ -30,6 +30,7 @@ import {
   WORKSPACE_ORGANIZATIONS_PATH as organizationsPath,
   selectWorkspaceDestination
 } from './navigation';
+import { WorkspaceOwnerContext } from './owner-write';
 import WorkspacePlaygroundLabPanel from './playground-lab';
 import {
   resolvePlaygroundLabAuthority,
@@ -125,6 +126,10 @@ export default function GlobalWorkspace({
   const active = leaving
     ? undefined
     : options.find((option) => option.value === requested);
+  const ownerScope =
+    active?.id && active.value === `org:${active.id}` && active.role === 'owner'
+      ? { actorId: actor.id, organizationId: active.id }
+      : undefined;
   const playgroundEntry = selectWorkspacePlaygroundEntry({
     workbench: process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH,
     enterprise: process.env.ENABLE_ENTERPRISE,
@@ -322,9 +327,11 @@ export default function GlobalWorkspace({
             <WorkspacePlatformContext.Provider
               value={active.value === 'platform'}
             >
-              {typeof children === 'function'
-                ? children(active.value === 'platform')
-                : children}
+              <WorkspaceOwnerContext.Provider value={ownerScope}>
+                {typeof children === 'function'
+                  ? children(active.value === 'platform')
+                  : children}
+              </WorkspaceOwnerContext.Provider>
             </WorkspacePlatformContext.Provider>
           ) : playgroundEntry &&
             playgroundLabAuthority &&
@@ -346,7 +353,11 @@ export default function GlobalWorkspace({
           ) : active.id && root === SELF_TOKEN_USAGE_PATH ? (
             <WorkspaceSelfUsage key={active.id} principalId={active.id} />
           ) : keysPaths.includes(root) && active.id ? (
-            <ScopedApiKeys key={active.id} id={active.id} />
+            <ScopedApiKeys
+              key={active.id}
+              id={active.id}
+              ownerScope={ownerScope}
+            />
           ) : (
             <Alert
               type="info"

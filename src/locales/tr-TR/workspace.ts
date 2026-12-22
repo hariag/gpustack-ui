@@ -1,4 +1,17 @@
 export default {
+  'workspace.ownerWrite.actions': 'İşlemler',
+  'workspace.ownerWrite.promote': 'Sahip yap',
+  'workspace.ownerWrite.remove': 'Üyeyi kaldır',
+  'workspace.ownerWrite.revoke': 'Anahtarı iptal et',
+  'workspace.ownerWrite.confirmPromotion':
+    'Bu üye kuruluşu yönetme yetkisi kazanacak. Devam edilsin mi?',
+  'workspace.ownerWrite.conflict':
+    'İşlem kuruluşun mevcut durumuyla çakışıyor. Üyeyi kaldırmadan önce kuruluş anahtarlarını inceleyin veya listeyi yenileyip tekrar deneyin.',
+  'workspace.ownerWrite.denied':
+    'Kuruluş, hedef veya yetkiniz doğrulanamadı. Sayfayı yenileyip tekrar deneyin.',
+  'workspace.ownerWrite.failed':
+    'Sonuç doğrulanamadı. Tekrar denemeden önce sayfayı yenileyin.',
+  'workspace.ownerWrite.reviewKeys': 'Kuruluşun API anahtarlarını incele',
   'workspace.switch': 'Çalışma alanı',
   'workspace.choose': 'Çalışma alanı seçin',
   'workspace.personal': 'Kişisel',
