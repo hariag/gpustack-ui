@@ -464,3 +464,36 @@ test('EnvBlock does not mask empty secret values and re-masks when a revealed se
     await act(async () => root.unmount());
   }
 });
+
+test('explains staged DeepLink PD without changing other backend details', async () => {
+  const container = document.getElementById('root')!;
+  const root = createRoot(container);
+  const availability = () =>
+    container.querySelector('[data-item="backendAvailability"]');
+  try {
+    modelData = {
+      id: 1,
+      name: 'reviewed-model',
+      source: 'huggingface',
+      backend: 'DeepLink',
+      backend_version: '0.1.22',
+      roles: []
+    };
+    await act(async () => root.render(createElement(ConfigurationTab)));
+    assert.match(
+      container.querySelector('[data-item="backend"]')!.textContent!,
+      /DeepLink 0[.]1[.]22/
+    );
+    assert.match(
+      availability()!.textContent!,
+      /modelMonitoring[.]deepLinkAvailability/
+    );
+    for (const backend of ['Dynamo', 'vLLM', 'Custom']) {
+      modelData = { ...modelData, backend };
+      await act(async () => root.render(createElement(ConfigurationTab)));
+      assert.equal(availability(), null);
+    }
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

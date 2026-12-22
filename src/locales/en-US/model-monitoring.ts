@@ -217,6 +217,9 @@ export default {
   'modelMonitoring.source': 'Source',
   'modelMonitoring.launchImage': 'Launch image',
   'modelMonitoring.backend': 'Backend',
+  'modelMonitoring.backendAvailability': 'Backend availability',
+  'modelMonitoring.deepLinkAvailability':
+    'No built-in DeepLink prefill/decode deployment recipe is available. A saved configuration does not verify inference, KV-aware routing, or LMCache operation.',
   'modelMonitoring.cluster': 'Cluster',
   'modelMonitoring.deploymentCluster': 'Deployment cluster',
   'modelMonitoring.readyInstances': 'Ready instances',

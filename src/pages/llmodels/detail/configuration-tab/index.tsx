@@ -107,6 +107,15 @@ const ConfigurationTab = ({
           children: formatRepository(data)
         },
         { key: 'backend', label: t('backend'), children: backend },
+        ...(data.backend === 'DeepLink'
+          ? [
+              {
+                key: 'backendAvailability',
+                label: t('backendAvailability'),
+                children: t('deepLinkAvailability')
+              }
+            ]
+          : []),
         ...(data.image_name
           ? [
               {
