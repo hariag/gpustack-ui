@@ -1,4 +1,38 @@
 export default {
+  'organizations.preview.quota.title': 'Günlük token sınırı',
+  'organizations.preview.quota.refresh': 'Sınırı yenile',
+  'organizations.preview.quota.edit': 'Günlük token sınırını değiştir',
+  'organizations.preview.quota.note':
+    'Yalnızca korumalı çıkarım için geçerlidir. Faturalandırma, bakiye veya GPU kotası değildir.',
+  'organizations.preview.quota.day': 'Tarih (UTC)',
+  'organizations.preview.quota.daily': 'Günlük sınır (token)',
+  'organizations.preview.quota.settled': 'Kesinleşen token',
+  'organizations.preview.quota.hold': 'Sonuçlanmamış ayrılan token',
+  'organizations.preview.quota.remaining': 'Yeni istekler için kalan',
+  'organizations.preview.quota.unavailableValue': 'Kullanılamıyor',
+  'organizations.preview.quota.unmanaged':
+    'Bu yönetim katmanında sınır tanımlı değil. Sınırsız kullanım anlamına gelmez.',
+  'organizations.preview.quota.holdNote':
+    'Ayrılan değer, devam eden veya sonuçlanmamış istekler için üst sınırdır; kesinleşen kullanım değildir.',
+  'organizations.preview.quota.updated': 'Günlük token sınırı güncellendi',
+  'organizations.preview.quota.error':
+    'Sınır doğrulanamadı veya kesin okunamadı. Düzenlemeden önce yenileyin.',
+  'organizations.preview.quota.conflict':
+    'Sınır değişti veya mutabakat gerekiyor. Yenileyip güncel değerleri kontrol edin.',
+  'organizations.preview.quota.uncertain':
+    'Sunucu değişikliği doğrulamadı. Yenileyip mevcut sınırı kontrol etmeden yeniden işlem yapmayın.',
+  'organizations.preview.quota.apply': 'Sınırı uygula',
+  'organizations.preview.quota.review': 'Değişikliği incele',
+  'organizations.preview.quota.invalid':
+    '0 ile 9007199254740991 arasında bir tam sayı girin.',
+  'organizations.preview.quota.zero':
+    '0 sınırı, yeni korumalı isteklerin kabul edilmesini engeller.',
+  'organizations.preview.quota.confirm':
+    'Bu kuruluşun değişikliğini doğrulayın',
+  'organizations.preview.quota.old': 'Mevcut günlük sınır',
+  'organizations.preview.quota.new': 'Yeni günlük sınır',
+  'organizations.preview.quota.lower':
+    'Sınırı düşürmek önceki kullanımı ve açık ayırmaları değiştirmez. Yeni istekler reddedilebilir.',
   'organizations.preview.initialize.title': 'Kuruluş oluştur',
   'organizations.preview.initialize.note':
     'İlk sahibi seçin. Yalnızca etkin ve parolayla oturum açmaya hazır yerel hesaplar uygundur. Sahip oturum açtıktan sonra kuruluşa geçebilir.',

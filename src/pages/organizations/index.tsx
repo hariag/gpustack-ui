@@ -15,6 +15,7 @@ import { useContext } from 'react';
 import OrganizationInitialization from './components/organization-initialization';
 import { OrganizationList } from './components/organization-list';
 import { orgLabel } from './components/organization-switcher';
+import OrganizationTokenQuota from './components/organization-token-quota';
 import OrganizationUpsell from './components/organization-upsell';
 import { isPrincipalId, ORGANIZATIONS_PATH } from './config';
 import { organizationMessage } from './config/messages';
@@ -26,7 +27,13 @@ import { OrganizationMembers } from './members-tab';
 import { OrganizationOverview } from './overview-tab';
 import { parsePreviewScope } from './services/preview-state';
 
-function Workbench({ actor }: { actor: PreviewActor }) {
+function Workbench({
+  actor,
+  quotaAdminHint
+}: {
+  actor: PreviewActor;
+  quotaAdminHint: boolean;
+}) {
   const intl = useIntl();
   const ownerScope = useContext(WorkspaceOwnerContext);
   const msg = (key: string) => organizationMessage(intl, key);
@@ -200,11 +207,25 @@ function Workbench({ actor }: { actor: PreviewActor }) {
                 </Flex>
               </nav>
               {scope.panel === 'overview' ? (
-                <OrganizationOverview
-                  organization={state.data.organization}
-                  role={state.data.role}
-                  isAdmin={actor.isAdmin}
-                />
+                <>
+                  <OrganizationOverview
+                    organization={state.data.organization}
+                    role={state.data.role}
+                    isAdmin={actor.isAdmin}
+                  />
+                  {process.env.ENABLE_OSS_ORGANIZATION_TOKEN_QUOTA === 'true' &&
+                    !state.data.organization.is_personal &&
+                    !state.data.organization.is_platform &&
+                    (state.data.role === 'owner' || quotaAdminHint) && (
+                      <OrganizationTokenQuota
+                        key={`${actor.id}:${scope.id}:${actor.isAdmin ? 'platform' : 'scoped'}`}
+                        actorId={actor.id}
+                        organizationId={scope.id}
+                        view={actor.isAdmin ? 'platform' : 'scoped'}
+                        label={orgLabel(state.data.organization)}
+                      />
+                    )}
+                </>
               ) : (
                 <OrganizationMembers
                   key={scope.id}
@@ -243,6 +264,7 @@ export default function Organizations() {
     <Workbench
       key={`${user.id}:${user.is_admin}`}
       actor={{ id: user.id, isAdmin: user.is_admin === true && inPlatformView }}
+      quotaAdminHint={user.is_admin === true}
     />
   );
 }
