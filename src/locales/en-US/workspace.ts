@@ -1,0 +1,93 @@
+export default {
+  'workspace.switch': 'Workspace',
+  'workspace.choose': 'Select a workspace',
+  'workspace.personal': 'Personal',
+  'workspace.platform': 'Platform (all organizations)',
+  'workspace.keys': 'API keys',
+  'workspace.readOnly':
+    'Read-only preview: first 50 key names. Key values are never shown.',
+  'workspace.unavailable': 'Workspace data could not be verified.',
+  'workspace.retry': 'Retry',
+  'workspace.emptyKeys': 'No API keys in this workspace.',
+  'workspace.removed':
+    'The saved workspace is no longer available. Select an available workspace.',
+  'workspace.unsupported':
+    'This page does not yet support the selected workspace.',
+  'workspace.noFallback': 'No data was loaded from other workspaces.',
+  'workspace.workbench': 'Organization workbench',
+  'workspace.logout': 'Log out',
+  'workspace.myModels': 'My Models',
+  'workspace.myModelsNote':
+    'Read-only preview: first 50 model names you can access here, including shared models.',
+  'workspace.loadingModels': 'Loading models for this workspace…',
+  'workspace.emptyModels': 'No models are visible in this workspace.',
+  'workspace.visibleClusters': 'Visible Clusters',
+  'workspace.visibleClustersNote':
+    'Read-only preview: first 50 clusters this workspace can access. Visibility does not grant management rights.',
+  'workspace.loadingClusters': 'Loading clusters for this workspace…',
+  'workspace.emptyClusters': 'No clusters are visible in this workspace.',
+  'workspace.clusterOwned': 'Owned by this workspace',
+  'workspace.clusterShared': 'Access only',
+  'workspace.clusterVisibleOnly': 'Visible; ownership not reported',
+  'workspace.selfUsage': 'My Token Usage',
+  'workspace.selfUsageNote':
+    'Read-only: tokens recorded for your account in this workspace. This is not billing or quota.',
+  'workspace.selfUsageDates':
+    'Calendar dates: {start} to {end}. Records use the server’s reporting timezone.',
+  'workspace.loadingUsage': 'Loading your token usage…',
+  'workspace.emptyUsage': 'No token usage is recorded for these dates.',
+  'workspace.usageToken_input': 'Input tokens',
+  'workspace.usageToken_output': 'Output tokens',
+  'workspace.usageToken_total': 'Total tokens',
+  'workspace.refreshWorkspaces': 'Refresh workspaces',
+  'workspace.qualifying': 'Verifying your current workspaces…',
+  'workspace.sessionChanged':
+    'Your sign-in could not be verified here. Reload this tab to continue.',
+  'workspace.deploymentsNav': 'Deployments',
+  'workspace.deploymentSummary': 'Deployment Summary',
+  'workspace.deploymentSummaryNote':
+    'Read-only preview: first 50 deployments owned by this organization. Replica counts are not a health check.',
+  'workspace.deploymentLoading': 'Loading this organization’s deployments…',
+  'workspace.deploymentEmpty': 'No deployments belong to this organization.',
+  'workspace.deploymentNotReported': 'Not reported',
+  'workspace.deploymentBackend': 'Backend: {value}',
+  'workspace.deploymentDesired': 'Desired replicas: {value}',
+  'workspace.deploymentReady': 'Ready replicas: {value}',
+  'workspace.playgroundLabNav': 'Workspace playground',
+  'workspace.playgroundLabTitle': 'Workspace playground (isolated preview)',
+  'workspace.playgroundLabAbout':
+    'Use only models authorized for this organization. This preview does not write billing records.',
+  'workspace.playgroundLabModels': 'Load authorized models',
+  'workspace.playgroundLabCancel': 'Cancel waiting',
+  'workspace.playgroundLabDenied':
+    'This session or organization access is no longer valid. Refresh workspaces before trying again.',
+  'workspace.playgroundLabUnavailable':
+    'The preview service is unavailable. No other workspace or endpoint was used.',
+  'workspace.playgroundLabEmpty':
+    'This organization has no authorized preview models.',
+  'workspace.playgroundLabModel': 'Model',
+  'workspace.playgroundLabModelRequired': 'Select a model.',
+  'workspace.playgroundLabPrompt': 'Prompt',
+  'workspace.playgroundLabPromptRequired': 'Enter a prompt.',
+  'workspace.playgroundLabSend': 'Send',
+  'workspace.playgroundLabAnswer': 'Answer',
+  'workspace.playgroundLabUsage':
+    'Input: {input} tokens. Output: {output} tokens.',
+  'workspace.playgroundLabSending': 'Waiting for the complete answer.',
+  'workspace.playgroundLabCheckSubmission': 'Check last request',
+  'workspace.playgroundLabRecoveryAbout':
+    'Checking only looks up the status; it never sends the request again. Sending starts a new run. Stopping the wait does not cancel the run.',
+  'workspace.playgroundLabCheckingSubmission': 'Checking the last request…',
+  'workspace.playgroundLabEngineConfirmed':
+    'The model finished. The previous answer cannot be recovered.',
+  'workspace.playgroundLabUnconfirmed':
+    'Execution could not be confirmed. The request has not been sent again.',
+  'workspace.playgroundLabNoSubmission':
+    'This tab has no recent request to check for this workspace.',
+  'workspace.playgroundLabStatusUnavailable':
+    'Status is unavailable. The request may have expired; it has not been sent again.',
+  'workspace.playgroundLabStorageUnavailable':
+    'This browser could not save a recovery reference. The request was not sent to the model.',
+  'workspace.playgroundLabNewSubmission': 'Send a new request',
+  'workspace.playgroundLabStopWaiting': 'Stop waiting'
+};

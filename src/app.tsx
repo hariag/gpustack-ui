@@ -68,6 +68,10 @@ const checkDefaultPage = async (userInfo: any) => {
   }
 };
 
+const ossWorkspaceEnabled =
+  process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+  process.env.ENABLE_ENTERPRISE !== 'true';
+
 // runtime configuration
 export async function getInitialState(): Promise<{
   fetchUserInfo: () => Promise<Global.UserInfo>;
@@ -151,12 +155,15 @@ export async function getInitialState(): Promise<{
           console.error('onUserFetched plugin hook error:', err);
         }
         businessInitializationAllowed = await canInitializeConsole(umiRequest);
-        if (businessInitializationAllowed) {
+        // A selected workspace must not bootstrap platform-wide settings.
+        // Preserve upstream scheduler capability loading on the regular
+        // console and on the Enterprise extension path.
+        if (businessInitializationAllowed && !ossWorkspaceEnabled) {
           void fetchSchedulerValidation(validationSession);
-        }
-        if (data.is_admin && businessInitializationAllowed) {
-          getUpdateCheck();
-          fetchSystemConfig();
+          if (data.is_admin) {
+            getUpdateCheck();
+            fetchSystemConfig();
+          }
         }
       }
       return data;
@@ -209,7 +216,9 @@ export async function getInitialState(): Promise<{
       return { fetchUserInfo, pluginData, isPublicPage: true };
     }
     const accessFlags =
-      userInfo?.username && businessInitializationAllowed
+      !ossWorkspaceEnabled &&
+      userInfo?.username &&
+      businessInitializationAllowed
         ? await probeAccessFlags()
         : {};
     if (isCurrentPublicPage()) {
@@ -220,7 +229,11 @@ export async function getInitialState(): Promise<{
     // fetch (empty user — e.g. unauthenticated deep link that bounces to
     // login) is NOT marked: the user will log in via SPA afterwards and
     // the layout becomes responsible for probing.
-    if (userInfo?.username && businessInitializationAllowed) {
+    if (
+      !ossWorkspaceEnabled &&
+      userInfo?.username &&
+      businessInitializationAllowed
+    ) {
       markInitialStateProbed();
       checkDefaultPage(userInfo);
     }

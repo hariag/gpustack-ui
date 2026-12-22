@@ -1,0 +1,96 @@
+export default {
+  'workspace.switch': 'Рабочее пространство',
+  'workspace.choose': 'Выберите рабочее пространство',
+  'workspace.personal': 'Личное',
+  'workspace.platform': 'Платформа (все организации)',
+  'workspace.keys': 'Ключи API',
+  'workspace.readOnly':
+    'Только чтение: первые 50 имён ключей, без их значений.',
+  'workspace.unavailable': 'Не удалось проверить данные рабочего пространства.',
+  'workspace.retry': 'Повторить',
+  'workspace.emptyKeys': 'В этом рабочем пространстве нет ключей API.',
+  'workspace.removed':
+    'Сохранённое пространство недоступно. Выберите доступное пространство.',
+  'workspace.unsupported':
+    'Страница не поддерживает выбранное рабочее пространство.',
+  'workspace.noFallback': 'Данные из других пространств не загружались.',
+  'workspace.workbench': 'Обзор организаций',
+  'workspace.logout': 'Выйти',
+  'workspace.myModels': 'Мои модели',
+  'workspace.myModelsNote':
+    'Только чтение: первые 50 доступных моделей, включая общие модели.',
+  'workspace.loadingModels': 'Загружаются модели рабочего пространства…',
+  'workspace.emptyModels': 'В этом рабочем пространстве нет доступных моделей.',
+  'workspace.visibleClusters': 'Доступные кластеры',
+  'workspace.visibleClustersNote':
+    'Только чтение: первые 50 доступных кластеров. Доступ не означает право управления.',
+  'workspace.loadingClusters': 'Загружаются кластеры рабочего пространства…',
+  'workspace.emptyClusters':
+    'В этом рабочем пространстве нет доступных кластеров.',
+  'workspace.clusterOwned': 'Принадлежит этому пространству',
+  'workspace.clusterShared': 'Только доступ',
+  'workspace.clusterVisibleOnly': 'Доступен, владелец не указан',
+  'workspace.selfUsage': 'Мои токены',
+  'workspace.selfUsageNote':
+    'Только чтение: токены вашей учётной записи в этом пространстве. Это не счёт или квота.',
+  'workspace.selfUsageDates':
+    'Даты: {start} – {end}. Учитывается часовой пояс отчётности сервера.',
+  'workspace.loadingUsage': 'Загружается ваше использование токенов…',
+  'workspace.emptyUsage':
+    'За эти даты использование токенов не зарегистрировано.',
+  'workspace.usageToken_input': 'Входные токены',
+  'workspace.usageToken_output': 'Выходные токены',
+  'workspace.usageToken_total': 'Всего токенов',
+  'workspace.refreshWorkspaces': 'Обновить рабочие пространства',
+  'workspace.qualifying': 'Проверяются рабочие пространства…',
+  'workspace.sessionChanged':
+    'В этой вкладке не удалось проверить вход. Перезагрузите вкладку.',
+  'workspace.deploymentsNav': 'Развёртывания',
+  'workspace.deploymentSummary': 'Обзор развёртываний',
+  'workspace.deploymentSummaryNote':
+    'Только чтение: первые 50 развёртываний этой организации. Число реплик не отражает работоспособность.',
+  'workspace.deploymentLoading': 'Загружаются развёртывания организации…',
+  'workspace.deploymentEmpty': 'У этой организации нет развёртываний.',
+  'workspace.deploymentNotReported': 'Не указано',
+  'workspace.deploymentBackend': 'Бэкенд: {value}',
+  'workspace.deploymentDesired': 'Желаемые реплики: {value}',
+  'workspace.deploymentReady': 'Готовые реплики: {value}',
+  'workspace.playgroundLabNav': 'Тестирование в организации',
+  'workspace.playgroundLabTitle':
+    'Тестирование в организации (изолированное превью)',
+  'workspace.playgroundLabAbout':
+    'Используются только модели, разрешённые для этой организации. Записи о начислениях не создаются.',
+  'workspace.playgroundLabModels': 'Загрузить разрешённые модели',
+  'workspace.playgroundLabCancel': 'Отменить ожидание',
+  'workspace.playgroundLabDenied':
+    'Сеанс или доступ к организации больше не действуют. Обновите список пространств и повторите попытку.',
+  'workspace.playgroundLabUnavailable':
+    'Сервис превью недоступен. Другая организация или точка подключения не использовалась.',
+  'workspace.playgroundLabEmpty':
+    'У этой организации нет моделей, разрешённых для превью.',
+  'workspace.playgroundLabModel': 'Модель',
+  'workspace.playgroundLabModelRequired': 'Выберите модель.',
+  'workspace.playgroundLabPrompt': 'Промпт',
+  'workspace.playgroundLabPromptRequired': 'Введите промпт.',
+  'workspace.playgroundLabSend': 'Отправить',
+  'workspace.playgroundLabAnswer': 'Ответ',
+  'workspace.playgroundLabUsage':
+    'Входные токены: {input}. Выходные токены: {output}.',
+  'workspace.playgroundLabSending': 'Ожидание полного ответа.',
+  'workspace.playgroundLabCheckSubmission': 'Проверить последний запрос',
+  'workspace.playgroundLabRecoveryAbout':
+    'Проверка только запрашивает статус и не отправляет запрос повторно. Отправка запускает новый запрос. Прекращение ожидания не отменяет выполнение.',
+  'workspace.playgroundLabCheckingSubmission': 'Проверяем последний запрос…',
+  'workspace.playgroundLabEngineConfirmed':
+    'Модель завершила обработку. Предыдущий ответ восстановить нельзя.',
+  'workspace.playgroundLabUnconfirmed':
+    'Выполнение не подтверждено. Запрос не был отправлен повторно.',
+  'workspace.playgroundLabNoSubmission':
+    'В этой вкладке нет недавнего запроса для текущего рабочего пространства.',
+  'workspace.playgroundLabStatusUnavailable':
+    'Статус недоступен. Срок действия запроса мог истечь; запрос не отправлялся повторно.',
+  'workspace.playgroundLabStorageUnavailable':
+    'Браузер не смог сохранить идентификатор для восстановления. Запрос не отправлен модели.',
+  'workspace.playgroundLabNewSubmission': 'Отправить новый запрос',
+  'workspace.playgroundLabStopWaiting': 'Прекратить ожидание'
+};

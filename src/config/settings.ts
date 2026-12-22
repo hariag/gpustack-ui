@@ -42,6 +42,8 @@ export const PaginationKey = {
   ModelFiles: 'ModelFiles',
   Storage: 'Storage',
   Users: 'Users',
+  Organizations: 'Organizations',
+  OrganizationMembers: 'OrganizationMembers',
   APIKeys: 'APIKeys',
   Credentials: 'Credentials',
   Instances: 'Instances',

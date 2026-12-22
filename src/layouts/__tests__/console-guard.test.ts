@@ -27,6 +27,8 @@ function renderLayout(
     mustChangePassword?: boolean;
     storedMustChangePassword?: boolean;
     pathname?: string;
+    env?: Record<string, string>;
+    workspaceAuthority?: 'platform' | 'organization' | 'blocked';
     route?: any;
   } = {}
 ) {
@@ -181,6 +183,15 @@ function renderLayout(
       default: ({ children }: any) =>
         h('div', { 'data-host-access-layout': true }, children)
     },
+    './workspace': {
+      default: ({ children }: any) => {
+        mounted.push('workspace');
+        return options.workspaceAuthority === 'blocked'
+          ? null
+          : children(options.workspaceAuthority === 'platform');
+      }
+    },
+    './workspace/my-models-contract': { MY_MODELS_PATH: '/models/user-models' },
     './sider-menu': {
       default: (props: any) => {
         renderedMenuData = props.menuData;
@@ -191,6 +202,7 @@ function renderLayout(
   };
   const exports: any = {};
   runInNewContext(compiled, {
+    process: { env: options.env ?? {} },
     React,
     exports,
     require: (id: string) => {
@@ -341,4 +353,50 @@ test('hides empty menu groups from the menu but not from route matching', () => 
   assert.equal(result.menuRoute().children[0].hideInMenu, true);
   assert.equal(result.matchedAgainst(), route.children);
   assert.equal('hideInMenu' in route.children[0], false);
+});
+
+for (const workspaceAuthority of [
+  'organization',
+  'blocked',
+  'platform'
+] as const) {
+  test(
+    'OSS workspace gates the upstream Assistant by qualification: ' +
+      workspaceAuthority,
+    () => {
+      const result = renderLayout(undefined, {
+        env: { ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true' },
+        workspaceAuthority
+      });
+      assert.ok(result.mounted.includes('workspace'));
+      assert.equal(
+        result.mounted.includes('assistant'),
+        workspaceAuthority === 'platform'
+      );
+      assert.equal(
+        /data-assistant-action-slot/.test(result.html),
+        workspaceAuthority === 'platform'
+      );
+    }
+  );
+}
+
+test('Enterprise extension preserves the original console when both switches are set', () => {
+  const result = renderLayout('normal', {
+    env: {
+      ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true',
+      ENABLE_ENTERPRISE: 'true'
+    }
+  });
+  assert.ok(!result.mounted.includes('workspace'));
+  assert.ok(result.mounted.includes('assistant'));
+});
+
+test('a required password change short-circuits the opted-in workspace even when returned only by stored account state', () => {
+  const result = renderLayout(undefined, {
+    env: { ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true' },
+    storedMustChangePassword: true
+  });
+  assert.ok(!result.mounted.includes('workspace'));
+  assert.ok(!result.mounted.includes('assistant'));
 });
