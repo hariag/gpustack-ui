@@ -44,6 +44,7 @@ import ProtectedPlayground, {
   useProtectedCatalog
 } from './protected-playground';
 import { resolveProtectedAuthority } from './protected-playground-contract';
+import { ProtectedPlaygroundNavigation } from './protected-playground-navigation';
 import ScopedApiKeys from './scoped-api-keys';
 import { canListManagedWorkspaceClusters } from './scoped-resource-contract';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
@@ -281,14 +282,14 @@ export default function GlobalWorkspace({
                 {t('deploymentsNav')}
               </Button>
             )}
-            {protectedPlayground.catalog?.model && (
-              <Button
-                type="link"
-                onClick={() => navigate(WORKSPACE_PLAYGROUND_LAB_PATH)}
-              >
-                {protectedText('title')}
-              </Button>
-            )}
+            <ProtectedPlaygroundNavigation
+              authority={protectedAuthority}
+              catalog={protectedPlayground.catalog}
+              t={protectedText}
+              retryLabel={t('retry')}
+              onRefresh={protectedPlayground.refresh}
+              onOpen={() => navigate(WORKSPACE_PLAYGROUND_LAB_PATH)}
+            />
             {playgroundLabAuthority && (
               <Button
                 type="link"
