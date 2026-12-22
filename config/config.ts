@@ -28,6 +28,10 @@ export default defineConfig({
       process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true'
         ? 'true'
         : 'false',
+    'process.env.ENABLE_OSS_ORGANIZATION_INITIALIZATION':
+      process.env.ENABLE_OSS_ORGANIZATION_INITIALIZATION === 'true'
+        ? 'true'
+        : 'false',
     'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_SUBMISSION_RECOVERY':
       process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_SUBMISSION_RECOVERY === 'true'
         ? 'true'

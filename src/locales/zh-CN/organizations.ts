@@ -1,4 +1,27 @@
 export default {
+  'organizations.preview.initialize.title': '创建组织',
+  'organizations.preview.initialize.note':
+    '请选择首位所有者。仅可选择已启用、可直接使用密码登录的本地账号。所有者登录后可切换到该组织。',
+  'organizations.preview.initialize.name': '组织标识',
+  'organizations.preview.initialize.slug':
+    '最多 63 个小写字母、数字或连字符。须以字母开头，以字母或数字结尾，不得使用保留名称。',
+  'organizations.preview.initialize.displayName': '显示名称',
+  'organizations.preview.initialize.description': '描述',
+  'organizations.preview.initialize.search': '搜索符合条件的所有者',
+  'organizations.preview.initialize.searchAction': '搜索',
+  'organizations.preview.initialize.more': '下一页结果',
+  'organizations.preview.initialize.owner': '首位所有者',
+  'organizations.preview.initialize.choose': '选择符合条件的所有者',
+  'organizations.preview.initialize.none': '没有符合条件的账号。',
+  'organizations.preview.initialize.success': '已创建组织并设置首位所有者',
+  'organizations.preview.initialize.conflict':
+    '组织标识已被使用，或该账号已不再符合条件。请检查标识并重新搜索首位所有者。',
+  'organizations.preview.initialize.invalid': '请检查输入后重试。',
+  'organizations.preview.initialize.uncertain':
+    '未能确认创建结果。请刷新组织目录并核实组织是否已存在，不要重复提交本次请求。',
+  'organizations.preview.initialize.unavailable': '当前视图已无法创建组织。',
+  'organizations.preview.initialize.lookupFailed':
+    '未能核实可用账号，请重新搜索。',
   'organizations.upsell.title': '组织是企业版功能',
   'organizations.upsell.subtitle':
     '多租户可在团队间隔离用户、资源与配额。升级到 GPUStack 企业版即可管理组织。',
@@ -14,7 +37,8 @@ export default {
   'organizations.preview.title': '组织工作台',
   'organizations.preview.badge': '只读预览',
   'organizations.preview.scope': '查看范围',
-  'organizations.preview.scopeNote': '切换组织只影响当前工作台。',
+  'organizations.preview.scopeNote':
+    '在支持组织范围的页面中，当前工作空间决定可见的组织数据。',
   'organizations.preview.platform': '平台视图',
   'organizations.preview.myOrgs': '我的组织',
   'organizations.preview.personal': '个人',

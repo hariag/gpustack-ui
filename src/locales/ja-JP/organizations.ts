@@ -1,4 +1,30 @@
 export default {
+  'organizations.preview.initialize.title': '組織を作成',
+  'organizations.preview.initialize.note':
+    '初代オーナーを選択してください。有効でパスワードですぐログインできるローカルアカウントが対象です。オーナーはログイン後に組織を切り替えられます。',
+  'organizations.preview.initialize.name': '組織の識別子',
+  'organizations.preview.initialize.slug':
+    '小文字、数字、ハイフンを63文字まで使用できます。先頭は英字、末尾は英数字とし、予約名は使用できません。',
+  'organizations.preview.initialize.displayName': '表示名',
+  'organizations.preview.initialize.description': '説明',
+  'organizations.preview.initialize.search': '対象のオーナーを検索',
+  'organizations.preview.initialize.searchAction': '検索',
+  'organizations.preview.initialize.more': '次の結果',
+  'organizations.preview.initialize.owner': '初代オーナー',
+  'organizations.preview.initialize.choose': '対象のオーナーを選択',
+  'organizations.preview.initialize.none':
+    '条件に一致するアカウントがありません。',
+  'organizations.preview.initialize.success':
+    '組織と初代オーナーを作成しました',
+  'organizations.preview.initialize.conflict':
+    '識別子が使われているか、アカウントが対象外になりました。識別子を確認し、初代オーナーを再検索してください。',
+  'organizations.preview.initialize.invalid': '入力内容を確認してください。',
+  'organizations.preview.initialize.uncertain':
+    '作成結果を確認できませんでした。組織一覧を更新して確認し、この操作を再送信しないでください。',
+  'organizations.preview.initialize.unavailable':
+    '現在の画面では組織を作成できません。',
+  'organizations.preview.initialize.lookupFailed':
+    '対象のアカウントを確認できませんでした。再検索してください。',
   'organizations.upsell.title': '組織管理は GPUStack Enterprise の機能です',
   'organizations.upsell.subtitle':
     'マルチテナント機能により、チームごとにユーザー、リソース、クォータを分離できます。組織管理を利用するには GPUStack Enterprise にアップグレードしてください。',
@@ -17,7 +43,7 @@ export default {
   'organizations.preview.badge': '読み取り専用プレビュー',
   'organizations.preview.scope': '表示範囲',
   'organizations.preview.scopeNote':
-    '組織の切り替えはこの画面にのみ反映されます。',
+    '組織に対応するページでは、選択したワークスペースによって対象の組織が決まります。',
   'organizations.preview.platform': 'プラットフォーム表示',
   'organizations.preview.myOrgs': '所属組織',
   'organizations.preview.personal': '個人',

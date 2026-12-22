@@ -2,7 +2,6 @@ import { DEFAULT_ENTER_PAGE } from '@/config/settings';
 import { WorkspacePlatformContext } from '@/layouts/workspace';
 import { WorkspaceOwnerContext } from '@/layouts/workspace/owner-write';
 import PageBox from '@/pages/_components/page-box';
-import { ThemeTag } from '@gpustack/core-ui';
 import {
   history,
   Link,
@@ -13,6 +12,7 @@ import {
 } from '@umijs/max';
 import { Alert, Button, Card, Flex, Result, Skeleton, Typography } from 'antd';
 import { useContext } from 'react';
+import OrganizationInitialization from './components/organization-initialization';
 import { OrganizationList } from './components/organization-list';
 import { orgLabel } from './components/organization-switcher';
 import OrganizationUpsell from './components/organization-upsell';
@@ -65,7 +65,6 @@ function Workbench({ actor }: { actor: PreviewActor }) {
               <Typography.Title level={2} style={{ margin: 0 }}>
                 {msg('title')}
               </Typography.Title>
-              <ThemeTag>{msg('badge')}</ThemeTag>
             </Flex>
             <Typography.Text type="secondary">
               {msg('scopeNote')}
@@ -73,6 +72,15 @@ function Workbench({ actor }: { actor: PreviewActor }) {
           </Flex>
           {state.kind !== 'error' && (
             <Flex align="end" gap="small" wrap="wrap">
+              {process.env.ENABLE_OSS_ORGANIZATION_INITIALIZATION === 'true' &&
+                actor.isAdmin &&
+                scope.kind === 'landing' && (
+                  <OrganizationInitialization
+                    key={actor.id}
+                    actorId={actor.id}
+                    refresh={refresh}
+                  />
+                )}
               <Button
                 aria-disabled={busy}
                 onClick={() => {

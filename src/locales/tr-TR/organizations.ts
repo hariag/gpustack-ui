@@ -1,4 +1,30 @@
 export default {
+  'organizations.preview.initialize.title': 'Kuruluş oluştur',
+  'organizations.preview.initialize.note':
+    'İlk sahibi seçin. Yalnızca etkin ve parolayla oturum açmaya hazır yerel hesaplar uygundur. Sahip oturum açtıktan sonra kuruluşa geçebilir.',
+  'organizations.preview.initialize.name': 'Kuruluş kimliği',
+  'organizations.preview.initialize.slug':
+    'En fazla 63 küçük Latin harfi, rakam veya kısa çizgi kullanın. Harfle başlayıp harf veya rakamla bitirin. Ayrılmış adları kullanmayın.',
+  'organizations.preview.initialize.displayName': 'Görünen ad',
+  'organizations.preview.initialize.description': 'Açıklama',
+  'organizations.preview.initialize.search': 'Uygun sahipleri ara',
+  'organizations.preview.initialize.searchAction': 'Ara',
+  'organizations.preview.initialize.more': 'Sonraki sonuçlar',
+  'organizations.preview.initialize.owner': 'İlk sahip',
+  'organizations.preview.initialize.choose': 'Uygun bir sahip seçin',
+  'organizations.preview.initialize.none': 'Eşleşen hesap yok.',
+  'organizations.preview.initialize.success':
+    'Kuruluş ve ilk sahip oluşturuldu',
+  'organizations.preview.initialize.conflict':
+    'Kimlik kullanılıyor veya hesap artık uygun değil. Kimliği kontrol edin ve ilk sahibi yeniden arayın.',
+  'organizations.preview.initialize.invalid':
+    'Girdileri kontrol edin ve yeniden deneyin.',
+  'organizations.preview.initialize.uncertain':
+    'Sonuç doğrulanamadı. Kuruluş listesini yenileyip kaydı kontrol edin; bu isteği yeniden göndermeyin.',
+  'organizations.preview.initialize.unavailable':
+    'Bu görünümde kuruluş oluşturma artık kullanılamıyor.',
+  'organizations.preview.initialize.lookupFailed':
+    'Uygun hesaplar doğrulanamadı. Yeniden arayın.',
   'organizations.upsell.title': 'Kuruluşlar bir Enterprise özelliğidir',
   'organizations.upsell.subtitle':
     "Çok kiracılılık, kullanıcıları, kaynakları ve kotaları ekipler arasında yalıtmanızı sağlar. Kuruluşları yönetmek için GPUStack Enterprise'a yükseltin.",
@@ -18,7 +44,7 @@ export default {
   'organizations.preview.badge': 'Salt okunur önizleme',
   'organizations.preview.scope': 'Görüntüleme kapsamı',
   'organizations.preview.scopeNote':
-    'Kuruluş değiştirmek yalnızca bu çalışma alanını etkiler.',
+    'Kuruluş kapsamını destekleyen sayfalarda veriler seçili çalışma alanına göre gösterilir.',
   'organizations.preview.platform': 'Platform görünümü',
   'organizations.preview.myOrgs': 'Kuruluşlarım',
   'organizations.preview.personal': 'Kişisel',

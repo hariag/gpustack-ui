@@ -1,4 +1,29 @@
 export default {
+  'organizations.preview.initialize.title': 'Создать организацию',
+  'organizations.preview.initialize.note':
+    'Выберите первого владельца. Доступны активные локальные аккаунты, готовые к входу по паролю. После входа владелец сможет выбрать новую организацию.',
+  'organizations.preview.initialize.name': 'Идентификатор организации',
+  'organizations.preview.initialize.slug':
+    'Используйте до 63 строчных латинских букв, цифр или дефисов. Начните с буквы, завершите буквой или цифрой. Не используйте зарезервированные имена.',
+  'organizations.preview.initialize.displayName': 'Отображаемое имя',
+  'organizations.preview.initialize.description': 'Описание',
+  'organizations.preview.initialize.search': 'Поиск доступных владельцев',
+  'organizations.preview.initialize.searchAction': 'Поиск',
+  'organizations.preview.initialize.more': 'Следующие результаты',
+  'organizations.preview.initialize.owner': 'Первый владелец',
+  'organizations.preview.initialize.choose': 'Выберите подходящего владельца',
+  'organizations.preview.initialize.none': 'Подходящих аккаунтов нет.',
+  'organizations.preview.initialize.success':
+    'Организация и первый владелец созданы',
+  'organizations.preview.initialize.conflict':
+    'Идентификатор занят или аккаунт больше не подходит. Проверьте идентификатор и повторите поиск владельца.',
+  'organizations.preview.initialize.invalid': 'Проверьте введённые данные.',
+  'organizations.preview.initialize.uncertain':
+    'Результат неизвестен. Обновите список организаций, проверьте наличие записи и не отправляйте этот запрос повторно.',
+  'organizations.preview.initialize.unavailable':
+    'Создание организаций недоступно в этом режиме.',
+  'organizations.preview.initialize.lookupFailed':
+    'Не удалось проверить доступные аккаунты. Повторите поиск.',
   'organizations.upsell.title':
     'Управление организациями доступно в GPUStack Enterprise',
   'organizations.upsell.subtitle':
@@ -19,7 +44,7 @@ export default {
   'organizations.preview.badge': 'Предпросмотр: только чтение',
   'organizations.preview.scope': 'Область просмотра',
   'organizations.preview.scopeNote':
-    'Переключение организации действует только в этой рабочей области.',
+    'На страницах с поддержкой организаций область данных задаётся выбранным рабочим пространством.',
   'organizations.preview.platform': 'Платформа',
   'organizations.preview.myOrgs': 'Мои организации',
   'organizations.preview.personal': 'Личное',
