@@ -61,10 +61,14 @@ export function createOrganizationClient(transport: typeof fetch) {
       headers,
       signal
     });
+    signal.throwIfAborted();
     if (!result.ok) throw new OrganizationRequestError(result.status);
     try {
-      return (await result.json()) as unknown;
+      const value: unknown = await result.json();
+      signal.throwIfAborted();
+      return value;
     } catch {
+      signal.throwIfAborted();
       throw new OrganizationRequestError(502);
     }
   };
@@ -125,6 +129,7 @@ export function createOrganizationClient(transport: typeof fetch) {
       signal: AbortSignal
     ): Promise<OrganizationMember[]> {
       if (!isPrincipalId(orgId)) throw new OrganizationRequestError(404);
+      const seen = new Set<number>();
       return array(
         await request(`/v2/organizations/${orgId}/members`, signal, orgId)
       ).map((value) => {
@@ -132,9 +137,12 @@ export function createOrganizationClient(transport: typeof fetch) {
         if (
           row.organization_id !== orgId ||
           !isPrincipalId(row.principal_id) ||
+          seen.has(row.principal_id) ||
+          (row.role !== null && !role(row.role)) ||
           (row.principal_kind !== 'user' && row.principal_kind !== 'group')
         )
           throw new OrganizationRequestError(502);
+        seen.add(row.principal_id);
         return {
           principal_id: row.principal_id,
           principal_kind: row.principal_kind,
