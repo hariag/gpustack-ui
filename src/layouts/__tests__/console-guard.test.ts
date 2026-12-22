@@ -28,6 +28,7 @@ function renderLayout(
     storedMustChangePassword?: boolean;
     pathname?: string;
     env?: Record<string, string>;
+    narrow?: boolean;
     workspaceAuthority?: 'platform' | 'organization' | 'blocked';
     route?: any;
   } = {}
@@ -39,6 +40,7 @@ function renderLayout(
   let loggedOut = false;
   let guardLogout: (() => Promise<void>) | undefined;
   let renderedMenuData: any;
+  let menuCollapsed: boolean | undefined;
   let menuRoute: any;
   let matchedAgainst: any;
   const passthrough = ({ children }: any) => children;
@@ -122,7 +124,8 @@ function renderLayout(
       })
     },
     '@ant-design/pro-components': {
-      ProLayout: ({ children, menuContentRender, route }: any) => {
+      ProLayout: ({ children, collapsed, menuContentRender, route }: any) => {
+        menuCollapsed = collapsed;
         mounted.push('shell');
         menuRoute = route;
         return h(
@@ -151,6 +154,7 @@ function renderLayout(
       App: passthrough,
       ConfigProvider: passthrough,
       Flex: passthrough,
+      Grid: { useBreakpoint: () => ({ sm: !options.narrow }) },
       Modal: { useModal: () => [null, null] }
     },
     jotai: {
@@ -217,6 +221,7 @@ function renderLayout(
     mounted,
     navigated,
     menuData: () => renderedMenuData,
+    menuCollapsed: () => menuCollapsed,
     menuRoute: () => menuRoute,
     matchedAgainst: () => matchedAgainst,
     logout: () => guardLogout!(),
@@ -399,4 +404,27 @@ test('a required password change short-circuits the opted-in workspace even when
   });
   assert.ok(!result.mounted.includes('workspace'));
   assert.ok(!result.mounted.includes('assistant'));
+});
+
+test('a narrow opted-in workspace collapses its rail without changing defaults or Enterprise', () => {
+  const oss = { ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true' };
+  assert.equal(
+    renderLayout(undefined, { narrow: true, env: oss }).menuCollapsed(),
+    true
+  );
+  assert.equal(
+    renderLayout(undefined, { narrow: false, env: oss }).menuCollapsed(),
+    false
+  );
+  assert.equal(
+    renderLayout(undefined, { narrow: true }).menuCollapsed(),
+    false
+  );
+  assert.equal(
+    renderLayout('normal', {
+      narrow: true,
+      env: { ...oss, ENABLE_ENTERPRISE: 'true' }
+    }).menuCollapsed(),
+    false
+  );
 });

@@ -4,7 +4,7 @@ export default {
   'workspace.personal': '个人',
   'workspace.platform': '平台（全部组织）',
   'workspace.keys': 'API 密钥',
-  'workspace.readOnly': '只读预览：显示前 50 个密钥的名称，不显示密钥值。',
+  'workspace.keysScope': '仅显示当前工作区的密钥信息，不显示密钥值。',
   'workspace.unavailable': '无法验证工作空间数据。',
   'workspace.retry': '重试',
   'workspace.emptyKeys': '当前空间没有 API 密钥。',

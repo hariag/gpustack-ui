@@ -129,7 +129,15 @@ test('the 51st key is reachable without crossing or losing the selected scope', 
   assert.deepEqual(await readScopedApiKeyPage(send, 7, signal, 2), {
     page: 2,
     total: 51,
-    rows: [{ id: 51, name: 'key-51' }]
+    rows: [
+      {
+        id: 51,
+        name: 'key-51',
+        creator: undefined,
+        createdAt: undefined,
+        expiresAt: undefined
+      }
+    ]
   });
   assert.deepEqual(urls, [
     '/v2/api-keys?page=1&perPage=50',

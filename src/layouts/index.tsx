@@ -39,7 +39,7 @@ import {
   useNavigate,
   type IRoute
 } from '@umijs/max';
-import { App, Button, ConfigProvider, Flex, Modal } from 'antd';
+import { App, Button, ConfigProvider, Flex, Grid, Modal } from 'antd';
 import { useAtom } from 'jotai';
 import 'overlayscrollbars/overlayscrollbars.css';
 import {
@@ -155,6 +155,8 @@ export default (props: any) => {
   const [userInfo] = useAtom(userAtom);
   const [routeCache] = useAtom(routeCacheAtom);
   const [hasGpuServiceCluster] = useAtom(hasGpuServiceClusterAtom);
+  const screens = Grid.useBreakpoint();
+  const narrowWorkspace = ossWorkspaceEnabled && screens.sm === false;
   const location = useLocation();
   const navigate = useNavigate();
   const intl = useIntl();
@@ -332,8 +334,8 @@ export default (props: any) => {
   }, [route]);
 
   const collapsed = useMemo(() => {
-    return userSettings.collapsed || false;
-  }, [userSettings.collapsed]);
+    return narrowWorkspace || userSettings.collapsed || false;
+  }, [narrowWorkspace, userSettings.collapsed]);
 
   const renderMenuHeader = (logo: React.ReactNode, title: React.ReactNode) => {
     return <>{logo}</>;
@@ -429,7 +431,7 @@ export default (props: any) => {
 
   const onCollapse = (value: boolean) => {
     // only trigger by window resize
-    if (!value) {
+    if (narrowWorkspace || !value) {
       return;
     }
     setUserSettings({
@@ -552,24 +554,28 @@ export default (props: any) => {
               openKeys={false}
               disableMobile={true}
               siderWidth={220}
-              menuFooterRender={() => (
-                <Button
-                  style={{
-                    color: 'var(--color-sider-item-text)'
-                  }}
-                  size="small"
-                  type={'text'}
-                  onClick={handleToggleCollapse}
-                >
-                  <IconFont
-                    type={collapsed ? 'icon-expand-left' : 'icon-expand-right'}
-                    className="font-size-16"
-                  />
-                </Button>
-              )}
+              menuFooterRender={() =>
+                !narrowWorkspace && (
+                  <Button
+                    style={{
+                      color: 'var(--color-sider-item-text)'
+                    }}
+                    size="small"
+                    type={'text'}
+                    onClick={handleToggleCollapse}
+                  >
+                    <IconFont
+                      type={
+                        collapsed ? 'icon-expand-left' : 'icon-expand-right'
+                      }
+                      className="font-size-16"
+                    />
+                  </Button>
+                )
+              }
               onCollapse={onCollapse}
               onMenuHeaderClick={onMenuHeaderClick}
-              collapsed={userSettings.collapsed}
+              collapsed={collapsed}
               onPageChange={onPageChange}
               formatMessage={formatMessage}
               menu={{
@@ -577,7 +583,7 @@ export default (props: any) => {
                 type: 'group'
               }}
               splitMenus={true}
-              logo={userSettings.collapsed ? <SLogoIcon /> : <LogoIcon />}
+              logo={collapsed ? <SLogoIcon /> : <LogoIcon />}
               menuContentRender={menuContentRender}
               {...runtimeConfig}
               ErrorBoundary={ErrorBoundary}

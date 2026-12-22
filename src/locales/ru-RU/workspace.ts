@@ -4,8 +4,8 @@ export default {
   'workspace.personal': 'Личное',
   'workspace.platform': 'Платформа (все организации)',
   'workspace.keys': 'Ключи API',
-  'workspace.readOnly':
-    'Только чтение: первые 50 имён ключей, без их значений.',
+  'workspace.keysScope':
+    'Сведения о ключах выбранного рабочего пространства. Секретные значения не отображаются.',
   'workspace.unavailable': 'Не удалось проверить данные рабочего пространства.',
   'workspace.retry': 'Повторить',
   'workspace.emptyKeys': 'В этом рабочем пространстве нет ключей API.',

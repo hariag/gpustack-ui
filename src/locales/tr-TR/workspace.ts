@@ -4,8 +4,8 @@ export default {
   'workspace.personal': 'Kişisel',
   'workspace.platform': 'Platform (tüm kuruluşlar)',
   'workspace.keys': 'API anahtarları',
-  'workspace.readOnly':
-    'Salt okunur: ilk 50 anahtar adı. Anahtar değerleri gösterilmez.',
+  'workspace.keysScope':
+    'Seçili çalışma alanının anahtar bilgileri. Gizli değerler gösterilmez.',
   'workspace.unavailable': 'Çalışma alanı verileri doğrulanamadı.',
   'workspace.retry': 'Yeniden dene',
   'workspace.emptyKeys': 'Bu çalışma alanında API anahtarı yok.',

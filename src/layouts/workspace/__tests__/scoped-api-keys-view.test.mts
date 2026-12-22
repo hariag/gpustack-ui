@@ -29,14 +29,57 @@ mock.module('@umijs/max', {
 mock.module('@/utils/install-fetch', {
   namedExports: { getNativeManagementFetch: () => transport }
 });
+mock.module('@gpustack/core-ui', {
+  namedExports: {
+    AutoTooltip: ({ children }: { children: React.ReactNode }) => children,
+    NoResult: ({ title }: { title: string }) => createElement('p', {}, title),
+    Table: ({
+      dataSource,
+      columns
+    }: {
+      dataSource: Record<string, string>[];
+      columns: { title: string; dataIndex: string }[];
+    }) =>
+      createElement(
+        'table',
+        null,
+        createElement(
+          'thead',
+          null,
+          createElement(
+            'tr',
+            null,
+            columns.map((c) =>
+              createElement('th', { key: c.dataIndex }, c.title)
+            )
+          )
+        ),
+        createElement(
+          'tbody',
+          null,
+          dataSource.map((row) =>
+            createElement(
+              'tr',
+              { key: row.id },
+              columns.map((c) =>
+                createElement('td', { key: c.dataIndex }, row[c.dataIndex])
+              )
+            )
+          )
+        )
+      )
+  }
+});
 mock.module('antd', {
   namedExports: {
     Alert: ({ title, action }: { title: string; action: React.ReactNode }) =>
       createElement('aside', { role: 'alert' }, title, action),
     Button: 'button',
+    Card: 'div',
+    Flex: 'div',
+    Grid: { useBreakpoint: () => ({ sm: true }) },
     Pagination: ({ onChange }: { onChange: (page: number) => void }) =>
       createElement('button', { onClick: () => onChange(2) }, 'Page 2'),
-    Spin: 'span',
     Typography: { Title: 'h2', Paragraph: 'p' }
   }
 });
@@ -72,16 +115,24 @@ test('paging clears old rows and aborts outstanding reads on a workspace switch'
   const target = dom.window.document.getElementById('app')!;
   const root = createRoot(target);
   const show = (id: number) =>
-    act(async () => root.render(createElement(View, { id, key: id })));
-  const click = () => act(async () => target.querySelector('button')!.click());
+    act(async () => root.render(createElement(View, { id })));
+  const click = (label = 'workspace.retry') =>
+    act(async () =>
+      [...target.querySelectorAll('button')]
+        .find((button) => button.textContent === label)!
+        .click()
+    );
 
   try {
     await show(7);
     await act(async () => pending[0].finish(response(1, 51, 7, 'A first')));
-    assert.match(target.textContent!, /A first/);
+    assert.match(
+      target.querySelector('table')!.textContent!,
+      /common.table.name.*A first/
+    );
     assert.doesNotMatch(target.textContent!, /secret-value/);
 
-    await click();
+    await click('Page 2');
     assert.doesNotMatch(target.textContent!, /A first/);
     assert.equal(
       target.querySelector('section')?.getAttribute('aria-busy'),
@@ -102,7 +153,7 @@ test('paging clears old rows and aborts outstanding reads on a workspace switch'
     assert.match(target.textContent!, /B first/);
     assert.doesNotMatch(target.textContent!, /A late|secret-value/);
 
-    await click();
+    await click('Page 2');
     await act(async () =>
       pending[3].finish(new Response(null, { status: 403 }))
     );
