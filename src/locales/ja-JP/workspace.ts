@@ -1,0 +1,94 @@
+export default {
+  'workspace.switch': 'ワークスペース',
+  'workspace.choose': 'ワークスペースを選択',
+  'workspace.personal': '個人',
+  'workspace.platform': 'プラットフォーム（すべての組織）',
+  'workspace.keys': 'API キー',
+  'workspace.readOnly':
+    '読み取り専用：最初の50件の名前を表示します。キーの値は表示しません。',
+  'workspace.unavailable': 'ワークスペースのデータを検証できませんでした。',
+  'workspace.retry': '再試行',
+  'workspace.emptyKeys': 'このワークスペースに API キーはありません。',
+  'workspace.removed':
+    '保存したワークスペースは利用できません。別のワークスペースを選択してください。',
+  'workspace.unsupported': 'このページは選択したワークスペースに未対応です。',
+  'workspace.noFallback': '他のワークスペースのデータは読み込んでいません。',
+  'workspace.workbench': '組織ワークベンチ',
+  'workspace.logout': 'ログアウト',
+  'workspace.myModels': 'マイモデル',
+  'workspace.myModelsNote':
+    '読み取り専用：共有モデルを含む、ここでアクセス可能な最初の50件の名前です。',
+  'workspace.loadingModels': 'このワークスペースのモデルを読み込み中…',
+  'workspace.emptyModels': 'このワークスペースで利用可能なモデルはありません。',
+  'workspace.visibleClusters': '表示可能なクラスター',
+  'workspace.visibleClustersNote':
+    '読み取り専用：このワークスペースでアクセスできる最初の50件。表示可能でも管理権限があるとは限りません。',
+  'workspace.loadingClusters': 'このワークスペースのクラスターを読み込み中…',
+  'workspace.emptyClusters':
+    'このワークスペースで利用可能なクラスターはありません。',
+  'workspace.clusterOwned': 'このワークスペースが所有',
+  'workspace.clusterShared': 'アクセスのみ',
+  'workspace.clusterVisibleOnly': '表示可能、所有者情報なし',
+  'workspace.selfUsage': 'マイ トークン使用量',
+  'workspace.selfUsageNote':
+    '読み取り専用：このワークスペースで自分のアカウントに記録されたトークン。請求や上限ではありません。',
+  'workspace.selfUsageDates':
+    '対象日：{start} ～ {end}。記録にはサーバーの集計タイムゾーンが使われます。',
+  'workspace.loadingUsage': 'トークン使用量を読み込み中…',
+  'workspace.emptyUsage': 'この期間に記録されたトークン使用量はありません。',
+  'workspace.usageToken_input': '入力トークン',
+  'workspace.usageToken_output': '出力トークン',
+  'workspace.usageToken_total': '合計トークン',
+  'workspace.refreshWorkspaces': 'ワークスペースを更新',
+  'workspace.qualifying': '現在のワークスペースを確認中…',
+  'workspace.sessionChanged':
+    'このタブでサインインを確認できませんでした。再読み込みしてください。',
+  'workspace.deploymentsNav': 'デプロイ',
+  'workspace.deploymentSummary': 'デプロイ概要',
+  'workspace.deploymentSummaryNote':
+    '読み取り専用：この組織が所有する最初の50件。レプリカ数は健全性チェックではありません。',
+  'workspace.deploymentLoading': 'この組織のデプロイを読み込み中…',
+  'workspace.deploymentEmpty': 'この組織にデプロイはありません。',
+  'workspace.deploymentNotReported': '報告なし',
+  'workspace.deploymentBackend': 'バックエンド：{value}',
+  'workspace.deploymentDesired': '希望レプリカ数：{value}',
+  'workspace.deploymentReady': '準備済みレプリカ数：{value}',
+  'workspace.playgroundLabNav': '組織プレイグラウンド',
+  'workspace.playgroundLabTitle': '組織プレイグラウンド（限定プレビュー）',
+  'workspace.playgroundLabAbout':
+    'この組織で許可されたモデルのみ使用できます。このプレビューは請求記録に追加されません。',
+  'workspace.playgroundLabModels': '許可されたモデルを読み込む',
+  'workspace.playgroundLabCancel': '待機をキャンセル',
+  'workspace.playgroundLabDenied':
+    'セッションまたは組織へのアクセス権が失効しました。ワークスペースを更新して再試行してください。',
+  'workspace.playgroundLabUnavailable':
+    'プレビューサービスを利用できません。別の組織や接続先には切り替えていません。',
+  'workspace.playgroundLabEmpty':
+    'この組織にはプレビューで使えるモデルがありません。',
+  'workspace.playgroundLabModel': 'モデル',
+  'workspace.playgroundLabModelRequired': 'モデルを選択してください。',
+  'workspace.playgroundLabPrompt': 'プロンプト',
+  'workspace.playgroundLabPromptRequired': 'プロンプトを入力してください。',
+  'workspace.playgroundLabSend': '送信',
+  'workspace.playgroundLabAnswer': '回答',
+  'workspace.playgroundLabUsage':
+    '入力：{input} トークン、出力：{output} トークン。',
+  'workspace.playgroundLabSending':
+    '回答がすべて生成されるまで待機しています。',
+  'workspace.playgroundLabCheckSubmission': '前回のリクエストを確認',
+  'workspace.playgroundLabRecoveryAbout':
+    '確認は状態の照会のみで、再送しません。送信すると新しい推論を開始します。待機を終了しても推論は取り消されません。',
+  'workspace.playgroundLabCheckingSubmission': '前回のリクエストを確認中…',
+  'workspace.playgroundLabEngineConfirmed':
+    'モデルは処理を完了しました。前回の回答は復元できません。',
+  'workspace.playgroundLabUnconfirmed':
+    '処理の実行を確認できません。リクエストは再送していません。',
+  'workspace.playgroundLabNoSubmission':
+    'このタブに現在のワークスペースで確認できる最近のリクエストはありません。',
+  'workspace.playgroundLabStatusUnavailable':
+    '状態を照会できません。リクエストの有効期限が切れた可能性があります。再送はしていません。',
+  'workspace.playgroundLabStorageUnavailable':
+    'ブラウザーが復元用の識別子を保存できなかったため、モデルにはリクエストを送信していません。',
+  'workspace.playgroundLabNewSubmission': '新しいリクエストを送信',
+  'workspace.playgroundLabStopWaiting': '待機を終了'
+};

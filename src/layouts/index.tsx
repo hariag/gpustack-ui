@@ -42,7 +42,14 @@ import {
 import { App, Button, ConfigProvider, Flex, Modal } from 'antd';
 import { useAtom } from 'jotai';
 import 'overlayscrollbars/overlayscrollbars.css';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { matchPath } from 'react-router-dom';
 import { PageContainerInner } from '../pages/_components/page-box';
 import AccessLayout from './access-layout';
@@ -53,6 +60,12 @@ import { hideEmptyMenuGroups } from './hide-empty-menu-groups';
 import './Layout.css';
 import { LogoIcon, SLogoIcon } from './Logo';
 import SiderMenu from './sider-menu';
+import GlobalWorkspace from './workspace';
+import { MY_MODELS_PATH } from './workspace/my-models-contract';
+
+const ossWorkspaceEnabled =
+  process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+  process.env.ENABLE_ENTERPRISE !== 'true';
 
 const CHECK_RESOURCE_PATH = [
   '/resources/workers',
@@ -147,6 +160,11 @@ export default (props: any) => {
   const intl = useIntl();
   const coreUIProviderProps = getCoreUIProviderProps(userSettings, intl);
   const { clientRoutes } = useAppData();
+  const [workspaceNavigation, setWorkspaceNavigation] = useState<{
+    actorEpoch?: string;
+    scope: string;
+    deploymentSummaryVisible: boolean;
+  }>({ scope: '', deploymentSummaryVisible: false });
   const requestResourceRef = useRef<boolean>(false);
 
   const { fetchResourceData, NoResourceModal, canAddResource } = useAddResource(
@@ -171,6 +189,17 @@ export default (props: any) => {
   // resolve startup permission before issuing them on a SPA login.
   const currentUser = initialState?.currentUser;
   const username = currentUser?.username;
+  // Ignore notifications from a previously mounted account or role. The
+  // native switcher independently requires fresh backend qualification.
+  const actorEpoch = currentUser?.id
+    ? `${currentUser.id}:${currentUser.is_admin}:${access?.canSeeAdmin === true}`
+    : undefined;
+  const updateWorkspaceNavigation = useCallback(
+    (scope: string, deploymentSummaryVisible: boolean) => {
+      setWorkspaceNavigation({ actorEpoch, scope, deploymentSummaryVisible });
+    },
+    [actorEpoch]
+  );
   const standaloneAssistant = Boolean(
     matchPath('/assistant', location.pathname)
   );
@@ -185,7 +214,12 @@ export default (props: any) => {
     useState<HTMLSpanElement | null>(null);
 
   useEffect(() => {
-    if (!username || !setInitialState || probedForUserRef.current === username)
+    if (
+      ossWorkspaceEnabled ||
+      !username ||
+      !setInitialState ||
+      probedForUserRef.current === username
+    )
       return;
     let current = true;
     const initialize = async () => {
@@ -310,7 +344,28 @@ export default (props: any) => {
       menuProps?.menuData,
       hasGpuServiceCluster
     );
-    return <SiderMenu {...menuProps} menuData={menuData}></SiderMenu>;
+    const workspaceCurrent =
+      Boolean(actorEpoch) &&
+      !requiresPasswordChange &&
+      workspaceNavigation.actorEpoch === actorEpoch;
+    return (
+      <SiderMenu
+        {...menuProps}
+        menuData={menuData}
+        workspaceNavigation={
+          ossWorkspaceEnabled
+            ? workspaceCurrent
+              ? workspaceNavigation.scope
+              : ''
+            : undefined
+        }
+        deploymentSummaryVisible={
+          ossWorkspaceEnabled &&
+          workspaceCurrent &&
+          workspaceNavigation.deploymentSummaryVisible
+        }
+      />
+    );
   };
 
   const onPageChange = async (route: any) => {
@@ -321,6 +376,7 @@ export default (props: any) => {
     // `currentUser.is_admin` — the raw field disagrees with the
     // routes the prompt sends you to (see use-add-resource).
     if (
+      !ossWorkspaceEnabled &&
       !CHECK_RESOURCE_PATH.includes(pathname) &&
       canAddResource &&
       !requestResourceRef.current &&
@@ -350,9 +406,11 @@ export default (props: any) => {
       // dead-ends in ``Exception`` 403 → redirect-to-``/`` →
       // re-push, looping into a blank screen. Honoring the resolved
       // predicate keeps the user on a route they can render.
-      const pathname = access?.canSeeAdmin
-        ? DEFAULT_ENTER_PAGE.adminForNormal
-        : DEFAULT_ENTER_PAGE.user;
+      const pathname = ossWorkspaceEnabled
+        ? MY_MODELS_PATH
+        : access?.canSeeAdmin
+          ? DEFAULT_ENTER_PAGE.adminForNormal
+          : DEFAULT_ENTER_PAGE.user;
       history.push(pathname);
     }
   };
@@ -360,9 +418,11 @@ export default (props: any) => {
   const onMenuHeaderClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    const pagepath = access?.canSeeAdmin
-      ? DEFAULT_ENTER_PAGE.adminForNormal
-      : DEFAULT_ENTER_PAGE.user;
+    const pagepath = ossWorkspaceEnabled
+      ? MY_MODELS_PATH
+      : access?.canSeeAdmin
+        ? DEFAULT_ENTER_PAGE.adminForNormal
+        : DEFAULT_ENTER_PAGE.user;
 
     navigate(pagepath);
   };
@@ -376,6 +436,39 @@ export default (props: any) => {
       ...userSettings,
       collapsed: value
     });
+  };
+
+  const renderRouteOutlet = (allowUnscopedConsole: boolean) => {
+    const showPlatformAssistant = showAssistant && allowUnscopedConsole;
+    return (
+      <Flex style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <Flex vertical style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+          <Exception
+            route={matchedRoute}
+            notFound={runtimeConfig?.notFound}
+            noFound={runtimeConfig?.noFound}
+            unAccessible={runtimeConfig?.unAccessible}
+            noAccessible={runtimeConfig?.noAccessible}
+          >
+            <PageContainerInner
+              assistantActionRef={
+                showPlatformAssistant ? setAssistantActionContainer : undefined
+              }
+            >
+              <div style={standaloneAssistant ? { height: '100%' } : undefined}>
+                {(!standaloneAssistant ||
+                  (allowUnscopedConsole &&
+                    username &&
+                    !requiresPasswordChange)) && <Outlet />}
+              </div>
+            </PageContainerInner>
+          </Exception>
+        </Flex>
+        {showPlatformAssistant && (
+          <Assistant actionContainer={assistantActionContainer} />
+        )}
+      </Flex>
+    );
   };
 
   return (
@@ -491,44 +584,22 @@ export default (props: any) => {
             >
               <Flex vertical style={{ height: '100vh', overflow: 'hidden' }}>
                 <PluginExtraFields name="GlobalBanner" />
-                <Flex style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-                  <Flex
-                    vertical
-                    style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}
-                  >
-                    <Exception
-                      route={matchedRoute}
-                      notFound={runtimeConfig?.notFound}
-                      noFound={runtimeConfig?.noFound}
-                      unAccessible={runtimeConfig?.unAccessible}
-                      noAccessible={runtimeConfig?.noAccessible}
-                    >
-                      <PageContainerInner
-                        assistantActionRef={
-                          showAssistant
-                            ? setAssistantActionContainer
-                            : undefined
-                        }
+                {ossWorkspaceEnabled
+                  ? currentUser?.id &&
+                    !requiresPasswordChange && (
+                      <GlobalWorkspace
+                        key={actorEpoch}
+                        actor={currentUser}
+                        onLogout={runtimeConfig.logout}
+                        onNavigationScope={updateWorkspaceNavigation}
+                        allowPlatform={access?.canSeeAdmin === true}
                       >
-                        <div
-                          style={
-                            standaloneAssistant ? { height: '100%' } : undefined
-                          }
-                        >
-                          {(!standaloneAssistant ||
-                            (username && !requiresPasswordChange)) && (
-                            <Outlet />
-                          )}
-                        </div>
-                      </PageContainerInner>
-                    </Exception>
-                  </Flex>
-                  {showAssistant && (
-                    <Assistant actionContainer={assistantActionContainer} />
-                  )}
-                </Flex>
+                        {renderRouteOutlet}
+                      </GlobalWorkspace>
+                    )
+                  : renderRouteOutlet(true)}
               </Flex>
-              {NoResourceModal}
+              {!ossWorkspaceEnabled && NoResourceModal}
               {contextHolder}
             </ProLayout>
           </Guard>

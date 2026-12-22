@@ -21,6 +21,13 @@ const resolvePluginPath = async (
 };
 
 export const checkDefaultPage = async (userInfo: any, replace: boolean) => {
+  if (
+    process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+    process.env.ENABLE_ENTERPRISE !== 'true'
+  ) {
+    history.push(DEFAULT_ENTER_PAGE.user, { replace });
+    return;
+  }
   const [isFirstLogin, overridePath] = await Promise.all([
     readState(IS_FIRST_LOGIN),
     resolvePluginPath(userInfo)
