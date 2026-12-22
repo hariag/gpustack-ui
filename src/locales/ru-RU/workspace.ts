@@ -1,4 +1,31 @@
 export default {
+  'workspace.modelConfigReview.scope':
+    'В этом режиме сохраняется только конфигурация модели текущей организации.',
+  'workspace.modelConfigReview.create': 'Новая конфигурация модели',
+  'workspace.modelConfigReview.refresh': 'Обновить список развёртываний',
+  'workspace.modelConfigReview.uncertain':
+    'Сервер не подтвердил результат. Обновите список и проверьте, была ли сохранена конфигурация.',
+  'workspace.modelConfigReview.saved': 'Конфигурация сохранена с нулём реплик',
+  'workspace.modelConfigReview.save': 'Сохранить конфигурацию',
+  'workspace.modelConfigReview.review': 'Проверка конфигурации с нулём реплик',
+  'workspace.modelConfigReview.noStart':
+    'Сохранение не запускает модель, не резервирует GPU и не создаёт маршрут модели.',
+  'workspace.modelConfigReview.nameRule':
+    'Введите допустимое имя модели (не более 63 символов).',
+  'workspace.modelConfigReview.cluster':
+    'Кластер, принадлежащий этой организации',
+  'workspace.modelConfigReview.reloadClusters':
+    'Обновить список собственных кластеров',
+  'workspace.modelConfigReview.noEngine':
+    'Для этого кластера нет поддерживаемых настроенных механизмов инференса.',
+  'workspace.modelConfigReview.version': 'Версия механизма',
+  'workspace.modelConfigReview.defaultVersion': 'Версия по умолчанию',
+  'workspace.modelConfigReview.conflict':
+    'Имя, кластер, механизм или права изменились. Проверьте выбор перед повторной отправкой.',
+  'workspace.modelConfigReview.error':
+    'Не удалось проверить текущую область или каталог механизмов.',
+  'workspace.modelConfigReview.invalid':
+    'Проверьте имя модели, репозиторий, кластер и механизм.',
   'workspace.resources.clusters': 'Доступные кластеры',
   'workspace.resources.manageableClusters': 'Управляемые кластеры',
   'workspace.resources.models': 'Модели',

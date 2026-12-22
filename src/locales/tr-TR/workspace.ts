@@ -1,4 +1,30 @@
 export default {
+  'workspace.modelConfigReview.scope':
+    'Bu incelemede yalnızca geçerli kuruluşun model yapılandırması kaydedilir.',
+  'workspace.modelConfigReview.create': 'Yeni model yapılandırması',
+  'workspace.modelConfigReview.refresh': 'Dağıtım listesini yenile',
+  'workspace.modelConfigReview.uncertain':
+    'Sunucu sonucu doğrulamadı. Yeniden denemeden önce listeyi yenileyip kaydedilen adı kontrol edin.',
+  'workspace.modelConfigReview.saved': 'Yapılandırma sıfır kopyayla kaydedildi',
+  'workspace.modelConfigReview.save': 'Yapılandırmayı kaydet',
+  'workspace.modelConfigReview.review': 'Sıfır kopyalı yapılandırma incelemesi',
+  'workspace.modelConfigReview.noStart':
+    'Kaydetmek modeli başlatmaz, GPU ayırmaz veya model rotası oluşturmaz.',
+  'workspace.modelConfigReview.nameRule':
+    'Geçerli bir model adı girin (en fazla 63 karakter).',
+  'workspace.modelConfigReview.cluster': 'Bu kuruluşa ait küme',
+  'workspace.modelConfigReview.reloadClusters':
+    'Ait olunan kümeleri yeniden yükle',
+  'workspace.modelConfigReview.noEngine':
+    'Bu küme için desteklenen yapılandırılmış çıkarım arka ucu yok.',
+  'workspace.modelConfigReview.version': 'Motor sürümü',
+  'workspace.modelConfigReview.defaultVersion': 'Arka uç varsayılanını kullan',
+  'workspace.modelConfigReview.conflict':
+    'Ad, küme, motor veya erişim değişti. Yeniden göndermeden seçimi kontrol edin.',
+  'workspace.modelConfigReview.error':
+    'Geçerli kapsam veya arka uç kataloğu doğrulanamadı.',
+  'workspace.modelConfigReview.invalid':
+    'Model adını, depoyu, kümeyi ve motoru kontrol edin.',
   'workspace.resources.clusters': 'Görünen kümeler',
   'workspace.resources.manageableClusters': 'Yönetebildiğiniz kümeler',
   'workspace.resources.models': 'Modeller',

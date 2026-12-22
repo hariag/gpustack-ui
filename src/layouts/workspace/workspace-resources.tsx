@@ -12,6 +12,7 @@ import {
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Flex, Grid, Pagination, Tabs, Typography } from 'antd';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ModelConfigReview from './model-config-review';
 import {
   readWorkspaceResourcePage,
   RESOURCE_PAGE_SIZE,
@@ -184,15 +185,18 @@ export default function WorkspaceResources({
   scope,
   view,
   canManageClusters = false,
-  canViewDeployments = false
+  canViewDeployments = false,
+  modelConfigReviewActor
 }: {
   scope: number;
   view: 'clusters' | 'models' | 'deployments';
   canManageClusters?: boolean;
   canViewDeployments?: boolean;
+  modelConfigReviewActor?: number;
 }) {
   const { formatMessage } = useIntl();
   const t = (id: string) => formatMessage({ id: `workspace.resources.${id}` });
+  const [inventoryRevision, updateInventory] = useState(0);
   const tabs: WorkspaceResourceKind[] =
     view === 'clusters'
       ? canManageClusters
@@ -211,8 +215,20 @@ export default function WorkspaceResources({
       <Typography.Title level={2}>
         {t(view === 'models' ? 'models' : view)}
       </Typography.Title>
+      {view === 'deployments' && modelConfigReviewActor !== undefined && (
+        <ModelConfigReview
+          key={`${scope}:${modelConfigReviewActor}`}
+          scope={scope}
+          actorId={modelConfigReviewActor}
+          onInventoryChange={() => updateInventory((revision) => revision + 1)}
+        />
+      )}
       {tabs.length === 1 ? (
-        <ScopedTable key={`${scope}:${tabs[0]}`} scope={scope} kind={tabs[0]} />
+        <ScopedTable
+          key={`${scope}:${tabs[0]}:${inventoryRevision}`}
+          scope={scope}
+          kind={tabs[0]}
+        />
       ) : (
         <Tabs
           destroyOnHidden

@@ -1,4 +1,29 @@
 export default {
+  'workspace.modelConfigReview.scope':
+    'このレビューでは現在の組織にモデル設定を保存するだけです。',
+  'workspace.modelConfigReview.create': 'モデル設定を作成',
+  'workspace.modelConfigReview.refresh': 'デプロイ一覧を更新',
+  'workspace.modelConfigReview.uncertain':
+    'サーバーが結果を確認できませんでした。一覧を更新して保存名を確認してください。',
+  'workspace.modelConfigReview.saved': 'レプリカ数0で設定を保存しました',
+  'workspace.modelConfigReview.save': '設定を保存',
+  'workspace.modelConfigReview.review': 'レプリカ数0の設定レビュー',
+  'workspace.modelConfigReview.noStart':
+    '保存してもモデルやGPU予約、モデルルートは開始されません。',
+  'workspace.modelConfigReview.nameRule':
+    '有効なモデル名を入力してください（最大63文字）。',
+  'workspace.modelConfigReview.cluster': 'この組織が所有するクラスター',
+  'workspace.modelConfigReview.reloadClusters': '所有クラスターを再読み込み',
+  'workspace.modelConfigReview.noEngine':
+    'このクラスターに対応する設定済み推論バックエンドがありません。',
+  'workspace.modelConfigReview.version': 'エンジンのバージョン',
+  'workspace.modelConfigReview.defaultVersion': 'バックエンドの既定値',
+  'workspace.modelConfigReview.conflict':
+    '名前、クラスター、バックエンド、または権限が変わりました。選択を確認してから再送信してください。',
+  'workspace.modelConfigReview.error':
+    '現在のスコープかバックエンド一覧を確認できませんでした。',
+  'workspace.modelConfigReview.invalid':
+    'モデル名、リポジトリ、クラスター、エンジンを確認してください。',
   'workspace.resources.clusters': '表示可能なクラスタ',
   'workspace.resources.manageableClusters': '管理可能なクラスタ',
   'workspace.resources.models': 'モデル',

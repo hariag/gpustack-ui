@@ -353,6 +353,12 @@ export default function GlobalWorkspace({
               key={`${deploymentAccess.organizationId}:deployments`}
               view="deployments"
               scope={deploymentAccess.organizationId}
+              modelConfigReviewActor={
+                process.env.ENABLE_OSS_ORGANIZATION_MODEL_CONFIG_REVIEW ===
+                'true'
+                  ? actor.id
+                  : undefined
+              }
             />
           ) : active.id && root === MY_MODELS_PATH ? (
             <WorkspaceResources
