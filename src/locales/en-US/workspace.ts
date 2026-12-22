@@ -1,4 +1,22 @@
 export default {
+  'workspace.ledger.usage': 'Workspace usage',
+  'workspace.ledger.overview': 'Overview',
+  'workspace.ledger.mine': 'My requests',
+  'workspace.ledger.organization': 'Organization usage details',
+  'workspace.ledger.mineNote':
+    "Personal activity in the selected workspace. It does not include other members' requests.",
+  'workspace.ledger.orgNote':
+    'Requests attributed to this organization as consumer, across its members. These are usage records, not billing or quotas.',
+  'workspace.ledger.time': 'Time',
+  'workspace.ledger.model': 'Model',
+  'workspace.ledger.status': 'HTTP status',
+  'workspace.ledger.tokens': 'Tokens',
+  'workspace.ledger.images': 'Images',
+  'workspace.ledger.requests': 'Requests',
+  'workspace.ledger.refresh': 'Refresh',
+  'workspace.ledger.unavailable': 'Usage records could not be verified.',
+  'workspace.ledger.retry': 'Retry',
+  'workspace.ledger.empty': 'No requests recorded in this date range.',
   'workspace.ownerWrite.editDescription': 'Edit description',
   'workspace.ownerWrite.descriptionOnly':
     'Only the description changes. Key permissions, expiry, and the key value stay the same.',

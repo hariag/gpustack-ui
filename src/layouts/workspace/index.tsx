@@ -43,11 +43,12 @@ import {
   recoveryStorage
 } from './playground-lab-recovery';
 import ScopedApiKeys from './scoped-api-keys';
-import WorkspaceSelfUsage from './self-usage';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
+import { canReadOrganizationUsage } from './usage-ledger-contract';
 import { useWorkspaceQualification } from './use-workspace-qualification';
 import WorkspaceVisibleClusters from './visible-clusters';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
+import WorkspaceUsage from './workspace-usage';
 
 const keysPaths = ['/access-control/api-keys', '/api-keys'];
 // Resolve lazily after the root has captured the unmodified same-origin fetch.
@@ -114,7 +115,10 @@ export default function GlobalWorkspace({
         {
           ...actor,
           is_admin:
-            actor.is_admin && allowPlatform && qualification.catalog.isAdmin
+            actor.is_admin &&
+            allowPlatform &&
+            qualification.kind === 'ready' &&
+            qualification.catalog.isAdmin
         },
         t('personal'),
         t('platform')
@@ -351,7 +355,17 @@ export default function GlobalWorkspace({
           ) : active.id && root === VISIBLE_CLUSTERS_PATH ? (
             <WorkspaceVisibleClusters key={active.id} principalId={active.id} />
           ) : active.id && root === SELF_TOKEN_USAGE_PATH ? (
-            <WorkspaceSelfUsage key={active.id} principalId={active.id} />
+            <WorkspaceUsage
+              key={active.id}
+              scope={active.id}
+              organization={canReadOrganizationUsage(
+                active,
+                actor.is_admin &&
+                  allowPlatform &&
+                  qualification.kind === 'ready' &&
+                  qualification.catalog.isAdmin
+              )}
+            />
           ) : keysPaths.includes(root) && active.id ? (
             <ScopedApiKeys
               key={active.id}

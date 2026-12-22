@@ -1,4 +1,21 @@
 export default {
+  'workspace.ledger.usage': '工作区用量',
+  'workspace.ledger.overview': '概览',
+  'workspace.ledger.mine': '我的请求',
+  'workspace.ledger.organization': '组织用量明细',
+  'workspace.ledger.mineNote': '当前工作区内你自己的请求，不含其他成员的请求。',
+  'workspace.ledger.orgNote':
+    '归属本组织的请求用量，包含各成员。此处不是账单或配额。',
+  'workspace.ledger.time': '时间',
+  'workspace.ledger.model': '模型',
+  'workspace.ledger.status': 'HTTP 状态',
+  'workspace.ledger.tokens': 'Token',
+  'workspace.ledger.images': '图片',
+  'workspace.ledger.requests': '请求',
+  'workspace.ledger.refresh': '刷新',
+  'workspace.ledger.unavailable': '无法核验用量记录。',
+  'workspace.ledger.retry': '重试',
+  'workspace.ledger.empty': '此日期范围内没有请求。',
   'workspace.ownerWrite.editDescription': '编辑说明',
   'workspace.ownerWrite.descriptionOnly':
     '只修改说明。密钥权限、有效期和密钥值不变。',

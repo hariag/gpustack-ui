@@ -1,4 +1,22 @@
 export default {
+  'workspace.ledger.usage': 'Использование рабочей области',
+  'workspace.ledger.overview': 'Обзор',
+  'workspace.ledger.mine': 'Мои запросы',
+  'workspace.ledger.organization': 'Использование организации',
+  'workspace.ledger.mineNote':
+    'Ваши запросы в выбранной рабочей области, без запросов других участников.',
+  'workspace.ledger.orgNote':
+    'Запросы участников, отнесённые к этой организации. Это не счёт и не квоты.',
+  'workspace.ledger.time': 'Время',
+  'workspace.ledger.model': 'Модель',
+  'workspace.ledger.status': 'Статус HTTP',
+  'workspace.ledger.tokens': 'Токены',
+  'workspace.ledger.images': 'Изображения',
+  'workspace.ledger.requests': 'Запросы',
+  'workspace.ledger.refresh': 'Обновить',
+  'workspace.ledger.unavailable': 'Не удалось проверить данные использования.',
+  'workspace.ledger.retry': 'Повторить',
+  'workspace.ledger.empty': 'За выбранный период запросов нет.',
   'workspace.ownerWrite.editDescription': 'Изменить описание',
   'workspace.ownerWrite.descriptionOnly':
     'Меняется только описание. Права, срок действия и значение ключа не меняются.',

@@ -46,6 +46,8 @@ export const PaginationKey = {
   OrganizationMembers: 'OrganizationMembers',
   APIKeys: 'APIKeys',
   WorkspaceAPIKeys: 'WorkspaceAPIKeys',
+  WorkspaceUsageRequests: 'WorkspaceUsageRequests',
+  WorkspaceUsageDetails: 'WorkspaceUsageDetails',
   Credentials: 'Credentials',
   Instances: 'Instances',
   InstanceTypes: 'InstanceTypes',

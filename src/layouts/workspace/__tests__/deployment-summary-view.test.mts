@@ -72,6 +72,7 @@ mock.module('@/utils/install-fetch', {
   namedExports: { getNativeManagementFetch: () => transport }
 });
 mock.module('@/atoms/user', { namedExports: { USER_INFO_KEY: 'userInfo' } });
+mock.module('../workspace-usage', { defaultExport: () => null });
 mock.module('../scoped-api-keys', { defaultExport: () => null });
 mock.module('@gpustack/core-ui/utils', {
   namedExports: { nsKey: (key: string) => `gpustack:${key}` }

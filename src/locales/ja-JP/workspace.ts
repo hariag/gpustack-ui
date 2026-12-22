@@ -1,4 +1,22 @@
 export default {
+  'workspace.ledger.usage': 'ワークスペース使用量',
+  'workspace.ledger.overview': '概要',
+  'workspace.ledger.mine': '自分のリクエスト',
+  'workspace.ledger.organization': '組織の使用量明細',
+  'workspace.ledger.mineNote':
+    '選択したワークスペースの自分のリクエスト。他のメンバーは含みません。',
+  'workspace.ledger.orgNote':
+    'この組織に帰属するメンバーの使用量です。請求やクォータではありません。',
+  'workspace.ledger.time': '時刻',
+  'workspace.ledger.model': 'モデル',
+  'workspace.ledger.status': 'HTTP ステータス',
+  'workspace.ledger.tokens': 'トークン',
+  'workspace.ledger.images': '画像',
+  'workspace.ledger.requests': 'リクエスト',
+  'workspace.ledger.refresh': '更新',
+  'workspace.ledger.unavailable': '使用量の記録を確認できませんでした。',
+  'workspace.ledger.retry': '再試行',
+  'workspace.ledger.empty': '指定の期間にリクエストはありません。',
   'workspace.ownerWrite.editDescription': '説明を編集',
   'workspace.ownerWrite.descriptionOnly':
     '説明だけが変わります。キーの権限、有効期限、キーの値は変わりません。',

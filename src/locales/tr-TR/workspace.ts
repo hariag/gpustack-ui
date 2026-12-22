@@ -1,4 +1,22 @@
 export default {
+  'workspace.ledger.usage': 'Çalışma alanı kullanımı',
+  'workspace.ledger.overview': 'Genel bakış',
+  'workspace.ledger.mine': 'İsteklerim',
+  'workspace.ledger.organization': 'Kuruluş kullanım ayrıntıları',
+  'workspace.ledger.mineNote':
+    'Seçili çalışma alanındaki kendi isteklerinizdir. Diğer üyelerin isteklerini içermez.',
+  'workspace.ledger.orgNote':
+    'Kuruluşa ait üyelerin kullanım kayıtlarıdır. Fatura veya kota değildir.',
+  'workspace.ledger.time': 'Zaman',
+  'workspace.ledger.model': 'Model',
+  'workspace.ledger.status': 'HTTP durumu',
+  'workspace.ledger.tokens': 'Token',
+  'workspace.ledger.images': 'Görseller',
+  'workspace.ledger.requests': 'İstekler',
+  'workspace.ledger.refresh': 'Yenile',
+  'workspace.ledger.unavailable': 'Kullanım kayıtları doğrulanamadı.',
+  'workspace.ledger.retry': 'Tekrar dene',
+  'workspace.ledger.empty': 'Seçili tarih aralığında istek yok.',
   'workspace.ownerWrite.editDescription': 'Açıklamayı düzenle',
   'workspace.ownerWrite.descriptionOnly':
     'Yalnızca açıklama değişir. Anahtar izinleri, son kullanma tarihi ve değeri değişmez.',
