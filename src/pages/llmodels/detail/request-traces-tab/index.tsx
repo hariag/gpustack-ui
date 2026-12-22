@@ -18,7 +18,8 @@ import {
   Skeleton,
   Typography
 } from 'antd';
-import { useRef, useState } from 'react';
+import _ from 'lodash';
+import { useEffect, useRef, useState } from 'react';
 import { isPDModel, RoleValueMap } from '../../config';
 import { isGPUDeploymentRole } from '../../utils/pd-role-backends';
 import { useDetail } from '../config/context';
@@ -34,6 +35,7 @@ import RequestDurationCell from './request-duration-cell';
 import RequestHttpStatus from './request-http-status';
 import {
   tracePageSize,
+  tracePageSizeOptions,
   type TraceFilters,
   type TraceHttpStatusFilter,
   type TraceRecord,
@@ -56,6 +58,7 @@ const httpStatusFilters: TraceHttpStatusFilter[] = [
   '5xx',
   'disconnected'
 ];
+const identifierDebounceMs = 350;
 
 export default function RequestTracesTab({
   modelId,
@@ -70,15 +73,21 @@ export default function RequestTracesTab({
     intl.formatMessage({ id: `requestTracing.${key}` }, values);
   const [filtersForm] = Form.useForm<TraceFilters>();
   const scope = Form.useWatch('scope', filtersForm) ?? defaultFilters.scope;
+  const scopeKey = JSON.stringify([tenant, modelId]);
+  const prevScopeKey = useRef(scopeKey);
   const activeFilters = useRef(defaultFilters);
   const pageCursors = useRef<string[]>([]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(tracePageSize);
+  const pageSizeRef = useRef(tracePageSize);
   const [selected, setSelected] = useState<TraceRecord | null>(null);
   const trace = useTraceData(modelId, tenant);
   const capabilities = trace.capabilities.data;
   const tracingEnabled = !!capabilities?.tracing_enabled;
   const listAvailable =
     tracingEnabled && !!capabilities?.trace_query_configured;
+  const listAvailableRef = useRef(listAvailable);
+  listAvailableRef.current = listAvailable;
   const modelInstances = instances.data ?? [];
   const plainDeployment = model.data != null && !isPDModel(model.data);
   const instancesForScope = (scope: TraceScope) =>
@@ -102,7 +111,31 @@ export default function RequestTracesTab({
     setSelected(null);
     trace.closeDetail();
   };
+  const applyRef = useRef<(values: TraceFilters) => void>(() => {});
+  const [debouncedIdentifierApply] = useState(() =>
+    _.debounce((values: TraceFilters) => {
+      if ((values.q || undefined) === activeFilters.current.q) return;
+      applyRef.current(values);
+    }, identifierDebounceMs)
+  );
+  useEffect(() => {
+    if (prevScopeKey.current !== scopeKey) {
+      prevScopeKey.current = scopeKey;
+      debouncedIdentifierApply.cancel();
+      activeFilters.current = defaultFilters;
+      pageCursors.current = [];
+      pageSizeRef.current = tracePageSize;
+      setPage(1);
+      setPageSize(tracePageSize);
+      setSelected(null);
+      if (listAvailableRef.current) filtersForm.resetFields();
+    }
+    return () => {
+      debouncedIdentifierApply.cancel();
+    };
+  }, [debouncedIdentifierApply, filtersForm, scopeKey]);
   const apply = (values: TraceFilters) => {
+    debouncedIdentifierApply.cancel();
     const next = { ...values, q: values.q || undefined };
     if (next.scope === 'engine' && next.http_status !== undefined) {
       filtersForm.setFieldValue('http_status', undefined);
@@ -119,27 +152,45 @@ export default function RequestTracesTab({
     pageCursors.current = [];
     setPage(1);
     closeDetails();
-    void trace.loadRows(activeFilters.current);
+    void trace.loadRows(activeFilters.current, pageSizeRef.current);
   };
-  const changeScope = (
+  applyRef.current = apply;
+  const handleFiltersChange = (
     changed: Partial<TraceFilters>,
     values: TraceFilters
   ) => {
-    if (changed.scope) apply(values);
+    if ('q' in changed && Object.keys(changed).length === 1) {
+      debouncedIdentifierApply(values);
+      return;
+    }
+    apply(values);
   };
   const refresh = () => {
+    debouncedIdentifierApply.cancel();
     closeDetails();
     pageCursors.current = [];
     setPage(1);
-    void trace.refresh(activeFilters.current);
+    void trace.refresh(activeFilters.current, pageSizeRef.current);
   };
   const retry = () => {
     if (trace.capabilities.error) refresh();
     else
-      void trace.loadRows(activeFilters.current, pageCursors.current[page - 1]);
+      void trace.loadRows(
+        activeFilters.current,
+        pageSizeRef.current,
+        pageCursors.current[page - 1]
+      );
   };
-  const changePage = (nextPage: number) => {
-    if (trace.rows.loading || nextPage === page) return;
+  const changePage = (nextPage: number, nextPageSize?: number) => {
+    if (trace.rows.loading) return;
+    const resolvedPageSize = nextPageSize ?? pageSizeRef.current;
+    if (resolvedPageSize !== pageSizeRef.current) {
+      pageSizeRef.current = resolvedPageSize;
+      setPageSize(resolvedPageSize);
+      apply({ ...defaultFilters, ...filtersForm.getFieldsValue() });
+      return;
+    }
+    if (nextPage === page) return;
     const cursor =
       nextPage === page + 1 ? nextCursor : pageCursors.current[nextPage - 1];
     if (!cursor) return;
@@ -147,7 +198,7 @@ export default function RequestTracesTab({
     pageCursors.current[nextPage - 1] = cursor;
     closeDetails();
     setPage(nextPage);
-    void trace.loadRows(activeFilters.current, cursor);
+    void trace.loadRows(activeFilters.current, pageSizeRef.current, cursor);
   };
   const openDetails = (row: TraceRecord) => {
     setSelected(row);
@@ -313,7 +364,7 @@ export default function RequestTracesTab({
             layout="horizontal"
             className={styles.filterForm}
             onFinish={apply}
-            onValuesChange={changeScope}
+            onValuesChange={handleFiltersChange}
           >
             <Flex gap={12} align="start" wrap="wrap">
               <Form.Item className={styles.scope} name="scope">
@@ -394,21 +445,19 @@ export default function RequestTracesTab({
                     />
                   )
                 }
-                pagination={
-                  page > 1 || nextCursor
-                    ? {
-                        size: 'middle',
-                        current: page,
-                        pageSize: tracePageSize,
-                        // The next cursor makes one additional page reachable.
-                        total: page * tracePageSize + (nextCursor ? 1 : 0),
-                        disabled: loading,
-                        showLessItems: true,
-                        showSizeChanger: false,
-                        onChange: changePage
-                      }
-                    : undefined
-                }
+                pagination={{
+                  size: 'middle',
+                  current: page,
+                  pageSize,
+                  pageSizeOptions: tracePageSizeOptions,
+                  // The next cursor makes one additional page reachable.
+                  total: page * pageSize + (nextCursor ? 1 : 0),
+                  disabled: loading,
+                  showLessItems: true,
+                  showSizeChanger: true,
+                  hideOnSinglePage: pageSize === tracePageSize,
+                  onChange: changePage
+                }}
                 scroll={{ x: true }}
               />
             </ConfigProvider>

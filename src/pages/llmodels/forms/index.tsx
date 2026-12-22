@@ -1,3 +1,7 @@
+import {
+  effectiveSchedulerValidation,
+  schedulerValidationAtom
+} from '@/atoms/system';
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
 import { ProviderValueMap } from '@/pages/cluster-management/config';
@@ -9,11 +13,13 @@ import {
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, message } from 'antd';
+import { useAtomValue, useStore } from 'jotai';
 import _ from 'lodash';
 import React, {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo
 } from 'react';
 import type {
@@ -32,6 +38,7 @@ import {
   modelSourceMap,
   PD_ELIGIBLE_BACKENDS,
   PD_MODE_CUSTOM,
+  RequestPriorityModeValueMap,
   RoleValueMap,
   ScheduleValueMap
 } from '../config';
@@ -57,7 +64,13 @@ import useQueryBackends from '../hooks/use-query-backends';
 import { knownCacheService } from '../services/use-query-cache-services';
 import { useQueryContextLength } from '../services/use-query-context-length';
 import { derivesNativeAnthropicApi, generateGPUIds } from '../utils';
+import {
+  isBackendDefinitionMissing,
+  resolveBackendEngine,
+  supportsEnginePerformance
+} from '../utils/backend-engine';
 import { getDeploymentFormReplicas } from '../utils/deployment-lifecycle';
+import type { EvaluationChangeOptions } from '../utils/model-evaluation';
 import { SKIP_MODEL_EVALUATION_ENV } from '../utils/model-evaluation';
 import { clearUnsupportedPDCacheServices } from '../utils/pd-cache-services';
 import {
@@ -68,9 +81,15 @@ import {
   pdDraftFingerprint,
   requiresPDBinding
 } from '../utils/pd-write-intent';
+import {
+  defaultRequestPriorityMode,
+  requestPriorityFamily,
+  requestPriorityModeForFamily
+} from '../utils/request-priority';
 import AdvanceConfig from './advance-config';
 import type { BackendSwitchBaseline } from './backend-switch-confirm';
 import BasicForm from './basic';
+import { findBackendOption } from './find-backend-option';
 import { normalizeLoraAdapter } from './lora-form-values';
 import PDDeploymentPreview, {
   type PDPlanReview
@@ -83,6 +102,7 @@ import Performance from './performance';
 import Roles from './roles';
 import {
   createDefaultRoles,
+  deploymentEngineBackends,
   rolesFormToPayload,
   rolesSpecToForm,
   syncConductorRole
@@ -91,12 +111,18 @@ import { getScalingSchedulePayload } from './scaling-schedule';
 import ScheduleTypeForm from './schedule-type';
 import ScheduledScalingForm from './scheduled-scaling';
 import { useRuntimeChoiceMode } from './use-runtime-choice-mode';
+import { normalizeVolumeMountsForPayload } from './volume-mounts-utils';
 
 const baseRequiredFields = ['name', 'source'];
 
 const pdRequiredFields = ['disaggregation', 'roles'];
 
-const advancedRequiredFields = ['backend', 'image_name', 'run_command'];
+const advancedRequiredFields = [
+  'backend',
+  'image_name',
+  'run_command',
+  'volume_mounts'
+];
 
 const scheduleRequiredFields = [
   'gpu_selector',
@@ -120,9 +146,11 @@ const getCatalogModelFields = (values: Partial<FormData>) => ({
 });
 
 interface DataFormProps {
+  open?: boolean;
   modelId?: number;
   deploymentReplicas?: number;
   expectedSavedRevision?: number;
+  onEvaluationDirty?: () => void;
   onPDEvaluationChange?: (state: PDEvaluationState | null) => void;
   pdPlanRequired?: boolean;
   initialValues?: FormData;
@@ -137,7 +165,11 @@ interface DataFormProps {
   clusterList: ClusterOption[];
   fields?: string[]; // control some fields to show in the form
   clearCacheFormValues?: () => void;
-  onValuesChange?: (changedValues: any, allValues: any) => void;
+  onValuesChange?: (
+    changedValues: any,
+    allValues: any,
+    options?: EvaluationChangeOptions
+  ) => void;
   onSourceChange?: (value: string) => void;
   onOk: (values: FormData) => void;
   onBackendChange?: (value: string) => void;
@@ -162,6 +194,7 @@ const TABKeysMap = {
 
 const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   const {
+    open = true,
     action,
     isGGUF,
     formKey,
@@ -183,9 +216,27 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   const { getScrollElementScrollableHeight } = useWrapperContext();
   const { backendOptions, flatBackendOptions, getBackendOptions } =
     useQueryBackends();
-  const { getGPUOptionList, gpuOptions, workerLabelOptions, gpuLabelOptions } =
-    useGenerateGPUOptions();
+  const {
+    getGPUOptionList,
+    gpuOptions,
+    vendorsByCluster,
+    workerLabelOptions,
+    gpuLabelOptions
+  } = useGenerateGPUOptions();
   const [form] = Form.useForm();
+  const policy = useAtomValue(schedulerValidationAtom);
+  const policyStore = useStore();
+  const canUseLocalValidation = () =>
+    policyStore.get(schedulerValidationAtom) === null;
+  const effectivePolicy = effectiveSchedulerValidation(policy);
+  const readPolicy = () =>
+    effectiveSchedulerValidation(policyStore.get(schedulerValidationAtom));
+  const previousPolicy = React.useRef(effectivePolicy);
+  const deploymentRoles = (roles: RoleFormItem[] | null | undefined) => {
+    return canUseLocalValidation() || !roles
+      ? roles
+      : roles.map((role) => _.omit(role, 'scheduler_validation'));
+  };
   const { imageModePicked, setImageModePicked, applyRuntimeChoice } =
     useRuntimeChoiceMode(form, initialValues);
   const intl = useIntl();
@@ -235,6 +286,11 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   const openedSavedRevision = React.useRef(props.expectedSavedRevision);
   const pdSaveInFlight = React.useRef(false);
   const backendChangeSessionRef = React.useRef(0);
+  // Whether the user has set the request priority mode in this form. Kept
+  // here rather than read off antd's touched state: the field is unmounted
+  // while its engine is not one the gateway translates for, and an
+  // unmounted field loses that state.
+  const requestPriorityModeChosenRef = React.useRef(false);
   useEffect(() => {
     return () => {
       backendChangeSessionRef.current += 1;
@@ -268,8 +324,12 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
    * see what they have and turn it off themselves.
    */
   const backend = Form.useWatch('backend', form) ?? initialValues?.backend;
+  const engine = resolveBackendEngine(
+    backend,
+    findBackendOption(flatBackendOptions, backend)
+  );
   const pdEligible =
-    PD_ELIGIBLE_BACKENDS.includes(backend as string) || pdEffects.enabled;
+    PD_ELIGIBLE_BACKENDS.includes(engine ?? '') || pdEffects.enabled;
 
   /**
    * What the model-level fields held before PD cleared them.
@@ -551,31 +611,6 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     };
   };
 
-  // `option` is absent when the backend was picked for the user rather than
-  // from the dropdown: local-path-source forces one on a .gguf path and looks
-  // it up in the loaded options, which come up empty for a cluster that does
-  // not offer it. Absent reads as not-built-in throughout, which is the safe
-  // answer for every switch below.
-  const updateKVCacheConfig = (backend: string, option?: BackendOption) => {
-    if (
-      !option?.isBuiltIn ||
-      ![backendOptionsMap.SGLang, backendOptionsMap.vllm].includes(backend)
-    ) {
-      return {
-        extended_kv_cache: {
-          enabled: false
-        },
-        speculative_config: {
-          enabled: false
-        }
-      };
-    }
-    // both vLLM and SGLang attach to shared cache services; a saved
-    // shared selection survives switching between them (availability is
-    // re-checked by the KV cache form's own options sync)
-    return {};
-  };
-
   const applyManagedPD = (
     disaggregation: NonNullable<FormData['disaggregation']>,
     roles = createDefaultRoles()
@@ -600,6 +635,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     option?: BackendOption,
     isCurrent?: () => boolean
   ) => {
+    if (!isCurrent) props.onEvaluationDirty?.();
     const session = ++backendChangeSessionRef.current;
     setImageModePicked(false);
     // A new engine replaces engine-specific settings, including the deferred
@@ -620,8 +656,13 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       : Boolean(nextDynamoMode);
     const clearPD =
       switchingDynamo ||
-      !(engineBackends.length ? engineBackends : [val]).every((engineBackend) =>
-        PD_ELIGIBLE_BACKENDS.includes(engineBackend)
+      !(engineBackends.length ? engineBackends : [val]).every((name) =>
+        PD_ELIGIBLE_BACKENDS.includes(
+          resolveBackendEngine(
+            name,
+            name === val ? option : findBackendOption(flatBackendOptions, name)
+          ) ?? ''
+        )
       );
     const keepPD =
       !clearPD &&
@@ -673,6 +714,22 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         ...form.getFieldValue('env')
       });
     }
+    // A mode follows the default of the new engines until one is chosen --
+    // the user's, or the one the stored deployment was saved with. A chosen
+    // one is kept where the new engines can be saved with it, and falls back
+    // to OFF where they cannot: vLLM and SGLang read a priority in opposite
+    // directions, so a named direction does not survive the switch between
+    // them.
+    const priorityFamily = requestPriorityFamily(
+      // The same engines the field is shown for and the payload is settled
+      // on: an ordinary deployment's own backend, or the engine roles under
+      // PD, the router left out.
+      deploymentEngineBackends(nextDefaults, keepPD),
+      flatBackendOptions
+    );
+    const requestPriorityModeChosen =
+      requestPriorityModeChosenRef.current ||
+      initialValues?.request_priority_mode != null;
     form.setFieldsValue({
       ...(clearPD ? { roles: null, disaggregation: null } : {}),
       backend_version: null, // don't set default version here, let the user select it
@@ -686,9 +743,18 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       // SGLang would have the gateway forward a request the new image cannot
       // answer, where translating it would have worked.
       native_anthropic_api: derivesNativeAnthropicApi(val, option),
-      ...updateKVCacheConfig(val, option),
+      request_priority_mode: requestPriorityModeChosen
+        ? requestPriorityModeForFamily(
+            form.getFieldValue('request_priority_mode'),
+            priorityFamily
+          )
+        : defaultRequestPriorityMode(priorityFamily),
       ...updateGPUSelector(val)
     });
+    if (!supportsEnginePerformance(val, option)) {
+      form.setFieldValue('extended_kv_cache', { enabled: false });
+      form.setFieldValue('speculative_config', { enabled: false });
+    }
 
     if (!isCurrent && nextDynamoMode && switchingDynamo) {
       applyManagedPD({
@@ -723,6 +789,44 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   // generate the data is available for the backend including the gpu_ids
   const buildPayload = (formdata: FormData) => {
     const data = _.cloneDeep(formdata);
+    // A role edit can change the engines without using the backend dropdown.
+    // Derive the mode from the live engines even when the switch is unmounted.
+    const storedMode =
+      action === PageAction.EDIT
+        ? initialValues?.request_priority_mode
+        : undefined;
+    const priorityMode = data.request_priority_mode ?? storedMode;
+    if (priorityMode) {
+      const backends = deploymentEngineBackends(
+        { ...data, roles: form.getFieldValue('roles') },
+        pdEffects.enabled
+      );
+      const known = backends.filter(
+        (name) => !isBackendDefinitionMissing(name, flatBackendOptions)
+      );
+      const family = requestPriorityFamily(known, flatBackendOptions);
+      const missing = known.length !== backends.length;
+      // A missing row hides the switch too. Preserve an untouched edit unless
+      // the known engines already rule out priority (unsupported or mixed).
+      const keepStoredMode =
+        missing &&
+        storedMode &&
+        realAction !== PageAction.COPY &&
+        !requestPriorityModeChosenRef.current &&
+        (!known.length || family) &&
+        _.isEqual(
+          backends,
+          deploymentEngineBackends(initialValues, initialPDEnabled)
+        );
+      data.request_priority_mode = keepStoredMode
+        ? storedMode
+        : requestPriorityModeForFamily(priorityMode, missing ? null : family);
+    }
+    if (canUseLocalValidation()) {
+      data.scheduler_validation = form.getFieldValue('scheduler_validation');
+    } else {
+      delete data.scheduler_validation;
+    }
     // Catalog metadata is stored without a visible Form.Item.
     data.meta = form.getFieldValue('meta');
     data.categories = data.categories ? [data.categories] : [];
@@ -770,7 +874,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       // makes the transform discard the Conductor as if the switch were off.
       allValues.speculative_config = pdModelSpeculation();
       const roles = rolesFormToPayload(
-        form.getFieldValue('roles'),
+        deploymentRoles(form.getFieldValue('roles')),
         {
           ...data,
           speculative_config: allValues.speculative_config,
@@ -806,6 +910,14 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         );
       }
     }
+    const storedVolumeMounts = form.getFieldValue('volume_mounts');
+    if ('volume_mounts' in allValues || storedVolumeMounts !== undefined) {
+      allValues.volume_mounts = normalizeVolumeMountsForPayload(
+        'volume_mounts' in allValues
+          ? allValues.volume_mounts
+          : storedVolumeMounts
+      );
+    }
     allValues.scaling_schedule = getScalingSchedulePayload(
       allValues.scaling_schedule,
       allValues.replicas
@@ -823,12 +935,16 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     if (!initialValues || !initialPDEnabled) return undefined;
     const merged = {
       ...initialValues,
+      scheduler_validation:
+        policy === null ? initialValues.scheduler_validation : undefined,
       source: initialValues.source ?? props.source,
       backend_version: initialValues.backend_version || null
     };
     const roles = rolesFormToPayload(
       initialValues.roles
-        ? syncConductorRole(initialValues.roles, initialValues.disaggregation)
+        ? deploymentRoles(
+            syncConductorRole(initialValues.roles, initialValues.disaggregation)
+          )
         : initialValues.roles,
       {
         ...merged,
@@ -845,6 +961,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       roles
     } as FormData);
   }, [
+    policy,
     initialValues,
     initialPDEnabled,
     props.source,
@@ -854,6 +971,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   const buildPDDraft = () => asPDDraft(buildPayload(form.getFieldsValue()));
   const handleOk = async (formdata: FormData) => {
     if (pdSaveInFlight.current) return;
+    const savePolicy = readPolicy();
     const payload = pdEffects.enabled
       ? buildPDDraft().deployment
       : buildPayload(formdata);
@@ -868,7 +986,10 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       pdSaveInFlight.current = true;
       try {
         const result = await review?.reviewForSave();
-        if (pdDraftFingerprint(buildPDDraft()) === fingerprint) {
+        if (
+          readPolicy() === savePolicy &&
+          pdDraftFingerprint(buildPDDraft()) === fingerprint
+        ) {
           if (result?.commit) {
             if (result.warning) message.warning(result.warning);
             onOk({ ...payload, pd_plan_commit: result.commit });
@@ -990,6 +1111,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       (roles || []).map((role: any) => [
         role?.name,
         role?.replicas,
+        role?.scheduler_validation,
         role?.gpu_selector,
         role?.gpu_type_selector,
         role?.resources,
@@ -1017,16 +1139,33 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
    * can resolve) are sent as if the user had typed them.
    */
   const withRoles = (values: Record<string, any>) => {
-    const roles = form.getFieldValue('roles');
-    return roles
+    const model = canUseLocalValidation()
       ? {
           ...values,
+          scheduler_validation: form.getFieldValue('scheduler_validation')
+        }
+      : _.omit(values, 'scheduler_validation');
+    const roles = deploymentRoles(form.getFieldValue('roles'));
+    return roles?.length
+      ? {
+          ...model,
+          replicas: form.getFieldValue('replicas'),
           roles,
           speculative_config: pdModelSpeculation(),
           disaggregation: form.getFieldValue('disaggregation')
         }
-      : values;
+      : model;
   };
+
+  useLayoutEffect(() => {
+    if (previousPolicy.current === effectivePolicy) return;
+    previousPolicy.current = effectivePolicy;
+    if (open && props.onEvaluationDirty) {
+      onValuesChange?.({}, withRoles(form.getFieldsValue()), {
+        policyChanged: true
+      });
+    }
+  }, [effectivePolicy]);
 
   const getFieldPaths = (obj: Record<string, any>, prefix = ''): string => {
     const result = Object.entries(obj).flatMap(([key, value]) => {
@@ -1052,13 +1191,46 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
    * @returns
    */
   const handleOnValuesChange = async (changedValues: any, allValues: any) => {
+    if (!open) return;
+    if ('request_priority_mode' in changedValues) {
+      requestPriorityModeChosenRef.current = true;
+    }
     if (pdEffects.enabled) {
       clearIncompatibleRoleCaches(pdEffects.modeData);
     }
     const fieldName = getFieldPaths(changedValues);
-
+    const patch = Array.isArray(changedValues.roles)
+      ? changedValues.roles.find(Boolean)
+      : changedValues;
     if (
-      DO_NOT_TRIGGER_CHECK_COMPATIBILITY.includes(fieldName) ||
+      props.onEvaluationDirty &&
+      patch &&
+      Object.keys(patch).some((field) =>
+        [
+          'local_path',
+          'huggingface_repo_id',
+          'model_scope_model_id',
+          'backend_parameters',
+          'env',
+          'image_name',
+          'run_command'
+        ].includes(field)
+      )
+    ) {
+      onValuesChange?.(changedValues, withRoles(allValues), { debounce: true });
+      return;
+    }
+
+    // Compatibility needs no check in any mode: the worker reads the mode
+    // only to add a scheduling flag. On edit, though, the change has to
+    // reach the recreate check -- with the mode on, the worker starts the
+    // engine on priority scheduling itself, so a running instance has to
+    // be restarted to take one.
+    if (
+      (DO_NOT_TRIGGER_CHECK_COMPATIBILITY.includes(fieldName) &&
+        !(
+          action === PageAction.EDIT && fieldName === 'request_priority_mode'
+        )) ||
       isGPULabelSelectorField(fieldName) ||
       (action === PageAction.EDIT &&
         (DO_NOT_NOTIFY_RECREATE.includes(fieldName) ||
@@ -1260,6 +1432,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       getFieldsValue: (all = false) => {
         return all ? form.getFieldsValue(true) : form.getFieldsValue();
       },
+      getEvaluationValues: () => withRoles(form.getFieldsValue()),
       getGPUOptionList,
       getBackendOptions
     };
@@ -1295,6 +1468,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         action: action,
         realAction: realAction,
         gpuOptions: gpuOptions,
+        vendorsByCluster,
         clusterList: clusterList,
         backendOptions: backendOptions,
         flatBackendOptions: flatBackendOptions,
@@ -1405,6 +1579,15 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
                 initialValues?.speculative_config?.ngram_max_match_length || 10
             },
             ...initialValues,
+            // On by default where a deployment is created, the engines it
+            // ends up with deciding on the way out whether it can be saved
+            // so; a deployment saved before the mode existed carries none,
+            // which reads as off.
+            request_priority_mode:
+              initialValues?.request_priority_mode ??
+              (action === PageAction.EDIT
+                ? RequestPriorityModeValueMap.OFF
+                : RequestPriorityModeValueMap.AUTO),
             // When editing a model that already has scheduled scaling on, the
             // stored `replicas` is the scheduler-driven live value. Seed the
             // Replicas field with the baseline instead, so it stays the single
@@ -1516,6 +1699,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
                                     }}
                                   />
                                   <PDDeploymentPreview
+                                    open={open}
                                     buildDraft={buildPDDraft}
                                     initialDraft={initialPDDraft}
                                     deferInitialPreview={editingPD}

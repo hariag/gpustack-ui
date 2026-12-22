@@ -1,8 +1,9 @@
-import { CardWrapper, SectionTitle } from '@gpustack/core-ui';
+import { CardWrapper, SectionTitle, ThemeTag } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Descriptions, Flex, Row, Typography } from 'antd';
 import dayjs from 'dayjs';
 import PDPlanArtifacts from '../../components/pd/plan-artifacts';
+import { formatVolumeMountSummary } from '../../forms/volume-mounts-utils';
 import DeploymentCacheSummary from '../components/deployment-cache-summary';
 import { AccessPolicyField } from '../components/route-summary-fields';
 import { useDetail } from '../config/context';
@@ -132,6 +133,27 @@ const ConfigurationTab = ({
                 key: 'lora',
                 label: intl.formatMessage({ id: 'models.form.lora.label' }),
                 children: <LoraListValue loraList={data.lora_list} />
+              }
+            ]
+          : []),
+        ...(data.volume_mounts?.length
+          ? [
+              {
+                key: 'volumeMounts',
+                label: intl.formatMessage({ id: 'models.form.volumeMounts' }),
+                children: (
+                  <Flex vertical gap={4} align="flex-end">
+                    {data.volume_mounts.map((mount, idx) => (
+                      <Typography.Text
+                        key={`${mount.mount_path}-${idx}`}
+                        code
+                        style={{ fontSize: 'var(--font-size-code)' }}
+                      >
+                        {formatVolumeMountSummary(mount)}
+                      </Typography.Text>
+                    ))}
+                  </Flex>
+                )
               }
             ]
           : []),
@@ -282,6 +304,18 @@ const ConfigurationTab = ({
           key: 'nativeAnthropicApi',
           label: intl.formatMessage({ id: 'models.form.nativeAnthropicApi' }),
           children: enabled(data.native_anthropic_api)
+        },
+        {
+          key: 'requestPriorityMode',
+          label: t('requestPriorityMode'),
+          // The server's own value, as the access policy above shows theirs.
+          // A deployment saved before the mode existed carries none, which
+          // the server reads as OFF.
+          children: (
+            <ThemeTag style={{ marginInlineEnd: 0 }}>
+              {data.request_priority_mode || 'OFF'}
+            </ThemeTag>
+          )
         },
         {
           key: 'access',

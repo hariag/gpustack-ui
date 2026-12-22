@@ -101,7 +101,7 @@ mock.module(
 mock.module(
   new URL('../components/read-only-revisions.tsx', import.meta.url).href,
   {
-    namedExports: {
+    defaultExport: {
       __esModule: true,
       default: () => null,
       ReadOnlyRevisionActions: () => null

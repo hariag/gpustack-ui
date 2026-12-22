@@ -156,7 +156,7 @@ mock.module(
     import.meta.url
   ).href,
   {
-    namedExports: {
+    defaultExport: {
       __esModule: true,
       default: ({ showActions }: any) =>
         createElement('div', {
