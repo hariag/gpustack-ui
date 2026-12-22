@@ -1,4 +1,11 @@
 export default {
+  'workspace.ownerWrite.editDescription': 'Edit description',
+  'workspace.ownerWrite.descriptionOnly':
+    'Only the description changes. Key permissions, expiry, and the key value stay the same.',
+  'workspace.ownerWrite.descriptionField': 'Description',
+  'workspace.ownerWrite.descriptionLimit': 'Use 512 characters or fewer.',
+  'workspace.ownerWrite.descriptionChanged':
+    'This key changed or moved. Refresh the key list before editing again.',
   'workspace.ownerWrite.actions': 'Actions',
   'workspace.ownerWrite.promote': 'Make owner',
   'workspace.ownerWrite.remove': 'Remove member',

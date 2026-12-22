@@ -1,4 +1,11 @@
 export default {
+  'workspace.ownerWrite.editDescription': 'Açıklamayı düzenle',
+  'workspace.ownerWrite.descriptionOnly':
+    'Yalnızca açıklama değişir. Anahtar izinleri, son kullanma tarihi ve değeri değişmez.',
+  'workspace.ownerWrite.descriptionField': 'Açıklama',
+  'workspace.ownerWrite.descriptionLimit': 'En fazla 512 karakter girin.',
+  'workspace.ownerWrite.descriptionChanged':
+    'Anahtar değişti veya taşındı. Düzenlemeden önce listeyi yenileyin.',
   'workspace.ownerWrite.actions': 'İşlemler',
   'workspace.ownerWrite.promote': 'Sahip yap',
   'workspace.ownerWrite.remove': 'Üyeyi kaldır',

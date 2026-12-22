@@ -1,4 +1,11 @@
 export default {
+  'workspace.ownerWrite.editDescription': '説明を編集',
+  'workspace.ownerWrite.descriptionOnly':
+    '説明だけが変わります。キーの権限、有効期限、キーの値は変わりません。',
+  'workspace.ownerWrite.descriptionField': '説明',
+  'workspace.ownerWrite.descriptionLimit': '512 文字以内で入力してください。',
+  'workspace.ownerWrite.descriptionChanged':
+    'キーが変更されたかページから移動しました。一覧を更新して再編集してください。',
   'workspace.ownerWrite.actions': '操作',
   'workspace.ownerWrite.promote': '所有者にする',
   'workspace.ownerWrite.remove': 'メンバーを削除',

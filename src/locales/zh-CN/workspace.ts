@@ -1,4 +1,11 @@
 export default {
+  'workspace.ownerWrite.editDescription': '编辑说明',
+  'workspace.ownerWrite.descriptionOnly':
+    '只修改说明。密钥权限、有效期和密钥值不变。',
+  'workspace.ownerWrite.descriptionField': '说明',
+  'workspace.ownerWrite.descriptionLimit': '最多输入 512 个字符。',
+  'workspace.ownerWrite.descriptionChanged':
+    '该密钥已变化或不在当前页。请刷新列表后再编辑。',
   'workspace.ownerWrite.actions': '操作',
   'workspace.ownerWrite.promote': '设为所有者',
   'workspace.ownerWrite.remove': '移除成员',

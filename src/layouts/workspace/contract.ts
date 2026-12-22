@@ -143,6 +143,9 @@ export function readScopedApiKeyRows(data: unknown, id: number) {
     return {
       id: Number(value.id),
       name: String(value.name),
+      ...(typeof value.description === 'string' || value.description === null
+        ? { description: value.description as string | null }
+        : {}),
       creator:
         typeof value.user_name === 'string' ? value.user_name : undefined,
       createdAt: timestamp(value.created_at),

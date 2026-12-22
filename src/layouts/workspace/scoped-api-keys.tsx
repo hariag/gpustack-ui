@@ -12,6 +12,7 @@ import { Alert, Button, Card, Flex, Grid, Pagination, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readScopedApiKeyPage, SCOPED_API_KEYS_PAGE_SIZE } from './contract';
+import KeyDescriptionAction from './key-description-action';
 import OwnerAction from './owner-action';
 import type { OwnerScope } from './owner-write';
 
@@ -115,17 +116,29 @@ export default function ScopedApiKeys({
       title: t('ownerWrite.actions'),
       key: 'actions',
       dataIndex: 'actions',
-      minWidth: 105,
+      minWidth: 220,
       hideable: false,
       resizable: false,
       render: (_, row) => (
-        <OwnerAction
-          scope={ownerScope}
-          kind="revoke"
-          id={row.id}
-          name={row.name}
-          onSettled={() => void loadPage(current.page)}
-        />
+        <Flex wrap="wrap" gap="small">
+          {row.description !== undefined && (
+            <KeyDescriptionAction
+              scope={ownerScope}
+              id={row.id}
+              name={row.name}
+              description={row.description}
+              page={current.page}
+              onSettled={() => void loadPage(current.page)}
+            />
+          )}
+          <OwnerAction
+            scope={ownerScope}
+            kind="revoke"
+            id={row.id}
+            name={row.name}
+            onSettled={() => void loadPage(current.page)}
+          />
+        </Flex>
       )
     });
 

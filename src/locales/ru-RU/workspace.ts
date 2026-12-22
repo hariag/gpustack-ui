@@ -1,4 +1,11 @@
 export default {
+  'workspace.ownerWrite.editDescription': 'Изменить описание',
+  'workspace.ownerWrite.descriptionOnly':
+    'Меняется только описание. Права, срок действия и значение ключа не меняются.',
+  'workspace.ownerWrite.descriptionField': 'Описание',
+  'workspace.ownerWrite.descriptionLimit': 'Введите не более 512 символов.',
+  'workspace.ownerWrite.descriptionChanged':
+    'Ключ изменился или переместился. Обновите список перед редактированием.',
   'workspace.ownerWrite.actions': 'Действия',
   'workspace.ownerWrite.promote': 'Назначить владельцем',
   'workspace.ownerWrite.remove': 'Удалить участника',
