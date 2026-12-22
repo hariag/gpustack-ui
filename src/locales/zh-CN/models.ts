@@ -693,14 +693,14 @@ export default {
   'models.mymodels.status.degrade': '未就绪',
   'models.mymodels.status.active': '可用',
   'models.form.kvCache.tips':
-    '扩展 KV 缓存和推测解码仅在内置后端（vLLM / SGLang）可用，请切换后端以启用。',
-  'models.form.kvCache.tips2': '仅在使用内置推理后端（vLLM 或 SGLang）时支持。',
+    '扩展 KV 缓存和推测解码需要 vLLM 或 SGLang 引擎。请选择兼容的后端。',
+  'models.form.kvCache.tips2': '需要 vLLM 或 SGLang 引擎。',
   'models.form.kvCache.backend': '缓存后端',
   'models.form.kvCache.local': '进程内缓存',
   'models.form.kvCache.service.tips':
     '仅列出与部署位于同一集群且与所选后端兼容的缓存服务。',
-  'models.form.kvCache.shared.builtinBackends':
-    '缓存服务仅支持内置 vLLM 与 SGLang 后端。',
+  'models.form.kvCache.shared.compatibleBackends':
+    '缓存服务需要 vLLM 或 SGLang 引擎。',
   'models.kvCache.degraded.tips': '该实例的共享缓存未生效',
   'models.kvCache.endpointDead.tips':
     '该实例启动时接入的共享缓存当前不可用，重启实例以恢复',
@@ -842,6 +842,15 @@ export default {
   'models.instance.startHistory': '运行记录',
   'models.instance.startHistory.tips':
     '显示上一次因错误自动重启之前的那次运行的日志。',
+  'models.instance.logs.waiting': '正在等待日志生成…',
+  'models.instance.logs.waitTimeout': '等待日志超时，请重试。',
+  'models.instance.logs.workerUnreachable': '无法连接到 Worker。',
+  'models.instance.logs.workerTimeout': '请求 Worker 超时。',
+  'models.instance.logs.historyUnavailable': '所选历史轮次的日志已不可用。',
+  'models.instance.logs.historyChanged':
+    '实例已重启，当前 Worker 无法继续读取原先选定的历史日志。',
+  'models.instance.logs.emptySnapshot': '此次运行没有日志输出。',
+  'models.instance.logs.requestFailed': '无法读取实例日志。',
   'models.instance.logs.downloading': '正在下载… {size}',
   'models.instance.logs.downloadingPercent': '正在下载… {percent}%',
   'models.form.lora.label': 'LoRA 适配器',

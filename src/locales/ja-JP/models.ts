@@ -730,15 +730,14 @@ export default {
   'models.mymodels.status.degrade': '準備未完了',
   'models.mymodels.status.active': '準備完了',
   'models.form.kvCache.tips':
-    '拡張 KV キャッシュと投機的デコードは、内蔵バックエンド（vLLM / SGLang）でのみ利用できます。有効にするにはバックエンドを切り替えてください。',
-  'models.form.kvCache.tips2':
-    '内蔵推論バックエンド（vLLM または SGLang）を使用する場合のみ対応しています。',
+    '拡張 KV キャッシュと投機的デコードには vLLM または SGLang エンジンが必要です。互換性のあるバックエンドを選択してください。',
+  'models.form.kvCache.tips2': 'vLLM または SGLang エンジンが必要です。',
   'models.form.kvCache.backend': 'キャッシュバックエンド',
   'models.form.kvCache.local': 'プロセス内キャッシュ',
   'models.form.kvCache.service.tips':
     '同じクラスターにあり、選択したバックエンドと互換性のあるキャッシュサービスのみを表示します。',
-  'models.form.kvCache.shared.builtinBackends':
-    'キャッシュサービスは、内蔵の vLLM および SGLang バックエンドでのみ利用できます。',
+  'models.form.kvCache.shared.compatibleBackends':
+    'キャッシュサービスには vLLM または SGLang エンジンが必要です。',
   'models.kvCache.degraded.tips':
     'このインスタンスでは共有 KV キャッシュが有効になっていません',
   'models.kvCache.endpointDead.tips':
@@ -893,6 +892,20 @@ export default {
   'models.instance.startHistory': '実行履歴',
   'models.instance.startHistory.tips':
     '直近のエラーによる再起動前の実行ログを表示します。',
+  'models.instance.logs.waiting': 'ログの生成を待っています…',
+  'models.instance.logs.waitTimeout':
+    'ログの待機がタイムアウトしました。再試行してください。',
+  'models.instance.logs.workerUnreachable': 'Worker に接続できません。',
+  'models.instance.logs.workerTimeout':
+    'Worker へのリクエストがタイムアウトしました。',
+  'models.instance.logs.historyUnavailable':
+    '選択した実行のログは利用できなくなりました。',
+  'models.instance.logs.historyChanged':
+    'インスタンスが再起動したため、この Worker では選択した過去のログを引き続き読み込めません。',
+  'models.instance.logs.emptySnapshot':
+    'この実行ではログが出力されませんでした。',
+  'models.instance.logs.requestFailed':
+    'インスタンスのログを読み込めませんでした。',
   'models.instance.logs.downloading': 'ダウンロード中… {size}',
   'models.instance.logs.downloadingPercent': 'ダウンロード中… {percent}%',
   'models.form.lora.label': 'LoRA アダプター',

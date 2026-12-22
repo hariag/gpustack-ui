@@ -89,6 +89,7 @@ for (const group of groups) {
       '--import',
       'tsx',
       '--test',
+      '--test-reporter=tap',
       '--test-force-exit',
       ...(shard ? [shard] : []),
       ...group.files.map((file) => relative(projectRoot, file))

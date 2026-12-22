@@ -733,15 +733,14 @@ export default {
   'models.mymodels.status.degrade': 'Не готов',
   'models.mymodels.status.active': 'Готов',
   'models.form.kvCache.tips':
-    'Расширенный KV-кэш и спекулятивное декодирование доступны только для встроенных бэкендов (vLLM / SGLang). Пожалуйста, переключите бэкенд, чтобы включить их.',
-  'models.form.kvCache.tips2':
-    'Поддерживается только при использовании встроенных бэкендов вывода (vLLM или SGLang).',
+    'Для расширенного KV-кэша и спекулятивного декодирования нужен движок vLLM или SGLang. Выберите совместимый бэкенд.',
+  'models.form.kvCache.tips2': 'Требуется движок vLLM или SGLang.',
   'models.form.kvCache.backend': 'Бэкенд кеширования',
   'models.form.kvCache.local': 'Кеш внутри процесса',
   'models.form.kvCache.service.tips':
     'Показаны только сервисы кеширования из того же кластера, совместимые с выбранным бэкендом.',
-  'models.form.kvCache.shared.builtinBackends':
-    'Сервис кеширования поддерживается только для встроенных бэкендов vLLM и SGLang.',
+  'models.form.kvCache.shared.compatibleBackends':
+    'Для сервисов кеширования нужен движок vLLM или SGLang.',
   'models.kvCache.degraded.tips':
     'Общий KV-кеш не активен для этого экземпляра',
   'models.kvCache.endpointDead.tips':
@@ -893,6 +892,20 @@ export default {
   'models.instance.startHistory': 'История запусков',
   'models.instance.startHistory.tips':
     'Показывает логи запуска до последнего перезапуска, вызванного ошибкой.',
+  'models.instance.logs.waiting': 'Ожидание журналов…',
+  'models.instance.logs.waitTimeout':
+    'Время ожидания журналов истекло. Повторите попытку.',
+  'models.instance.logs.workerUnreachable':
+    'Не удалось подключиться к воркеру.',
+  'models.instance.logs.workerTimeout':
+    'Время ожидания ответа от воркера истекло.',
+  'models.instance.logs.historyUnavailable':
+    'Журналы выбранного запуска больше недоступны.',
+  'models.instance.logs.historyChanged':
+    'Экземпляр перезапущен. Этот воркер не может продолжить чтение журналов выбранного ранее запуска.',
+  'models.instance.logs.emptySnapshot': 'В журнале этого запуска нет записей.',
+  'models.instance.logs.requestFailed':
+    'Не удалось загрузить журналы экземпляра.',
   'models.instance.logs.downloading': 'Загрузка… {size}',
   'models.instance.logs.downloadingPercent': 'Загрузка… {percent}%',
   'models.form.lora.label': 'Адаптеры LoRA',

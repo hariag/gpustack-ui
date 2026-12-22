@@ -1,5 +1,8 @@
 import type { SchedulerValidation } from '@/atoms/system';
-import type { BackendVersionDefinition } from '@/pages/backends/config/types';
+import type {
+  BackendFamily,
+  BackendVersionDefinition
+} from '@/pages/backends/config/types';
 import type { PDDeploymentResolution } from '../apis/pd-deployments';
 
 export type DeploymentVolumeMountType = 'host_path' | 'pvc';
@@ -1076,6 +1079,7 @@ export interface BackendGroupOption {
 }
 
 export interface BackendOption {
+  backend_family?: BackendFamily | null;
   value: string;
   label: string;
   title?: string;
@@ -1128,6 +1132,7 @@ export interface AccessControlFormData {
 }
 
 export interface BackendItem {
+  backend_family?: BackendFamily | null;
   backend_name: string;
   from_config: boolean;
   default_version: string;
@@ -1205,11 +1210,13 @@ export type ModelInstanceLogQuery =
     };
 
 export interface InstanceRestartCount {
-  main_worker_id: number;
+  main_worker_id: number | null;
   workers: {
     worker_id: number;
     name: string;
+    current_restart_count?: number | null;
     restarts: {
+      restart_count?: number | null;
       previous: boolean;
       started_at: string | null;
       containers: string[];
