@@ -1,4 +1,22 @@
 export default {
+  'workspace.protectedPlayground.title': 'Protected CPU Playground',
+  'workspace.protectedPlayground.boundary':
+    'Private review only. One text request at a time. No streaming, GPU execution or production routing.',
+  'workspace.protectedPlayground.model': 'Enrolled model',
+  'workspace.protectedPlayground.prompt': 'Your message',
+  'workspace.protectedPlayground.send': 'Run once',
+  'workspace.protectedPlayground.stopWaiting': 'Stop waiting',
+  'workspace.protectedPlayground.reply': 'Response',
+  'workspace.protectedPlayground.emptyReply': 'The model returned no text.',
+  'workspace.protectedPlayground.limited':
+    'Daily organization token quota reached.',
+  'workspace.protectedPlayground.unconfirmed':
+    'Execution was not confirmed. It may still have run; the app will not retry.',
+  'workspace.protectedPlayground.loading': 'Checking protected catalog…',
+  'workspace.protectedPlayground.unavailable':
+    'Protected review is unavailable or access changed.',
+  'workspace.protectedPlayground.noModel':
+    'No enrolled and connected model for this organization.',
   'workspace.modelConfigReview.scope':
     'This review only saves a model configuration in the current organization.',
   'workspace.modelConfigReview.create': 'New model configuration',

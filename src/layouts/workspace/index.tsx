@@ -40,6 +40,10 @@ import {
   forgetActorSubmissions,
   recoveryStorage
 } from './playground-lab-recovery';
+import ProtectedPlayground, {
+  useProtectedCatalog
+} from './protected-playground';
+import { resolveProtectedAuthority } from './protected-playground-contract';
 import ScopedApiKeys from './scoped-api-keys';
 import { canListManagedWorkspaceClusters } from './scoped-resource-contract';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
@@ -145,8 +149,24 @@ export default function GlobalWorkspace({
     protocol:
       typeof window === 'undefined' ? undefined : window.location.protocol
   });
+  const protectedSelected =
+    process.env.ENABLE_OSS_ORGANIZATION_PROTECTED_PLAYGROUND === 'true' &&
+    process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+    process.env.ENABLE_ENTERPRISE !== 'true';
+  const protectedAuthority = resolveProtectedAuthority(
+    protectedSelected && !leaving && qualification.kind === 'ready',
+    active,
+    actor.id,
+    qualification.generation,
+    typeof window === 'undefined' ? undefined : window.location
+  );
+  const protectedPlayground = useProtectedCatalog(protectedAuthority);
+  const protectedText = (part: string) => t(`protectedPlayground.${part}`);
   const playgroundLabAuthority = resolvePlaygroundLabAuthority(
-    !leaving && playgroundEntry !== undefined && qualification.kind === 'ready',
+    !protectedSelected &&
+      !leaving &&
+      playgroundEntry !== undefined &&
+      qualification.kind === 'ready',
     active,
     actor.id,
     qualification.generation
@@ -261,6 +281,14 @@ export default function GlobalWorkspace({
                 {t('deploymentsNav')}
               </Button>
             )}
+            {protectedPlayground.catalog?.model && (
+              <Button
+                type="link"
+                onClick={() => navigate(WORKSPACE_PLAYGROUND_LAB_PATH)}
+              >
+                {protectedText('title')}
+              </Button>
+            )}
             {playgroundLabAuthority && (
               <Button
                 type="link"
@@ -339,6 +367,35 @@ export default function GlobalWorkspace({
                   : children}
               </WorkspaceOwnerContext.Provider>
             </WorkspacePlatformContext.Provider>
+          ) : protectedSelected &&
+            protectedAuthority &&
+            root === WORKSPACE_PLAYGROUND_LAB_PATH ? (
+            protectedPlayground.catalog?.model ? (
+              <ProtectedPlayground
+                key={`${protectedPlayground.key}:${protectedPlayground.catalog.model}`}
+                authority={protectedAuthority}
+                model={protectedPlayground.catalog.model}
+                t={protectedText}
+                onAuthorityLost={protectedPlayground.reject}
+              />
+            ) : (
+              <Alert
+                type="info"
+                showIcon
+                title={protectedText(
+                  !protectedPlayground.catalog
+                    ? 'loading'
+                    : protectedPlayground.catalog.failed
+                      ? 'unavailable'
+                      : 'noModel'
+                )}
+                action={
+                  <Button onClick={protectedPlayground.refresh}>
+                    {t('retry')}
+                  </Button>
+                }
+              />
+            )
           ) : playgroundEntry &&
             playgroundLabAuthority &&
             root === WORKSPACE_PLAYGROUND_LAB_PATH ? (

@@ -1,4 +1,22 @@
 export default {
+  'workspace.protectedPlayground.title': 'Korumalı CPU deneme alanı',
+  'workspace.protectedPlayground.boundary':
+    'Yalnızca özel inceleme için. Tek bir metin isteği; akış, GPU ve üretim yönlendirmesi yoktur.',
+  'workspace.protectedPlayground.model': 'Kayıtlı model',
+  'workspace.protectedPlayground.prompt': 'Mesajınız',
+  'workspace.protectedPlayground.send': 'Bir kez çalıştır',
+  'workspace.protectedPlayground.stopWaiting': 'Beklemeyi durdur',
+  'workspace.protectedPlayground.reply': 'Model yanıtı',
+  'workspace.protectedPlayground.emptyReply': 'Model metin döndürmedi.',
+  'workspace.protectedPlayground.limited':
+    'Kuruluşun günlük token kotası doldu.',
+  'workspace.protectedPlayground.unconfirmed':
+    'Çalıştırma doğrulanamadı. İstek işlenmiş olabilir; otomatik tekrar yoktur.',
+  'workspace.protectedPlayground.loading': 'Korumalı katalog kontrol ediliyor…',
+  'workspace.protectedPlayground.unavailable':
+    'Korumalı inceleme kullanılamıyor veya yetki değişti.',
+  'workspace.protectedPlayground.noModel':
+    'Bu kuruluşta kayıtlı ve bağlı model yok.',
   'workspace.modelConfigReview.scope':
     'Bu incelemede yalnızca geçerli kuruluşun model yapılandırması kaydedilir.',
   'workspace.modelConfigReview.create': 'Yeni model yapılandırması',

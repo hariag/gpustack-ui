@@ -1,4 +1,22 @@
 export default {
+  'workspace.protectedPlayground.title': 'Защищённая CPU-песочница',
+  'workspace.protectedPlayground.boundary':
+    'Только для закрытой проверки. Один текстовый запрос за раз; без потоковой передачи, GPU и промышленной маршрутизации.',
+  'workspace.protectedPlayground.model': 'Допущенная модель',
+  'workspace.protectedPlayground.prompt': 'Сообщение',
+  'workspace.protectedPlayground.send': 'Выполнить один раз',
+  'workspace.protectedPlayground.stopWaiting': 'Прекратить ожидание',
+  'workspace.protectedPlayground.reply': 'Ответ модели',
+  'workspace.protectedPlayground.emptyReply': 'Модель не вернула текст.',
+  'workspace.protectedPlayground.limited':
+    'Достигнута суточная квота токенов организации.',
+  'workspace.protectedPlayground.unconfirmed':
+    'Выполнение не подтверждено. Запрос мог быть выполнен; повтора не будет.',
+  'workspace.protectedPlayground.loading': 'Проверка защищённого каталога…',
+  'workspace.protectedPlayground.unavailable':
+    'Проверка недоступна или права изменились.',
+  'workspace.protectedPlayground.noModel':
+    'У организации нет допущенной и подключённой модели.',
   'workspace.modelConfigReview.scope':
     'В этом режиме сохраняется только конфигурация модели текущей организации.',
   'workspace.modelConfigReview.create': 'Новая конфигурация модели',

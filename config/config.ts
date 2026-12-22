@@ -40,6 +40,10 @@ export default defineConfig({
       process.env.ENABLE_OSS_ORGANIZATION_MODEL_CONFIG_REVIEW === 'true'
         ? 'true'
         : 'false',
+    'process.env.ENABLE_OSS_ORGANIZATION_PROTECTED_PLAYGROUND':
+      process.env.ENABLE_OSS_ORGANIZATION_PROTECTED_PLAYGROUND === 'true'
+        ? 'true'
+        : 'false',
     'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_SUBMISSION_RECOVERY':
       process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_SUBMISSION_RECOVERY === 'true'
         ? 'true'

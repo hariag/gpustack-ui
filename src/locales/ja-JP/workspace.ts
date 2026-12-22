@@ -1,4 +1,22 @@
 export default {
+  'workspace.protectedPlayground.title': '保護された CPU プレイグラウンド',
+  'workspace.protectedPlayground.boundary':
+    '非公開レビュー専用です。テキストを1件ずつ処理します。ストリーミング、GPU、本番ルーティングは対象外です。',
+  'workspace.protectedPlayground.model': '登録済みモデル',
+  'workspace.protectedPlayground.prompt': 'メッセージ',
+  'workspace.protectedPlayground.send': '1回実行',
+  'workspace.protectedPlayground.stopWaiting': '待機を停止',
+  'workspace.protectedPlayground.reply': 'モデルの応答',
+  'workspace.protectedPlayground.emptyReply': 'テキストは返されませんでした。',
+  'workspace.protectedPlayground.limited':
+    '組織の本日のトークン上限に達しました。',
+  'workspace.protectedPlayground.unconfirmed':
+    '実行結果を確認できませんでした。実行済みの可能性があります。自動再試行はしません。',
+  'workspace.protectedPlayground.loading': '保護カタログを確認中…',
+  'workspace.protectedPlayground.unavailable':
+    '保護レビューを利用できないか、権限が変更されました。',
+  'workspace.protectedPlayground.noModel':
+    'この組織で登録済みかつ接続済みのモデルがありません。',
   'workspace.modelConfigReview.scope':
     'このレビューでは現在の組織にモデル設定を保存するだけです。',
   'workspace.modelConfigReview.create': 'モデル設定を作成',

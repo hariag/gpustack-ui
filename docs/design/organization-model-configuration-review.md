@@ -13,3 +13,6 @@ This independent review is not GPU deployment or Playground enablement. It adds 
 1. Unit tests: shared/tampered cluster and stale actor denial, strict configured backend/version projection, whitelisted zero-replica payload, positive exact response correlation, no redirect or automatic retry.
 2. Chrome bundle with controlled API: Owner/explicit Platform Admin, Member/no CTA, default flag off/no review calls, stale role, switched scope, conflicts/uncertain response. Treat these as UI tests only.
 3. Exact paired stock Server/isolated PostgreSQL via normal JWT users: real existing owned and shared clusters; save a real source/backend metadata configuration for Qwen3-0.6B (no model/media retrieval, Worker disabled, no devices). Verify row belongs to current owner/cluster, backend/source/reference match, desired/ready=0 and no ModelRoute/ModelInstance. Scope mismatch and nonowner requests must fail at the backend. Do not use a fake Custom template or count mock successes as actual.
+
+The independent protected CPU Playground is not a deployment action.
+Saving a zero-replica configuration cannot populate its eligible-model catalog.
