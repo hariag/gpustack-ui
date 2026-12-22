@@ -92,6 +92,7 @@ export default {
   'workspace.clusterOwned': 'Принадлежит этому пространству',
   'workspace.clusterShared': 'Только доступ',
   'workspace.clusterVisibleOnly': 'Доступен, владелец не указан',
+  'workspace.usageNav': 'Использование токенов',
   'workspace.selfUsage': 'Мои токены',
   'workspace.selfUsageNote':
     'Только чтение: токены вашей учётной записи в этом пространстве. Это не счёт или квота.',

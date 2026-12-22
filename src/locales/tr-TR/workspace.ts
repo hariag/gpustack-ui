@@ -91,6 +91,7 @@ export default {
   'workspace.clusterOwned': 'Bu çalışma alanına ait',
   'workspace.clusterShared': 'Yalnızca erişim',
   'workspace.clusterVisibleOnly': 'Görünür; sahip bilgisi yok',
+  'workspace.usageNav': 'Token Kullanımı',
   'workspace.selfUsage': 'Token Kullanımım',
   'workspace.selfUsageNote':
     'Salt okunur: bu çalışma alanında hesabınız için kaydedilen tokenlar. Fatura veya kota değildir.',

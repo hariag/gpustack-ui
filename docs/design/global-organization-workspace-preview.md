@@ -1,5 +1,7 @@
 # 全局组织工作空间：只读预览
 
+> Historical design snapshot. For the cumulative review candidate, current endpoints, role journeys and unresolved release gates, see [Organization product integration review](./organization-product-integration-review.md).
+
 默认关闭。使用 `ENABLE_OSS_ORGANIZATION_WORKBENCH=true` 构建（仅 OSS）；企业扩展仍使用原有实现。不要直接替换生产 UI。
 
 | 工作空间 | 组织工作台 | API 密钥 | 原有控制台 |

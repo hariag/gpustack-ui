@@ -198,3 +198,38 @@ test('switching workspace keeps only exact scope-safe paths, never stale details
     '/access-control/organizations/7/members'
   );
 });
+
+test('switching from owned deployments keeps only a qualified target, else opens callable models', () => {
+  const overview = '/access-control/organizations/7/overview';
+  assert.equal(
+    selectWorkspaceDestination('/models/deployments', 5, 7, overview, true),
+    '/models/deployments'
+  );
+  assert.equal(
+    selectWorkspaceDestination('/models/deployments', 5, 7, overview),
+    MY_MODELS_PATH
+  );
+  assert.equal(
+    selectWorkspaceDestination(
+      '/models/deployments',
+      5,
+      undefined,
+      '/access-control/organizations'
+    ),
+    MY_MODELS_PATH
+  );
+  assert.equal(
+    selectWorkspaceDestination(
+      '/models/deployments?organization=5',
+      5,
+      7,
+      overview,
+      true
+    ),
+    overview
+  );
+  assert.equal(
+    selectWorkspaceDestination('/models/deployments/90', 5, 7, overview, true),
+    overview
+  );
+});

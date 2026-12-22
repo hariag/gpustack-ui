@@ -151,12 +151,14 @@ export default function GlobalWorkspace({
     actor.id,
     qualification.generation
   );
+  const freshPlatformAdmin =
+    actor.is_admin &&
+    allowPlatform &&
+    qualification.kind === 'ready' &&
+    qualification.catalog.isAdmin;
   const deploymentAccess = resolveDeploymentSummaryAccess(
     active,
-    actor.is_admin &&
-      allowPlatform &&
-      qualification.kind === 'ready' &&
-      qualification.catalog.isAdmin
+    freshPlatformAdmin
   );
   const deploymentSummaryVisible = !!deploymentAccess;
   useEffect(() => {
@@ -204,7 +206,8 @@ export default function GlobalWorkspace({
         root,
         active?.value.startsWith('org:') ? active.id : undefined,
         choice.value.startsWith('org:') ? choice.id : undefined,
-        workbenchPath(choice)
+        workbenchPath(choice),
+        !!resolveDeploymentSummaryAccess(choice, freshPlatformAdmin)
       )
     );
     try {
@@ -267,7 +270,7 @@ export default function GlobalWorkspace({
               </Button>
             )}
             <Button type="link" onClick={() => navigate(SELF_TOKEN_USAGE_PATH)}>
-              {t('selfUsage')}
+              {t('usageNav')}
             </Button>
             <Button type="link" onClick={() => navigate(VISIBLE_CLUSTERS_PATH)}>
               {t('visibleClusters')}

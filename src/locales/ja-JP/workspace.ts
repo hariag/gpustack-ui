@@ -91,6 +91,7 @@ export default {
   'workspace.clusterOwned': 'このワークスペースが所有',
   'workspace.clusterShared': 'アクセスのみ',
   'workspace.clusterVisibleOnly': '表示可能、所有者情報なし',
+  'workspace.usageNav': 'トークン使用量',
   'workspace.selfUsage': 'マイ トークン使用量',
   'workspace.selfUsageNote':
     '読み取り専用：このワークスペースで自分のアカウントに記録されたトークン。請求や上限ではありません。',

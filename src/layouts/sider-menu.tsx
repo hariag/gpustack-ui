@@ -249,7 +249,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
     },
     {
       key: 'workspace-self-token-usage',
-      name: intl.formatMessage({ id: 'workspace.selfUsage' }),
+      name: intl.formatMessage({ id: 'workspace.usageNav' }),
       path: SELF_TOKEN_USAGE_PATH,
       selectedIcon: 'icon-usage-filled',
       defaultIcon: 'icon-usage-outlined',

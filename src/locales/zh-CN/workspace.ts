@@ -86,6 +86,7 @@ export default {
   'workspace.clusterOwned': '归当前空间所有',
   'workspace.clusterShared': '仅可访问',
   'workspace.clusterVisibleOnly': '可访问，归属未返回',
+  'workspace.usageNav': 'Token 用量',
   'workspace.selfUsage': '我的 Token 用量',
   'workspace.selfUsageNote':
     '只读：当前工作空间中记在你名下的 Token 用量。不代表账单或配额。',

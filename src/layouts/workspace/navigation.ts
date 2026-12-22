@@ -1,3 +1,4 @@
+import { WORKSPACE_DEPLOYMENTS_PATH } from './deployment-summary-contract';
 import { MY_MODELS_PATH } from './my-models-contract';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
@@ -50,8 +51,11 @@ export function selectWorkspaceDestination(
   pathname: string,
   fromId: number | undefined,
   toId: number | undefined,
-  destination: string
+  destination: string,
+  canViewDestinationDeployments = false
 ) {
+  if (pathname === WORKSPACE_DEPLOYMENTS_PATH)
+    return canViewDestinationDeployments ? pathname : MY_MODELS_PATH;
   if (
     scopedPaths.has(pathname) ||
     pathname === SELF_TOKEN_USAGE_PATH ||

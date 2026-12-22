@@ -91,6 +91,7 @@ export default {
   'workspace.clusterOwned': 'Owned by this workspace',
   'workspace.clusterShared': 'Access only',
   'workspace.clusterVisibleOnly': 'Visible; ownership not reported',
+  'workspace.usageNav': 'Token Usage',
   'workspace.selfUsage': 'My Token Usage',
   'workspace.selfUsageNote':
     'Read-only: tokens recorded for your account in this workspace. This is not billing or quota.',
