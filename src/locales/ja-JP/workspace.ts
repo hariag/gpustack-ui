@@ -1,4 +1,28 @@
 export default {
+  'workspace.resources.clusters': '表示可能なクラスタ',
+  'workspace.resources.manageableClusters': '管理可能なクラスタ',
+  'workspace.resources.models': 'モデル',
+  'workspace.resources.callableModels': '呼び出し可能なモデル',
+  'workspace.resources.deployments': 'ワークスペースのデプロイ',
+  'workspace.resources.clustersNote':
+    '所有と共有のクラスタを表示します。表示できても管理権限は得られません。',
+  'workspace.resources.manageableClustersNote':
+    'サーバーが管理可能と確認したクラスタです。この表はリソースを変更しません。',
+  'workspace.resources.callableModelsNote':
+    '呼び出し権限はリクエストを許可しますが、デプロイの管理権限ではありません。',
+  'workspace.resources.deploymentsNote':
+    '選択したワークスペースが所有するデプロイです。所有関係は変更権限を示しません。',
+  'workspace.resources.name': '名前',
+  'workspace.resources.relation': '関係',
+  'workspace.resources.owned': 'このワークスペースの所有',
+  'workspace.resources.accessOnly': '共有アクセスのみ',
+  'workspace.resources.visible': '表示可能、所有者不明',
+  'workspace.resources.managementScope': '管理範囲を確認済み',
+  'workspace.resources.callable': '呼び出し可能',
+  'workspace.resources.refresh': '更新',
+  'workspace.resources.unavailable': 'リソース一覧を確認できませんでした。',
+  'workspace.resources.retry': '再試行',
+  'workspace.resources.empty': '表示するリソースがありません。',
   'workspace.ledger.usage': 'ワークスペース使用量',
   'workspace.ledger.overview': '概要',
   'workspace.ledger.mine': '自分のリクエスト',

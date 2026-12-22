@@ -1,4 +1,28 @@
 export default {
+  'workspace.resources.clusters': 'Доступные кластеры',
+  'workspace.resources.manageableClusters': 'Управляемые кластеры',
+  'workspace.resources.models': 'Модели',
+  'workspace.resources.callableModels': 'Модели для вызова',
+  'workspace.resources.deployments': 'Развёртывания рабочей области',
+  'workspace.resources.clustersNote':
+    'Видимость включает свои и общие кластеры и не даёт права управления.',
+  'workspace.resources.manageableClustersNote':
+    'Сервер подтвердил доступ к управлению этими кластерами. Таблица не меняет ресурсы.',
+  'workspace.resources.callableModelsNote':
+    'Право вызывать модель не даёт права управлять развёртыванием.',
+  'workspace.resources.deploymentsNote':
+    'Здесь только развёртывания выбранной области. Принадлежность не подтверждает право изменения.',
+  'workspace.resources.name': 'Имя',
+  'workspace.resources.relation': 'Отношение',
+  'workspace.resources.owned': 'Принадлежит рабочей области',
+  'workspace.resources.accessOnly': 'Только общий доступ',
+  'workspace.resources.visible': 'Виден, владелец не указан',
+  'workspace.resources.managementScope': 'Область управления подтверждена',
+  'workspace.resources.callable': 'Доступна для вызова',
+  'workspace.resources.refresh': 'Обновить',
+  'workspace.resources.unavailable': 'Не удалось проверить список ресурсов.',
+  'workspace.resources.retry': 'Повторить',
+  'workspace.resources.empty': 'Нет ресурсов для отображения.',
   'workspace.ledger.usage': 'Использование рабочей области',
   'workspace.ledger.overview': 'Обзор',
   'workspace.ledger.mine': 'Мои запросы',

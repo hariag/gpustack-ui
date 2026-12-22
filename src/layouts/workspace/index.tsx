@@ -18,12 +18,10 @@ import {
   type Scope
 } from './contract';
 
-import WorkspaceDeploymentSummary from './deployment-summary';
 import {
   resolveDeploymentSummaryAccess,
   WORKSPACE_DEPLOYMENTS_PATH
 } from './deployment-summary-contract';
-import WorkspaceMyModels from './my-models';
 import { MY_MODELS_PATH } from './my-models-contract';
 
 import {
@@ -43,11 +41,12 @@ import {
   recoveryStorage
 } from './playground-lab-recovery';
 import ScopedApiKeys from './scoped-api-keys';
+import { canListManagedWorkspaceClusters } from './scoped-resource-contract';
 import { SELF_TOKEN_USAGE_PATH } from './self-usage-contract';
 import { canReadOrganizationUsage } from './usage-ledger-contract';
 import { useWorkspaceQualification } from './use-workspace-qualification';
-import WorkspaceVisibleClusters from './visible-clusters';
 import { VISIBLE_CLUSTERS_PATH } from './visible-clusters-contract';
+import WorkspaceResources from './workspace-resources';
 import WorkspaceUsage from './workspace-usage';
 
 const keysPaths = ['/access-control/api-keys', '/api-keys'];
@@ -347,13 +346,31 @@ export default function GlobalWorkspace({
               entry={playgroundEntry}
             />
           ) : deploymentAccess && root === WORKSPACE_DEPLOYMENTS_PATH ? (
-            <WorkspaceDeploymentSummary
-              organizationId={deploymentAccess.organizationId}
+            <WorkspaceResources
+              key={`${deploymentAccess.organizationId}:deployments`}
+              view="deployments"
+              scope={deploymentAccess.organizationId}
             />
           ) : active.id && root === MY_MODELS_PATH ? (
-            <WorkspaceMyModels key={active.id} principalId={active.id} />
+            <WorkspaceResources
+              key={active.id}
+              scope={active.id}
+              view="models"
+              canViewDeployments={!!deploymentAccess}
+            />
           ) : active.id && root === VISIBLE_CLUSTERS_PATH ? (
-            <WorkspaceVisibleClusters key={active.id} principalId={active.id} />
+            <WorkspaceResources
+              key={`${active.id}:clusters`}
+              scope={active.id}
+              view="clusters"
+              canManageClusters={canListManagedWorkspaceClusters(
+                active,
+                actor.is_admin &&
+                  allowPlatform &&
+                  qualification.kind === 'ready' &&
+                  qualification.catalog.isAdmin
+              )}
+            />
           ) : active.id && root === SELF_TOKEN_USAGE_PATH ? (
             <WorkspaceUsage
               key={active.id}

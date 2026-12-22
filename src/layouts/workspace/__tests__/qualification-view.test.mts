@@ -27,8 +27,11 @@ const transport: typeof fetch = async (path, init) => {
           ]
         : [])
     ]);
-  if (path === '/v2/my-models?page=1&perPage=50')
-    return Response.json({ items: [{ id: 1, name: row }] });
+  if (path === '/v2/my-models?page=1&perPage=20')
+    return Response.json({
+      pagination: { page: 1, perPage: 20, total: 1 },
+      items: [{ id: 1, name: row }]
+    });
   return new Response(null, { status: 500 });
 };
 
@@ -48,11 +51,31 @@ mock.module('../scoped-api-keys', { defaultExport: () => null });
 mock.module('@gpustack/core-ui/utils', {
   namedExports: { nsKey: (key: string) => `gpustack:${key}` }
 });
+mock.module('@/pages/llmodels/config', {
+  namedExports: { ModelStateLabelMap: {}, ModelStateMap: {} }
+});
+mock.module('@gpustack/core-ui', {
+  namedExports: {
+    AutoTooltip: ({ children }: any) => children,
+    StatusDot: () => null,
+    ThemeTag: ({ children }: any) => children,
+    NoResult: () => null,
+    Table: ({ dataSource }: any) =>
+      createElement(
+        'div',
+        {},
+        dataSource.map((v: any) => createElement('p', { key: v.id }, v.name))
+      )
+  }
+});
 mock.module('antd', {
   namedExports: {
     Alert: ({ title }: { title: string }) =>
       createElement('aside', null, title),
     Button: 'button',
+    Grid: { useBreakpoint: () => ({ sm: true }) },
+    Pagination: () => null,
+    Tabs: ({ items }: any) => items[0]?.children,
     Flex: ({ children }: { children: unknown }) =>
       createElement('header', null, children),
     Select: ({
@@ -141,7 +164,7 @@ test('browser signals mask cached data, revoke saved scope without fallback, and
     );
     assert.deepEqual(
       calls.map(([path]) => path),
-      [...tuple, '/v2/my-models?page=1&perPage=50']
+      [...tuple, '/v2/my-models?page=1&perPage=20']
     );
     assert.match(target.textContent!, /Old A model/);
     locate().focus();
@@ -170,7 +193,7 @@ test('browser signals mask cached data, revoke saved scope without fallback, and
     currentAdmin = false;
     row = 'Fresh A model';
     await act(async () => dispatchFocus());
-    assert.deepEqual(calls.at(-1), ['/v2/my-models?page=1&perPage=50', '8']);
+    assert.deepEqual(calls.at(-1), ['/v2/my-models?page=1&perPage=20', '8']);
     assert.match(target.textContent!, /Fresh A model/);
     const focusedHeading = target.querySelector('h2')!;
     focusedHeading.tabIndex = -1;

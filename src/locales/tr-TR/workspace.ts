@@ -1,4 +1,28 @@
 export default {
+  'workspace.resources.clusters': 'Görünen kümeler',
+  'workspace.resources.manageableClusters': 'Yönetebildiğiniz kümeler',
+  'workspace.resources.models': 'Modeller',
+  'workspace.resources.callableModels': 'Çağırabildiğiniz modeller',
+  'workspace.resources.deployments': 'Çalışma alanı dağıtımları',
+  'workspace.resources.clustersNote':
+    'Görünen kümeler sahip olunan ve paylaşılan kaynakları içerir. Görünürlük yönetim izni sağlamaz.',
+  'workspace.resources.manageableClustersNote':
+    'Sunucu yönetebildiğiniz kümeleri listeler. Bu tablo kaynaklarda değişiklik yapmaz.',
+  'workspace.resources.callableModelsNote':
+    'Model çağırma yetkisi dağıtımı yönetme yetkisi değildir.',
+  'workspace.resources.deploymentsNote':
+    'Yalnızca seçili çalışma alanına ait dağıtımlar gösterilir. Sahiplik değişiklik yetkisi anlamına gelmez.',
+  'workspace.resources.name': 'Ad',
+  'workspace.resources.relation': 'İlişki',
+  'workspace.resources.owned': 'Bu çalışma alanına ait',
+  'workspace.resources.accessOnly': 'Yalnızca paylaşılan erişim',
+  'workspace.resources.visible': 'Görünür, sahibi bildirilmemiş',
+  'workspace.resources.managementScope': 'Yönetim kapsamı doğrulandı',
+  'workspace.resources.callable': 'Çağrılabilir',
+  'workspace.resources.refresh': 'Yenile',
+  'workspace.resources.unavailable': 'Kaynak listesi doğrulanamadı.',
+  'workspace.resources.retry': 'Tekrar dene',
+  'workspace.resources.empty': 'Gösterilecek kaynak yok.',
   'workspace.ledger.usage': 'Çalışma alanı kullanımı',
   'workspace.ledger.overview': 'Genel bakış',
   'workspace.ledger.mine': 'İsteklerim',

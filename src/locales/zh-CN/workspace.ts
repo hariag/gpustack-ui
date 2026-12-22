@@ -1,4 +1,28 @@
 export default {
+  'workspace.resources.clusters': '可见集群',
+  'workspace.resources.manageableClusters': '可管理的集群',
+  'workspace.resources.models': '模型',
+  'workspace.resources.callableModels': '可调用的模型',
+  'workspace.resources.deployments': '工作区部署',
+  'workspace.resources.clustersNote':
+    '可见集群包含本组和共享资源。看得见不代表有管理权限。',
+  'workspace.resources.manageableClustersNote':
+    '这些是服务端确认你在当前工作区可管理的集群；本表不修改资源。',
+  'workspace.resources.callableModelsNote':
+    '调用授权允许发送请求，不代表可管理部署。',
+  'workspace.resources.deploymentsNote':
+    '这里只列出选定工作区拥有的部署。资源归属不代表你有修改权限。',
+  'workspace.resources.name': '名称',
+  'workspace.resources.relation': '关系',
+  'workspace.resources.owned': '归本工作区',
+  'workspace.resources.accessOnly': '共享，仅可访问',
+  'workspace.resources.visible': '可见，未报告归属',
+  'workspace.resources.managementScope': '已确认管理范围',
+  'workspace.resources.callable': '可调用',
+  'workspace.resources.refresh': '刷新',
+  'workspace.resources.unavailable': '无法核验资源列表。',
+  'workspace.resources.retry': '重试',
+  'workspace.resources.empty': '没有可显示的资源。',
   'workspace.ledger.usage': '工作区用量',
   'workspace.ledger.overview': '概览',
   'workspace.ledger.mine': '我的请求',

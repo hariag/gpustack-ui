@@ -4,7 +4,7 @@ import test, { mock } from 'node:test';
 import { act, createElement, StrictMode, type ReactNode } from 'react';
 
 const captured: [string, string | null][] = [];
-const endpoint = '/v2/models/workspace-summary?page=1&perPage=50';
+const endpoint = '/v2/models?page=1&perPage=20';
 let actorId = 12;
 let isAdmin = false;
 let hold = false;
@@ -15,6 +15,7 @@ let held!: {
 
 function rows(id: number, name: string) {
   return Response.json({
+    pagination: { page: 1, perPage: 20, total: 1 },
     items: [
       {
         id: 3,
@@ -77,12 +78,34 @@ mock.module('../scoped-api-keys', { defaultExport: () => null });
 mock.module('@gpustack/core-ui/utils', {
   namedExports: { nsKey: (key: string) => `gpustack:${key}` }
 });
+mock.module('@/pages/llmodels/config', {
+  namedExports: { ModelStateLabelMap: {}, ModelStateMap: {} }
+});
+mock.module('@gpustack/core-ui', {
+  namedExports: {
+    AutoTooltip: ({ children }: any) => children,
+    NoResult: () => null,
+    StatusDot: () => null,
+    ThemeTag: ({ children }: any) => children,
+    Table: ({ dataSource }: any) =>
+      createElement(
+        'div',
+        {},
+        dataSource.map((row: any) =>
+          createElement('p', { key: row.id }, row.name)
+        )
+      )
+  }
+});
 mock.module('antd', {
   namedExports: {
     Alert: ({ title }: { title: string }) =>
       createElement('aside', null, title),
     Button: 'button',
     Card: 'div',
+    Grid: { useBreakpoint: () => ({ sm: true }) },
+    Pagination: () => null,
+    Tabs: () => null,
     Flex: ({
       component,
       children
@@ -192,16 +215,9 @@ test('direct route is owner-only, aborts on switching into Member, and never pul
     await mount(12, false);
     assert.deepEqual(summaryCalls(), [[endpoint, '32']]);
     assert.match(target.textContent!, /A row/);
-    assert.match(
-      target.textContent!,
-      /workspace.deploymentDesired:workspace.deploymentNotReported/
-    );
-    assert.match(
-      target.textContent!,
-      /workspace.deploymentReady:workspace.deploymentNotReported/
-    );
+    assert.match(target.textContent!, /workspace.resources.deploymentsNote/);
     assert.equal(
-      target.querySelector('section')?.querySelectorAll('a, button').length,
+      target.querySelector('section')?.querySelectorAll('a').length,
       0
     );
     assert.equal(navigation.at(-1)?.[1], true);
@@ -244,7 +260,9 @@ test('direct route is owner-only, aborts on switching into Member, and never pul
       'fresh demotion blocks another scoped call'
     );
     assert.equal(
-      captured.find(([path]) => path === '/v2/models'),
+      captured.find(
+        ([path]) => path === '/v2/models' || path.includes('/workspace-summary')
+      ),
       undefined
     );
   } finally {

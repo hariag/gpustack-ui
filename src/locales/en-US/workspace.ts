@@ -1,4 +1,28 @@
 export default {
+  'workspace.resources.clusters': 'Visible clusters',
+  'workspace.resources.manageableClusters': 'Clusters you can manage',
+  'workspace.resources.models': 'Models',
+  'workspace.resources.callableModels': 'Models you can call',
+  'workspace.resources.deployments': 'Workspace deployments',
+  'workspace.resources.clustersNote':
+    'Visible clusters include owned and shared resources. Visibility alone does not give permission to manage them.',
+  'workspace.resources.manageableClustersNote':
+    'The server lists clusters you can manage in this workspace. This table does not change resources.',
+  'workspace.resources.callableModelsNote':
+    'Model access grants allow requests, not deployment management.',
+  'workspace.resources.deploymentsNote':
+    'This inventory contains deployments owned by the selected workspace. Ownership does not establish your permission to change them.',
+  'workspace.resources.name': 'Name',
+  'workspace.resources.relation': 'Relationship',
+  'workspace.resources.owned': 'Owned by this workspace',
+  'workspace.resources.accessOnly': 'Shared access only',
+  'workspace.resources.visible': 'Visible; owner not reported',
+  'workspace.resources.managementScope': 'Management scope verified',
+  'workspace.resources.callable': 'Callable',
+  'workspace.resources.refresh': 'Refresh',
+  'workspace.resources.unavailable': 'The resource list could not be verified.',
+  'workspace.resources.retry': 'Retry',
+  'workspace.resources.empty': 'No resources to show.',
   'workspace.ledger.usage': 'Workspace usage',
   'workspace.ledger.overview': 'Overview',
   'workspace.ledger.mine': 'My requests',
