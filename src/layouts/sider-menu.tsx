@@ -1,14 +1,20 @@
 import { collapsedMenuGroupsAtom } from '@/atoms/settings';
 import { CaretDownOutlined } from '@ant-design/icons';
 import { IconFont, OverlayScroller } from '@gpustack/core-ui';
-import { Link, useAppData, useLocation } from '@umijs/max';
+import { Link, useAppData, useIntl, useLocation } from '@umijs/max';
 import { useDebounceFn } from 'ahooks';
 import { Tooltip } from 'antd';
 import { createStyles, type FullToken } from 'antd-style';
 import { useAtom } from 'jotai';
 import React, { useMemo } from 'react';
 
+import { WORKSPACE_DEPLOYMENTS_PATH } from './workspace/deployment-summary-contract';
+import { filterWorkspaceNavigation } from './workspace/navigation';
+import { SELF_TOKEN_USAGE_PATH } from './workspace/self-usage-contract';
+import { VISIBLE_CLUSTERS_PATH } from './workspace/visible-clusters-contract';
+
 interface MenuItem {
+  path?: string;
   icon?: string;
   selectedIcon?: string;
   defaultIcon?: string;
@@ -20,6 +26,8 @@ interface MenuItem {
 interface SiderMenuProps {
   menuData: MenuItem[];
   collapsed?: boolean;
+  workspaceNavigation?: string;
+  deploymentSummaryVisible?: boolean;
   initialState: Global.InitialStateType;
 }
 
@@ -223,7 +231,43 @@ const useStyles = createStyles(
 );
 
 const SiderMenu: React.FC<SiderMenuProps> = (props) => {
-  const { menuData, collapsed } = props;
+  const { menuData, collapsed, workspaceNavigation, deploymentSummaryVisible } =
+    props;
+  const intl = useIntl();
+  // The legacy Resources group is admin-only. Add just the guarded,
+  // scoped read view to the member rail, never the management group.
+  const visibleItems = filterWorkspaceNavigation(
+    menuData,
+    workspaceNavigation,
+    {
+      key: 'workspace-visible-clusters',
+      name: intl.formatMessage({ id: 'workspace.visibleClusters' }),
+      path: VISIBLE_CLUSTERS_PATH,
+      selectedIcon: 'icon-cluster2-filled',
+      defaultIcon: 'icon-cluster2-outline',
+      preload: false
+    },
+    {
+      key: 'workspace-self-token-usage',
+      name: intl.formatMessage({ id: 'workspace.usageNav' }),
+      path: SELF_TOKEN_USAGE_PATH,
+      selectedIcon: 'icon-usage-filled',
+      defaultIcon: 'icon-usage-outlined',
+      preload: false
+    },
+    ...(deploymentSummaryVisible
+      ? [
+          {
+            key: 'workspace-deployments-summary',
+            name: intl.formatMessage({ id: 'workspace.deploymentsNav' }),
+            path: WORKSPACE_DEPLOYMENTS_PATH,
+            selectedIcon: 'icon-rocket-launch-fill',
+            defaultIcon: 'icon-rocket-launch1',
+            preload: false
+          }
+        ]
+      : [])
+  );
   const { styles, cx } = useStyles();
   const location = useLocation();
   const [storedCollapsedGroups, setCollapsedGroups] = useAtom(
@@ -285,7 +329,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
     const selected =
       location.pathname === menuItem.path ||
       menuItem.subMenu?.includes(location.pathname);
-    const to = menuItem.path.replace('/*', '');
+    const to = menuItem.path?.replace('/*', '') ?? '/';
 
     // Keep this subtree identical in both states — the icon and the label
     // always render, and only their styles change. Branching the DOM on
@@ -311,7 +355,9 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
             className={cx(styles.menuItemWrapper, 'menu-item', {
               'menu-item-selected': selected
             })}
-            onMouseEnter={() => schedulePreload(to)}
+            onMouseEnter={
+              menuItem.preload === false ? undefined : () => schedulePreload(to)
+            }
             onMouseLeave={cancelPreload}
           >
             <IconFont
@@ -343,7 +389,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
         }}
       >
         <div style={{ paddingRight: 8 }}>
-          {menuData.map((item: MenuItem, index: number) => (
+          {visibleItems.map((item: MenuItem, index: number) => (
             <div key={item.key}>
               {item.children && item.children.length > 0 ? (
                 <>

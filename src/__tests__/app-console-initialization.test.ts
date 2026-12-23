@@ -5,7 +5,11 @@ import { runInNewContext } from 'node:vm';
 import React from 'react';
 import ts from 'typescript';
 
-function loadSource(relative: string, modules: Record<string, any>) {
+function loadSource(
+  relative: string,
+  modules: Record<string, any>,
+  env: Record<string, string> = {}
+) {
   const source = readFileSync(new URL(relative, import.meta.url), 'utf8');
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
@@ -19,6 +23,7 @@ function loadSource(relative: string, modules: Record<string, any>) {
     exports,
     React,
     console: { error() {} },
+    process: { env },
     require: (id: string) => {
       if (id.endsWith('.css')) return {};
       assert.ok(id in modules, `Missing test dependency: ${id}`);
@@ -30,7 +35,8 @@ function loadSource(relative: string, modules: Record<string, any>) {
 function application(
   permission: boolean | 'error' | 'oss',
   pathname = '/settings',
-  admin = true
+  admin = true,
+  env: Record<string, string> = {}
 ) {
   const calls: string[] = [];
   const plugin =
@@ -46,70 +52,76 @@ function application(
   const plugins = loadSource('../plugins/index.ts', {
     './manager': { GPUStackPluginManager: { get: () => plugin } }
   });
-  const exports = loadSource('../app.tsx', {
-    '@/atoms/settings': {},
-    '@/atoms/user': {},
-    '@/atoms/utils': { setAtomStorage() {} },
-    '@/components/public-page-provider': {},
-    '@/config/settings': { DEFAULT_ENTER_PAGE: { login: '/login' } },
-    '@/config/theme/constants': {},
-    '@/layouts/error-boundary': {},
-    '@/locales/load-messages': {},
-    '@/plugins': plugins,
-    '@/plugins/enterprise-ready': { enterprisePluginReady: Promise.resolve() },
-    '@/plugins/manager': {
-      GPUStackPluginManager: {
-        initialize: async () => ({}),
-        getAll: () => new Map()
-      }
-    },
-    '@/plugins/public-routes': { isPluginPublicPage: () => false },
-    '@/request-config': { requestConfig: {} },
-    '@/services/profile/apis': {
-      queryCurrentUserState: async () => {
-        calls.push('identity');
-        return { id: 1, username: 'admin', is_admin: admin };
+  const exports = loadSource(
+    '../app.tsx',
+    {
+      '@/atoms/settings': {},
+      '@/atoms/user': {},
+      '@/atoms/utils': { setAtomStorage() {} },
+      '@/components/public-page-provider': {},
+      '@/config/settings': { DEFAULT_ENTER_PAGE: { login: '/login' } },
+      '@/config/theme/constants': {},
+      '@/layouts/error-boundary': {},
+      '@/locales/load-messages': {},
+      '@/plugins': plugins,
+      '@/plugins/enterprise-ready': {
+        enterprisePluginReady: Promise.resolve()
       },
-      queryVersionInfo: async () => {
-        calls.push('version');
-        return { version: '0.0.0' };
+      '@/plugins/manager': {
+        GPUStackPluginManager: {
+          initialize: async () => ({}),
+          getAll: () => new Map()
+        }
       },
-      updateCheck: async () => {
-        calls.push('update');
-        return {};
-      }
-    },
-    '@/services/system/query-system-config': {
-      getSchedulerValidationSession: () => 0,
-      fetchSchedulerValidation: () => {
-        calls.push('validation');
+      '@/plugins/public-routes': { isPluginPublicPage: () => false },
+      '@/request-config': { requestConfig: {} },
+      '@/services/profile/apis': {
+        queryCurrentUserState: async () => {
+          calls.push('identity');
+          return { id: 1, username: 'admin', is_admin: admin };
+        },
+        queryVersionInfo: async () => {
+          calls.push('version');
+          return { version: '0.0.0' };
+        },
+        updateCheck: async () => {
+          calls.push('update');
+          return {};
+        }
       },
-      fetchSystemConfig: () => {
-        calls.push('config');
-      }
-    },
-    '@/utils': { isOnline: () => false },
-    '@/utils/access-probes': {
-      markInitialStateProbed: () => {
-        calls.push('marked');
+      '@/services/system/query-system-config': {
+        getSchedulerValidationSession: () => 0,
+        fetchSchedulerValidation: () => {
+          calls.push('validation');
+        },
+        fetchSystemConfig: () => {
+          calls.push('config');
+        }
       },
-      probeAccessFlags: async () => {
-        calls.push('clusters');
-        calls.push('resource-events');
-        return { hasKubernetesCluster: false };
-      }
+      '@/utils': { isOnline: () => false },
+      '@/utils/access-probes': {
+        markInitialStateProbed: () => {
+          calls.push('marked');
+        },
+        probeAccessFlags: async () => {
+          calls.push('clusters');
+          calls.push('resource-events');
+          return { hasKubernetesCluster: false };
+        }
+      },
+      '@/utils/install-fetch': { installTenantFetch() {} },
+      '@/utils/localstore/index': {
+        readState: async () => true,
+        writeState() {}
+      },
+      '@umijs/max': {
+        history: { location: { pathname }, push() {} },
+        request: async () => ({})
+      },
+      antd: { message: { error: () => calls.push('toast') } }
     },
-    '@/utils/install-fetch': { installTenantFetch() {} },
-    '@/utils/localstore/index': {
-      readState: async () => true,
-      writeState() {}
-    },
-    '@umijs/max': {
-      history: { location: { pathname }, push() {} },
-      request: async () => ({})
-    },
-    antd: { message: { error: () => calls.push('toast') } }
-  });
+    env
+  );
   return { getInitialState: exports.getInitialState, calls };
 }
 for (const permission of [false, 'error'] as const) {
@@ -152,6 +164,33 @@ test('non-admin normal access still probes capabilities without admin configurat
     'version',
     'identity',
     'validation',
+    'clusters',
+    'resource-events',
+    'marked'
+  ]);
+});
+
+test('OSS workspace startup skips unscoped scheduler and administrator requests', async () => {
+  const app = application('oss', '/api-keys', true, {
+    ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true'
+  });
+  const state = await app.getInitialState();
+  assert.equal(state.currentUser.id, 1);
+  assert.deepEqual(app.calls, ['version', 'identity']);
+});
+
+test('Enterprise takes priority when the OSS workspace toggle is also present', async () => {
+  const app = application(true, '/settings', true, {
+    ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true',
+    ENABLE_ENTERPRISE: 'true'
+  });
+  await app.getInitialState();
+  assert.deepEqual(app.calls, [
+    'version',
+    'identity',
+    'validation',
+    'update',
+    'config',
     'clusters',
     'resource-events',
     'marked'

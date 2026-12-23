@@ -27,6 +27,9 @@ function renderLayout(
     mustChangePassword?: boolean;
     storedMustChangePassword?: boolean;
     pathname?: string;
+    env?: Record<string, string>;
+    narrow?: boolean;
+    workspaceAuthority?: 'platform' | 'organization' | 'blocked';
     route?: any;
   } = {}
 ) {
@@ -37,6 +40,7 @@ function renderLayout(
   let loggedOut = false;
   let guardLogout: (() => Promise<void>) | undefined;
   let renderedMenuData: any;
+  let menuCollapsed: boolean | undefined;
   let menuRoute: any;
   let matchedAgainst: any;
   const passthrough = ({ children }: any) => children;
@@ -120,7 +124,8 @@ function renderLayout(
       })
     },
     '@ant-design/pro-components': {
-      ProLayout: ({ children, menuContentRender, route }: any) => {
+      ProLayout: ({ children, collapsed, menuContentRender, route }: any) => {
+        menuCollapsed = collapsed;
         mounted.push('shell');
         menuRoute = route;
         return h(
@@ -149,6 +154,7 @@ function renderLayout(
       App: passthrough,
       ConfigProvider: passthrough,
       Flex: passthrough,
+      Grid: { useBreakpoint: () => ({ sm: !options.narrow }) },
       Modal: { useModal: () => [null, null] }
     },
     jotai: {
@@ -181,6 +187,15 @@ function renderLayout(
       default: ({ children }: any) =>
         h('div', { 'data-host-access-layout': true }, children)
     },
+    './workspace': {
+      default: ({ children }: any) => {
+        mounted.push('workspace');
+        return options.workspaceAuthority === 'blocked'
+          ? null
+          : children(options.workspaceAuthority === 'platform');
+      }
+    },
+    './workspace/my-models-contract': { MY_MODELS_PATH: '/models/user-models' },
     './sider-menu': {
       default: (props: any) => {
         renderedMenuData = props.menuData;
@@ -191,6 +206,7 @@ function renderLayout(
   };
   const exports: any = {};
   runInNewContext(compiled, {
+    process: { env: options.env ?? {} },
     React,
     exports,
     require: (id: string) => {
@@ -205,6 +221,7 @@ function renderLayout(
     mounted,
     navigated,
     menuData: () => renderedMenuData,
+    menuCollapsed: () => menuCollapsed,
     menuRoute: () => menuRoute,
     matchedAgainst: () => matchedAgainst,
     logout: () => guardLogout!(),
@@ -341,4 +358,73 @@ test('hides empty menu groups from the menu but not from route matching', () => 
   assert.equal(result.menuRoute().children[0].hideInMenu, true);
   assert.equal(result.matchedAgainst(), route.children);
   assert.equal('hideInMenu' in route.children[0], false);
+});
+
+for (const workspaceAuthority of [
+  'organization',
+  'blocked',
+  'platform'
+] as const) {
+  test(
+    'OSS workspace gates the upstream Assistant by qualification: ' +
+      workspaceAuthority,
+    () => {
+      const result = renderLayout(undefined, {
+        env: { ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true' },
+        workspaceAuthority
+      });
+      assert.ok(result.mounted.includes('workspace'));
+      assert.equal(
+        result.mounted.includes('assistant'),
+        workspaceAuthority === 'platform'
+      );
+      assert.equal(
+        /data-assistant-action-slot/.test(result.html),
+        workspaceAuthority === 'platform'
+      );
+    }
+  );
+}
+
+test('Enterprise extension preserves the original console when both switches are set', () => {
+  const result = renderLayout('normal', {
+    env: {
+      ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true',
+      ENABLE_ENTERPRISE: 'true'
+    }
+  });
+  assert.ok(!result.mounted.includes('workspace'));
+  assert.ok(result.mounted.includes('assistant'));
+});
+
+test('a required password change short-circuits the opted-in workspace even when returned only by stored account state', () => {
+  const result = renderLayout(undefined, {
+    env: { ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true' },
+    storedMustChangePassword: true
+  });
+  assert.ok(!result.mounted.includes('workspace'));
+  assert.ok(!result.mounted.includes('assistant'));
+});
+
+test('a narrow opted-in workspace collapses its rail without changing defaults or Enterprise', () => {
+  const oss = { ENABLE_OSS_ORGANIZATION_WORKBENCH: 'true' };
+  assert.equal(
+    renderLayout(undefined, { narrow: true, env: oss }).menuCollapsed(),
+    true
+  );
+  assert.equal(
+    renderLayout(undefined, { narrow: false, env: oss }).menuCollapsed(),
+    false
+  );
+  assert.equal(
+    renderLayout(undefined, { narrow: true }).menuCollapsed(),
+    false
+  );
+  assert.equal(
+    renderLayout('normal', {
+      narrow: true,
+      env: { ...oss, ENABLE_ENTERPRISE: 'true' }
+    }).menuCollapsed(),
+    false
+  );
 });

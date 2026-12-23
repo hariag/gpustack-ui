@@ -1,4 +1,59 @@
 export default {
+  'organizations.preview.quota.title': '每日 Token 限额',
+  'organizations.preview.quota.refresh': '刷新限额',
+  'organizations.preview.quota.edit': '修改每日 Token 限额',
+  'organizations.preview.quota.note':
+    '仅适用于已纳入配额保护的推理。不代表计费、余额或 GPU 配额。',
+  'organizations.preview.quota.day': '日期（UTC）',
+  'organizations.preview.quota.daily': '每日限额（Token）',
+  'organizations.preview.quota.settled': '已结算 Token',
+  'organizations.preview.quota.hold': '未决预留 Token',
+  'organizations.preview.quota.remaining': '新请求可用 Token',
+  'organizations.preview.quota.unavailableValue': '不可用',
+  'organizations.preview.quota.unmanaged':
+    '尚未通过此控制面配置限额，不表示可以无限使用。',
+  'organizations.preview.quota.holdNote':
+    '预留是为进行中或结果未确认的请求保留的上限，不计为已结算用量。',
+  'organizations.preview.quota.updated': '每日 Token 限额已更新',
+  'organizations.preview.quota.error':
+    '无法核实限额或精确读取数值。编辑前请刷新。',
+  'organizations.preview.quota.conflict':
+    '限额已变化或需要核对。请刷新并核对当前数值后再修改。',
+  'organizations.preview.quota.uncertain':
+    '服务端未确认此次修改。请先刷新并核对当前限额，不要直接重复提交。',
+  'organizations.preview.quota.apply': '应用限额',
+  'organizations.preview.quota.review': '预览变更',
+  'organizations.preview.quota.invalid':
+    '请输入 0 到 9007199254740991 之间的整数。',
+  'organizations.preview.quota.zero': '限额为 0 时，不再接纳新的受保护请求。',
+  'organizations.preview.quota.confirm': '确认修改当前组织的限额',
+  'organizations.preview.quota.old': '当前每日限额',
+  'organizations.preview.quota.new': '新每日限额',
+  'organizations.preview.quota.lower':
+    '调低限额不会改写历史用量或清除未决预留，新的请求可能被拒绝。',
+  'organizations.preview.initialize.title': '创建组织',
+  'organizations.preview.initialize.note':
+    '请选择首位所有者。仅可选择已启用、可直接使用密码登录的本地账号。所有者登录后可切换到该组织。',
+  'organizations.preview.initialize.name': '组织标识',
+  'organizations.preview.initialize.slug':
+    '最多 63 个小写字母、数字或连字符。须以字母开头，以字母或数字结尾，不得使用保留名称。',
+  'organizations.preview.initialize.displayName': '显示名称',
+  'organizations.preview.initialize.description': '描述',
+  'organizations.preview.initialize.search': '搜索符合条件的所有者',
+  'organizations.preview.initialize.searchAction': '搜索',
+  'organizations.preview.initialize.more': '下一页结果',
+  'organizations.preview.initialize.owner': '首位所有者',
+  'organizations.preview.initialize.choose': '选择符合条件的所有者',
+  'organizations.preview.initialize.none': '没有符合条件的账号。',
+  'organizations.preview.initialize.success': '已创建组织并设置首位所有者',
+  'organizations.preview.initialize.conflict':
+    '组织标识已被使用，或该账号已不再符合条件。请检查标识并重新搜索首位所有者。',
+  'organizations.preview.initialize.invalid': '请检查输入后重试。',
+  'organizations.preview.initialize.uncertain':
+    '未能确认创建结果。请刷新组织目录并核实组织是否已存在，不要重复提交本次请求。',
+  'organizations.preview.initialize.unavailable': '当前视图已无法创建组织。',
+  'organizations.preview.initialize.lookupFailed':
+    '未能核实可用账号，请重新搜索。',
   'organizations.upsell.title': '组织是企业版功能',
   'organizations.upsell.subtitle':
     '多租户可在团队间隔离用户、资源与配额。升级到 GPUStack 企业版即可管理组织。',
@@ -8,5 +63,47 @@ export default {
   'organizations.upsell.feature.quotas': '为每个组织设置资源与 Token 配额',
   'organizations.upsell.feature.isolation':
     '按组织隔离 API 密钥、模型部署与资源',
-  'organizations.upsell.cta': '了解企业版'
+  'organizations.upsell.cta': '了解企业版',
+  'organizations.preview.loading': '正在加载组织…',
+  'organizations.preview.pagination': '组织列表分页',
+  'organizations.preview.title': '组织工作台',
+  'organizations.preview.badge': '只读预览',
+  'organizations.preview.scope': '查看范围',
+  'organizations.preview.scopeNote':
+    '在支持组织范围的页面中，当前工作空间决定可见的组织数据。',
+  'organizations.preview.platform': '平台视图',
+  'organizations.preview.myOrgs': '我的组织',
+  'organizations.preview.personal': '个人',
+  'organizations.preview.personalNote': '个人空间不是组织，没有组织成员名单。',
+  'organizations.preview.overview': '概览',
+  'organizations.preview.members': '成员',
+  'organizations.preview.sectionNavigation': '组织详情导航',
+  'organizations.preview.refresh': '刷新',
+  'organizations.preview.retry': '重试',
+  'organizations.preview.back': '返回组织列表',
+  'organizations.preview.signIn': '登录',
+  'organizations.preview.signInRequired': '请重新登录后查看工作台',
+  'organizations.preview.noAccess': '你无法访问此组织',
+  'organizations.preview.failed': '组织数据暂时无法加载',
+  'organizations.preview.role': '角色',
+  'organizations.preview.owner': '所有者',
+  'organizations.preview.member': '成员',
+  'organizations.preview.admin': '平台管理员',
+  'organizations.preview.unassigned': '未标记角色',
+  'organizations.preview.user': '用户',
+  'organizations.preview.group': '用户组',
+  'organizations.preview.type': '类型',
+  'organizations.preview.platformOrg': '内置平台组织',
+  'organizations.preview.standardOrg': '组织',
+  'organizations.preview.displayName': '名称',
+  'organizations.preview.slug': '短名称',
+  'organizations.preview.description': '描述',
+  'organizations.preview.noDescription': '暂无描述',
+  'organizations.preview.searchOrgs': '搜索组织',
+  'organizations.preview.searchMembers': '搜索成员',
+  'organizations.preview.noOrgs': '暂无可查看的组织',
+  'organizations.preview.noMembers': '暂无成员关系',
+  'organizations.preview.noMatch': '没有匹配项',
+  'organizations.preview.memberNote':
+    '此处显示组织成员关系，不展开用户组中的个人成员。'
 };

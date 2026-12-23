@@ -23,7 +23,43 @@ export default defineConfig({
     type: 'hash'
   },
   define: {
-    'process.env.ENABLE_ENTERPRISE': process.env.ENABLE_ENTERPRISE
+    'process.env.ENABLE_ENTERPRISE': process.env.ENABLE_ENTERPRISE,
+    'process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH':
+      process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_ORGANIZATION_INITIALIZATION':
+      process.env.ENABLE_OSS_ORGANIZATION_INITIALIZATION === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_ORGANIZATION_TOKEN_QUOTA':
+      process.env.ENABLE_OSS_ORGANIZATION_TOKEN_QUOTA === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_ORGANIZATION_MODEL_CONFIG_REVIEW':
+      process.env.ENABLE_OSS_ORGANIZATION_MODEL_CONFIG_REVIEW === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_ORGANIZATION_PROTECTED_PLAYGROUND':
+      process.env.ENABLE_OSS_ORGANIZATION_PROTECTED_PLAYGROUND === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_SUBMISSION_RECOVERY':
+      process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_SUBMISSION_RECOVERY === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_DEDICATED_INGRESS':
+      process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_DEDICATED_INGRESS === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM':
+      process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_STREAM === 'true'
+        ? 'true'
+        : 'false',
+    'process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_LAB':
+      process.env.ENABLE_OSS_WORKSPACE_PLAYGROUND_LAB === 'true'
+        ? 'true'
+        : 'false'
   },
   analyze: {
     analyzerMode: 'server',
@@ -126,7 +162,13 @@ export default defineConfig({
   routePrefetch: {
     defaultPrefetch: 'intent'
   },
-  keepalive: keepAlive,
+  // Hidden cached pages must not keep polling the unscoped Platform view
+  // after the operator switches to a Personal or organization workspace.
+  keepalive:
+    process.env.ENABLE_OSS_ORGANIZATION_WORKBENCH === 'true' &&
+    process.env.ENABLE_ENTERPRISE !== 'true'
+      ? []
+      : keepAlive,
   locale: {
     antd: true,
     baseNavigator: true,
