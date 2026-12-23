@@ -7,98 +7,87 @@ import { DeployFormKeyMap, modelSourceMap } from '../config';
 import { useFormContext } from '../config/form-context';
 import { FormData } from '../config/types';
 
-const HuggingFaceForm: React.FC = () => {
+// Shared native field layout for repository IDs. The scoped configuration
+// workflow can use only these fields without mounting the platform search,
+// global deployment evaluation or custom runtime forms.
+export function OnlineModelRepositoryFields({
+  source,
+  hidden,
+  disabled,
+  showFile,
+  onBlur
+}: {
+  source?: string;
+  hidden?: boolean;
+  disabled?: boolean;
+  showFile?: boolean;
+  onBlur?: () => void;
+}) {
   const intl = useIntl();
-  const formInstance = Form.useFormInstance();
-  const formCtx = useFormContext();
   const { getRuleMessage } = useAppUtils();
-  const { formKey, action, isGGUF, onValuesChange } = formCtx;
-  const source = Form.useWatch('source');
-
   if (
     ![
       modelSourceMap.huggingface_value,
       modelSourceMap.modelscope_value
-    ].includes(source)
-  ) {
+    ].includes(source ?? '')
+  )
     return null;
-  }
-
-  const handleOnBlur = (e: any) => {
-    onValuesChange?.({}, formInstance.getFieldsValue());
-  };
-
+  const huggingface = source === modelSourceMap.huggingface_value;
+  const repository = huggingface
+    ? 'huggingface_repo_id'
+    : 'model_scope_model_id';
+  const filename = huggingface
+    ? 'huggingface_filename'
+    : 'model_scope_file_path';
+  const label = intl.formatMessage({ id: 'models.form.repoid' });
   return (
     <>
-      {source === modelSourceMap.huggingface_value ? (
-        <>
-          <Form.Item<FormData>
-            name="huggingface_repo_id"
-            key="huggingface_repo_id"
-            hidden={formKey === DeployFormKeyMap.CATALOG}
-            rules={[
-              {
-                required: true,
-                message: getRuleMessage('input', 'models.form.repoid')
-              }
-            ]}
-          >
-            <CInput.Input
-              label={intl.formatMessage({ id: 'models.form.repoid' })}
-              required
-              disabled={action === PageAction.CREATE}
-              onBlur={handleOnBlur}
-            ></CInput.Input>
-          </Form.Item>
-          {isGGUF && (
-            <Form.Item<FormData>
-              hidden={formKey === DeployFormKeyMap.CATALOG}
-              name="huggingface_filename"
-              key="huggingface_filename"
-            >
-              <CInput.Input
-                label={intl.formatMessage({ id: 'models.form.filename' })}
-                disabled={action === PageAction.CREATE}
-              ></CInput.Input>
-            </Form.Item>
-          )}
-        </>
-      ) : (
-        <>
-          <Form.Item<FormData>
-            name="model_scope_model_id"
-            key="model_scope_model_id"
-            hidden={formKey === DeployFormKeyMap.CATALOG}
-            rules={[
-              {
-                required: true,
-                message: getRuleMessage('input', 'models.form.repoid')
-              }
-            ]}
-          >
-            <CInput.Input
-              required
-              label={intl.formatMessage({ id: 'models.form.repoid' })}
-              disabled={action === PageAction.CREATE}
-              onBlur={handleOnBlur}
-            ></CInput.Input>
-          </Form.Item>
-          {isGGUF && (
-            <Form.Item<FormData>
-              name="model_scope_file_path"
-              key="model_scope_file_path"
-              hidden={formKey === DeployFormKeyMap.CATALOG}
-            >
-              <CInput.Input
-                label={intl.formatMessage({ id: 'models.form.filename' })}
-                disabled={action === PageAction.CREATE}
-              ></CInput.Input>
-            </Form.Item>
-          )}
-        </>
+      <Form.Item<FormData>
+        name={repository}
+        key={repository}
+        hidden={hidden}
+        rules={[
+          {
+            required: true,
+            message: getRuleMessage('input', 'models.form.repoid')
+          }
+        ]}
+      >
+        <CInput.Input
+          label={label}
+          aria-label={label}
+          required
+          disabled={disabled}
+          onBlur={onBlur}
+        />
+      </Form.Item>
+      {showFile && (
+        <Form.Item<FormData> hidden={hidden} name={filename} key={filename}>
+          <CInput.Input
+            label={intl.formatMessage({ id: 'models.form.filename' })}
+            disabled={disabled}
+          />
+        </Form.Item>
       )}
     </>
   );
+}
+
+const OnlineSource: React.FC<{ manualCatalog?: boolean }> = ({
+  manualCatalog
+}) => {
+  const formInstance = Form.useFormInstance();
+  const { formKey, action, isGGUF, onValuesChange } = useFormContext();
+  const source = Form.useWatch('source');
+  return (
+    <OnlineModelRepositoryFields
+      source={source}
+      hidden={formKey === DeployFormKeyMap.CATALOG && !manualCatalog}
+      disabled={action === PageAction.CREATE && !manualCatalog}
+      showFile={isGGUF}
+      onBlur={() => onValuesChange?.({}, formInstance.getFieldsValue())}
+    />
+  );
 };
 
-export default HuggingFaceForm;
+export default OnlineSource;

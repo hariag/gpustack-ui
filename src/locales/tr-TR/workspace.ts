@@ -1,4 +1,48 @@
 export default {
+  'workspace.protectedPlayground.title': 'Korumalı CPU deneme alanı',
+  'workspace.protectedPlayground.boundary':
+    'Yalnızca özel inceleme için. Tek bir metin isteği; akış, GPU ve üretim yönlendirmesi yoktur.',
+  'workspace.protectedPlayground.model': 'Kayıtlı model',
+  'workspace.protectedPlayground.prompt': 'Mesajınız',
+  'workspace.protectedPlayground.send': 'Bir kez çalıştır',
+  'workspace.protectedPlayground.stopWaiting': 'Beklemeyi durdur',
+  'workspace.protectedPlayground.reply': 'Model yanıtı',
+  'workspace.protectedPlayground.emptyReply': 'Model metin döndürmedi.',
+  'workspace.protectedPlayground.limited':
+    'Kuruluşun günlük token kotası doldu.',
+  'workspace.protectedPlayground.unconfirmed':
+    'Çalıştırma doğrulanamadı. İstek işlenmiş olabilir; otomatik tekrar yoktur.',
+  'workspace.protectedPlayground.loading': 'Korumalı katalog kontrol ediliyor…',
+  'workspace.protectedPlayground.unavailable':
+    'Korumalı inceleme kullanılamıyor veya yetki değişti.',
+  'workspace.protectedPlayground.noModel':
+    'Bu kuruluşta kayıtlı ve bağlı model yok.',
+  'workspace.modelConfigReview.scope':
+    'Bu incelemede yalnızca geçerli kuruluşun model yapılandırması kaydedilir.',
+  'workspace.modelConfigReview.create': 'Yeni model yapılandırması',
+  'workspace.modelConfigReview.refresh': 'Dağıtım listesini yenile',
+  'workspace.modelConfigReview.uncertain':
+    'Sunucu sonucu doğrulamadı. Yeniden denemeden önce listeyi yenileyip kaydedilen adı kontrol edin.',
+  'workspace.modelConfigReview.saved': 'Yapılandırma sıfır kopyayla kaydedildi',
+  'workspace.modelConfigReview.save': 'Yapılandırmayı kaydet',
+  'workspace.modelConfigReview.review': 'Sıfır kopyalı yapılandırma incelemesi',
+  'workspace.modelConfigReview.noStart':
+    'Kaydetmek modeli başlatmaz, GPU ayırmaz veya model rotası oluşturmaz.',
+  'workspace.modelConfigReview.nameRule':
+    'Geçerli bir model adı girin (en fazla 63 karakter).',
+  'workspace.modelConfigReview.cluster': 'Bu kuruluşa ait küme',
+  'workspace.modelConfigReview.reloadClusters':
+    'Ait olunan kümeleri yeniden yükle',
+  'workspace.modelConfigReview.noEngine':
+    'Bu küme için desteklenen yapılandırılmış çıkarım arka ucu yok.',
+  'workspace.modelConfigReview.version': 'Motor sürümü',
+  'workspace.modelConfigReview.defaultVersion': 'Arka uç varsayılanını kullan',
+  'workspace.modelConfigReview.conflict':
+    'Ad, küme, motor veya erişim değişti. Yeniden göndermeden seçimi kontrol edin.',
+  'workspace.modelConfigReview.error':
+    'Geçerli kapsam veya arka uç kataloğu doğrulanamadı.',
+  'workspace.modelConfigReview.invalid':
+    'Model adını, depoyu, kümeyi ve motoru kontrol edin.',
   'workspace.resources.clusters': 'Görünen kümeler',
   'workspace.resources.manageableClusters': 'Yönetebildiğiniz kümeler',
   'workspace.resources.models': 'Modeller',

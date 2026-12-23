@@ -1,4 +1,36 @@
 export default {
+  'organizations.preview.quota.title': '每日 Token 限额',
+  'organizations.preview.quota.refresh': '刷新限额',
+  'organizations.preview.quota.edit': '修改每日 Token 限额',
+  'organizations.preview.quota.note':
+    '仅适用于已纳入配额保护的推理。不代表计费、余额或 GPU 配额。',
+  'organizations.preview.quota.day': '日期（UTC）',
+  'organizations.preview.quota.daily': '每日限额（Token）',
+  'organizations.preview.quota.settled': '已结算 Token',
+  'organizations.preview.quota.hold': '未决预留 Token',
+  'organizations.preview.quota.remaining': '新请求可用 Token',
+  'organizations.preview.quota.unavailableValue': '不可用',
+  'organizations.preview.quota.unmanaged':
+    '尚未通过此控制面配置限额，不表示可以无限使用。',
+  'organizations.preview.quota.holdNote':
+    '预留是为进行中或结果未确认的请求保留的上限，不计为已结算用量。',
+  'organizations.preview.quota.updated': '每日 Token 限额已更新',
+  'organizations.preview.quota.error':
+    '无法核实限额或精确读取数值。编辑前请刷新。',
+  'organizations.preview.quota.conflict':
+    '限额已变化或需要核对。请刷新并核对当前数值后再修改。',
+  'organizations.preview.quota.uncertain':
+    '服务端未确认此次修改。请先刷新并核对当前限额，不要直接重复提交。',
+  'organizations.preview.quota.apply': '应用限额',
+  'organizations.preview.quota.review': '预览变更',
+  'organizations.preview.quota.invalid':
+    '请输入 0 到 9007199254740991 之间的整数。',
+  'organizations.preview.quota.zero': '限额为 0 时，不再接纳新的受保护请求。',
+  'organizations.preview.quota.confirm': '确认修改当前组织的限额',
+  'organizations.preview.quota.old': '当前每日限额',
+  'organizations.preview.quota.new': '新每日限额',
+  'organizations.preview.quota.lower':
+    '调低限额不会改写历史用量或清除未决预留，新的请求可能被拒绝。',
   'organizations.preview.initialize.title': '创建组织',
   'organizations.preview.initialize.note':
     '请选择首位所有者。仅可选择已启用、可直接使用密码登录的本地账号。所有者登录后可切换到该组织。',

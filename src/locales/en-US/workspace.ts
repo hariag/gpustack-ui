@@ -1,4 +1,47 @@
 export default {
+  'workspace.protectedPlayground.title': 'Protected CPU Playground',
+  'workspace.protectedPlayground.boundary':
+    'Private review only. One text request at a time. No streaming, GPU execution or production routing.',
+  'workspace.protectedPlayground.model': 'Enrolled model',
+  'workspace.protectedPlayground.prompt': 'Your message',
+  'workspace.protectedPlayground.send': 'Run once',
+  'workspace.protectedPlayground.stopWaiting': 'Stop waiting',
+  'workspace.protectedPlayground.reply': 'Response',
+  'workspace.protectedPlayground.emptyReply': 'The model returned no text.',
+  'workspace.protectedPlayground.limited':
+    'Daily organization token quota reached.',
+  'workspace.protectedPlayground.unconfirmed':
+    'Execution was not confirmed. It may still have run; the app will not retry.',
+  'workspace.protectedPlayground.loading': 'Checking protected catalog…',
+  'workspace.protectedPlayground.unavailable':
+    'Protected review is unavailable or access changed.',
+  'workspace.protectedPlayground.noModel':
+    'No enrolled and connected model for this organization.',
+  'workspace.modelConfigReview.scope':
+    'This review only saves a model configuration in the current organization.',
+  'workspace.modelConfigReview.create': 'New model configuration',
+  'workspace.modelConfigReview.refresh': 'Refresh deployments',
+  'workspace.modelConfigReview.uncertain':
+    'The server did not confirm the result. Refresh deployments and check for the saved name before trying again.',
+  'workspace.modelConfigReview.saved': 'Configuration saved with zero replicas',
+  'workspace.modelConfigReview.save': 'Save configuration',
+  'workspace.modelConfigReview.review': 'Zero-replica configuration review',
+  'workspace.modelConfigReview.noStart':
+    'Saving does not start a model, reserve GPUs or create a model route.',
+  'workspace.modelConfigReview.nameRule':
+    'Enter a valid model name (up to 63 characters).',
+  'workspace.modelConfigReview.cluster': 'Cluster owned by this organization',
+  'workspace.modelConfigReview.reloadClusters': 'Reload owned clusters',
+  'workspace.modelConfigReview.noEngine':
+    'No supported configured inference backend is available for this cluster.',
+  'workspace.modelConfigReview.version': 'Engine version',
+  'workspace.modelConfigReview.defaultVersion': 'Use the backend default',
+  'workspace.modelConfigReview.conflict':
+    'The name, cluster, engine or access changed. Verify the current selection before submitting again.',
+  'workspace.modelConfigReview.error':
+    'Could not verify the current scope or its backend catalog.',
+  'workspace.modelConfigReview.invalid':
+    'Check the model name, repository, cluster and engine before saving.',
   'workspace.resources.clusters': 'Visible clusters',
   'workspace.resources.manageableClusters': 'Clusters you can manage',
   'workspace.resources.models': 'Models',

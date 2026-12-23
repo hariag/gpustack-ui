@@ -1,4 +1,49 @@
 export default {
+  'workspace.protectedPlayground.title': 'Защищённая CPU-песочница',
+  'workspace.protectedPlayground.boundary':
+    'Только для закрытой проверки. Один текстовый запрос за раз; без потоковой передачи, GPU и промышленной маршрутизации.',
+  'workspace.protectedPlayground.model': 'Допущенная модель',
+  'workspace.protectedPlayground.prompt': 'Сообщение',
+  'workspace.protectedPlayground.send': 'Выполнить один раз',
+  'workspace.protectedPlayground.stopWaiting': 'Прекратить ожидание',
+  'workspace.protectedPlayground.reply': 'Ответ модели',
+  'workspace.protectedPlayground.emptyReply': 'Модель не вернула текст.',
+  'workspace.protectedPlayground.limited':
+    'Достигнута суточная квота токенов организации.',
+  'workspace.protectedPlayground.unconfirmed':
+    'Выполнение не подтверждено. Запрос мог быть выполнен; повтора не будет.',
+  'workspace.protectedPlayground.loading': 'Проверка защищённого каталога…',
+  'workspace.protectedPlayground.unavailable':
+    'Проверка недоступна или права изменились.',
+  'workspace.protectedPlayground.noModel':
+    'У организации нет допущенной и подключённой модели.',
+  'workspace.modelConfigReview.scope':
+    'В этом режиме сохраняется только конфигурация модели текущей организации.',
+  'workspace.modelConfigReview.create': 'Новая конфигурация модели',
+  'workspace.modelConfigReview.refresh': 'Обновить список развёртываний',
+  'workspace.modelConfigReview.uncertain':
+    'Сервер не подтвердил результат. Обновите список и проверьте, была ли сохранена конфигурация.',
+  'workspace.modelConfigReview.saved': 'Конфигурация сохранена с нулём реплик',
+  'workspace.modelConfigReview.save': 'Сохранить конфигурацию',
+  'workspace.modelConfigReview.review': 'Проверка конфигурации с нулём реплик',
+  'workspace.modelConfigReview.noStart':
+    'Сохранение не запускает модель, не резервирует GPU и не создаёт маршрут модели.',
+  'workspace.modelConfigReview.nameRule':
+    'Введите допустимое имя модели (не более 63 символов).',
+  'workspace.modelConfigReview.cluster':
+    'Кластер, принадлежащий этой организации',
+  'workspace.modelConfigReview.reloadClusters':
+    'Обновить список собственных кластеров',
+  'workspace.modelConfigReview.noEngine':
+    'Для этого кластера нет поддерживаемых настроенных механизмов инференса.',
+  'workspace.modelConfigReview.version': 'Версия механизма',
+  'workspace.modelConfigReview.defaultVersion': 'Версия по умолчанию',
+  'workspace.modelConfigReview.conflict':
+    'Имя, кластер, механизм или права изменились. Проверьте выбор перед повторной отправкой.',
+  'workspace.modelConfigReview.error':
+    'Не удалось проверить текущую область или каталог механизмов.',
+  'workspace.modelConfigReview.invalid':
+    'Проверьте имя модели, репозиторий, кластер и механизм.',
   'workspace.resources.clusters': 'Доступные кластеры',
   'workspace.resources.manageableClusters': 'Управляемые кластеры',
   'workspace.resources.models': 'Модели',

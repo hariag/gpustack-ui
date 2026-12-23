@@ -6,6 +6,21 @@ export type WorkspaceResourceKind =
   | 'callableModels'
   | 'deployments';
 
+export type WorkspaceResourcePage = {
+  rows: WorkspaceResourceRow[];
+  total: number;
+  page: number;
+};
+
+type WorkspaceResourceRow = {
+  id: number;
+  name: string;
+  relation: 'owned' | 'visible' | 'accessOnly' | 'managementScope' | 'callable';
+  workers?: number;
+  gpus?: number;
+  state?: string;
+};
+
 export const RESOURCE_PAGE_SIZE = 20;
 const positive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
@@ -31,7 +46,7 @@ export async function readWorkspaceResourcePage(
   organizationId: number,
   page: number,
   signal: AbortSignal
-) {
+): Promise<WorkspaceResourcePage> {
   signal.throwIfAborted();
   if (!positive(organizationId) || !positive(page))
     throw new Error('A qualified workspace and page are required');

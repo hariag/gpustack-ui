@@ -1,4 +1,42 @@
 export default {
+  'workspace.protectedPlayground.title': '受保护的 CPU 试验场',
+  'workspace.protectedPlayground.boundary':
+    '仅用于私有评审。一次仅运行一条文本请求，不提供流式输出、GPU 执行或生产路由。',
+  'workspace.protectedPlayground.model': '已纳管模型',
+  'workspace.protectedPlayground.prompt': '消息',
+  'workspace.protectedPlayground.send': '运行一次',
+  'workspace.protectedPlayground.stopWaiting': '停止等待',
+  'workspace.protectedPlayground.reply': '模型回复',
+  'workspace.protectedPlayground.emptyReply': '模型未返回文本。',
+  'workspace.protectedPlayground.limited': '已达到组织当日 Token 配额。',
+  'workspace.protectedPlayground.unconfirmed':
+    '未能确认执行结果。请求可能已执行，系统不会重试。',
+  'workspace.protectedPlayground.loading': '正在检查受保护目录…',
+  'workspace.protectedPlayground.unavailable':
+    '受保护评审不可用，或当前权限已变更。',
+  'workspace.protectedPlayground.noModel': '当前组织没有已纳管且已连接的模型。',
+  'workspace.modelConfigReview.scope': '此评审入口只保存当前组织的模型配置。',
+  'workspace.modelConfigReview.create': '新建模型配置',
+  'workspace.modelConfigReview.refresh': '刷新部署列表',
+  'workspace.modelConfigReview.uncertain':
+    '服务端未确认结果。请刷新部署列表，核实该名称是否已保存后再试。',
+  'workspace.modelConfigReview.saved': '已保存零副本模型配置',
+  'workspace.modelConfigReview.save': '保存配置',
+  'workspace.modelConfigReview.review': '零副本配置评审',
+  'workspace.modelConfigReview.noStart':
+    '保存不会启动模型、预留 GPU 或创建模型路由。',
+  'workspace.modelConfigReview.nameRule':
+    '请输入有效的模型名称（最多 63 个字符）。',
+  'workspace.modelConfigReview.cluster': '本组织拥有的集群',
+  'workspace.modelConfigReview.reloadClusters': '重新加载自有集群',
+  'workspace.modelConfigReview.noEngine':
+    '此集群没有可用的受支持推理后端配置。',
+  'workspace.modelConfigReview.version': '推理引擎版本',
+  'workspace.modelConfigReview.defaultVersion': '使用后端默认版本',
+  'workspace.modelConfigReview.conflict':
+    '模型名称、集群、后端或权限已变化。请核实当前选择后再提交。',
+  'workspace.modelConfigReview.error': '无法核实当前组织或其后端目录。',
+  'workspace.modelConfigReview.invalid': '请检查模型名称、仓库、集群和引擎。',
   'workspace.resources.clusters': '可见集群',
   'workspace.resources.manageableClusters': '可管理的集群',
   'workspace.resources.models': '模型',

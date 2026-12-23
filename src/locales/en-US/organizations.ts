@@ -1,4 +1,37 @@
 export default {
+  'organizations.preview.quota.title': 'Daily token limit',
+  'organizations.preview.quota.refresh': 'Refresh limit',
+  'organizations.preview.quota.edit': 'Change daily token limit',
+  'organizations.preview.quota.note':
+    'Applies only to protected inference. This is not billing, credit, or a GPU quota.',
+  'organizations.preview.quota.day': 'Date (UTC)',
+  'organizations.preview.quota.daily': 'Daily limit (tokens)',
+  'organizations.preview.quota.settled': 'Settled tokens',
+  'organizations.preview.quota.hold': 'Unresolved reserved tokens',
+  'organizations.preview.quota.remaining': 'Remaining for new requests',
+  'organizations.preview.quota.unavailableValue': 'Not available',
+  'organizations.preview.quota.unmanaged':
+    'No limit is configured through this control plane. This does not mean unlimited usage.',
+  'organizations.preview.quota.holdNote':
+    'Reservations set aside the maximum for active or unresolved requests. They are not settled usage.',
+  'organizations.preview.quota.updated': 'Daily token limit updated',
+  'organizations.preview.quota.error':
+    'The token limit could not be verified or read precisely. Refresh before editing.',
+  'organizations.preview.quota.conflict':
+    'The limit changed or needs reconciliation. Refresh to review the current values before trying again.',
+  'organizations.preview.quota.uncertain':
+    'The server did not confirm this change. Refresh and verify the current limit before making another change.',
+  'organizations.preview.quota.apply': 'Apply limit',
+  'organizations.preview.quota.review': 'Review change',
+  'organizations.preview.quota.invalid':
+    'Enter a whole number from 0 to 9007199254740991.',
+  'organizations.preview.quota.zero':
+    'A limit of 0 prevents all new protected admissions.',
+  'organizations.preview.quota.confirm': 'Confirm this organization’s change',
+  'organizations.preview.quota.old': 'Current daily limit',
+  'organizations.preview.quota.new': 'New daily limit',
+  'organizations.preview.quota.lower':
+    'Lowering the limit keeps earlier usage and active reservations. New requests may be denied.',
   'organizations.preview.initialize.title': 'Create organization',
   'organizations.preview.initialize.note':
     'Select the first Owner. Only active local accounts ready to sign in with a password are eligible. The Owner can switch to this organization after signing in.',

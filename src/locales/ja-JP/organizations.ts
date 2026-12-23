@@ -1,4 +1,37 @@
 export default {
+  'organizations.preview.quota.title': '1日のトークン上限',
+  'organizations.preview.quota.refresh': '上限を再読み込み',
+  'organizations.preview.quota.edit': '1日のトークン上限を変更',
+  'organizations.preview.quota.note':
+    '保護対象の推論にのみ適用されます。課金、残高、GPU割り当てではありません。',
+  'organizations.preview.quota.day': '日付（UTC）',
+  'organizations.preview.quota.daily': '1日の上限（トークン）',
+  'organizations.preview.quota.settled': '確定済みトークン',
+  'organizations.preview.quota.hold': '未確定の予約トークン',
+  'organizations.preview.quota.remaining': '新規リクエストに使用可能',
+  'organizations.preview.quota.unavailableValue': '利用不可',
+  'organizations.preview.quota.unmanaged':
+    'この管理機能では上限が未設定です。無制限を意味しません。',
+  'organizations.preview.quota.holdNote':
+    '予約値は実行中または未確定のリクエスト用の最大量で、確定済み使用量ではありません。',
+  'organizations.preview.quota.updated': '1日のトークン上限を更新しました',
+  'organizations.preview.quota.error':
+    '上限を正確に確認できませんでした。編集する前に再読み込みしてください。',
+  'organizations.preview.quota.conflict':
+    '上限が変更されたか、照合が必要です。再読み込みして現在の値を確認してください。',
+  'organizations.preview.quota.uncertain':
+    'サーバーで変更を確認できません。再読み込みして現在の上限を確認してください。',
+  'organizations.preview.quota.apply': '上限を適用',
+  'organizations.preview.quota.review': '変更内容を確認',
+  'organizations.preview.quota.invalid':
+    '0～9007199254740991の整数を入力してください。',
+  'organizations.preview.quota.zero':
+    '上限が0の場合、新規の保護対象リクエストを受け付けません。',
+  'organizations.preview.quota.confirm': 'この組織の変更を確認',
+  'organizations.preview.quota.old': '現在の1日の上限',
+  'organizations.preview.quota.new': '新しい1日の上限',
+  'organizations.preview.quota.lower':
+    '上限を下げても、過去の使用量や未確定の予約は維持されます。新規リクエストが拒否されることがあります。',
   'organizations.preview.initialize.title': '組織を作成',
   'organizations.preview.initialize.note':
     '初代オーナーを選択してください。有効でパスワードですぐログインできるローカルアカウントが対象です。オーナーはログイン後に組織を切り替えられます。',
