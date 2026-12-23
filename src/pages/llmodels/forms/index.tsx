@@ -54,6 +54,11 @@ import {
   SourceType
 } from '../config/types';
 import { backendOptionsMap } from '../constants/backend-parameters';
+import {
+  dynamoBackendForMode,
+  getDynamoPDMode,
+  isDynamoPDMode
+} from '../constants/dynamo';
 import { useGenerateGPUOptions } from '../hooks/use-form-initial-values';
 import useQueryBackends from '../hooks/use-query-backends';
 import { knownCacheService } from '../services/use-query-cache-services';
@@ -96,8 +101,10 @@ import PDDisaggregation, {
 import Performance from './performance';
 import Roles from './roles';
 import {
+  createDefaultRoles,
   deploymentEngineBackends,
   rolesFormToPayload,
+  rolesSpecToForm,
   syncConductorRole
 } from './roles/transform';
 import { getScalingSchedulePayload } from './scaling-schedule';
@@ -604,6 +611,25 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     };
   };
 
+  const applyManagedPD = (
+    disaggregation: NonNullable<FormData['disaggregation']>,
+    roles = createDefaultRoles()
+  ) => {
+    form.setFieldValue('roles', roles);
+    form.setFieldValue('disaggregation', disaggregation);
+    handlePDEffectsChange({
+      mode: disaggregation.mode,
+      enabled: true,
+      isCustomMode: false,
+      replicasLocked: true,
+      scalingDisabled: true,
+      clearModelKVCache: true,
+      clearModelScheduling: true,
+      clearModelParams: true,
+      clearModelLora: true
+    });
+  };
+
   const handleBackendChange = async (
     val: string,
     option?: BackendOption,
@@ -623,15 +649,21 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       rolesFormToPayload(nextDefaults.roles, nextDefaults),
       nextDefaults
     ).map((engine) => engine.backend);
-    const clearPD = !(engineBackends.length ? engineBackends : [val]).every(
-      (name) =>
+    const currentMode = nextDefaults.disaggregation?.mode;
+    const nextDynamoMode = getDynamoPDMode(val);
+    const switchingDynamo = isDynamoPDMode(currentMode)
+      ? val !== dynamoBackendForMode(currentMode)
+      : Boolean(nextDynamoMode);
+    const clearPD =
+      switchingDynamo ||
+      !(engineBackends.length ? engineBackends : [val]).every((name) =>
         PD_ELIGIBLE_BACKENDS.includes(
           resolveBackendEngine(
             name,
             name === val ? option : findBackendOption(flatBackendOptions, name)
           ) ?? ''
         )
-    );
+      );
     const keepPD =
       !clearPD &&
       (pdEffects.enabled ||
@@ -722,6 +754,14 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     if (!supportsEnginePerformance(val, option)) {
       form.setFieldValue('extended_kv_cache', { enabled: false });
       form.setFieldValue('speculative_config', { enabled: false });
+    }
+
+    if (!isCurrent && nextDynamoMode && switchingDynamo) {
+      applyManagedPD({
+        mode: nextDynamoMode,
+        topology: 'pd',
+        vendor: 'nvidia'
+      });
     }
     // A recipe applies its complete configuration after switching engines.
     // Only an independent backend selection should request new defaults.
@@ -1312,9 +1352,25 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         form.setFieldsValue(values);
       },
       applyCatalogSpec: (values: Partial<FormData>) => {
+        const oldMode = form.getFieldValue(['disaggregation', 'mode']);
+        const presetPD = Boolean(values.roles?.length && values.disaggregation);
+        const replacesDynamo = isDynamoPDMode(oldMode) && !presetPD;
+        if (replacesDynamo) {
+          // A different catalog preset cannot inherit Dynamo's engine roles.
+          form.setFieldValue('roles', null);
+          form.setFieldValue('disaggregation', null);
+          handlePDEffectsChange({
+            enabled: false,
+            mode: null,
+            isCustomMode: false,
+            replicasLocked: false,
+            scalingDisabled: false,
+            clearModelKVCache: false
+          });
+        }
         const pdActive =
-          !!form.getFieldValue('roles')?.length ||
-          !!form.getFieldValue(['disaggregation', 'mode']);
+          !replacesDynamo &&
+          (!!form.getFieldValue('roles')?.length || !!oldMode);
         const modelFields = _.cloneDeep(getCatalogModelFields(values));
         const env = form.getFieldValue('env');
         const envBeforePD = preservedModelFields.current?.envBeforePD;
@@ -1331,7 +1387,13 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
               env: _.omit(modelFields.env, [SKIP_MODEL_EVALUATION_ENV])
             }
           : null;
-        form.setFieldsValue(_.omit(values, Object.keys(modelFields)));
+        form.setFieldsValue(
+          _.omit(values, [
+            ...Object.keys(modelFields),
+            'roles',
+            'disaggregation'
+          ])
+        );
         const activeFields = pdActive
           ? {
               ...getCatalogModelFields({}),
@@ -1353,6 +1415,9 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         Object.entries(activeFields).forEach(([field, value]) => {
           form.setFieldValue(field, value);
         });
+        if (presetPD && values.disaggregation) {
+          applyManagedPD(values.disaggregation, rolesSpecToForm(values.roles));
+        }
       },
       applyRuntimeChoice: (runtime: RuntimeChoice) => {
         applyRuntimeChoice(runtime);

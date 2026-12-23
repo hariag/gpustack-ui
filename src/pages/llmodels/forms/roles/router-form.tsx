@@ -1,5 +1,6 @@
 import {
   backendDisplayName,
+  dynamoFrontend,
   mindieMotorBackend
 } from '@/pages/backends/config/backend-kind';
 import {
@@ -22,6 +23,7 @@ import {
   isStagePolicyFlag,
   usesIGWGlobalPolicy
 } from '../../constants/backend-parameters/router';
+import { isDynamoPDMode } from '../../constants/dynamo';
 import { routerCommandSource } from '../../utils/pd-router-command';
 import BackendParametersList from '../backend-parameters-list';
 import { findBackendOption } from '../find-backend-option';
@@ -70,6 +72,9 @@ const fallbackRouterTypes = (
   currentMode?: string | null,
   topology?: string | null
 ): string[] => {
+  if (isDynamoPDMode(currentMode)) {
+    return [dynamoFrontend];
+  }
   if (currentMode === PD_MODE_CUSTOM) {
     return [backendOptionsMap.custom, mindieMotorBackend];
   }

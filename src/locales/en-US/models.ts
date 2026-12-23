@@ -919,6 +919,16 @@ export default {
   'models.form.pd.unresolved.no_preferred_recipe':
     'Several recipes fit and none is marked preferred.',
   'models.form.pd.unresolved.thisEngine': 'this engine',
+  'models.form.mode.dynamoPd': 'Dynamo P/D',
+  'models.form.mode.dynamoPd.tips':
+    'Run on two NVIDIA GPUs with an accelerator-free Dynamo Frontend.',
+  'models.form.mode.dynamoSglangPd': 'Dynamo SGLang P/D',
+  'models.form.mode.dynamoSglangPd.tips':
+    'Run SGLang Prefill and Decode on separate NVIDIA GPUs with NIXL.',
+  'models.form.pd.dynamo.lmcache':
+    'Use a compatible LMCache image on the Prefill role (Runtime → Custom image). Each Prefill replica reserves 1 GiB of host RAM for the local cache.',
+  'models.form.pd.dynamo.requirements':
+    'Dynamo 1.7.1 requires P/D mode, NVIDIA Docker workers, and private etcd configured by an administrator. The Frontend runs on CPU.',
   'models.form.pd.enable.tips':
     'Splits prefill and decode onto separate instances, at the cost of one extra network hop and one KV transfer. Aggregated deployment is usually faster at low concurrency, with short prompts, or with a high prefix cache hit rate. Benchmark the aggregated deployment first.',
   'models.form.pd.mode': 'Transport',

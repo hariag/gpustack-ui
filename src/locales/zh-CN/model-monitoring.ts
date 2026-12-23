@@ -206,6 +206,9 @@ export default {
   'modelMonitoring.source': '来源',
   'modelMonitoring.launchImage': '启动镜像',
   'modelMonitoring.backend': '推理后端',
+  'modelMonitoring.backendAvailability': '后端可用性',
+  'modelMonitoring.deepLinkAvailability':
+    '当前没有内置的 DeepLink 预填充/解码分离部署配方。保存配置不代表已验证推理、KV 感知路由或 LMCache 正常运行。',
   'modelMonitoring.cluster': '集群',
   'modelMonitoring.deploymentCluster': '所属集群',
   'modelMonitoring.readyInstances': '就绪实例',

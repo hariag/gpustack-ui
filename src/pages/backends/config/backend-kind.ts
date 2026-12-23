@@ -1,4 +1,5 @@
 export const mindieMotorBackend = 'MindIE-Motor';
+export const dynamoFrontend = 'Dynamo Frontend';
 
 export function backendDisplayName(name: string, kind?: 'engine' | 'router') {
   if (kind !== 'router') return name;

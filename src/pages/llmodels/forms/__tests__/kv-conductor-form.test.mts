@@ -90,7 +90,7 @@ mock.module('../roles/role-environment.tsx', {
   }
 });
 mock.module('../roles/router-scheduling.tsx', {
-  namedExports: {
+  defaultExport: {
     __esModule: true,
     default: (props: any) => {
       capturedSchedulingProps = props;

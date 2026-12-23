@@ -215,6 +215,9 @@ export default {
   'modelMonitoring.source': 'Source',
   'modelMonitoring.launchImage': 'Başlatma imajı',
   'modelMonitoring.backend': 'Backend',
+  'modelMonitoring.backendAvailability': 'Backend availability',
+  'modelMonitoring.deepLinkAvailability':
+    'No built-in DeepLink prefill/decode deployment recipe is available. A saved configuration does not verify inference, KV-aware routing, or LMCache operation.',
   'modelMonitoring.cluster': 'Cluster',
   'modelMonitoring.deploymentCluster': 'Dağıtım kümesi',
   'modelMonitoring.readyInstances': 'Hazır örnekler',

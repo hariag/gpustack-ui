@@ -512,7 +512,7 @@ export default {
   'benchmark.detail.instanceName': 'Örnek Adı',
   'benchmark.detail.members.title': 'Üyeler',
   'benchmark.detail.members.role': 'Rol',
-  'benchmark.detail.members.injected': 'Enjekte parametreler',
+  'benchmark.detail.members.autoInjected': 'Otomatik eklenen',
   'benchmark.detail.members.endpoint': 'Uç nokta',
   'benchmark.detail.configure': 'Yapılandırma',
   'benchmark.detail.config.deployment': 'Dağıtım',
@@ -649,7 +649,7 @@ export default {
   'benchmark.import.invalid':
     'GPUStack üzerinden dışa aktarılan karşılaştırma yapılandırmasının JSON dosyasını seçin.',
   'benchmark.import.review':
-    'Çalıştırmadan önce yük ayarlarını ve ortam değişkenlerini inceleyin. Bu sunucudan bir hedef seçin.',
+    'İçe aktarmayı onayladığınızda bir karşılaştırma testi oluşturulur ve çalıştırma kuyruğuna alınır. Yük ayarlarını ve ortam değişkenlerini inceleyip bu sunucudan bir hedef seçin.',
   'benchmark.table.export.results': 'Sonuçları Dışa Aktar',
   'benchmark.form.nonLlmModel.tips':
     'Kıyaslama şu anda yalnızca LLM modellerini destekliyor',

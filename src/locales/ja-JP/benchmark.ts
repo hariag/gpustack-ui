@@ -502,7 +502,7 @@ export default {
   'benchmark.detail.instanceName': 'インスタンス名',
   'benchmark.detail.members.title': 'メンバー',
   'benchmark.detail.members.role': 'ロール',
-  'benchmark.detail.members.injected': '注入パラメータ',
+  'benchmark.detail.members.autoInjected': '自動注入',
   'benchmark.detail.members.endpoint': 'エンドポイント',
   'benchmark.detail.configure': '設定',
   'benchmark.detail.config.deployment': 'デプロイメント',
@@ -637,7 +637,7 @@ export default {
   'benchmark.import.invalid':
     'GPUStack からエクスポートしたベンチマーク設定の JSON ファイルを選択してください。',
   'benchmark.import.review':
-    '実行前に負荷設定と環境変数を確認し、このサーバーで対象を選択してください。',
+    'インポートを確定すると、ベンチマークが1件作成され、実行キューに追加されます。負荷設定と環境変数を確認し、このサーバーで対象を選択してください。',
   'benchmark.table.export.results': '結果をエクスポート',
   'benchmark.form.nonLlmModel.tips':
     '現在、ベンチマークは LLM モデルのみ対応しています',

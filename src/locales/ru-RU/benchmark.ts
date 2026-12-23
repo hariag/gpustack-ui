@@ -519,7 +519,7 @@ export default {
   'benchmark.detail.instanceName': 'Имя экземпляра',
   'benchmark.detail.members.title': 'Участники',
   'benchmark.detail.members.role': 'Роль',
-  'benchmark.detail.members.injected': 'Внедрённые параметры',
+  'benchmark.detail.members.autoInjected': 'Внедрено автоматически',
   'benchmark.detail.members.endpoint': 'Точка входа',
   'benchmark.detail.configure': 'Конфигурация',
   'benchmark.detail.config.deployment': 'Развёртывание',
@@ -658,7 +658,7 @@ export default {
   'benchmark.import.invalid':
     'Выберите JSON-файл конфигурации теста, экспортированный из GPUStack.',
   'benchmark.import.review':
-    'Проверьте нагрузку и переменные окружения перед запуском. Выберите цель на этом сервере.',
+    'Подтверждение импорта создаёт один тест и ставит его в очередь на выполнение. Проверьте нагрузку и переменные окружения, затем выберите цель на этом сервере.',
   'benchmark.table.export.results': 'Экспортировать результаты',
   'benchmark.form.nonLlmModel.tips':
     'В настоящее время бенчмарки поддерживают только модели LLM',

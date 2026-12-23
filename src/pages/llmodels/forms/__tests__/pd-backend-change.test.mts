@@ -1325,6 +1325,43 @@ test('unmounting during a pending backend change skips delayed form writes and o
   ]);
 });
 
+test('selecting a Dynamo backend seeds its matching managed P/D topology', async () => {
+  const { changeBackend, ref, root } = await renderForm();
+  try {
+    await changeBackend('Dynamo');
+    const mode = () =>
+      ref.current.form.getFieldValue(['disaggregation', 'mode']);
+    assert.equal(mode(), 'dynamo-nixl');
+    assert.equal(ref.current.form.getFieldValue('roles').length, 3);
+
+    await changeBackend('Dynamo SGLang');
+    assert.equal(mode(), 'dynamo-sglang-nixl');
+    assert.equal(ref.current.form.getFieldValue('roles').length, 3);
+
+    await changeBackend('vLLM');
+    assert.equal(mode(), undefined);
+    assert.equal(ref.current.form.getFieldValue('roles'), null);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+test('a recipe engine switch does not install Dynamo defaults or trigger compatibility before the recipe owns the group', async () => {
+  const { root, ref, evaluated } = await renderForm();
+  try {
+    await act(async () => {
+      ref.current.form.setFieldValue('backend', 'Dynamo');
+      await context.onBackendChange('Dynamo', { isBuiltIn: true }, () => true);
+    });
+
+    assert.equal(ref.current.form.getFieldValue('disaggregation'), null);
+    assert.equal(ref.current.form.getFieldValue('roles'), null);
+    assert.deepEqual(evaluated, []);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
 test('switching engines settles the request priority mode on the new engines', async () => {
   const { root, ref, toggle, changeBackend } = await renderForm();
   try {

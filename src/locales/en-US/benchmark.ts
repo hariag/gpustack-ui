@@ -510,7 +510,7 @@ export default {
   'benchmark.detail.instanceName': 'Instance Name',
   'benchmark.detail.members.title': 'Members',
   'benchmark.detail.members.role': 'Role',
-  'benchmark.detail.members.injected': 'Injected parameters',
+  'benchmark.detail.members.autoInjected': 'Auto-injected',
   'benchmark.detail.members.endpoint': 'Endpoint',
   'benchmark.detail.configure': 'Configuration',
   'benchmark.detail.config.deployment': 'Deployment',
@@ -646,7 +646,7 @@ export default {
   'benchmark.import.invalid':
     'Select a benchmark configuration JSON file exported by GPUStack.',
   'benchmark.import.review':
-    'Review the workload and environment variables before starting a run. Choose a target on this server.',
+    'Confirming the import creates one benchmark and queues it to run. Review the workload and environment variables and choose a target on this server.',
   'benchmark.table.export.results': 'Export Results',
   'benchmark.form.nonLlmModel.tips':
     'Benchmarking currently only supports LLM models',

@@ -2,6 +2,7 @@ import { useIntl } from '@umijs/max';
 import { useState } from 'react';
 import { queryPDModes } from '../apis';
 import { PD_MODE_CUSTOM } from '../config';
+import { PD_MODE_DYNAMO_LMCACHE } from '../constants/dynamo';
 import { PDMode, PDModeEligibility } from '../config/types';
 
 export interface PDModeOption {
@@ -41,7 +42,9 @@ export interface PDModeOption {
  * separator, so the split is correct for both.
  */
 export const transportLabel = (mode?: PDMode) =>
-  mode?.transport || mode?.display_name?.split(' + ').pop() || mode?.name || '';
+  mode?.name === PD_MODE_DYNAMO_LMCACHE
+    ? (mode.display_name || 'Dynamo + NIXL + LMCache').split(' + ').slice(1).join(' + ')
+    : mode?.transport || mode?.display_name?.split(' + ').pop() || mode?.name || '';
 
 /**
  * The catalog, fetched at most once per page load.

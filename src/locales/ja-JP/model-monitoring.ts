@@ -218,6 +218,9 @@ export default {
   'modelMonitoring.source': 'Source',
   'modelMonitoring.launchImage': '起動イメージ',
   'modelMonitoring.backend': 'Backend',
+  'modelMonitoring.backendAvailability': 'バックエンドの可用性',
+  'modelMonitoring.deepLinkAvailability':
+    'DeepLink の組み込み Prefill/Decode 分離レシピはありません。保存済みの設定は、推論、KV 認識ルーティング、LMCache の動作を保証しません。',
   'modelMonitoring.cluster': 'Cluster',
   'modelMonitoring.deploymentCluster': '所属クラスター',
   'modelMonitoring.readyInstances': '準備完了インスタンス',

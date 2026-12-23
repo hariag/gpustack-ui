@@ -70,7 +70,7 @@ export default {
   'clusters.addworker.hygonNotes-02':
     'If device detection fails, try removing <span class="bold-text">--env ROCM_SMI_LIB_PATH=/opt/hyhal/lib</span>.',
   'clusters.addworker.ascendNotes':
-    'If using Ascend A5 (Ascend 950), add <span class="bold-text">--volume /:/host:ro</span> to mount the host root directory <span class="bold-text">/</span> read-only so GPUStack can inspect host configuration files such as <span class="bold-text">/etc/hccl_rootinfo.json</span>, <span class="bold-text">/lib/route.conf</span>, and <span class="bold-text">/etc/hixlep</span> (when present on the host).',
+    'If using Ascend A5 (Ascend 950), add <span class="bold-text">--volume /:/host:ro</span> to mount the host root directory <span class="bold-text">/</span> read-only so GPUStack can inspect host configuration files such as <span class="bold-text">/etc/hccl_rootinfo.json</span>, <span class="bold-text">/lib/route.conf</span>, and <span class="bold-text">/etc/hixlep</span> (when present on the host). If using Host RoCE with a runtime that does not mount this directory automatically (including 0.2.10), keep the explicit read-only mount <span class="bold-text">--volume /etc/hixlep:/etc/hixlep:ro</span>.',
   'clusters.addworker.selectCluster': 'Select Cluster',
   'clusters.addworker.selectCluster.tips':
     'For <span class="bold-text">non-Docker</span> clusters, please register clusters or manage worker pools from the Clusters page.',

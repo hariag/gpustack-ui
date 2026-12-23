@@ -126,7 +126,7 @@ mock.module(local('../../../../../utils/download-stream.ts'), {
 });
 mock.module(local('../import-recipes-modal.tsx'), { defaultExport: empty });
 mock.module(local('../recipe-variant-drawer.tsx'), {
-  namedExports: { __esModule: true, default: empty, emptyVariantForm: empty }
+  defaultExport: { __esModule: true, default: empty, emptyVariantForm: empty }
 });
 
 const mount = async (
