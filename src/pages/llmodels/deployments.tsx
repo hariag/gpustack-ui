@@ -98,6 +98,8 @@ const Models = forwardRef((props, ref) => {
   const modelsWatchActiveRef = useRef(false);
   const watchRestorePendingRef = useRef(false);
   const streamsSuspendedRef = useRef(false);
+  const initialReadSucceededRef = useRef(false);
+  const initialWatchTimer = useRef<ReturnType<typeof setTimeout>>();
   const isPageHidden = useRef(false);
   const pdStatusRefreshTimer = useRef<ReturnType<typeof setTimeout>>();
   const silentSearchTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -211,6 +213,26 @@ const Models = forwardRef((props, ref) => {
           total: res.pagination.total,
           deletedIds: []
         });
+        // The first current successful read owns initialization, including a
+        // filter read that superseded the initial request.
+        if (!initialReadSucceededRef.current) {
+          initialReadSucceededRef.current = true;
+          if (!streamsSuspendedRef.current) {
+            initialWatchTimer.current = setTimeout(() => {
+              initialWatchTimer.current = undefined;
+              if (isPageHidden.current || streamsSuspendedRef.current) return;
+              if (!chunkInstanceRequedtRef.current) {
+                void createModelsInstanceChunkRequest();
+              }
+              if (
+                !modelsWatchActiveRef.current &&
+                !watchRestorePendingRef.current
+              ) {
+                void createModelsChunkRequest();
+              }
+            }, 1000);
+          }
+        }
         // Any current successful read may supersede a filter or resume read.
         // Restore the watch for its current query even when the original
         // request was canceled by a background refresh.
@@ -220,6 +242,9 @@ const Models = forwardRef((props, ref) => {
         return true;
       } catch (error) {
         if (isCurrent()) {
+          if (!initialReadSucceededRef.current) {
+            streamsSuspendedRef.current = true;
+          }
           const status = (error as { response?: { status?: number } })?.response
             ?.status;
           cacheDataListRef.current = [];
@@ -479,6 +504,8 @@ const Models = forwardRef((props, ref) => {
     modelRequest.current?.cancel?.();
     modelRequest.current = undefined;
     pendingWatchChangesRef.current = null;
+    clearTimeout(initialWatchTimer.current);
+    initialWatchTimer.current = undefined;
     clearTimeout(pdStatusRefreshTimer.current);
     pdStatusRefreshTimer.current = undefined;
     clearTimeout(silentSearchTimer.current);
@@ -487,6 +514,7 @@ const Models = forwardRef((props, ref) => {
     cacheDataListRef.current = [];
     cacheInsDataListRef.current = [];
     chunkInstanceRequedtRef.current?.current?.cancel?.();
+    chunkInstanceRequedtRef.current = undefined;
     instancesToken.current?.cancel?.();
     cancelTargetsWatch();
   });
@@ -600,29 +628,9 @@ const Models = forwardRef((props, ref) => {
   useEffect(() => {
     isPageHidden.current = false;
     streamsSuspendedRef.current = false;
-    let disposed = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const init = async () => {
-      const loaded = await fetchData();
-      if (disposed || isPageHidden.current) return;
-      if (!loaded) {
-        streamsSuspendedRef.current = true;
-        return;
-      }
-      timer = setTimeout(() => {
-        if (disposed || isPageHidden.current) return;
-        createModelsInstanceChunkRequest();
-        if (!modelsWatchActiveRef.current) {
-          createModelsChunkRequest();
-        }
-      }, 1000);
-    };
-    void init();
-    return () => {
-      disposed = true;
-      clearTimeout(timer);
-      cancelRequestsOnPageInactive();
-    };
+    initialReadSucceededRef.current = false;
+    void fetchData();
+    return cancelRequestsOnPageInactive;
   }, []);
 
   // watch events can still be lost (stream hiccup, reconnect gap); a low

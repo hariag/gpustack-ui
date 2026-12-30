@@ -48,6 +48,7 @@ type Subscription = {
 
 const subscriptions: Subscription[] = [];
 let latestTableListProps: any = null;
+let latestTableProviderValue: any = null;
 const queryModelsList = mock.fn<(...args: any[]) => Promise<any>>();
 const queryModelsInstances = mock.fn<(...args: any[]) => Promise<any>>();
 const resumeTargetsWatch = mock.fn(async () => {});
@@ -94,7 +95,10 @@ mock.module('ahooks', {
 });
 mock.module('@gpustack/core-ui', {
   namedExports: {
-    TableProvider: ({ children }: any) => createElement('div', null, children),
+    TableProvider: ({ children, value }: any) => {
+      latestTableProviderValue = value;
+      return createElement('div', null, children);
+    },
     useChunkRequest: () => {
       const current = useRef<any>(null);
       return {
@@ -542,3 +546,74 @@ test('Deployments refreshes Ready membership after status-only watch transitions
   );
   assert.equal(latestTableListProps.total, 2);
 });
+
+for (const initialFirst of [true, false]) {
+  test(`first filtered list supersedes initial REST and starts both watches (initial completes ${initialFirst ? 'first' : 'last'})`, async (t: TestContext) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+    subscriptions.length = 0;
+    latestTableListProps = null;
+    latestTableProviderValue = null;
+    queryModelsList.mock.resetCalls();
+    queryModelsInstances.mock.resetCalls();
+
+    let resolveInitial!: (value: any) => void;
+    let resolveFiltered!: (value: any) => void;
+    const first = new Promise<any>((resolve) => {
+      resolveInitial = resolve;
+    });
+    const filtered = new Promise<any>((resolve) => {
+      resolveFiltered = resolve;
+    });
+    queryModelsList.mock.mockImplementation(async (params) =>
+      params.search ? filtered : first
+    );
+    queryModelsInstances.mock.mockImplementation(async () => ({ items: [] }));
+
+    const root = createRoot(document.getElementById('root')!);
+    t.after(async () => {
+      await act(async () => root.unmount());
+    });
+    const advance = async (ms: number) => {
+      await act(async () => t.mock.timers.tick(ms));
+    };
+
+    await act(async () => root.render(createElement(Deployments)));
+    assert.equal(latestTableListProps.loading, true);
+    await act(async () =>
+      latestTableListProps.handleNameChange({ target: { value: 'filtered' } })
+    );
+    await advance(350);
+    assert.equal(queryModelsList.mock.callCount(), 2);
+
+    if (initialFirst) {
+      await act(async () => resolveInitial(makePage([makeModel(1)])));
+      await act(async () => resolveFiltered(makePage([makeModel(2)])));
+    } else {
+      await act(async () => resolveFiltered(makePage([makeModel(2)])));
+      await act(async () => resolveInitial(makePage([makeModel(1)])));
+    }
+    await advance(1000);
+    assert.deepEqual(
+      latestTableListProps.dataSource.map((row: any) => row.id),
+      [2]
+    );
+    const active = subscriptions.filter((sub) => !sub.cancel.mock.callCount());
+    const modelWatches = active.filter((sub) => sub.url.startsWith('/models?'));
+    const instanceWatches = active.filter(
+      (sub) => sub.url === '/model-instances'
+    );
+    assert.equal(modelWatches.length, 1);
+    assert.match(modelWatches[0].url, /search=filtered/);
+    assert.equal(instanceWatches.length, 1);
+
+    await act(async () =>
+      instanceWatches[0].handler([
+        { type: EventType.CREATE, collection: [{ id: 99, model_id: 2 }] }
+      ])
+    );
+    await advance(200);
+    assert.ok(
+      latestTableProviderValue.allChildren.some((row: any) => row.id === 99)
+    );
+  });
+}
