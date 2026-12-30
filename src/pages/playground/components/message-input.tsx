@@ -384,6 +384,14 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
 
     useImperativeHandle(ref, () => ({
       handleInputChange: handleInputChange,
+      appendPrompt: (text: string) => {
+        // Inserting an example must not submit or discard a draft/attachment.
+        setMessage((current) => ({
+          ...current,
+          content: [current.content, text].filter(Boolean).join('\n')
+        }));
+        inputRef.current?.focus?.({ cursor: 'end' });
+      },
       focus: () => inputRef.current?.focus?.()
     }));
 

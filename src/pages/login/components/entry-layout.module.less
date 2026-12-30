@@ -1,0 +1,220 @@
+.page {
+  min-height: 100vh;
+  background: var(--ant-color-bg-container);
+  color: var(--ant-color-text);
+}
+
+.art {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: #0d325e;
+  background:
+    radial-gradient(ellipse at 9% 0%, #f8fbff 0%, transparent 54%),
+    radial-gradient(ellipse at 106% 49%, #4bd9ffb0, transparent 44%),
+    radial-gradient(ellipse at 74% 88%, #2278fa8f, transparent 58%),
+    linear-gradient(
+      168deg,
+      #e6eeff 8%,
+      #d2e4ff 28%,
+      #8bb5ff 49%,
+      #436af4 74%,
+      #243fd0 100%
+    );
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 45% 27% at 51% 65%, #0154fb91, transparent),
+      radial-gradient(ellipse 54% 18% at 52% 84%, #1526bc80, transparent);
+  }
+}
+
+.brand {
+  position: absolute;
+  top: 5.6%;
+  left: 7.3%;
+  img {
+    width: clamp(44px, 3.125vw, 60px);
+  }
+  strong {
+    font:
+      790 clamp(28px, 1.93vw, 37px)/1.15 'Manrope',
+      var(--ant-font-family);
+    letter-spacing: -1.6px;
+  }
+}
+
+.copy {
+  position: absolute;
+  inset: 22% 0 auto;
+  text-align: center;
+  h1 {
+    margin: 0;
+    color: inherit;
+    font-size: clamp(32px, 2.8vw, 54px);
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+  &:lang(zh-CN) h1 {
+    letter-spacing: 2px;
+  }
+}
+
+.features {
+  color: #2c5183;
+  font-size: clamp(14px, 0.94vw, 18px);
+  margin-top: 24px;
+  :global(.ant-divider-vertical) {
+    border-color: currentColor;
+    opacity: 0.24;
+    margin: 0 16px;
+  }
+  :global(.anticon) {
+    font-size: 1.17em;
+  }
+}
+
+.traces,
+.crystal {
+  position: absolute;
+  pointer-events: none;
+}
+.traces {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.crystal {
+  top: 34.5%;
+  left: -0.9%;
+  width: 90%;
+  height: 61%;
+  object-fit: contain;
+  filter: drop-shadow(0 25px 30px #0a31bd33);
+}
+
+.page[data-dark='true'] {
+  .art {
+    background:
+      radial-gradient(ellipse at 79% 55%, #095dc4a1, transparent 51%),
+      linear-gradient(160deg, #0d1a32, #152c62 50%, #162b7c 84%, #112457);
+    color: #f3faff;
+  }
+  .brand img {
+    filter: brightness(0) invert(1);
+  }
+  .features {
+    color: #b9d7ff;
+  }
+}
+
+.toolbar {
+  position: absolute;
+  top: clamp(20px, 5.3vh, 56px);
+  right: 6.8%;
+  z-index: 3;
+  color: var(--ant-color-text-secondary);
+  font-size: 15px;
+  :global(.ant-dropdown-trigger) {
+    min-height: 36px;
+  }
+}
+
+.language {
+  position: relative;
+  padding-inline-start: 30px;
+  :global(.ant-dropdown-trigger) {
+    position: absolute;
+    inset: 0;
+    padding-inline: 0;
+    line-height: 36px;
+    font-size: 18px;
+  }
+  :global(.anticon-down) {
+    font-size: 12px;
+  }
+  min-height: 36px;
+}
+
+.side {
+  min-width: 0;
+}
+.container {
+  min-height: 100vh;
+  padding: 104px 32px;
+  position: relative;
+}
+
+.footer {
+  position: absolute;
+  bottom: 3.5vh;
+  width: 100%;
+  text-align: center;
+  :global(.footer-content) {
+    color: var(--ant-color-text-secondary);
+  }
+}
+
+.content {
+  width: 438px;
+  max-width: 100%;
+  h2 {
+    margin: 0 0 36px;
+    color: var(--ant-color-text);
+    font-size: 36px;
+    font-weight: 650;
+    letter-spacing: -1px;
+    line-height: 1.38;
+  }
+  h2 + p {
+    margin: -24px 0 32px;
+    color: var(--ant-color-text-secondary);
+    font-size: 16px;
+  }
+  :global {
+    .ant-form-item-label > label {
+      height: auto;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 24px;
+    }
+    .ant-form-item-label > label::after {
+      display: none;
+    }
+    .ant-form-item .ant-input-affix-wrapper {
+      min-height: 54px;
+      padding-inline: 16px;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+    .ant-input-prefix {
+      font-size: 19px;
+      color: var(--ant-color-text-secondary);
+      margin-inline-end: 12px;
+    }
+    .ant-input-password-icon {
+      font-size: 18px;
+    }
+    .ant-btn-primary {
+      min-height: 54px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 500;
+      gap: 12px;
+      &:not(:disabled):not(.ant-btn-disabled) {
+        background-image: linear-gradient(106deg, transparent, #447df54d);
+        box-shadow: 0 7px 18px #295fe12b;
+      }
+    }
+    .ant-btn-link {
+      white-space: normal;
+      height: auto;
+    }
+  }
+}

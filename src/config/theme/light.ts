@@ -7,23 +7,12 @@ export default {
     Layout: {
       headerHeight: 48
     },
-    // One value for the modal role. `--border-radius-modal: 12px` (global.less)
-    // has named it since the beginning, but only DeleteModal and the login card
-    // read it — the other ~55 modals fell back to the global borderRadiusLG of
-    // 6. Setting it in the component scope makes the token the single source
-    // instead of a label on 7% of the cases.
-    Modal: {
-      borderRadiusLG: 12
-    },
-    // Segmented reads one step up the radius scale. With the global 4/3 the
-    // 32px track and its 28px thumb read as hard rectangles next to the 6px
-    // sider items and header icon buttons. Track 6 with a 2px track padding
-    // makes the thumb concentric at 4; small/large shift by one step each.
+    Modal: { borderRadiusLG: 20 },
     Segmented: {
-      borderRadiusLG: 8,
-      borderRadius: 6,
-      borderRadiusSM: 4,
-      borderRadiusXS: 3
+      borderRadiusLG: 14,
+      borderRadius: 12,
+      borderRadiusSM: 9,
+      borderRadiusXS: 6
     },
     Input: {
       inputFontSize: 14,
@@ -40,22 +29,22 @@ export default {
       iconSizeSM: 20
     },
     Table: {
-      headerBorderRadius: 6,
+      headerBorderRadius: 12,
       cellPaddingInline: 12,
       cellPaddingBlock: 12,
       cellFontSize: 14,
-      rowSelectedHoverBg: 'rgb(247 247 247)',
-      rowHoverBg: 'rgb(247 247 247)',
+      rowSelectedHoverBg: '#f3f7ff',
+      rowHoverBg: '#f3f7ff',
       rowSelectedBg: 'transparent',
       headerSortActiveBg: 'transparent',
       headerSortHoverBg: 'transparent',
       bodySortBg: 'transparent',
-      headerSplitColor: '#e8e8e8',
-      headerBg: 'none'
+      headerSplitColor: '#e4ebf6',
+      headerBg: '#f7faff'
     },
     Button: {
       contentFontSizeLG: 14,
-      primaryShadow: 'none',
+      primaryShadow: '0 4px 12px rgb(44 83 214 / 16%)',
       defaultShadow: 'none',
       dangerShadow: 'none'
     },
@@ -89,11 +78,11 @@ export default {
       lineBorderRadius: 3
     },
     Dropdown: {
-      controlItemBgActive: 'rgba(230, 230, 230, 88%)',
-      controlItemBgActiveHover: 'rgba(230, 230, 230, 88%)'
+      controlItemBgActive: '#ebf1ff',
+      controlItemBgActiveHover: '#ebf1ff'
     },
     Select: {
-      optionSelectedBg: 'rgba(230, 230, 230, 88%)',
+      optionSelectedBg: '#ebf1ff',
       fontSizeLG: 14
     },
     Message: {
@@ -133,36 +122,22 @@ export default {
     // rendering in a different family from the Latin text beside it.
     fontFamily: FONT_FAMILY,
     fontFamilyCode: FONT_FAMILY_CODE,
-    colorText: '#1F1F1F',
-    // colorTextSecondary: '#484848',
-    // colorTextTertiary: '#757576',
-    // colorTextQuaternary: '#A6A6A7',
-    // The three fill levels are deliberately NOT overridden. antd derives them
-    // as alpha overlays (`rgba(0,0,0,0.06 / 0.04 / 0.02)`) and the whole system
-    // depends on that: a hover fill is meant to DARKEN whatever it sits on, and
-    // antd stacks them (a quaternary zebra stripe plus a secondary hover). The
-    // opaque hex values this replaces (`#eaebec` / `#f1f2f3` / `#f7f8fa`) could
-    // not stack — they replaced the colour underneath instead of deepening it,
-    // which broke hover on any tinted or already-filled surface. They also left
-    // light and dark on different mechanisms, since dark never overrode them.
-    //
-    // The look barely moves: composited over this theme's `#fdfdfd` container
-    // the derived values are `#eeeeee` / `#f3f3f3` / `#f8f8f8`, i.e. within a
-    // couple of levels of the literals they replace.
+    colorText: '#122c4b',
+    colorTextSecondary: '#405d82',
+    colorTextTertiary: '#627c9f',
+    colorTextQuaternary: '#7d90ac',
+    colorSplit: '#e4ebf6',
+    colorBorderSecondary: '#e4ebf6',
     colorPrimary: COLOR_PRIMARY,
-    colorSuccess: '#54cc98',
-    colorBorder: '#d3d8de',
-    borderRadiusOuter: 6,
-    borderRadiusLG: 6,
-    borderRadius: 4,
-    borderRadiusSM: 3,
-    borderRadiusXS: 2,
-    colorBgContainer: '#fdfdfd',
-    // antd's B1 layer. It had no value at all before, so nothing in the product
-    // used `colorBgLayout` — the page canvas was painted straight onto `<html>`
-    // and duplicated by two further tokens that had no consumers. Kept in sync
-    // with `--color-bg-page` in `global.less`, which paints that same backdrop.
-    colorBgLayout: '#f4f5f6',
+    colorSuccess: '#0aa382',
+    colorBorder: '#dce5f5',
+    borderRadiusOuter: 16,
+    borderRadiusLG: 12,
+    borderRadius: 9,
+    borderRadiusSM: 6,
+    borderRadiusXS: 4,
+    colorBgContainer: '#ffffff',
+    colorBgLayout: '#f1f5fc',
     fontSize: 14,
     motion: true
   }

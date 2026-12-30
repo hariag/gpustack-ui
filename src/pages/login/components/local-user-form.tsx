@@ -1,11 +1,12 @@
 import { documentationPaths } from '@/constants/documentation';
 import { getDocumentationUrl } from '@/utils/documentation';
 import {
+  ArrowRightOutlined,
   InfoCircleOutlined,
   LockOutlined,
   UserOutlined
 } from '@ant-design/icons';
-import { HighlightCode, IconFont } from '@gpustack/core-ui';
+import { HighlightCode } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Form, FormInstance, Input } from 'antd';
 import { createStyles } from 'antd-style';
@@ -14,9 +15,6 @@ const useStyles = createStyles(({ token, css }) => {
   return {
     commandInfo: css`
       .content {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
         margin-bottom: 12px;
         .icon {
           padding-top: 2px;
@@ -35,7 +33,8 @@ const useStyles = createStyles(({ token, css }) => {
       .forgot-password {
         position: absolute;
         right: 0;
-        top: 74px;
+        top: 0;
+        height: 24px;
       }
     `
   };
@@ -64,7 +63,7 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
     return (
       <div className={styles.commandInfo}>
         <Divider style={{ marginTop: 16, marginBottom: 12 }} />
-        <div className="content">
+        <Flex align="start" gap={8} className="content">
           <InfoCircleOutlined className="icon" />
           <span className="info">
             {intl.formatMessage({ id: 'users.login.getInitialPassword' })}
@@ -75,7 +74,7 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
               </>
             )}
           </span>
-        </div>
+        </Flex>
         <HighlightCode
           theme="dark"
           code={command}
@@ -89,9 +88,6 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
   return (
     <Form
       form={form}
-      // Same shape Buttons uses: 360px design width, capped at the
-      // parent's inner width so the form doesn't overflow on the
-      // enterprise cover layout (272px inner).
       layout="vertical"
       requiredMark={false}
       styles={{
@@ -100,14 +96,13 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
           lineHeight: '24px'
         }
       }}
-      style={{ width: '360px', maxWidth: '100%', margin: '0 auto' }}
       onFinish={handleLogin}
     >
       <Form.Item
         name="username"
         label={intl.formatMessage({ id: 'common.form.username' })}
         style={{
-          marginBottom: 20
+          marginBottom: 24
         }}
         rules={[
           {
@@ -124,7 +119,6 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
         <Input
           autoComplete="username"
           prefix={<UserOutlined />}
-          style={{ height: 44 }}
           placeholder={intl.formatMessage({
             id: 'common.login.username.holder'
           })}
@@ -133,18 +127,10 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
       <div className={`${styles.passwordWrapper} password-wrapper`}>
         <Form.Item
           style={{
-            marginBottom: 20
+            marginBottom: 24
           }}
           name="password"
-          label={
-            <Flex
-              align="center"
-              justify="space-between"
-              style={{ width: '100%' }}
-            >
-              <span>{intl.formatMessage({ id: 'common.form.password' })}</span>
-            </Flex>
-          }
+          label={intl.formatMessage({ id: 'common.form.password' })}
           rules={[
             {
               required: true,
@@ -160,7 +146,6 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
           <Input.Password
             autoComplete="current-password"
             prefix={<LockOutlined />}
-            style={{ height: 44 }}
             placeholder={intl.formatMessage({
               id: 'common.login.password.holder'
             })}
@@ -170,7 +155,7 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
           type="link"
           size="small"
           className="forgot-password"
-          style={{ fontSize: 12, padding: 0 }}
+          style={{ fontSize: 14, padding: 0 }}
           href={getDocumentationUrl(
             documentationPaths.resetPassword,
             intl.locale
@@ -185,8 +170,9 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
         type="primary"
         block
         loading={props.loading}
-        icon={<IconFont type="icon-login" />}
-        style={{ height: '44px', fontSize: '14px', marginTop: 20 }}
+        icon={<ArrowRightOutlined />}
+        iconPlacement="end"
+        style={{ marginTop: 8 }}
       >
         {intl.formatMessage({ id: 'common.button.login' })}
       </Button>

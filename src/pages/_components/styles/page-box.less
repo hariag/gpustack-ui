@@ -1,3 +1,18 @@
+.listTitle {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+.total {
+  border-radius: var(--ant-border-radius);
+  padding: var(--ant-padding-xxs) var(--ant-padding-sm);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--ant-color-bg-container);
+  color: var(--ant-color-primary-text);
+}
 .containerWrapper {
   display: flex;
   flex-direction: column;
@@ -42,12 +57,9 @@
       height: auto;
       display: flex;
       flex-direction: column;
-      border: 1px solid var(--color-border-container);
-      // Was a bare `8px`: the app's outermost content container carried the one
-      // radius value that had no token at all.
-      border-radius: var(--border-radius-container);
+      border: none;
       overflow: hidden;
-      background-color: var(--ant-color-bg-container);
+      background: transparent;
       padding: 0;
     }
   }
@@ -55,8 +67,7 @@
   .contentWrapper {
     flex: 1;
     overflow-y: auto;
-    padding-block: var(--layout-content-blockpadding);
-    padding-inline: var(--layout-content-inlinepadding);
+    padding: 0;
   }
 
   .footerSlot {
@@ -64,9 +75,7 @@
     align-items: center;
     justify-content: flex-end;
     flex-shrink: 0;
-    padding: 12px var(--layout-content-inlinepadding);
-    border-top: 1px solid var(--ant-color-split);
-    background-color: var(--ant-color-bg-container);
+    padding: var(--ant-padding) 0 0;
 
     &:empty {
       display: none;
@@ -78,22 +87,29 @@
     }
   }
 
+  .command {
+    height: var(--ais-command-height);
+    flex-shrink: 0;
+    padding-block-end: var(--ant-padding-sm);
+    color: var(--ant-color-text-secondary);
+    font-size: 13px;
+    strong {
+      font-weight: 600;
+      color: var(--ant-color-text);
+    }
+  }
   .title {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding-inline: var(--layout-content-inlinepadding);
     font-size: var(--font-size-large);
     color: var(--ant-color-text);
-    // 600 was heavier than this aesthetic wants for a page title; the size and
-    // the primary ink already separate it from everything around it.
     font-weight: var(--font-weight-medium);
-    padding-block: 9px 8px;
-    height: 56px;
+    padding-block: 0 var(--ant-padding);
+    height: 64px;
     flex-shrink: 0;
     gap: var(--ant-margin-sm);
-    border-bottom: 1px solid var(--ant-color-split);
 
     // `.left` claims all the space between the title's left edge and `.right`.
     // Because the container width is fixed regardless of inner content, the
@@ -113,7 +129,7 @@
       flex-shrink: 0;
       position: relative;
       z-index: 1;
-      background-color: var(--ant-color-bg-container);
+      background-color: transparent;
     }
 
     .leftSlot,
@@ -133,6 +149,9 @@
     }
 
     .defaultTitle {
+      font-size: 26px;
+      line-height: 1.3;
+      font-weight: 750;
       display: inline-flex;
       align-items: center;
       min-width: 0;
@@ -142,15 +161,11 @@
     }
 
     // Portal-driven visibility: when a page's HeaderLeft / HeaderRight
-    // portal target has children, hide the default title / show the divider.
+    // portal target has children, hide the default title.
     // Using `:empty` (rather than React state) keeps visibility synchronous
     // with the DOM mutation, so there is no inter-frame flicker on route
     // transitions.
     .leftSlot:not(:empty) ~ .defaultTitle {
-      display: none;
-    }
-
-    .rightSlot:empty ~ .divider {
       display: none;
     }
   }

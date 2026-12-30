@@ -202,10 +202,6 @@ const TextToImages: React.FC = () => {
             {intl.formatMessage({ id: 'menu.playground.text2images' })}
           </span>
           <Segmented
-            shape="round"
-            style={{
-              backgroundColor: 'var(--ant-color-fill-secondary)'
-            }}
             size="middle"
             className="m-l-24 font-400"
             options={optionsList}

@@ -12,7 +12,7 @@ const ModelSelect: React.FC<{
   const { onModelChange, modelList, modelDisabled } = useFormContext();
   return (
     <>
-      <h3 className="m-b-20  font-size-14 line-24 font-500">
+      <h3 className="playground-params-title m-b-20 font-size-14 line-24 font-500">
         {title || (
           <span>{intl.formatMessage({ id: 'playground.parameters' })}</span>
         )}

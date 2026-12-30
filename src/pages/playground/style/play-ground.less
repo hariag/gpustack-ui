@@ -1,6 +1,24 @@
-@HEADER_HEIGHT: 0px;
-
 .play-ground {
+  // Include the shared command bar on all tabs, including both comparison views.
+  --playground-height: calc(
+    100vh - var(--app-banner-height, 0px) - var(--ais-command-height, 0px) -
+      var(--page-header-height) - 2 * var(--page-content-padding)
+  );
+  --playground-gap: var(--page-content-padding);
+  --playground-panel-width: 360px;
+  --playground-radius: var(--border-radius-container);
+  --playground-border: var(--color-border-container);
+  --playground-panel: var(--ant-color-bg-container);
+  min-width: 0;
+
+  .image-compare,
+  .multiple-chat {
+    height: var(--playground-height);
+    min-width: 0;
+    border-radius: var(--playground-radius);
+    background: var(--playground-panel);
+  }
+
   display: flex;
   align-items: flex-start;
 
@@ -31,6 +49,7 @@
   }
 
   .chat {
+    min-width: 0;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -39,11 +58,7 @@
 
   .params {
     overflow: hidden;
-    height: calc(
-      100vh - var(--app-banner-height, 0px) - var(--page-header-height) - 2px -
-        var(--page-content-padding) - var(--page-content-padding) -
-        @HEADER_HEIGHT
-    );
+    height: var(--playground-height);
 
     .collapse {
       width: 0;
@@ -74,11 +89,7 @@
 
     .ant-divider {
       margin: 0;
-      height: calc(
-        100vh - var(--app-banner-height, 0px) - var(--page-header-height) -
-          2px - var(--page-content-padding) - var(--page-content-padding) -
-          @HEADER_HEIGHT
-      );
+      height: var(--playground-height);
     }
   }
 }

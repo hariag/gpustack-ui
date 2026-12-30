@@ -64,7 +64,7 @@ export const hideModalTemporarilyAtom = atom<boolean>(false);
 
 export const collapsedMenuGroupsAtom = atomWithStorage<string[]>(
   'collapsedMenuGroups',
-  [],
+  ['*'],
   nsLocalJSONStorage,
   { getOnInit: true }
 );

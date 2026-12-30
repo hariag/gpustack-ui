@@ -1,11 +1,8 @@
-import LogoIcon from '@/assets/images/gpustack-logo.png';
+import LogoIcon from '@/assets/aistack/fantec.png';
 import { initialPasswordAtom, userAtom } from '@/atoms/user';
 import { resetStorageUserSettings } from '@/atoms/utils';
 import { getCoreUIProviderProps } from '@/components/core-ui-provider-props';
 import DarkMask from '@/components/dark-mask';
-import Footer from '@/components/footer';
-import LangSelect from '@/components/lang-select';
-import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
 import { PasswordReg } from '@/config';
 import { documentationPaths } from '@/constants/documentation';
 import useUserSettings from '@/hooks/use-user-settings';
@@ -19,15 +16,14 @@ import {
 } from '@/utils/localstore/index';
 import { CoreUIProvider } from '@gpustack/core-ui';
 import { request, useIntl, useModel, useNavigate } from '@umijs/max';
-import { ConfigProvider, Flex } from 'antd';
-import { createStyles } from 'antd-style';
+import { ConfigProvider } from 'antd';
 import CryptoJS from 'crypto-js';
 import { useAtom } from 'jotai';
 import { useCallback, useEffect, useMemo } from 'react';
 import { flushSync } from 'react-dom';
-import styled from 'styled-components';
 import { updatePassword as updatePasswordApi } from './apis';
 import Background from './components/background';
+import { EntryLayout, EntryToolbar } from './components/entry-layout';
 import LoginForm from './components/login-form';
 import PasswordForm from './components/password-form';
 import { useInitialPasswordGuard } from './hooks/use-initial-password-guard';
@@ -35,74 +31,12 @@ import { useLocalAuth } from './hooks/use-local-auth';
 import { useSSOAuth } from './hooks/use-sso-auth';
 import { checkDefaultPage } from './utils';
 
-const useStyles = createStyles(({ token, css }) => ({
-  header: css`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    position: fixed;
-    right: 0;
-    top: 0;
-    height: 60px;
-    padding: 20px;
-    z-index: 100;
-    .anticon-global {
-      color: ${token.colorText};
-    }
-    .anticon:hover {
-      color: ${token.colorTextTertiary};
-    }
-  `,
-  formContainer: css`
-    flex: 1;
-    padding-top: 64px;
-    width: 100%;
-  `
-}));
-
-const Box = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 100vh;
-  .ant-form-item-label {
-    line-height: 1;
-    padding-bottom: 4px;
-  }
-  .ant-form-item-label > label:after {
-    display: none;
-  }
-  .ant-form-item-label > label {
-    height: auto !important;
-  }
-`;
-
-const FormWrapper = styled.div`
-  margin: 0 auto;
-  width: 400px;
-  position: relative;
-  z-index: 999;
-  border-radius: var(--border-radius-modal);
-  height: max-content;
-  padding: 40px;
-  background-color: var(--color-modal-content-bg);
-  box-shadow: var(--color-modal-box-shadow);
-  .field-wrapper {
-    background-color: transparent !important;
-  }
-
-  .ant-input-outlined.ant-input-status-error:not(.ant-input-disabled) {
-    background-color: transparent !important;
-  }
-`;
-
 const decryptInitialPassword = (password: string) => {
   const bytes = CryptoJS.AES?.decrypt?.(password, CRYPT_TEXT);
   return bytes.toString(CryptoJS.enc.Utf8);
 };
 
 const Login = () => {
-  const { styles } = useStyles();
   const intl = useIntl();
   const navigate = useNavigate();
   const userSettingsStorage = useUserSettingsStorage();
@@ -217,27 +151,21 @@ const Login = () => {
           }
         }}
       >
-        <div className={styles.header}>
-          <ThemeDropActions></ThemeDropActions>
-          <LangSelect />
-        </div>
-        <DarkMask></DarkMask>
-        <Background isDarkTheme={isDarkTheme} />
+        <DarkMask />
         {useCustomLogin && CustomLoginComponent ? (
-          <CustomLoginComponent kit={kit} />
+          <>
+            <EntryToolbar />
+            <Background isDarkTheme={isDarkTheme} />
+            <CustomLoginComponent kit={kit} />
+          </>
         ) : (
-          <Box>
-            <Flex align="center" className={styles.formContainer}>
-              <FormWrapper>
-                {userInfo?.require_password_change && !credentialLost ? (
-                  <PasswordForm />
-                ) : (
-                  <LoginForm />
-                )}
-              </FormWrapper>
-            </Flex>
-            <Footer />
-          </Box>
+          <EntryLayout dark={isDarkTheme}>
+            {userInfo?.require_password_change && !credentialLost ? (
+              <PasswordForm />
+            ) : (
+              <LoginForm />
+            )}
+          </EntryLayout>
         )}
       </CoreUIProvider>
     </ConfigProvider>

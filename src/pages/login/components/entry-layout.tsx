@@ -1,0 +1,159 @@
+import crystal from '@/assets/aistack/crystal.svg';
+import logo from '@/assets/aistack/fantec.png';
+import Footer from '@/components/footer';
+import LangSelect from '@/components/lang-select';
+import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
+import langConfigMap from '@/locales/lang-config-map';
+import { DownOutlined } from '@ant-design/icons';
+import { IconFont } from '@gpustack/core-ui';
+import { useIntl } from '@umijs/max';
+import { Col, Divider, Flex, Row } from 'antd';
+import { type ReactNode } from 'react';
+import styles from './entry-layout.module.less';
+
+const captions: Record<string, string[]> = {
+  'zh-CN': ['算力与模型服务平台', '算力调度', '模型部署', '推理服务'],
+  'en-US': [
+    'AI infrastructure platform',
+    'GPU scheduling',
+    'Model deployment',
+    'Inference'
+  ],
+  'ja-JP': ['AI インフラ基盤', 'GPU 管理', 'モデルのデプロイ', '推論サービス'],
+  'tr-TR': [
+    'Yapay zekâ altyapısı',
+    'GPU planlama',
+    'Model dağıtımı',
+    'Çıkarım'
+  ],
+  'ru-RU': [
+    'Инфраструктура ИИ',
+    'Ресурсы GPU',
+    'Развёртывание моделей',
+    'Инференс'
+  ]
+};
+
+// The traces follow the isometric edges of the product mark.
+const traces = (
+  <svg
+    className={styles.traces}
+    viewBox="0 0 1036 1080"
+    fill="none"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="entry-fade" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity="0" />
+        <stop offset=".54" stopColor="#fff" stopOpacity=".2" />
+        <stop offset="1" stopColor="#b7eaff" stopOpacity=".85" />
+      </linearGradient>
+      <radialGradient id="entry-dot">
+        <stop stopColor="white" />
+        <stop offset=".28" stopColor="#bdffff" stopOpacity=".85" />
+        <stop offset="1" stopColor="#aaffff" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <g stroke="url(#entry-fade)" opacity=".23">
+      {Array.from({ length: 13 }, (_, i) => (
+        <path
+          key={i}
+          d={`M-240 ${395 + i * 69} l1520 726 M-240 ${1121 + i * 69} l1520 -726`}
+        />
+      ))}
+    </g>
+    <path
+      stroke="#b9efff"
+      strokeOpacity=".5"
+      strokeWidth="1.5"
+      d="M-10 713l260 124 84-40 150 72 M25 1100l328-157 87 42 174-83 M1035 625L730 770l75 36-184 89 M1040 1020L834 922l-75 36-95-45 M0 561l178 85-90 43 216 103"
+    />
+    {[
+      [250, 837],
+      [353, 943],
+      [730, 770],
+      [834, 922],
+      [178, 646],
+      [759, 958],
+      [334, 797]
+    ].map(([x, y]) => (
+      <g key={x} transform={`translate(${x} ${y})`}>
+        <circle r="13" fill="url(#entry-dot)" />
+        <circle r="3" fill="white" />
+      </g>
+    ))}
+  </svg>
+);
+
+export function EntryToolbar() {
+  const { locale } = useIntl();
+  const language = langConfigMap[locale as keyof typeof langConfigMap];
+  return (
+    <Flex align="center" gap={8} className={styles.toolbar}>
+      <ThemeDropActions />
+      <Divider orientation="vertical" />
+      <Flex gap={8} align="center" className={styles.language}>
+        <LangSelect />
+        <span>{language?.label || locale}</span>
+        <DownOutlined />
+      </Flex>
+    </Flex>
+  );
+}
+
+export function EntryLayout({
+  children,
+  dark
+}: {
+  children: ReactNode;
+  dark: boolean;
+}) {
+  const { locale } = useIntl();
+  const [title, compute, deploy, inference] =
+    captions[locale] || captions['en-US'];
+  return (
+    <Row wrap={false} className={styles.page} data-dark={dark} lang={locale}>
+      <Col flex="0 0 54%" className={styles.art}>
+        <Flex className={styles.brand} align="center" gap={16}>
+          <img src={logo} alt={locale === 'zh-CN' ? '范特科技' : 'FANTEC'} />
+          <strong>AIStack</strong>
+        </Flex>
+        <div className={styles.copy}>
+          <h1>{title}</h1>
+          <Flex
+            align="center"
+            justify="center"
+            gap={8}
+            className={styles.features}
+          >
+            <IconFont type="icon-gpu1" />
+            {compute}
+            <Divider orientation="vertical" />
+            <IconFont type="icon-models" />
+            {deploy}
+            <Divider orientation="vertical" />
+            <IconFont type="icon-alt-route" />
+            {inference}
+          </Flex>
+        </div>
+        {traces}
+        <img className={styles.crystal} src={crystal} alt="" />
+      </Col>
+      <Col flex="auto" className={styles.side}>
+        <Flex
+          vertical
+          align="center"
+          justify="center"
+          className={styles.container}
+        >
+          <EntryToolbar />
+          <main className={styles.content}>{children}</main>
+          <footer className={styles.footer}>
+            <Footer />
+          </footer>
+        </Flex>
+      </Col>
+    </Row>
+  );
+}

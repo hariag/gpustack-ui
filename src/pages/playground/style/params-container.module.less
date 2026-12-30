@@ -1,16 +1,14 @@
-@HEADER_HEIGHT: 0px;
-
 .wrapper {
   position: relative;
-  width: 390px;
-  border-left: 1px solid var(--ant-color-split);
-  transition: width 0.3s ease;
-  height: calc(
-    100vh - var(--app-banner-height, 0px) - @HEADER_HEIGHT - 2px -
-      var(--page-content-padding) - var(--page-content-padding) -
-      var(--page-header-height)
-  );
-  padding-top: 16px;
+  width: var(--playground-panel-width);
+  flex-shrink: 0;
+  margin-inline-start: var(--playground-gap);
+  border-radius: var(--playground-radius);
+  border: 1px solid var(--playground-border);
+  background: var(--playground-panel);
+  transition: width 0.2s ease;
+  height: var(--playground-height);
+  padding-top: var(--ant-padding-lg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -20,17 +18,26 @@
   }
 
   .box {
-    width: 390px;
+    min-height: 0;
+    width: 100%;
     padding-inline: 24px;
     flex: 1;
     overflow-y: hidden;
+  }
+
+  :global(.playground-params-title) {
+    font-size: var(--ant-font-size-lg);
+    padding-bottom: var(--ant-padding);
+    border-bottom: 1px solid var(--ant-color-split);
+    color: var(--ant-color-text-heading);
   }
 
   &.collapsed {
     width: 0;
     overflow: hidden;
     transition: width 0.3s ease;
-    border-left: none;
+    border: 0;
+    margin-inline-start: 0;
 
     .box {
       width: 0;

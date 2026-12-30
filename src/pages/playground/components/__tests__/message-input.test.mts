@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
-import { act, createElement as h } from 'react';
+import { act, createRef, createElement as h } from 'react';
 
 const noop = () => {};
 
@@ -110,6 +110,7 @@ test('MessageInput preserves the draft when handleSubmit returns false or while 
   const root = createRoot(container);
 
   const submitted: string[] = [];
+  const composer = createRef<{ appendPrompt: (text: string) => void }>();
   const added: string[] = [];
   const layoutUpdates: Array<{ span: number; count: number }> = [];
   let acceptNext = false;
@@ -126,6 +127,7 @@ test('MessageInput preserves the draft when handleSubmit returns false or while 
     await act(async () =>
       root.render(
         h(MessageInput, {
+          ref: composer,
           loading: false,
           disabled: false,
           handleSubmit,
@@ -150,6 +152,12 @@ test('MessageInput preserves the draft when handleSubmit returns false or while 
         );
       });
     };
+
+    await setDraft('draft');
+    await act(async () => composer.current?.appendPrompt('example'));
+    assert.equal(textarea.value, 'draft\nexample');
+    assert.equal(submitted.length, 0);
+    assert.equal(added.length, 0);
 
     await setDraft('second draft');
     assert.equal(textarea.value, 'second draft');

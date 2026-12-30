@@ -16,8 +16,9 @@
 // =============================================================================
 
 html {
-  --page-header-height: 56px;
-  --page-content-padding: 8px;
+  --page-header-height: 64px;
+  --page-content-padding: 20px;
+  --ais-command-height: 50px;
   --app-banner-height: 0px;
   --color-text-light-1: rgba(255, 255, 255, 90%);
   // Literal, not `var(--ant-color-bg-container)` — see the status block below
@@ -40,7 +41,7 @@ html {
   --color-scrollbar-track: #f4f5f4;
   // The page canvas (antd's B1 layer). Also fed to antd as `colorBgLayout` in
   // `theme/light.ts`, so the `<html>` backdrop and any antd Layout agree.
-  --color-bg-page: #f4f5f6;
+  --color-bg-page: #f1f5fc;
   --color-scroll-bg: #d9d9d9;
   --color-logs-bg: #1e1e1e;
   --color-logs-text: #d4d4d4;
@@ -53,12 +54,12 @@ html {
   // (`--border-radius-small: 3px` and `--border-radius-2px` are gone: both
   // duplicated `base` / `mini` by value. `.desc-block` was the one consumer of
   // `-2px` and now reads `mini`, which is the same 2px.)
-  --border-radius-modal: 12px;
-  --border-radius-container: 8px;
+  --border-radius-modal: 20px;
+  --border-radius-container: 18px;
   --menu-border-radius-base: 6px;
-  --border-radius-lg: 6px;
-  --border-radius-base: 4px;
-  --border-radius-mini: 2px;
+  --border-radius-lg: 12px;
+  --border-radius-base: 9px;
+  --border-radius-mini: 4px;
   --color-white-1: rgba(255, 255, 255, 100%);
   // Weight scale. `medium` is 500 and `semibold` is 600, per CSS convention —
   // the old `--font-weight-medium: 600` claimed to be medium while emitting
@@ -129,7 +130,7 @@ html {
   --color-border-container: #ededed;
   // 5.90:1 on the header's `--ant-color-fill-tertiary`. The previous #71717a
   // measured 4.31:1 — under the 4.5:1 AA floor for the 14px header text.
-  --color-text-table-header: #5c5c66;
+  --color-text-table-header: #496587;
   // Sider nav item resting colour — icon and label both. Not an antd step:
   // `text-secondary` (.65) is legible but sits only 2.24x off the group titles
   // (`colorText`), and with 30+ items in the rail that flattening is what makes
@@ -139,7 +140,7 @@ html {
   // .55 is the lightest step that still clears 4.5:1, so it buys back most of
   // the hierarchy (3.24x off the group titles) without the AA failure.
   // Measured on the real sider surface: #f4f5f6 light, #141414 dark.
-  --color-sider-item-text: rgba(0, 0, 0, 55%);
+  --color-sider-item-text: #365473;
   --seal-table-row-min-height: 52px;
   // Expanded child rows derive from the parent row token with a 44px floor so
   // nested controls and progress bars stay comfortable as row height tightens.
@@ -247,7 +248,7 @@ html[data-theme='realDark'] {
   --color-fill-1: #1f1f1f;
   --color-logs-bg: #141414;
   --color-white-1: #141414;
-  --color-bg-page: #141414;
+  --color-bg-page: #0c1629;
   --color-editor-dark: #00101f;
   --color-editor-light: #fafafa;
   --color-fill-spin-bg: rgba(55, 55, 55, 50%);

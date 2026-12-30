@@ -25,7 +25,7 @@ import {
 import { useAccessMarkedRoutes } from '@@/plugin-access';
 import { useModel } from '@@/plugin-model';
 import { ProLayout } from '@ant-design/pro-components';
-import { CoreUIProvider, IconFont } from '@gpustack/core-ui';
+import { CoreUIProvider } from '@gpustack/core-ui';
 import {
   Access,
   Outlet,
@@ -40,7 +40,7 @@ import {
   useNavigate,
   type IRoute
 } from '@umijs/max';
-import { App, Button, ConfigProvider, Flex, Modal } from 'antd';
+import { App, Avatar, Button, ConfigProvider, Flex, Modal } from 'antd';
 import { useAtom } from 'jotai';
 import 'overlayscrollbars/overlayscrollbars.css';
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -303,7 +303,7 @@ export default (props: any) => {
     () => ({
       locale: true,
       type: 'group' as const,
-      collapsedWidth: 56
+      collapsedWidth: 88
     }),
     []
   );
@@ -402,13 +402,6 @@ export default (props: any) => {
 
   const coreUISlots = useMemo(() => ({ ExtraContent }), []);
 
-  const handleToggleCollapse = (e: any) => {
-    e.stopPropagation();
-    setUserSettings({
-      ...userSettings,
-      collapsed: !userSettings.collapsed
-    });
-  };
   const role = initialState?.currentUser?.is_admin ? 'admin' : 'user';
   const mappedRoutes = useMemo(() => {
     const newRoutes = filterRoutes(
@@ -590,26 +583,25 @@ export default (props: any) => {
               contentStyle={PRO_LAYOUT_CONTENT_STYLE}
               openKeys={false}
               disableMobile={true}
-              siderWidth={220}
+              siderWidth={252}
               menuFooterRender={() => (
                 <Button
-                  style={{
-                    color: 'var(--ant-color-text-secondary)',
-                    width: 32,
-                    height: 32,
-                    borderRadius: 'var(--border-radius-lg)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  size="middle"
-                  type={'text'}
-                  onClick={handleToggleCollapse}
+                  type="text"
+                  className="ais-profile"
+                  aria-label={intl.formatMessage({ id: 'menu.profile' })}
+                  onClick={() => navigate('/preferences')}
                 >
-                  <IconFont
-                    type={collapsed ? 'icon-expand-left' : 'icon-expand-right'}
-                    className="font-size-16"
-                  />
+                  <Avatar className="ais-avatar">
+                    {username?.slice(0, 1).toUpperCase()}
+                  </Avatar>
+                  {!collapsed && (
+                    <Flex vertical align="start" className="ais-account">
+                      <strong>{username}</strong>
+                      <small>
+                        {intl.formatMessage({ id: 'menu.profile' })}
+                      </small>
+                    </Flex>
+                  )}
                 </Button>
               )}
               onCollapse={onCollapse}

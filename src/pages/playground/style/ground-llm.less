@@ -1,5 +1,3 @@
-@HEADER_HEIGHT: 0px;
-
 .ground-left-wrapper {
   display: flex;
 
@@ -10,12 +8,11 @@
     justify-content: space-between;
     flex-direction: column;
     position: relative;
-    height: calc(
-      100vh - var(--app-banner-height, 0px) - @HEADER_HEIGHT - 2px -
-        var(--page-content-padding) - var(--page-content-padding) -
-        var(--page-header-height)
-    );
-    width: calc(100% - 390px);
+    height: var(--playground-height);
+    border: 1px solid var(--playground-border);
+    border-radius: var(--playground-radius);
+    background: var(--playground-panel);
+    overflow: hidden;
 
     .message-list-wrap {
       display: flex;
@@ -23,7 +20,8 @@
       flex-direction: column;
       padding-inline: var(--layout-content-inlinepadding);
       overflow-y: auto;
-      padding-top: 16px;
+      padding-top: var(--ant-padding-lg);
+      min-height: 0;
 
       .content {
         flex: 1;
@@ -52,5 +50,106 @@
 
   .embed-chart {
     position: relative;
+  }
+}
+
+.ground-left-wrapper.single-chat {
+  .sys-content-wrap {
+    border-radius: var(--border-radius-lg);
+    background: var(--ant-color-fill-quaternary);
+    padding-block: var(--ant-padding-xxs);
+  }
+
+  .playground-starters {
+    min-height: min(44vh, 460px);
+    padding-block: var(--ant-padding-lg);
+    text-align: center;
+    h2 {
+      max-width: 100%;
+      margin: var(--ant-margin-xs) 0 0;
+      color: var(--ant-color-text-heading);
+      font-size: var(--ant-font-size-heading-3);
+      font-weight: var(--ant-font-weight-strong);
+      overflow-wrap: anywhere;
+    }
+    .starter-icon {
+      font-size: 32px;
+      padding: var(--ant-padding);
+      border-radius: var(--border-radius-container);
+      color: var(--ant-color-primary);
+      background: var(--ant-color-primary-bg);
+    }
+    .starter-options {
+      margin-top: var(--ant-margin);
+      .ant-btn {
+        max-width: 100%;
+        height: auto;
+        text-align: start;
+        white-space: normal;
+        padding: var(--ant-padding-sm) var(--ant-padding);
+        border-radius: var(--border-radius-lg);
+        box-shadow: none;
+        .anticon {
+          color: var(--ant-color-primary);
+        }
+      }
+    }
+  }
+  .content-item-user:not(.content-item-editing) {
+    align-items: flex-end;
+    .content-item-footer {
+      justify-content: flex-end;
+    }
+    .user-bubble {
+      max-width: 88%;
+      border-radius: var(--border-radius-container) var(--ant-border-radius-sm)
+        var(--border-radius-container) var(--border-radius-container);
+      background: var(--ant-color-primary-bg);
+      .user-bubble-text {
+        padding: var(--ant-padding-sm) var(--ant-padding);
+        line-height: 1.7;
+      }
+      &.user-bubble-editable:hover {
+        background: var(--ant-color-primary-bg-hover);
+      }
+    }
+  }
+  .content-item-assistant .role {
+    font-size: var(--font-size-base);
+    color: var(--ant-color-text-heading);
+    gap: var(--ant-padding-xs);
+    .anticon:first-child {
+      margin: 0;
+      padding: var(--ant-padding-xs);
+      border-radius: var(--border-radius-base);
+      background: var(--ant-color-primary-bg);
+    }
+  }
+}
+
+.ground-left-wrapper.media-workspace {
+  .message-list-wrap {
+    margin: var(--ant-margin-lg) var(--layout-content-inlinepadding)
+      var(--ant-margin);
+    background-color: var(--ant-color-fill-quaternary);
+    background-image: radial-gradient(
+      var(--ant-color-border-secondary) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+    border-radius: var(--border-radius-lg);
+    padding: var(--ant-padding);
+    .hold-wrapper {
+      justify-content: center;
+      color: var(--ant-color-text-secondary);
+      > span:first-child > .anticon,
+      > .anticon:first-child {
+        border: 1px solid var(--ant-color-border-secondary);
+        border-radius: var(--border-radius-container);
+        padding: var(--ant-padding);
+        background: var(--ant-color-bg-container);
+        color: var(--ant-color-primary);
+      }
+    }
   }
 }

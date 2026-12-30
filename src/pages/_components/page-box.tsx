@@ -1,15 +1,23 @@
+import useUserSettings from '@/hooks/use-user-settings';
 import { ExtraContent } from '@/layouts/extraRender';
+import {
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  RightOutlined
+} from '@ant-design/icons';
 import {
   PageContainer,
   RouteContext,
   type PageContainerProps
 } from '@ant-design/pro-components';
 import {
+  HeaderLeft,
   HeaderSlotContext,
   useOverlayScroller,
   type HeaderSlotContextValue
 } from '@gpustack/core-ui';
-import { Divider } from 'antd';
+import { useIntl, useLocation } from '@umijs/max';
+import { Button, Divider, Flex } from 'antd';
 import classNames from 'classnames';
 import {
   useCallback,
@@ -33,6 +41,58 @@ export {
 } from '@gpustack/core-ui';
 
 const paddingInlinePageContainerContent = 24;
+const groups: Record<string, string> = {
+  models: 'menu.models',
+  playground: 'menu.playground',
+  gateway: 'menu.gateway',
+  resources: 'menu.resources',
+  'gpu-service': 'menu.gpuService',
+  'access-control': 'menu.accessControl',
+  usage: 'menu.billingAndUsage',
+  billing: 'menu.billingAndUsage'
+};
+function CommandBar({
+  title,
+  children
+}: {
+  title?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const { userSettings, setUserSettings } = useUserSettings();
+  const { collapsed } = userSettings;
+  const intl = useIntl();
+  const path = useLocation().pathname.split('/')[1];
+  const section = groups[path];
+  const label = intl.formatMessage({
+    id: collapsed ? 'common.button.expand' : 'common.button.collapse'
+  });
+  return (
+    <Flex justify="space-between" align="center" className={pageBoxCss.command}>
+      <Flex align="center" gap="small">
+        <Button
+          type="text"
+          size="middle"
+          aria-label={label}
+          title={label}
+          aria-expanded={!collapsed}
+          icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          onClick={() =>
+            setUserSettings({ ...userSettings, collapsed: !collapsed })
+          }
+        />
+        <Divider orientation="vertical" />
+        <span>{section ? intl.formatMessage({ id: section }) : 'AIStack'}</span>
+        {title && (
+          <>
+            <RightOutlined style={{ fontSize: 10 }} />
+            <strong>{title}</strong>
+          </>
+        )}
+      </Flex>
+      {children}
+    </Flex>
+  );
+}
 
 export const PageContainerInner: React.FC<
   PageContainerProps & {
@@ -126,6 +186,9 @@ export const PageContainerInner: React.FC<
             paddingInlinePageContainerContent: paddingInlinePageContainerContent
           }}
         >
+          <CommandBar title={pageContext.title}>
+            <ExtraContent assistantActionRef={assistantActionRef} />
+          </CommandBar>
           <div className={pageBoxCss.title}>
             <div className={pageBoxCss.left}>
               <div ref={setLeftEl} className={pageBoxCss.leftSlot} />
@@ -135,16 +198,10 @@ export const PageContainerInner: React.FC<
             </div>
             <div className={pageBoxCss.right}>
               <div ref={setRightEl} className={pageBoxCss.rightSlot} />
-              <Divider
-                className={pageBoxCss.divider}
-                orientation="vertical"
-                style={{ margin: '0 16px' }}
-              />
-              <ExtraContent assistantActionRef={assistantActionRef} />
             </div>
           </div>
           <div
-            className={classNames(pageBoxCss.contentWrapper)}
+            className={classNames(pageBoxCss.contentWrapper, 'ais-workspace')}
             style={{ ...styles?.containerWrapper, ...contentStyleOverride }}
             ref={handleContentRef}
           >
@@ -160,8 +217,22 @@ export const PageContainerInner: React.FC<
 const PageBox: React.FC<{
   children: React.ReactNode;
   style?: React.CSSProperties;
-}> = ({ children, style }) => {
-  return <div style={style}>{children}</div>;
+  total?: number;
+}> = ({ children, style, total }) => {
+  const { title } = useContext(RouteContext);
+  return (
+    <div style={style}>
+      {typeof total === 'number' && title && (
+        <HeaderLeft>
+          <Flex gap="middle" align="center">
+            <h1 className={pageBoxCss.listTitle}>{title}</h1>
+            <span className={pageBoxCss.total}>{total.toLocaleString()}</span>
+          </Flex>
+        </HeaderLeft>
+      )}
+      {children}
+    </div>
+  );
 };
 
 export default PageBox;

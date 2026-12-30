@@ -61,24 +61,11 @@ const PasswordForm: React.FC = () => {
         style={{ margin: '0 auto' }}
         onFinish={handleSubmit}
       >
-        <h2 className="justify-center m-b-20 flex-column flex-center">
-          <span>
-            {intl.formatMessage({ id: 'users.password.modify.title' })}
-          </span>
-          <span
-            style={{
-              padding: '6px 0',
-              fontSize: 'var(--font-size-base)',
-              fontWeight: 'var(--font-weight-normal)',
-              color: 'var(--ant-color-text-tertiary)'
-            }}
-          >
-            {intl.formatMessage({ id: 'users.password.modify.description' })}
-          </span>
-        </h2>
+        <h2>{intl.formatMessage({ id: 'users.password.modify.title' })}</h2>
+        <p>{intl.formatMessage({ id: 'users.password.modify.description' })}</p>
         <Form.Item
           name="new_password"
-          style={{ marginBottom: 20 }}
+          style={{ marginBottom: 24 }}
           label={intl.formatMessage({ id: 'users.form.newpassword' })}
           rules={[
             {
@@ -91,7 +78,6 @@ const PasswordForm: React.FC = () => {
           ]}
         >
           <Input.Password
-            style={{ height: 44 }}
             autoComplete="new-password"
             placeholder={intl.formatMessage({
               id: 'common.login.newpassword.holder'
@@ -100,7 +86,7 @@ const PasswordForm: React.FC = () => {
           />
         </Form.Item>
         <Form.Item
-          style={{ marginBottom: 20 }}
+          style={{ marginBottom: 24 }}
           name="confirm_password"
           label={intl.formatMessage({ id: 'users.password.confirm' })}
           dependencies={['new_password']}
@@ -126,7 +112,6 @@ const PasswordForm: React.FC = () => {
           ]}
         >
           <Input.Password
-            style={{ height: 44 }}
             autoComplete="new-password"
             placeholder={intl.formatMessage({
               id: 'common.login.confirm.holder'
@@ -135,12 +120,7 @@ const PasswordForm: React.FC = () => {
           />
         </Form.Item>
 
-        <Button
-          htmlType="submit"
-          type="primary"
-          block
-          style={{ height: '44px', fontSize: '14px', marginTop: 8 }}
-        >
+        <Button htmlType="submit" type="primary" block style={{ marginTop: 8 }}>
           {intl.formatMessage({ id: 'common.button.submit' })}
         </Button>
       </Form>

@@ -256,7 +256,7 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
   };
 
   return (
-    <div className="ground-left-wrapper">
+    <div className="ground-left-wrapper media-workspace">
       <div className="ground-left">
         <div className="message-list-wrap">
           <div
@@ -285,10 +285,10 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
                   analyserData={streamTTS.audioChunks}
                 />
               ) : (
-                <div className="flex-column font-size-14 flex-center gap-20">
+                <div className="flex-column font-size-14 flex-center gap-20 hold-wrapper">
                   <span>
                     <IconFont
-                      type="icon-audio "
+                      type="icon-audio"
                       className="font-size-32 text-secondary"
                     ></IconFont>
                   </span>

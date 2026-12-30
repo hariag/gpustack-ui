@@ -165,7 +165,7 @@ export default function VideoResult({
             )}
           </Flex>
         ) : (
-          <Flex vertical align="center" gap="large">
+          <Flex className="hold-wrapper" vertical align="center" gap="large">
             <VideoCameraOutlined
               aria-hidden
               className="font-size-32 text-secondary"

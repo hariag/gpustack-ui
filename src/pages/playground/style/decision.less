@@ -1,7 +1,7 @@
 .ground-left-wrapper.decision {
   // Shared by the editor panels and the Assets panel (hoisted here so the
   // Assets panel — not an .editor-panel — resolves it too).
-  --decision-editor-radius: 6px;
+  --decision-editor-radius: var(--border-radius-lg);
 
   .center {
     height: 100%;
@@ -11,10 +11,10 @@
 
   .decision-input-region {
     height: 100%;
-    // Two 40px headers, 72px editor bodies, borders, gap and outer padding.
-    min-height: 276px;
+    // Two 48px headers, 72px editor bodies, borders, gap and outer padding.
+    min-height: 300px;
     padding-inline: var(--layout-content-inlinepadding);
-    padding-top: 16px;
+    padding-top: var(--ant-padding-lg);
     padding-bottom: 16px;
   }
 
@@ -80,7 +80,7 @@
 
   .editor-header {
     flex: none;
-    height: 40px;
+    height: 48px;
     gap: var(--ant-margin-xs);
     padding: 6px var(--ant-padding-sm);
     border-bottom: 1px solid var(--ant-color-border-secondary);
@@ -195,7 +195,7 @@
   }
 
   .decision-answer-placeholder {
-    color: var(--ant-color-text-tertiary);
+    color: var(--ant-color-text-secondary);
   }
 
   .decision-run-bar {
@@ -256,8 +256,8 @@
       border-radius: 3px;
       background-image: linear-gradient(
         90deg,
-        var(--ant-blue-5) 0%,
-        var(--ant-blue-2) 100%
+        var(--ant-color-primary) 0%,
+        var(--ant-color-primary-hover) 100%
       );
     }
 
@@ -300,7 +300,7 @@
   gap: 2px;
   max-width: 100%;
   font-size: 11px;
-  color: var(--ant-color-text-tertiary);
+  color: var(--ant-color-text-secondary);
 
   .caption-state {
     flex: none;
@@ -430,7 +430,7 @@
     .assets-empty {
       align-self: center;
       font-size: 12px;
-      color: var(--ant-color-text-tertiary);
+      color: var(--ant-color-text-secondary);
     }
   }
 }

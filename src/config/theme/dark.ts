@@ -4,17 +4,12 @@ export default {
   'root-entry-name': 'variable',
   hashed: false,
   components: {
-    // Keep in step with light.ts — see the note there on why the modal radius
-    // is set here rather than left to the global borderRadiusLG.
-    Modal: {
-      borderRadiusLG: 12
-    },
-    // Keep in step with light.ts — Segmented sits one step up the radius scale.
+    Modal: { borderRadiusLG: 20 },
     Segmented: {
-      borderRadiusLG: 8,
-      borderRadius: 6,
-      borderRadiusSM: 4,
-      borderRadiusXS: 3
+      borderRadiusLG: 14,
+      borderRadius: 12,
+      borderRadiusSM: 9,
+      borderRadiusXS: 6
     },
     Input: {
       inputFontSize: 14,
@@ -24,25 +19,25 @@ export default {
       handleWidth: 32
     },
     Tag: {
-      defaultBg: '#272727'
+      defaultBg: '#1c2f4b'
     },
     Steps: {
       descriptionMaxWidth: 200,
       iconSizeSM: 20
     },
     Table: {
-      headerBorderRadius: 6,
+      headerBorderRadius: 12,
       cellPaddingInline: 12,
       cellPaddingBlock: 12,
       cellFontSize: 14,
-      rowSelectedHoverBg: '#272727',
-      rowHoverBg: '#272727',
+      rowSelectedHoverBg: '#1c2f4b',
+      rowHoverBg: '#1c2f4b',
       rowSelectedBg: 'transparent',
       headerSortActiveBg: 'transparent',
       headerSortHoverBg: 'transparent',
       bodySortBg: 'transparent',
       headerSplitColor: 'rgba(255, 255, 255, 0.12)',
-      headerBg: 'none'
+      headerBg: '#192941'
     },
     Button: {
       contentFontSizeLG: 14,
@@ -66,7 +61,7 @@ export default {
       itemBorderRadius: 4,
       itemHeight: 32,
       itemSelectedColor: COLOR_PRIMARY,
-      darkItemSelectedBg: '#141414',
+      darkItemSelectedBg: '#0c1629',
       darkItemHoverBg: 'rgba(255, 255, 255, 0.03)',
       groupTitleColor: 'rgba(255, 255, 255, 0.88)',
       itemHoverColor: 'rgba(255, 255, 255, 0.88)',
@@ -116,7 +111,7 @@ export default {
     darkMode: true,
     fontFamily: FONT_FAMILY,
     fontFamilyCode: FONT_FAMILY_CODE,
-    colorText: '#ccc',
+    colorText: '#e5edff',
     colorPrimary: COLOR_PRIMARY,
     // Raised lightness for link / text-button readability in dark mode:
     // #4ca3ff clears 5.8:1 on #1e1e1e containers and 5.05:1 on #292929 overlays.
@@ -134,23 +129,23 @@ export default {
     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.36)',
     boxShadowSecondary:
       '0 6px 20px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.32)',
-    borderRadiusOuter: 6,
-    borderRadiusLG: 6,
-    borderRadius: 4,
-    borderRadiusSM: 3,
-    borderRadiusXS: 2,
+    borderRadiusOuter: 16,
+    borderRadiusLG: 12,
+    borderRadius: 9,
+    borderRadiusSM: 6,
+    borderRadiusXS: 4,
     fontSize: 14,
     motion: true,
-    // `colorFill: '#0A0A0A'` was here alongside `colorBgBase` and is gone.
+    // `colorFill: '#0d182c'` was here alongside `colorBgBase` and is gone.
     // It is antd's FIRST-LEVEL FILL — "the darkest fill color… currently only
     // used in the hover effect of Slider", and in this app also the scrollbar
     // thumb's hover. Setting it to the same value as the base background made
     // both invisible in the dark theme. antd's own dark derivation is
     // `rgba(255,255,255,0.18)`, i.e. a LIGHT overlay, which is what a fill on a
     // dark canvas has to be.
-    colorBgBase: '#0A0A0A',
+    colorBgBase: '#0d182c',
     // Matches `--color-bg-page` in the dark block of `global.less`.
-    colorBgLayout: '#141414',
+    colorBgLayout: '#0c1629',
     menuItemSelectedBg: '#292929'
   }
 };

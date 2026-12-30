@@ -92,18 +92,18 @@ const useStyles = createStyles(
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        height: 32px;
-        line-height: 32px;
+        height: 38px;
+        line-height: 38px;
         padding-block: 0;
         padding-inline: var(--sider-menu-item-padding-inline) 28px;
         border: 0;
-        border-radius: 4px;
+        border-radius: var(--border-radius-base);
         background: transparent;
         cursor: pointer;
         white-space: nowrap;
         overflow: hidden;
         color: var(--ant-color-text);
-        font-size: var(--font-size-small);
+        font-size: var(--font-size-base);
         font-weight: var(--font-weight-medium);
         transition:
           color ${motion},
@@ -172,7 +172,7 @@ const useStyles = createStyles(
       `,
       menuItemContent: css`
         margin: 2px 0;
-        border-radius: 4px;
+        border-radius: var(--border-radius-base);
         overflow: hidden;
       `,
       menuItemWrapper: css`
@@ -186,8 +186,8 @@ const useStyles = createStyles(
         border-radius: inherit;
         overflow: hidden;
         white-space: nowrap;
-        height: 32px;
-        line-height: 32px;
+        height: 38px;
+        line-height: 38px;
         font-size: var(--font-size-base);
         font-weight: var(--font-weight-normal);
         color: var(--color-sider-item-text);
@@ -259,13 +259,16 @@ const useStyles = createStyles(
         }
       `,
       treeGroupInner: css`
+        margin-inline-start: 19px;
+        border-inline-start: 1px solid var(--ant-color-split);
+        padding-inline-start: var(--ant-padding-xs);
         position: relative;
         min-height: 0;
         overflow: hidden;
       `,
       childItemContent: css`
         margin: 2px 0;
-        border-radius: 4px;
+        border-radius: var(--border-radius-base);
         overflow: hidden;
       `,
       childItemWrapper: css`
@@ -279,8 +282,8 @@ const useStyles = createStyles(
         border-radius: inherit;
         overflow: hidden;
         white-space: nowrap;
-        height: 32px;
-        line-height: 32px;
+        height: 38px;
+        line-height: 38px;
         font-size: var(--font-size-base);
         color: var(--color-sider-item-text);
         transition:
@@ -338,7 +341,7 @@ const useStyles = createStyles(
         gap: 8px;
         height: 32px;
         padding: 0 8px;
-        border-radius: 4px;
+        border-radius: var(--border-radius-base);
         font-size: var(--font-size-base);
         color: ${token.colorTextSecondary};
         text-decoration: none;
@@ -377,19 +380,24 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
   const { styles, cx } = useStyles();
   const location = useLocation();
   const [openFlyoutKey, setOpenFlyoutKey] = useState<string | null>(null);
+  const [manualCollapsePath, setManualCollapsePath] = useState('');
   const [storedCollapsedGroups, setCollapsedGroups] = useAtom(
     collapsedMenuGroupsAtom
   );
   // atomWithStorage falls back to the initial value on JSON parse
   // errors, but not when the stored value is valid JSON of another
   // shape — normalize so array methods below can't throw.
-  const collapsedGroups = Array.isArray(storedCollapsedGroups)
-    ? storedCollapsedGroups
-    : [];
-  const collapseKeys = useMemo(
-    () => new Set(collapsedGroups),
-    [collapsedGroups]
-  );
+  const collapseKeys = useMemo(() => {
+    const saved = Array.isArray(storedCollapsedGroups)
+      ? storedCollapsedGroups
+      : [];
+    if (!saved.includes('*')) return new Set(saved);
+    return new Set(
+      (menuData || [])
+        .filter((item) => item.children?.length)
+        .map((item) => item.key || item.path || '')
+    );
+  }, [storedCollapsedGroups, menuData]);
 
   const { preloadRoute } = useAppData();
 
@@ -408,11 +416,15 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
       setOpenFlyoutKey((prev) => (prev === key ? null : key));
       return;
     }
-    setCollapsedGroups(
-      collapsedGroups.includes(key)
-        ? collapsedGroups.filter((k) => k !== key)
-        : [...collapsedGroups, key]
-    );
+    const next = new Set(collapseKeys);
+    const openedByRoute =
+      hasSelectedChild(menuGroup, location.pathname) &&
+      manualCollapsePath !== location.pathname;
+    if (openedByRoute || !next.has(key)) next.add(key);
+    else next.delete(key);
+    if (hasSelectedChild(menuGroup, location.pathname))
+      setManualCollapsePath(location.pathname);
+    setCollapsedGroups([...next]);
   };
 
   const renderTopLevelItem = (menuItem: MenuItem, key: string) => {
@@ -513,8 +525,11 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
 
   const renderGroup = (item: MenuItem) => {
     const groupKey = item.key || item.path || '';
-    const isGroupCollapsed = collapseKeys.has(groupKey);
     const groupActive = hasSelectedChild(item, location.pathname);
+    const isGroupCollapsed =
+      groupActive && manualCollapsePath !== location.pathname
+        ? false
+        : collapseKeys.has(groupKey);
     const showGroupSelected =
       groupActive && (Boolean(collapsed) || isGroupCollapsed);
     const fallbackIcon =
@@ -527,10 +542,12 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
       <button
         type="button"
         className={cx(styles.groupHeader, 'menu-group-header', {
-          'group-header-selected': showGroupSelected
+          'group-header-selected': groupActive
         })}
         aria-haspopup={collapsed ? 'menu' : undefined}
-        aria-expanded={collapsed ? openFlyoutKey === groupKey : !isGroupCollapsed}
+        aria-expanded={
+          collapsed ? openFlyoutKey === groupKey : !isGroupCollapsed
+        }
         onClick={(e) => handleToggleGroup(e, item)}
         onKeyDown={(e) => {
           if (collapsed && e.key === 'Escape' && openFlyoutKey === groupKey) {

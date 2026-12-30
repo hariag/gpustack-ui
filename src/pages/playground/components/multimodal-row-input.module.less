@@ -1,7 +1,7 @@
 .wrapper {
   position: relative;
   border: 1px solid var(--ant-color-border);
-  border-radius: var(--border-radius-base);
+  border-radius: var(--border-radius-lg);
   background-color: var(--ant-color-bg-container);
   transition:
     border-color 0.2s ease,
@@ -21,16 +21,19 @@
 }
 
 .body {
-  padding: 6px 10px 6px 14px;
-  min-height: 44px;
+  padding: var(--ant-padding-sm);
+  min-height: 54px;
 }
 
 .label {
   flex: none;
   min-width: 18px;
   line-height: 30px;
-  color: var(--ant-color-text-tertiary);
-  font-size: var(--font-size-middle);
+  color: var(--ant-color-primary);
+  background: var(--ant-color-primary-bg);
+  border-radius: var(--border-radius-base);
+  padding-inline: var(--ant-padding-xs);
+  font-size: var(--font-size-base);
   user-select: none;
 }
 

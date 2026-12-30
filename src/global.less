@@ -1,4 +1,5 @@
 @import url('./config/theme/tokens.less');
+@import './assets/styles/aistack.less';
 @import url('src/assets/styles/common.less');
 @import url('src/assets/styles/menu.less');
 @import url('src/assets/styles/driver.less');
@@ -154,20 +155,20 @@ body {
     height: 100%;
 
     .ant-pro-sider {
-      --sider-logo-expanded-size: 18px;
-      --sider-logo-collapsed-size: 24px;
+      --sider-logo-expanded-size: 46px;
+      --sider-logo-collapsed-size: 30px;
       --sider-logo-size: var(--sider-logo-expanded-size);
       --sider-logo-area-height: calc(
         var(--page-content-padding) + var(--page-header-height)
       );
       --sider-menu-icon-size: 16px;
-      --sider-gutter-inline: 12px;
+      --sider-gutter-inline: 16px;
       --sider-expanded-menu-item-padding-inline: 12px;
       --sider-collapsed-menu-item-padding-inline: 8px;
       --sider-menu-item-padding-inline: var(
         --sider-expanded-menu-item-padding-inline
       );
-      --sider-expanded-width: 220px;
+      --sider-expanded-width: 232px;
 
       &.ant-pro-sider-collapsed {
         --sider-logo-size: var(--sider-logo-collapsed-size);
@@ -199,16 +200,8 @@ body {
       margin-block-start: 0;
       height: var(--sider-logo-area-height);
       flex-shrink: 0;
-      // Align logo center and bottom edge with the inset page header
-      // (`--page-content-padding` top inset + `--page-header-height`).
-      padding-block: var(--page-content-padding) 0;
-      // Keep the expanded logo anchored in place; the collapsed mini mark offsets
-      // itself inside `.sider-brand-logo-stage` so neither logo drifts horizontally.
-      padding-inline: calc(
-          var(--sider-expanded-menu-item-padding-inline) +
-            (var(--sider-menu-icon-size) - var(--sider-logo-expanded-size)) /
-            2 + var(--sider-logo-optical-offset, 0px)
-        )
+      padding-block: 0;
+      padding-inline: var(--sider-menu-item-padding-inline)
         var(--sider-gutter-inline);
       flex-direction: row;
       justify-content: flex-start;

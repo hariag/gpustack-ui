@@ -78,7 +78,7 @@ const useStyles = createStyles(({ css, token }) => {
   return {
     triggerWrapper: css`
       flex-shrink: 0;
-      margin: 0 var(--sider-gutter-inline, 12px) 6px 0;
+      margin: 0 var(--sider-gutter-inline, 12px) 16px 0;
       overflow: hidden;
     `,
     triggerButton: css`
@@ -576,7 +576,7 @@ const SiderMenuSearch: React.FC<SiderMenuSearchProps> = ({
         <button
           ref={triggerRef}
           type="button"
-          className={cx(styles.triggerButton, {
+          className={cx(styles.triggerButton, 'ais-search', {
             [styles.triggerButtonCollapsed]: collapsed
           })}
           aria-label={searchPlaceholder}

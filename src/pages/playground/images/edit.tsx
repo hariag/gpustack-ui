@@ -380,7 +380,7 @@ const GroundImages: React.FC<MessageProps> = forwardRef((props, ref) => {
   }, [maskUpload, intl]);
 
   return (
-    <div className="ground-left-wrapper">
+    <div className="ground-left-wrapper media-workspace">
       <div className="ground-left">
         <div className="message-list-wrap" style={{ paddingBottom: 16 }}>
           <>

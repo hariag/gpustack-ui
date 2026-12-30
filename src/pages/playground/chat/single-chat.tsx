@@ -32,6 +32,7 @@ import '../style/system-message-wrap.less';
 import { generateLLMCode } from '../view-code/llm';
 import DataForm from './forms';
 import { ChatParamsConfig } from './params-config';
+import QuickPrompts from './quick-prompts';
 
 interface MessageProps {
   active: boolean;
@@ -44,7 +45,8 @@ interface MessageProps {
 }
 
 const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
-  const { modelList, active, refreshModels } = props;
+  const { modelList, active, refreshModels, loaded } = props;
+  const composer = useRef<{ appendPrompt: (text: string) => void }>(null);
   const [systemMessage, setSystemMessage] = useState('');
   const [toolsState, setToolsState] = useState<{
     tools: PlaygroundToolItem[];
@@ -105,7 +107,6 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
   );
   usePlaygroundAssistantContext('chat', 'chat', parameters.model, active);
 
-  console.log('parameters', parameters);
   useImperativeHandle(ref, () => {
     return {
       viewCode() {
@@ -262,7 +263,7 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
   };
 
   return (
-    <div className="ground-left-wrapper">
+    <div className="ground-left-wrapper single-chat">
       <div className="ground-left">
         <div className="message-list-wrap" ref={scroller}>
           <>
@@ -282,6 +283,13 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
             </div>
 
             <div className="content">
+              {loaded && !messageList.length && !loading && !refreshing && (
+                <QuickPrompts
+                  model={parameters.model}
+                  hasModels={modelList.length > 0}
+                  onChoose={(text) => composer.current?.appendPrompt(text)}
+                />
+              )}
               <MessageContent
                 messageList={messageList}
                 setMessageList={setMessageList}
@@ -305,6 +313,7 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
         )}
         <div className="ground-left-footer">
           <MessageInput
+            ref={composer}
             variant="card"
             defaultSize={{
               minRows: 2,

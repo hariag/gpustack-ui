@@ -1,6 +1,5 @@
 import { setRouteCache } from '@/atoms/route-cache';
 import routeCachekey from '@/config/route-cachekey';
-import { HEADER_HEIGHT } from '@/config/settings';
 import { readAudioFile } from '@/utils/load-audio-file';
 import { SendOutlined } from '@ant-design/icons';
 import {
@@ -301,12 +300,7 @@ const GroundSTT: React.FC<MessageProps> = forwardRef((props, ref) => {
   }, [messageList, loading]);
 
   return (
-    <div
-      className="ground-left-wrapper"
-      style={{
-        height: `calc(100vh - var(--app-banner-height, 0px) - ${HEADER_HEIGHT}px)`
-      }}
-    >
+    <div className="ground-left-wrapper">
       <div className="ground-left">
         <div className="ground-left-footer" style={{ flex: 1 }}>
           <div className="speech-to-text">
@@ -330,7 +324,7 @@ const GroundSTT: React.FC<MessageProps> = forwardRef((props, ref) => {
 
             {audioData ? (
               <div className="flex-between flex-center justify-center relative">
-                <div style={{ width: 600 }}>
+                <div style={{ width: 600, maxWidth: '100%' }}>
                   <AudioPlayer
                     url={audioData.url}
                     name={audioData.name}

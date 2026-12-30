@@ -1,4 +1,3 @@
-import { HEADER_HEIGHT } from '@/config/settings';
 import { useOverlayScroller } from '@gpustack/core-ui';
 import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -77,7 +76,6 @@ const MultiCompare: React.FC<MultiCompareProps> = ({
     activeSubmitEpochRef.current = null;
     setRefreshing(false);
   }, []);
-  const boxHeight = `calc(100vh - var(--app-banner-height, 0px) - ${HEADER_HEIGHT}px - 2px - var(--page-header-height) - var(--page-content-padding) - var(--page-content-padding))`;
   const [actions, setActions] = useState<MessageItemAction[]>([
     'upload',
     'delete',
@@ -362,7 +360,7 @@ const MultiCompare: React.FC<MultiCompareProps> = ({
   }, [chatListScrollRef.current, initialize]);
 
   return (
-    <div className="multiple-chat" style={{ height: boxHeight }}>
+    <div className="multiple-chat">
       <div className="chat-list" ref={chatListScrollRef}>
         {modelList.length > 0 || modelSelections.length > 0 ? (
           <CompareContext.Provider

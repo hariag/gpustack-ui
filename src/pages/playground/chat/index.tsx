@@ -128,6 +128,7 @@ const Playground: React.FC = () => {
         children: (
           <SingleChat
             active={activeKey === 'chat'}
+            loaded={loaded}
             ref={groundLeftRef}
             modelList={modelList}
             refreshModels={fetchModels}
@@ -176,34 +177,6 @@ const Playground: React.FC = () => {
     };
   }, []);
 
-  const title = useMemo(() => {
-    return (
-      <div className="flex justify-between items-center">
-        <div className="flex items-center">
-          <span className="flex-center">
-            {intl.formatMessage({ id: 'menu.playground.chat' })}
-          </span>
-          {
-            <Segmented
-              options={optionsList}
-              size="middle"
-              className="m-l-24 font-600"
-              value={activeKey}
-              onChange={(key) => setActiveKey(key)}
-              style={{ fontSize: 13 }}
-            ></Segmented>
-          }
-        </div>
-        <ViewCodeButtons
-          handleViewCode={handleViewCode}
-          handleToggleCollapse={handleToggleCollapse}
-          activeKey={activeKey}
-          key="view-code-buttons"
-        />
-      </div>
-    );
-  }, [activeKey, optionsList, intl]);
-
   useHotkeys(
     HotKeys.RIGHT.join(','),
     () => {
@@ -226,10 +199,6 @@ const Playground: React.FC = () => {
             {intl.formatMessage({ id: 'menu.playground.chat' })}
           </span>
           <Segmented
-            shape="round"
-            style={{
-              backgroundColor: 'var(--ant-color-fill-secondary)'
-            }}
             size="middle"
             className="m-l-24 font-400"
             options={optionsList}

@@ -186,7 +186,7 @@ const VideoSession = forwardRef<any, MessageProps & { userId?: string }>(
     }, []);
 
     return (
-      <div className={`ground-left-wrapper ${styles.page}`}>
+      <div className={`ground-left-wrapper media-workspace ${styles.page}`}>
         <div className="ground-left">
           <div
             className="message-list-wrap"

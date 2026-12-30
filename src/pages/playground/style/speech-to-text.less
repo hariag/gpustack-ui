@@ -1,6 +1,8 @@
 .speech-to-text {
   padding: var(--layout-content-inlinepadding);
   height: 100%;
+  background: var(--ant-color-fill-quaternary);
+  border-bottom: 1px solid var(--ant-color-split);
   display: flex;
   gap: 32px;
   flex-direction: column;
@@ -19,7 +21,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 120px;
+    gap: clamp(24px, 8vw, 120px);
     flex: 1;
     min-height: 160px;
 

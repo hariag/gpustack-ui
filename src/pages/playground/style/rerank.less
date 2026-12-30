@@ -1,5 +1,19 @@
 .ground-left-wrapper.rerank {
   .center {
+    min-height: 0;
+    .doc-header {
+      flex-wrap: wrap;
+      row-gap: var(--ant-margin-xs);
+      > div {
+        flex-wrap: wrap;
+      }
+    }
+    .doc-header h3,
+    .result-header .title {
+      color: var(--ant-color-text-heading);
+      font-weight: var(--ant-font-weight-strong);
+    }
+
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -64,8 +78,8 @@
     padding: 0 4px;
     margin-left: 10px;
     background-color: transparent;
-    opacity: 0.7;
-    width: 160px;
+    gap: var(--ant-margin-xs);
+    font-variant-numeric: tabular-nums;
     display: flex;
     justify-content: space-between;
 
@@ -76,7 +90,7 @@
       height: 16px;
       border-radius: 4px;
       align-items: center;
-      transform: scale(0.85);
+      font-size: var(--ant-font-size-sm);
       font-weight: var(--font-weight-medium);
     }
   }

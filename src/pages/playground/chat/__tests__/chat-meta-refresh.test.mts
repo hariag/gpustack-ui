@@ -127,7 +127,7 @@ mock.module(
 mock.module(
   new URL('../../components/message-input.tsx', import.meta.url).href,
   {
-    defaultExport: (props: any) =>
+    defaultExport: forwardRef((props: any, _ref) =>
       h(
         'div',
         null,
@@ -160,6 +160,7 @@ mock.module(
             )
           : null
       )
+    )
   }
 );
 

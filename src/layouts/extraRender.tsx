@@ -62,12 +62,12 @@ const IconWrapper = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: none;
-  border-radius: var(--border-radius-lg);
-  background-color: transparent;
+  border-radius: 50%;
+  background-color: var(--ant-color-bg-container);
   color: var(--ant-color-text-secondary);
   transition: background-color 0.2s;
 

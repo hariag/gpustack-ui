@@ -25,6 +25,8 @@ const ViewCodeButtons: React.FC<{
       </Button>
       <Button
         size="middle"
+        aria-label={intl.formatMessage({ id: 'playground.parameters' })}
+        title={intl.formatMessage({ id: 'playground.parameters' })}
         onClick={handleToggleCollapse}
         icon={
           <IconFont
