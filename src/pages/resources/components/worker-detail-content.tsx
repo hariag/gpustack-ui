@@ -10,6 +10,7 @@ import { FilterBar } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { ConfigProvider, Empty, Table } from 'antd';
 import React, { useEffect, useState } from 'react';
+import { instanceStateLabel } from '../../llmodels/utils/instance-state-label';
 import useInstanceColumns from '../hooks/use-instances-columns';
 
 const statusList = Object.entries(InstanceStatusMap).map(([key, value]) => ({
@@ -92,7 +93,10 @@ const WorkerDetailContent: React.FC<{ worker_id: number | undefined }> = ({
         handleInputChange={handleNameChange}
         selectHolder={intl.formatMessage({ id: 'resources.filter.status' })}
         showSelect={true}
-        selectOptions={statusList}
+        selectOptions={statusList.map((option) => ({
+          ...option,
+          label: instanceStateLabel(intl, option.value, option.label)
+        }))}
         widths={{ input: 300 }}
       ></FilterBar>
       <ConfigProvider renderEmpty={renderEmpty}>

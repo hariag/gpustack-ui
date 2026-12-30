@@ -20,6 +20,7 @@ import PDMonitoringContent, {
 } from '../../components/pd-monitoring-content';
 import PDRoleOverview from '../../components/pd-role-overview';
 import ResourceTable from '../../components/resource-table';
+import RuntimeNotice from '../../components/runtime-notice';
 import ScopeToolbar from '../../components/scope-toolbar';
 import { useDetail } from '../../config/context';
 import { useMonitoringExpansion } from '../../hooks/use-monitoring-expansion';
@@ -41,6 +42,7 @@ import { orderMonitoringSections } from '../../utils/monitoring-sections';
 import { monitoringObservationGroups } from '../../utils/observation-visibility';
 import { pdCacheFeaturesFromModel } from '../../utils/pd-cache-features';
 import { pdRoleMetric } from '../../utils/pd-metrics';
+import { runtimeQueryFailed } from '../../utils/runtime-query';
 import { scrollWhenSectionSettles } from '../../utils/section-navigation';
 import type { MonitoringTabHandle } from '../index';
 import KVConductorMonitoring from './kv-conductor-monitoring';
@@ -63,10 +65,12 @@ const PDMonitoringTab = forwardRef<MonitoringTabHandle>((_props, ref) => {
   const intl = useIntl();
   const t = (key: string) =>
     intl.formatMessage({ id: `modelMonitoring.${key}` });
+  const unavailable = runtimeQueryFailed(runtime.data);
   const { expanded, setExpanded, details, setDetails } = useMonitoringExpansion(
     {
       identity: id,
       mode: 'deployment',
+      initiallyCollapsed: unavailable,
       pd: true,
       metrics: runtime.data?.metrics
     }
@@ -272,10 +276,14 @@ const PDMonitoringTab = forwardRef<MonitoringTabHandle>((_props, ref) => {
         />
       </div>
       <RequestNotice state={runtime} showLoading={false} />
-      <AvailabilityNotice
-        available={runtimeAvailability.available}
-        reason={runtimeAvailability.reason}
-      />
+      {unavailable ? (
+        !runtime.error && !runtime.stale && <RuntimeNotice />
+      ) : (
+        <AvailabilityNotice
+          available={runtimeAvailability.available}
+          reason={runtimeAvailability.reason}
+        />
+      )}
       <PDRoleOverview variant="monitoring" />
       <SectionNavigation
         sections={sections}

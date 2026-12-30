@@ -332,6 +332,21 @@ test('an unavailable trace query endpoint and a failed capability check skip lis
   assert.equal(listQueries().length, 0);
 });
 
+test('HTTP 503 explains that the tracing service is unavailable and can be retried', async (t) => {
+  request.mock.mockImplementation(async (path) => {
+    if (path.endsWith('/capabilities')) return enabled;
+    throw { response: { status: 503 } };
+  });
+  await mount(t);
+  assert.ok(content().includes('requestTracing.queryUnavailable'));
+  request.mock.mockImplementation(async (path) =>
+    path.endsWith('/capabilities') ? enabled : page
+  );
+  await click(button('requestTracing.retry'));
+  assert.equal(content().includes('requestTracing.queryUnavailable'), false);
+  assert.equal(listQueries().length, 2);
+});
+
 test('the platform request sample defaults to 24 hours without scopes or page numbers', async (t) => {
   request.mock.mockImplementation(async (path) =>
     path.endsWith('/capabilities') ? enabled : page

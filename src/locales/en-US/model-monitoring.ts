@@ -346,6 +346,8 @@ export default {
   'modelMonitoring.state.unsupported': 'This metric is not provided.',
   'modelMonitoring.state.not_applicable':
     'Not applicable to the selected role or scope.',
+  'modelMonitoring.runtime.unavailable':
+    'Inference metrics are unavailable. Retry or check the monitoring service.',
   'modelMonitoring.state.query_error': 'This metric could not be queried.',
   'modelMonitoring.state.restricted':
     'You do not have access to these observations.',

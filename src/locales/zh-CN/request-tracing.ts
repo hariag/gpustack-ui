@@ -61,6 +61,8 @@ export default {
   'requestTracing.spanError': '错误',
   'requestTracing.noRecords': '未找到匹配的平台请求',
   'requestTracing.traceNotFound': '未找到留存链路',
+  'requestTracing.queryUnavailable':
+    '请求追踪服务暂时不可用（HTTP 503），请稍后重试。',
   'requestTracing.queryFailed': '请求追踪查询失败',
   'requestTracing.invalidIdentifier': '请求 ID 不能超过 255 个字符。',
   'requestTracing.identifierTooLong':

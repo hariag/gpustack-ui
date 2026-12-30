@@ -10,11 +10,13 @@ import PDPerformanceStats from '../components/pd-performance-stats';
 import PDRoleOverview from '../components/pd-role-overview';
 import PerformanceStats from '../components/performance-stats';
 import ResourceTable from '../components/resource-table';
+import RuntimeNotice from '../components/runtime-notice';
 import { useDetail } from '../config/context';
 import { hasMetricSamples, selectRoleMetric } from '../utils/metrics';
 import { monitoringRoleName } from '../utils/monitoring-roles';
 import { pdIngressMetric, pdRoleMetric } from '../utils/pd-metrics';
 import { effectiveRequestRole } from '../utils/request-role';
+import { runtimeQueryFailed } from '../utils/runtime-query';
 import { scopeTimeLabel } from '../utils/time-range';
 import { withTokenTotal } from '../utils/token-throughput';
 const OverviewTab = () => {
@@ -25,6 +27,7 @@ const OverviewTab = () => {
     intl.formatMessage({ id: `modelMonitoring.${key}` });
   if (!data) return null;
   const pd = isPDModel(data);
+  const unavailable = runtimeQueryFailed(runtime.data);
   const metrics = runtime.data?.metrics || {};
   const requestRole = effectiveRequestRole(scope, instances.data || []);
   const ingress = pdIngressMetric(metrics.ingress_ttft);
@@ -93,116 +96,122 @@ const OverviewTab = () => {
           {t('viewMonitoring')} →
         </Button>
       </Flex>
-      {pd ? <PDPerformanceStats /> : <PerformanceStats />}
-      {pd ? (
-        <Row gutter={[16, 16]}>
-          <Col xs={24} xl={12}>
-            <MetricChart
-              colorDomain={(instances.data || []).map(
-                (instance) => `instance:${instance.id}`
-              )}
-              showSummary={false}
-              rateWindowSeconds={runtime.data?.rate_window_seconds}
-              source={
-                showIngress
-                  ? t('pd.serviceObservation')
-                  : `Prefill · ${t('pd.engineObservation')}`
-              }
-              metricKey={showIngress ? 'ingress_ttft' : 'input_tokens'}
-              title={
-                showIngress
-                  ? t('pd.ingressTTFT')
-                  : `Prefill · ${t('metric.input_tokens')}`
-              }
-              metric={
-                showIngress
-                  ? ingress
-                  : pdRoleMetric(metrics.input_tokens, 'prefill')
-              }
-              note={
-                showIngress
-                  ? t('pd.ingressHelp')
-                  : t('pd.prefillResponsibility')
-              }
-            />
-          </Col>
-          <Col xs={24} xl={12}>
-            <MetricChart
-              colorDomain={(instances.data || []).map(
-                (instance) => `instance:${instance.id}`
-              )}
-              showSummary={false}
-              rateWindowSeconds={runtime.data?.rate_window_seconds}
-              source={`Decode · ${t('pd.engineObservation')}`}
-              metricKey="output_tokens"
-              title={t('pd.output')}
-              metric={pdRoleMetric(metrics.output_tokens, 'decode')}
-              note={t('pd.decodeResponsibility')}
-            />
-          </Col>
-        </Row>
+      {unavailable ? (
+        !runtime.stale && !runtime.error && <RuntimeNotice />
       ) : (
-        <Row gutter={[16, 16]}>
-          <Col xs={24} xl={12}>
-            <MetricChart
-              colorDomain={(instances.data || []).map(
-                (instance) => `instance:${instance.id}`
-              )}
-              rateWindowSeconds={runtime.data?.rate_window_seconds}
-              showSummary={false}
-              metricKey="ttft"
-              title={`${pd ? `${role} · ` : ''}${t('metric.ttft')}`}
-              metric={selectRoleMetric(metrics.ttft, pd, requestRole)}
-              note={pd ? t('localLatency') : undefined}
-            />
-          </Col>
-          <Col xs={24} xl={12}>
-            <MetricChart
-              colorDomain={(instances.data || []).map(
-                (instance) => `instance:${instance.id}`
-              )}
-              metricKey="tokens"
-              title={t(
-                scope.view === 'instances'
-                  ? 'outputThroughput'
-                  : 'tokenThroughput'
-              )}
-              metric={
-                scope.view === 'instances'
-                  ? metrics.output_tokens
-                  : withTokenTotal({
-                      metric: combineMetrics([
-                        [t('metric.input_tokens'), metrics.input_tokens],
-                        [t('metric.output_tokens'), metrics.output_tokens]
-                      ]),
-                      input: metrics.input_tokens,
-                      output: metrics.output_tokens,
-                      totalLabel: t('metric.total_tokens'),
-                      pd
-                    })
-              }
-              measures={
-                scope.view === 'instances'
-                  ? []
-                  : [
-                      t('metric.input_tokens'),
-                      t('metric.output_tokens'),
-                      t('metric.total_tokens')
+        <>
+          {pd ? <PDPerformanceStats /> : <PerformanceStats />}
+          {pd ? (
+            <Row gutter={[16, 16]}>
+              <Col xs={24} xl={12}>
+                <MetricChart
+                  colorDomain={(instances.data || []).map(
+                    (instance) => `instance:${instance.id}`
+                  )}
+                  showSummary={false}
+                  rateWindowSeconds={runtime.data?.rate_window_seconds}
+                  source={
+                    showIngress
+                      ? t('pd.serviceObservation')
+                      : `Prefill · ${t('pd.engineObservation')}`
+                  }
+                  metricKey={showIngress ? 'ingress_ttft' : 'input_tokens'}
+                  title={
+                    showIngress
+                      ? t('pd.ingressTTFT')
+                      : `Prefill · ${t('metric.input_tokens')}`
+                  }
+                  metric={
+                    showIngress
+                      ? ingress
+                      : pdRoleMetric(metrics.input_tokens, 'prefill')
+                  }
+                  note={
+                    showIngress
+                      ? t('pd.ingressHelp')
+                      : t('pd.prefillResponsibility')
+                  }
+                />
+              </Col>
+              <Col xs={24} xl={12}>
+                <MetricChart
+                  colorDomain={(instances.data || []).map(
+                    (instance) => `instance:${instance.id}`
+                  )}
+                  showSummary={false}
+                  rateWindowSeconds={runtime.data?.rate_window_seconds}
+                  source={`Decode · ${t('pd.engineObservation')}`}
+                  metricKey="output_tokens"
+                  title={t('pd.output')}
+                  metric={pdRoleMetric(metrics.output_tokens, 'decode')}
+                  note={t('pd.decodeResponsibility')}
+                />
+              </Col>
+            </Row>
+          ) : (
+            <Row gutter={[16, 16]}>
+              <Col xs={24} xl={12}>
+                <MetricChart
+                  colorDomain={(instances.data || []).map(
+                    (instance) => `instance:${instance.id}`
+                  )}
+                  rateWindowSeconds={runtime.data?.rate_window_seconds}
+                  showSummary={false}
+                  metricKey="ttft"
+                  title={`${pd ? `${role} · ` : ''}${t('metric.ttft')}`}
+                  metric={selectRoleMetric(metrics.ttft, pd, requestRole)}
+                  note={pd ? t('localLatency') : undefined}
+                />
+              </Col>
+              <Col xs={24} xl={12}>
+                <MetricChart
+                  colorDomain={(instances.data || []).map(
+                    (instance) => `instance:${instance.id}`
+                  )}
+                  metricKey="tokens"
+                  title={t(
+                    scope.view === 'instances'
+                      ? 'outputThroughput'
+                      : 'tokenThroughput'
+                  )}
+                  metric={
+                    scope.view === 'instances'
+                      ? metrics.output_tokens
+                      : withTokenTotal({
+                          metric: combineMetrics([
+                            [t('metric.input_tokens'), metrics.input_tokens],
+                            [t('metric.output_tokens'), metrics.output_tokens]
+                          ]),
+                          input: metrics.input_tokens,
+                          output: metrics.output_tokens,
+                          totalLabel: t('metric.total_tokens'),
+                          pd
+                        })
+                  }
+                  measures={
+                    scope.view === 'instances'
+                      ? []
+                      : [
+                          t('metric.input_tokens'),
+                          t('metric.output_tokens'),
+                          t('metric.total_tokens')
+                        ]
+                  }
+                  note={
+                    [
+                      pd ? t('pdTokens') : undefined,
+                      scope.view === 'aggregate'
+                        ? t('tokenTotalDefinition')
+                        : undefined
                     ]
-              }
-              note={
-                [
-                  pd ? t('pdTokens') : undefined,
-                  scope.view === 'aggregate'
-                    ? t('tokenTotalDefinition')
-                    : undefined
-                ]
-                  .filter(Boolean)
-                  .join(' · ') || undefined
-              }
-            />
-          </Col>
-        </Row>
+                      .filter(Boolean)
+                      .join(' · ') || undefined
+                  }
+                />
+              </Col>
+            </Row>
+          )}
+        </>
       )}
       {pd ? <PDRoleOverview variant="table" /> : <ResourceTable />}
     </Flex>

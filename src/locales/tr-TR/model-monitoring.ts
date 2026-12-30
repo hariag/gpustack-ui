@@ -348,6 +348,8 @@ export default {
   'modelMonitoring.state.unsupported': 'Bu metrik sağlanmıyor.',
   'modelMonitoring.state.not_applicable':
     'Seçilen rol veya kapsam için geçerli değil.',
+  'modelMonitoring.runtime.unavailable':
+    'Çıkarım ölçümleri alınamadı. Yeniden deneyin veya izleme hizmetini kontrol edin.',
   'modelMonitoring.state.query_error': 'Bu metrik sorgulanamadı.',
   'modelMonitoring.state.restricted': 'Bu gözlemlere erişim izniniz yok.',
   'modelMonitoring.state.stale': 'Gözlemler güncel değil.',

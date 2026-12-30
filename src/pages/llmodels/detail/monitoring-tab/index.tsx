@@ -11,6 +11,7 @@ import { AvailabilityNotice, RequestNotice } from '../components/metric-state';
 import ObservationNotes from '../components/observation-notes';
 import PerformanceStats from '../components/performance-stats';
 import ResourceTable from '../components/resource-table';
+import RuntimeNotice from '../components/runtime-notice';
 import ScopeToolbar from '../components/scope-toolbar';
 import { useDetail } from '../config/context';
 import {
@@ -29,6 +30,7 @@ import {
 } from '../utils/metric-state';
 import { orderMonitoringSections } from '../utils/monitoring-sections';
 import { monitoringObservationGroups } from '../utils/observation-visibility';
+import { runtimeQueryFailed } from '../utils/runtime-query';
 import { scrollWhenSectionSettles } from '../utils/section-navigation';
 import { scopeTimeLabel } from '../utils/time-range';
 import { withTokenTotal } from '../utils/token-throughput';
@@ -43,9 +45,11 @@ export interface MonitoringTabHandle {
 const OrdinaryMonitoringTab = forwardRef<MonitoringTabHandle>((_props, ref) => {
   const intl = useIntl();
   const { id, model, instances, runtime, resources, scope } = useDetail();
+  const unavailable = runtimeQueryFailed(runtime.data);
   const { expanded, setExpanded } = useMonitoringExpansion({
     identity: id,
     mode: 'deployment',
+    initiallyCollapsed: unavailable,
     pd: false,
     metrics: runtime.data?.metrics
   });
@@ -308,11 +312,15 @@ const OrdinaryMonitoringTab = forwardRef<MonitoringTabHandle>((_props, ref) => {
         />
       </div>
       <RequestNotice state={runtime} showLoading={false} />
-      <AvailabilityNotice
-        available={runtimeAvailability.available}
-        reason={runtimeAvailability.reason}
-      />
-      <PerformanceStats />
+      {unavailable ? (
+        !runtime.error && !runtime.stale && <RuntimeNotice />
+      ) : (
+        <AvailabilityNotice
+          available={runtimeAvailability.available}
+          reason={runtimeAvailability.reason}
+        />
+      )}
+      {!unavailable && <PerformanceStats />}
       <SectionNavigation
         sections={sections}
         expanded={expanded}

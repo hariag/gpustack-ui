@@ -348,6 +348,8 @@ export default {
   'modelMonitoring.state.unsupported': 'このメトリクスは提供されていません。',
   'modelMonitoring.state.not_applicable':
     '選択したロールまたは範囲には適用されません。',
+  'modelMonitoring.runtime.unavailable':
+    '推論の性能指標を取得できません。再試行するか、監視サービスを確認してください。',
   'modelMonitoring.state.query_error': 'このメトリクスを取得できませんでした。',
   'modelMonitoring.state.restricted':
     'これらの観測データへのアクセス権がありません。',

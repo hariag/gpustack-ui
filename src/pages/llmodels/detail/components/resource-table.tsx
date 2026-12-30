@@ -110,9 +110,10 @@ const ResourceTable = ({
           {
             dataIndex: 'model_instance_ids',
             title: `${t('instance')} / ${t('role')}`,
-            minWidth: 190,
+            minWidth: 250,
+            span: 4,
             render: (ids: number[]) =>
-              compact ? (
+              compact && ids.length !== 1 ? (
                 compactText(instanceLabels(ids).join(', '))
               ) : (
                 <Flex vertical gap={4}>
@@ -121,11 +122,19 @@ const ResourceTable = ({
                       (item) => item.id === id
                     );
                     return (
-                      <div key={id}>
+                      <div
+                        key={id}
+                        style={{
+                          whiteSpace: 'normal',
+                          overflowWrap: 'anywhere',
+                          lineHeight: '21px'
+                        }}
+                      >
                         {instance?.name || `#${id}`}
-                        <Typography.Text type="secondary">
-                          {' '}
-                          ·{' '}
+                        <Typography.Text
+                          type="secondary"
+                          style={{ display: 'block', fontSize: 13 }}
+                        >
                           {instance
                             ? instance.role
                               ? monitoringRoleName(instance.role)
@@ -141,18 +150,28 @@ const ResourceTable = ({
           {
             dataIndex: 'worker_name',
             title: 'Worker',
-            minWidth: 150,
+            minWidth: compact ? 186 : 174,
+            span: 3,
             render: (name: string) =>
               compact ? (
                 compactText(name)
               ) : (
-                <AutoTooltip ghost>{name}</AutoTooltip>
+                <span
+                  style={{
+                    overflowWrap: 'anywhere',
+                    whiteSpace: 'normal',
+                    lineHeight: '21px'
+                  }}
+                >
+                  {name || '—'}
+                </span>
               )
           },
           {
             dataIndex: 'name',
             title: 'GPU',
             minWidth: compact ? 220 : 180,
+            span: 3,
             render: (_: unknown, device: ResourceDevice) =>
               compact ? (
                 compactText(
@@ -184,7 +203,8 @@ const ResourceTable = ({
           {
             dataIndex: 'gpu_memory',
             title: t('metric.gpu_memory_used'),
-            minWidth: 160,
+            minWidth: 188,
+            span: 3,
             render: (_: unknown, device: ResourceDevice) =>
               displayCapacityValue(
                 device.current?.gpu_memory_used,
@@ -215,7 +235,7 @@ const ResourceTable = ({
           {
             dataIndex: 'id',
             title: t('actions'),
-            minWidth: 100,
+            width: 104,
             render: (_: unknown, device: ResourceDevice) => (
               <DropdownButtons
                 items={[

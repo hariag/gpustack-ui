@@ -65,6 +65,8 @@ export default {
   'requestTracing.spanError': 'Error',
   'requestTracing.noRecords': 'No matching platform requests found',
   'requestTracing.traceNotFound': 'Retained trace not found',
+  'requestTracing.queryUnavailable':
+    'The trace query service is unavailable (HTTP 503). Please retry later.',
   'requestTracing.queryFailed': 'Request tracing query failed',
   'requestTracing.invalidIdentifier':
     'Request IDs can contain up to 255 characters.',

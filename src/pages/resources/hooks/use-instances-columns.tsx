@@ -25,6 +25,7 @@ import { ColumnsType } from 'antd/lib/table';
 import _ from 'lodash';
 import { useMemo } from 'react';
 import styled from 'styled-components';
+import { instanceStateLabel } from '../../llmodels/utils/instance-state-label';
 const GPUIndexWrapper = styled.span`
   display: flex;
   flex-direction: column;
@@ -282,7 +283,11 @@ const InstanceStatusTag: React.FC<{
             instanceData.download_progress === 100
               ? status[InstanceStatusMap.Running]
               : status[instanceData.state],
-          text: InstanceStatusMapValue[instanceData.state],
+          text: instanceStateLabel(
+            intl,
+            instanceData.state,
+            InstanceStatusMapValue[instanceData.state]
+          ),
           message:
             instanceData.state === InstanceStatusMap.Downloading &&
             instanceData.download_progress === 100

@@ -9,6 +9,7 @@ interface Options {
   identity: string | number;
   mode: MonitoringPage;
   pd?: boolean;
+  initiallyCollapsed?: boolean;
   metrics?: Record<string, ModelMetric>;
 }
 
@@ -16,6 +17,7 @@ export const useMonitoringExpansion = ({
   identity,
   mode,
   pd,
+  initiallyCollapsed = false,
   metrics
 }: Options) => {
   const key = JSON.stringify([mode, identity]);
@@ -24,7 +26,9 @@ export const useMonitoringExpansion = ({
     key,
     pd: pd ?? false,
     initialized: ready,
-    expanded: defaultMonitoringSections(mode, pd ?? false, metrics),
+    expanded: initiallyCollapsed
+      ? []
+      : defaultMonitoringSections(mode, pd ?? false, metrics),
     details: [] as string[]
   });
   const [state, setState] = useState(initial);

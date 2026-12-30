@@ -64,6 +64,8 @@ export default {
   'requestTracing.spanError': 'Hata',
   'requestTracing.noRecords': 'Eşleşen platform isteği bulunamadı',
   'requestTracing.traceNotFound': 'Kayıtlı iz bulunamadı',
+  'requestTracing.queryUnavailable':
+    'İz sorgulama hizmeti kullanılamıyor (HTTP 503). Daha sonra tekrar deneyin.',
   'requestTracing.queryFailed': 'İstek izleri alınamadı',
   'requestTracing.invalidIdentifier':
     'İstek kimliği en fazla 255 karakter olabilir.',

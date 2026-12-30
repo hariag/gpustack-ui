@@ -27,22 +27,31 @@ const ROLE_NAMES = [
 
 const useStyles = createStyles(({ css }) => ({
   strip: css`
-    border-block: 1px solid var(--ant-color-border-secondary);
-    padding-block: var(--ant-padding);
+    border: 1px solid var(--ant-color-border-secondary);
+    background-color: var(--ant-color-bg-container);
+    padding: var(--ant-padding);
+    border-radius: var(--ant-border-radius-lg);
   `,
   node: css`
     min-width: 0;
     height: 100%;
+    padding: var(--ant-padding-sm) var(--ant-padding);
+    background: color-mix(
+      in srgb,
+      var(--ant-color-primary) 4%,
+      var(--ant-color-bg-container)
+    );
+    border-radius: var(--ant-border-radius);
   `,
   detail: css`
-    font-size: var(--ant-font-size-sm);
+    font-size: 13px;
     overflow-wrap: anywhere;
   `,
   transfer: css`
     height: 100%;
     text-align: center;
     color: var(--ant-color-text-secondary);
-    font-size: var(--ant-font-size-sm);
+    font-size: 13px;
   `
 }));
 
@@ -189,23 +198,26 @@ const PDRoleOverview = ({
     </Flex>
   ) : (
     <Flex vertical className={styles.strip} data-pd-role-overview>
-      <Row gutter={[24, 16]} align="stretch">
+      <Row gutter={[16, 16]} align="stretch">
         {rows.map((row) => (
           <Fragment key={row.role}>
             {row.role === 'decode' && (
               <Col
                 xs={0}
-                lg={multipleRoles ? 0 : { span: 24, flex: '120px' }}
-                xxl={{ span: 24, flex: '120px' }}
+                lg={multipleRoles ? 0 : { span: 24, flex: '204px' }}
+                xxl={{ span: 24, flex: '204px' }}
               >
                 <Flex
                   align="center"
                   justify="center"
-                  gap={8}
+                  vertical
+                  gap={4}
                   className={styles.transfer}
                   data-pd-handoff
                 >
-                  <span>{model.data?.disaggregation?.mode || 'KV'}</span>
+                  <span style={{ overflowWrap: 'anywhere' }}>
+                    {model.data?.disaggregation?.mode || 'KV'}
+                  </span>
                   <ArrowRightOutlined style={{ fontSize: 20, flexShrink: 0 }} />
                 </Flex>
               </Col>

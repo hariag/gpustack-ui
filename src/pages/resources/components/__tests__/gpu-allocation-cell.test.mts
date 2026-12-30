@@ -49,7 +49,11 @@ mock.module('@gpustack/core-ui', {
   }
 });
 mock.module('@umijs/max', {
-  namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
+  namedExports: {
+    useIntl: () => ({
+      formatMessage: ({ id, defaultMessage }: any) => defaultMessage || id
+    })
+  }
 });
 mock.module(new URL('../resource-meter.module.less', import.meta.url).href, {
   defaultExport: {}

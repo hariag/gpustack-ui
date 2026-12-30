@@ -276,6 +276,8 @@ export default function RequestTracesTab({
       response?: { status?: number; data?: { details?: { code?: string } } };
     } | null
   )?.response;
+  const unavailable =
+    rowsErrorResponse?.status === 503 && !trace.capabilities.error;
   const idTooLong =
     rowsErrorResponse?.status === 400 &&
     rowsErrorResponse.data?.details?.code === 'trace_request_id_too_long';
@@ -304,7 +306,7 @@ export default function RequestTracesTab({
         <Alert
           type="error"
           showIcon
-          title={t('queryFailed')}
+          title={t(unavailable ? 'queryUnavailable' : 'queryFailed')}
           description={idTooLong ? t('identifierTooLong') : undefined}
           action={
             <Button size="small" onClick={retry}>

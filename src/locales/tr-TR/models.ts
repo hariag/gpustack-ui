@@ -1117,6 +1117,17 @@ export default {
     'Mevcut kapasite bu grubu barındıramıyor (gereken {required}, mevcut {available}). Replika sayısını azaltın, dilimlenmiş kart türü kullanın veya düğüm ekleyin.',
   'models.pd.ratio.waiting':
     'Oran {configured} (şu an {current}, {role} bekleniyor)',
+  'models.instance.state.initializing': 'Başlatılıyor',
+  'models.instance.state.pending': 'Bekliyor',
+  'models.instance.state.running': 'Çalışıyor',
+  'models.instance.state.scheduled': 'Planlandı',
+  'models.instance.state.error': 'Hata',
+  'models.instance.state.downloading': 'İndiriliyor',
+  'models.instance.state.unknown': 'Bilinmiyor',
+  'models.instance.state.analyzing': 'Analiz ediliyor',
+  'models.instance.state.starting': 'Başlatılıyor',
+  'models.instance.state.unreachable': 'Erişilemiyor',
+  'models.instance.state.draining': 'Boşaltılıyor',
   'models.instance.draining.tips':
     'Örnek durduruluyor. Tüm Workload görevleri durana kadar kayıt korunur.',
   'models.pd.group.restarting.brief': 'Yeniden başlatılıyor…',

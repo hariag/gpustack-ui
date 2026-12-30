@@ -1,6 +1,5 @@
 import { DownloadOutlined } from '@ant-design/icons';
 import {
-  AutoTooltip,
   DropdownButtons,
   GrafanaIcon,
   IconFont,
@@ -20,6 +19,7 @@ import {
 import type { ModelInstanceListItem } from '../../config/types';
 import useDownloadInstanceLogs from '../../hooks/use-download-instance-logs';
 import useViewInstanceLogs from '../../hooks/use-view-instance-logs';
+import { instanceStateLabel } from '../../utils/instance-state-label';
 import { RequestNotice } from '../components/metric-state';
 import ScopeToolbar from '../components/scope-toolbar';
 import { useDetail } from '../config/context';
@@ -44,9 +44,19 @@ const InstancesTab = () => {
     {
       dataIndex: 'name',
       title: t('instance'),
-      minWidth: 160,
-      span: 3,
-      render: (name: string) => <AutoTooltip ghost>{name || '—'}</AutoTooltip>
+      minWidth: 248,
+      span: 4,
+      render: (name: string) => (
+        <span
+          style={{
+            overflowWrap: 'anywhere',
+            whiteSpace: 'normal',
+            lineHeight: '21px'
+          }}
+        >
+          {name || '—'}
+        </span>
+      )
     },
     {
       dataIndex: 'state',
@@ -82,9 +92,12 @@ const InstancesTab = () => {
                     instanceStatus[
                       downloadCompleted ? InstanceStatusMap.Running : value
                     ] || instanceStatus[InstanceStatusMap.Unknown],
-                  text:
+                  text: instanceStateLabel(
+                    intl,
+                    value,
                     InstanceStatusMapValue[value] ||
-                    InstanceStatusMapValue[InstanceStatusMap.Unknown],
+                      InstanceStatusMapValue[InstanceStatusMap.Unknown]
+                  ),
                   message: downloadCompleted ? '' : instance.state_message
                 }}
               />
@@ -112,15 +125,25 @@ const InstancesTab = () => {
     {
       dataIndex: 'worker_name',
       title: 'Worker',
-      minWidth: 140,
+      minWidth: 195,
       span: 2,
-      render: (name: string) => <AutoTooltip ghost>{name || '—'}</AutoTooltip>
+      render: (name: string) => (
+        <span
+          style={{
+            overflowWrap: 'anywhere',
+            whiteSpace: 'normal',
+            lineHeight: '21px'
+          }}
+        >
+          {name || '—'}
+        </span>
+      )
     },
     {
       dataIndex: 'gpu_indexes',
       title: t('device'),
-      minWidth: 208,
-      span: 4,
+      minWidth: 190,
+      span: 2,
       render: (_: unknown, instance: any) => (
         <Flex gap={6} wrap style={{ minWidth: 0, width: '100%' }}>
           {(resources.data?.devices || [])
@@ -135,13 +158,18 @@ const InstancesTab = () => {
                 <Button
                   size="small"
                   style={{ minWidth: 0, maxWidth: '100%' }}
+                  aria-label={`${device.worker_name} / ${gpuDeviceLabel(device, t('chip'))} · ${device.name}`}
                   onClick={() => inspectDevice(device)}
                 >
                   <Typography.Text
                     ellipsis={{ tooltip: true }}
                     style={{ maxWidth: '100%' }}
                   >
-                    {device.worker_name} / {gpuDeviceLabel(device, t('chip'))}
+                    {device.worker_name &&
+                    device.worker_name !== instance.worker_name
+                      ? `${device.worker_name} / `
+                      : ''}
+                    {gpuDeviceLabel(device, t('chip'))}
                   </Typography.Text>
                 </Button>
                 <Typography.Text
@@ -171,8 +199,8 @@ const InstancesTab = () => {
     {
       dataIndex: 'backend',
       title: t('backend'),
-      minWidth: 180,
-      span: 2,
+      minWidth: 225,
+      span: 3,
       render: (_: unknown, instance: ModelInstanceListItem) => {
         const { label, launchImage } = instanceBackendDisplay(
           instance,
@@ -180,14 +208,30 @@ const InstancesTab = () => {
         );
         return launchImage ? (
           <Flex vertical gap={2} style={{ minWidth: 0, width: '100%' }}>
-            <AutoTooltip ghost>{label}</AutoTooltip>
+            <span style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+              {label}
+            </span>
             <Typography.Text type="secondary">
               {t('launchImage')}
             </Typography.Text>
-            <AutoTooltip ghost>{launchImage}</AutoTooltip>
+            <Typography.Paragraph
+              type="secondary"
+              ellipsis={{ rows: 2, tooltip: launchImage }}
+              style={{
+                margin: 0,
+                fontSize: 13,
+                whiteSpace: 'normal',
+                wordBreak: 'break-all',
+                lineHeight: '19px'
+              }}
+            >
+              {launchImage}
+            </Typography.Paragraph>
           </Flex>
         ) : (
-          <AutoTooltip ghost>{label}</AutoTooltip>
+          <span style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+            {label}
+          </span>
         );
       }
     },

@@ -350,6 +350,8 @@ export default {
   'modelMonitoring.state.unsupported': 'Эта метрика не предоставляется.',
   'modelMonitoring.state.not_applicable':
     'Не применимо к выбранной роли или области.',
+  'modelMonitoring.runtime.unavailable':
+    'Метрики инференса недоступны. Повторите запрос или проверьте службу мониторинга.',
   'modelMonitoring.state.query_error': 'Не удалось запросить эту метрику.',
   'modelMonitoring.state.restricted': 'Нет доступа к этим наблюдениям.',
   'modelMonitoring.state.stale': 'Данные наблюдений устарели.',

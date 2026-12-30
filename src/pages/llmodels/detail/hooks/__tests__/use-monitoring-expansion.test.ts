@@ -114,6 +114,21 @@ test('late first data initializes deployment ingress once, and user choices surv
   await render({ ...initial, identity: 'model:2', metrics: {} });
   assert.deepEqual(state.expanded, ['llm']);
   assert.deepEqual(state.details, []);
+  const unavailable = {
+    ...initial,
+    identity: 'model:3',
+    initiallyCollapsed: true,
+    metrics: { ingress_ttft: ingress('query_error') }
+  };
+  await render(unavailable);
+  assert.deepEqual(state.expanded, []);
+  await act(async () => state.setExpanded(['gpu']));
+  await render({
+    ...unavailable,
+    initiallyCollapsed: false,
+    metrics: { ingress_ttft: ingress() }
+  });
+  assert.deepEqual(state.expanded, ['gpu']);
 });
 
 test('manual choices before data and a sample-free first response are never overridden by later samples', async (t) => {

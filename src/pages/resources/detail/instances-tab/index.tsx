@@ -15,8 +15,10 @@ import {
   TextAttribute,
   type TableColumnProps
 } from '@gpustack/core-ui';
+import { useIntl } from '@umijs/max';
 import { Button, Flex, Input, Typography } from 'antd';
 import { useState } from 'react';
+import { instanceStateLabel } from '../../../llmodels/utils/instance-state-label';
 import styles from '../components/detail.module.less';
 import { useResource } from '../config/context';
 import type { ResourceAssociation } from '../config/types';
@@ -45,6 +47,7 @@ export default function InstancesTab({
     openViewLogsModalStatus: logs
   } = useViewInstanceLogs();
   const t = useResourceIntl();
+  const intl = useIntl();
   const data = detail.data!;
   const rows = data.instances.filter(
     (i) =>
@@ -87,7 +90,11 @@ export default function InstancesTab({
         <StatusTag
           statusValue={{
             status: status[value] || status.unknown,
-            text: InstanceStatusMapValue[value] || value,
+            text: instanceStateLabel(
+              intl,
+              value,
+              InstanceStatusMapValue[value]
+            ),
             message: i.state_message || ''
           }}
         />

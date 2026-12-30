@@ -69,8 +69,8 @@ mock.module('@gpustack/core-ui', {
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({
-      formatMessage: ({ id }: any, values: any = {}) =>
-        `${id} ${Object.values(values).join(' ')}`.trim()
+      formatMessage: ({ id, defaultMessage }: any, values: any = {}) =>
+        defaultMessage || `${id} ${Object.values(values).join(' ')}`.trim()
     })
   }
 });

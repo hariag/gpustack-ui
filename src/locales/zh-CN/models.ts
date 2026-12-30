@@ -1057,6 +1057,17 @@ export default {
   'models.pd.admission.infeasible':
     '当前可用算力放不下这一组（需要 {required}，可用 {available}）。可减少副本数、换用切分卡型，或增加节点。',
   'models.pd.ratio.waiting': '配比 {configured}（当前 {current}，等待 {role}）',
+  'models.instance.state.initializing': '初始化中',
+  'models.instance.state.pending': '等待中',
+  'models.instance.state.running': '运行中',
+  'models.instance.state.scheduled': '已调度',
+  'models.instance.state.error': '异常',
+  'models.instance.state.downloading': '下载中',
+  'models.instance.state.unknown': '未知',
+  'models.instance.state.analyzing': '分析中',
+  'models.instance.state.starting': '启动中',
+  'models.instance.state.unreachable': '无法连接',
+  'models.instance.state.draining': '排空中',
   'models.instance.draining.tips':
     '正在停止实例；全部 Workload 停止前保留实例记录。',
   'models.pd.group.restarting.brief': '重启中…',

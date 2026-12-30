@@ -10,6 +10,7 @@ import {
   status
 } from '../../config';
 import { ModelInstanceListItem } from '../../config/types';
+import { instanceStateLabel } from '../../utils/instance-state-label';
 
 interface InstanceStatusProps {
   record: ModelInstanceListItem;
@@ -36,7 +37,7 @@ const InstanceStatusTag: React.FC<InstanceStatusProps> = ({
       <StatusTag
         statusValue={{
           status: StatusMaps.warning,
-          text: InstanceDrainingLabel,
+          text: instanceStateLabel(intl, 'draining', InstanceDrainingLabel),
           message: intl.formatMessage({ id: 'models.instance.draining.tips' })
         }}
       />
@@ -68,7 +69,11 @@ const InstanceStatusTag: React.FC<InstanceStatusProps> = ({
           record.download_progress === 100
             ? status[InstanceStatusMap.Running]
             : status[record.state],
-        text: InstanceStatusMapValue[record.state],
+        text: instanceStateLabel(
+          intl,
+          record.state,
+          InstanceStatusMapValue[record.state]
+        ),
         message:
           record.state === InstanceStatusMap.Downloading &&
           record.download_progress === 100

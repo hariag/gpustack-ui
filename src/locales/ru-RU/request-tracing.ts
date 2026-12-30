@@ -65,6 +65,8 @@ export default {
   'requestTracing.spanError': 'Ошибка',
   'requestTracing.noRecords': 'Подходящих запросов платформы не найдено',
   'requestTracing.traceNotFound': 'Сохранённая трассировка не найдена',
+  'requestTracing.queryUnavailable':
+    'Служба трассировки недоступна (HTTP 503). Повторите попытку позже.',
   'requestTracing.queryFailed': 'Не удалось получить трассировки запросов',
   'requestTracing.invalidIdentifier':
     'Идентификатор запроса не должен превышать 255 символов.',

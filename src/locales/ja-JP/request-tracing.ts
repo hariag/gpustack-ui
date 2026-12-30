@@ -65,6 +65,8 @@ export default {
   'requestTracing.noRecords':
     '条件に一致するプラットフォームリクエストが見つかりません',
   'requestTracing.traceNotFound': '保存されたトレースが見つかりません',
+  'requestTracing.queryUnavailable':
+    'トレース照会サービスを利用できません（HTTP 503）。後でもう一度お試しください。',
   'requestTracing.queryFailed': 'リクエストトレースの取得に失敗しました',
   'requestTracing.invalidIdentifier':
     'リクエスト ID は 255 文字以内で入力してください。',

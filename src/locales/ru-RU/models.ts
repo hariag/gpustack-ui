@@ -1125,6 +1125,17 @@ export default {
     'Доступной ёмкости недостаточно для этой группы (требуется {required}, доступно {available}). Уменьшите число реплик, выберите нарезанный тип карты или добавьте узлы.',
   'models.pd.ratio.waiting':
     'Соотношение {configured} (сейчас {current}, ожидается {role})',
+  'models.instance.state.initializing': 'Инициализация',
+  'models.instance.state.pending': 'В ожидании',
+  'models.instance.state.running': 'Работает',
+  'models.instance.state.scheduled': 'Назначен',
+  'models.instance.state.error': 'Ошибка',
+  'models.instance.state.downloading': 'Скачивание',
+  'models.instance.state.unknown': 'Неизвестно',
+  'models.instance.state.analyzing': 'Анализ',
+  'models.instance.state.starting': 'Запуск',
+  'models.instance.state.unreachable': 'Недоступен',
+  'models.instance.state.draining': 'Завершение запросов',
   'models.instance.draining.tips':
     'Остановка экземпляра. Запись сохраняется до остановки всех Workload.',
   'models.pd.group.restarting.brief': 'Перезапуск…',

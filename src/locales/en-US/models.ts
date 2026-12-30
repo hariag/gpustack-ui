@@ -1106,6 +1106,17 @@ export default {
     'The available capacity cannot hold this group (needs {required}, available {available}). Reduce the replica counts, use a sliced card type, or add nodes.',
   'models.pd.ratio.waiting':
     'Ratio {configured} (currently {current}, waiting for {role})',
+  'models.instance.state.initializing': 'Initializing',
+  'models.instance.state.pending': 'Pending',
+  'models.instance.state.running': 'Running',
+  'models.instance.state.scheduled': 'Scheduled',
+  'models.instance.state.error': 'Error',
+  'models.instance.state.downloading': 'Downloading',
+  'models.instance.state.unknown': 'Unknown',
+  'models.instance.state.analyzing': 'Analyzing',
+  'models.instance.state.starting': 'Starting',
+  'models.instance.state.unreachable': 'Unreachable',
+  'models.instance.state.draining': 'Draining',
   'models.instance.draining.tips':
     'Stopping this instance. It is retained until all workloads have stopped.',
   'models.pd.group.restarting.brief': 'Restarting…',

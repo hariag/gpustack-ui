@@ -327,6 +327,8 @@ export default {
   'modelMonitoring.state.no_observations': '暂无请求样本',
   'modelMonitoring.state.unsupported': '当前未提供此指标。',
   'modelMonitoring.state.not_applicable': '此指标不适用于当前角色或范围。',
+  'modelMonitoring.runtime.unavailable':
+    '暂时无法获取推理性能指标。请重试或检查监控服务。',
   'modelMonitoring.state.query_error': '此指标查询失败。',
   'modelMonitoring.state.restricted': '没有权限查看这些观测数据。',
   'modelMonitoring.state.stale': '观测数据已陈旧。',

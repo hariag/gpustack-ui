@@ -1123,6 +1123,17 @@ export default {
     '利用可能な容量ではこのグループを収容できません（必要 {required}、利用可能 {available}）。レプリカ数を減らす、分割カード種別に変える、ノードを追加してください。',
   'models.pd.ratio.waiting':
     '配分 {configured}（現在 {current}、{role} を待機中）',
+  'models.instance.state.initializing': '初期化中',
+  'models.instance.state.pending': '待機中',
+  'models.instance.state.running': '実行中',
+  'models.instance.state.scheduled': '割り当て済み',
+  'models.instance.state.error': 'エラー',
+  'models.instance.state.downloading': 'ダウンロード中',
+  'models.instance.state.unknown': '不明',
+  'models.instance.state.analyzing': '解析中',
+  'models.instance.state.starting': '起動中',
+  'models.instance.state.unreachable': '接続不可',
+  'models.instance.state.draining': 'ドレイン中',
   'models.instance.draining.tips':
     'インスタンスを停止中です。すべての Workload が停止するまで保持されます。',
   'models.pd.group.restarting.brief': '再起動中…',

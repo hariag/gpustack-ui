@@ -33,6 +33,7 @@ import {
 import { fetchCatalog } from '../hooks/use-query-pd-modes';
 import useViewInstanceLogs from '../hooks/use-view-instance-logs';
 import { instanceDeleteMessages } from '../utils/instance-recreation';
+import { instanceStateLabel } from '../utils/instance-state-label';
 import LeftFilters from './left-filters';
 import useInstanceColumns from './use-instance-columns';
 
@@ -260,7 +261,12 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
                 handleSearch={handleSearch}
                 clusterList={clusterList}
                 clusterId={queryParams.cluster_id}
-                filterOptions={filterOptions}
+                filterOptions={{
+                  optionList: filterOptions.optionList.map((option) => ({
+                    ...option,
+                    label: instanceStateLabel(intl, option.value, option.label)
+                  }))
+                }}
               ></LeftFilters>
             }
           ></FilterBar>

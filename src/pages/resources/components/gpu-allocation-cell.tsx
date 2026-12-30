@@ -5,6 +5,7 @@ import { AutoTooltip, OverlayScroller, StatusDot } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Popover, Spin, Typography } from 'antd';
 import { useState } from 'react';
+import { instanceStateLabel } from '../../llmodels/utils/instance-state-label';
 import type { GPUAllocations, GPUDeviceItem } from '../config/types';
 import useQueryGPUAllocations from '../hooks/use-query-gpu-allocations';
 import { calcMemoryAllocation } from '../utils/utilization';
@@ -80,7 +81,11 @@ const AllocationDetail = ({ data }: { data: GPUAllocations }) => {
                   styles={statusDotStyles}
                   statusValue={{
                     status: status[item.state] || status.unknown,
-                    text: InstanceStatusMapValue[item.state] || item.state
+                    text: instanceStateLabel(
+                      intl,
+                      item.state,
+                      InstanceStatusMapValue[item.state]
+                    )
                   }}
                 />
               </Flex>
