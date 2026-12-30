@@ -173,7 +173,8 @@ const AllowModelsForm: React.FC<{
             borderRadius: 4
           }}
         >
-          <Form.Item name="allowed_type" noStyle>
+          {/* Keep permission values while their conditional controls are hidden. */}
+          <Form.Item name="allowed_type" noStyle preserve>
             <Radio.Group
               onChange={handleAllowTypeChange}
               options={[
@@ -210,6 +211,7 @@ const AllowModelsForm: React.FC<{
           {allowedType === 'custom' && !managementSelected && (
             <Form.Item
               name="allowed_model_names"
+              preserve
               style={{ marginBottom: 0, marginTop: 12 }}
               rules={[
                 {

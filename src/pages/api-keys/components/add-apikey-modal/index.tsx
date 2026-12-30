@@ -326,6 +326,7 @@ const AddModal: React.FC<AddModalProps> = ({
           onFinish={handleOnOk}
           onFinishFailed={release}
           preserve={false}
+          clearOnDestroy
           initialValues={{
             allowed_type: 'all',
             scope: ['inference'],
