@@ -7,6 +7,7 @@ import { scopeTimeLabel } from '@/pages/llmodels/detail/utils/time-range';
 import { Flex, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import CollectionNotice from '../components/collection-notice';
+import CurrentResourceStats from '../components/current-stats';
 import styles from '../components/detail.module.less';
 import MetricGrid, { useHardwareCharts } from '../components/metric-grid';
 import ScopeToolbar from '../components/scope-toolbar';
@@ -88,10 +89,10 @@ export default function MonitoringTab() {
             help: t('networkHelp')
           }
         ];
-  const groups =
-    !metrics.stale && historyQueryFailed(metrics.data)
-      ? sections.filter((section) => !section.charts)
-      : sections;
+  const missingHistory = !metrics.stale && historyQueryFailed(metrics.data);
+  const groups = missingHistory
+    ? sections.filter((section) => !section.charts)
+    : sections;
   const open = (key: string) => {
     setExpanded((values) => (values.includes(key) ? values : [...values, key]));
     cancelNavigation.current?.();
@@ -129,6 +130,7 @@ export default function MonitoringTab() {
         )}
       </div>
       <CollectionNotice />
+      {missingHistory && detail.data && <CurrentResourceStats />}
       {groups.map((group) => (
         <MonitoringSectionCard
           key={group.key}

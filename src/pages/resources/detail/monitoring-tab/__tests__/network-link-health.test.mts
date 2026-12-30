@@ -176,6 +176,7 @@ mock.module(
 for (const path of [
   '../../../../llmodels/detail/monitoring-tab/components/section-navigation.module.less',
   '../../components/detail.module.less',
+  '../../overview-tab/index.module.less',
   '../components/network-link-health.module.less'
 ]) {
   mock.module(new URL(path, import.meta.url).href, { defaultExport: {} });

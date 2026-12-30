@@ -1,7 +1,17 @@
+import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { mock, test } from 'node:test';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+const require = createRequire(import.meta.url);
+const en: Record<string, string> =
+  require('../../../../../locales/en-US/models.ts').default;
+const zh: Record<string, string> =
+  require('../../../../../locales/zh-CN/models.ts').default;
+let locale = en;
+const renderText = (node: Parameters<typeof renderToStaticMarkup>[0]) =>
+  JSDOM.fragment(renderToStaticMarkup(node)).textContent;
 let rows: any[] = [];
 let model: any = {};
 let table: any;
@@ -50,9 +60,9 @@ mock.module('@gpustack/core-ui', {
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({
-      formatMessage: ({ id }: any) => {
+      formatMessage: ({ id, defaultMessage }: any) => {
         calls.push(id);
-        return id;
+        return locale[id] ?? defaultMessage ?? id;
       }
     })
   }
@@ -64,7 +74,7 @@ mock.module('antd', {
       return passthrough(props);
     },
     Flex: passthrough,
-    Typography: { Text: passthrough }
+    Typography: { Text: passthrough, Paragraph: passthrough }
   }
 });
 mock.module(new URL('../../config/context.ts', import.meta.url).href, {
@@ -155,6 +165,26 @@ test('detail instances reuse shared status names and colors without inventing lo
   assert.ok(!calls.some((key) => key.startsWith('models.table.state.')));
 });
 
+test('instance statuses use available translations and keep the mapped status color', () => {
+  locale = zh;
+  try {
+    rows = [
+      { id: 1, state: 'running' },
+      { id: 2, state: 'error' }
+    ];
+    statuses.length = 0;
+    renderToStaticMarkup(createElement(InstancesTab));
+    assert.deepEqual(
+      statuses.map((s) => [s.text, s.status]),
+      [
+        ['运行中', 'success'],
+        ['异常', 'error']
+      ]
+    );
+  } finally {
+    locale = en;
+  }
+});
 test('completed model download uses the existing instance-list success color', () => {
   rows = [
     {
@@ -217,11 +247,11 @@ test('Router shows inherited backend/image and explicit custom image with toolti
   const backend = table.columns.find(
     (column: any) => column.dataIndex === 'backend'
   );
-  assert.equal(backend.minWidth, 180);
-  assert.equal(backend.span, 2);
+  assert.equal(backend.minWidth, 225);
+  assert.equal(backend.span, 3);
   const router = { role: 'router', backend: 'vLLM', backend_version: '0.33.0' };
   assert.equal(
-    renderToStaticMarkup(backend.render(null, router)),
+    renderText(backend.render(null, router)),
     'Router (vLLM 0.33.0)'
   );
 
@@ -239,7 +269,7 @@ test('Router shows inherited backend/image and explicit custom image with toolti
   };
   renderToStaticMarkup(createElement(InstancesTab));
   assert.equal(
-    renderToStaticMarkup(
+    renderText(
       table.columns
         .find((column: any) => column.dataIndex === 'backend')
         .render(null, { role: 'router', backend: 'Custom' })
@@ -254,7 +284,7 @@ test('Router shows inherited backend/image and explicit custom image with toolti
   };
   renderToStaticMarkup(createElement(InstancesTab));
   assert.equal(
-    renderToStaticMarkup(
+    renderText(
       table.columns
         .find((column: any) => column.dataIndex === 'backend')
         .render(null, { role: 'router', backend: 'Custom' })
@@ -275,7 +305,7 @@ test('Router shows inherited backend/image and explicit custom image with toolti
   };
   renderToStaticMarkup(createElement(InstancesTab));
   assert.equal(
-    renderToStaticMarkup(
+    renderText(
       table.columns
         .find((column: any) => column.dataIndex === 'backend')
         .render(null, {
@@ -302,15 +332,15 @@ test('Prefill and Decode retain ordinary role/model backend inheritance and cust
     (column: any) => column.dataIndex === 'backend'
   );
   assert.equal(
-    renderToStaticMarkup(backend.render(null, { role: 'prefill' })),
+    renderText(backend.render(null, { role: 'prefill' })),
     'vLLM 0.33.0'
   );
   assert.equal(
-    renderToStaticMarkup(backend.render(null, { role: 'decode' })),
+    renderText(backend.render(null, { role: 'decode' })),
     'SGLang 0.5.0'
   );
   assert.equal(
-    renderToStaticMarkup(
+    renderText(
       backend.render(null, {
         role: 'decode',
         backend: 'reported-engine',

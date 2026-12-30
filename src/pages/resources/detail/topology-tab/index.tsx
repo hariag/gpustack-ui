@@ -1,9 +1,9 @@
 import { displayMetricValue } from '@/pages/llmodels/detail/utils/metrics';
-import { CardWrapper } from '@gpustack/core-ui';
-import { Alert, Empty, Flex, Typography } from 'antd';
+import { Alert, Flex } from 'antd';
 import { useEffect, useState } from 'react';
 import { useResource } from '../config/context';
 import { useResourceIntl } from '../hooks/use-resource-intl';
+import GPUInventory from '../overview-tab/components/gpu-inventory';
 import { effectiveRdmaPorts } from '../utils/rdma';
 import {
   FoldedInterconnectCards,
@@ -62,21 +62,13 @@ export default function TopologyTab() {
   if (!topology || topology.devices.length === 0) {
     return (
       <Flex vertical gap={16} data-topology-unavailable>
-        <CardWrapper style={{ paddingBlock: 24 }}>
-          <div className={styles.emptyWrap}>
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description={
-                <Flex vertical gap={4} align="center">
-                  <Typography.Text>{t('topologyUnavailable')}</Typography.Text>
-                  <Typography.Text type="secondary">
-                    {t('topologyUnavailableHint')}
-                  </Typography.Text>
-                </Flex>
-              }
-            />
-          </div>
-        </CardWrapper>
+        <Alert
+          type="info"
+          showIcon
+          title={t('topologyUnavailable')}
+          description={t('topologyUnavailableHint')}
+        />
+        {data.devices.length > 0 && <GPUInventory />}
         {rdmaPorts.length > 0 && (
           <RdmaPortChipsCard
             rdmaPorts={rdmaPorts}

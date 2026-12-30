@@ -34,6 +34,16 @@ const ResourceHeader = () => {
   const t = useResourceIntl();
   const data = detail.data!;
   const worker = data.worker;
+  const clusterLink =
+    data.cluster_name && worker.cluster_id ? (
+      <Typography.Link
+        href={`#/resources/clusters/detail?id=${worker.cluster_id}`}
+      >
+        {data.cluster_name}
+      </Typography.Link>
+    ) : (
+      data.cluster_name || '—'
+    );
   const device = data.devices.find((d) => d.id === data.selected_device_id);
   const raw = deviceHardware(device, worker.status?.gpu_devices);
   const save = async (values: WorkerLabelsFormPayload) => {
@@ -62,7 +72,7 @@ const ResourceHeader = () => {
           {
             key: 'cluster',
             label: t('cluster'),
-            children: data.cluster_name || '—'
+            children: clusterLink
           },
           {
             key: 'uuid',
@@ -122,14 +132,20 @@ const ResourceHeader = () => {
     : [];
   return (
     <Flex vertical gap={16}>
-      <Flex gap={16} justify="space-between" align="start" wrap>
+      <Flex
+        className={styles.resourceHeader}
+        gap={16}
+        justify="space-between"
+        align="center"
+        wrap
+      >
         <Flex vertical gap={6} className={styles.identity}>
           <Flex gap={12} align="center" wrap>
-            <h1 className={styles.title}>
+            <h2 className={styles.title}>
               {device
                 ? `${gpuDeviceLabel(device, t('chip'))} · ${device.name}`
                 : worker.name}
-            </h1>
+            </h2>
             <StatusTag
               statusValue={{
                 status: status[worker.state] || status.not_ready,
@@ -144,7 +160,7 @@ const ResourceHeader = () => {
           </Flex>
           {!device && (
             <Flex gap={8} align="center" wrap className={styles.meta}>
-              <span>{data.cluster_name || '—'}</span>
+              <span>{clusterLink}</span>
               <span>·</span>
               <span style={{ fontFamily: 'var(--ant-font-family-code)' }}>
                 {worker.ip || worker.advertise_address || '—'}

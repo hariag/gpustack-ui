@@ -8,7 +8,7 @@ import {
 } from '@/pages/llmodels/detail/hooks/use-monitoring-data';
 import { gpuDeviceLabel } from '@/pages/llmodels/detail/utils/resources';
 import { HeaderLeft } from '@gpustack/core-ui';
-import { useLocation, useSearchParams } from '@umijs/max';
+import { useIntl, useLocation, useSearchParams } from '@umijs/max';
 import { Button, Flex, Result, Skeleton, Tabs } from 'antd';
 import { useCallback, useState } from 'react';
 import styles from './components/detail.module.less';
@@ -68,6 +68,7 @@ const DetailPage = ({
     setTab(nextTab);
   };
   const t = useResourceIntl();
+  const intl = useIntl();
   const current = data.detail.data;
   usePublishAssistantContext(
     target.kind === 'worker' && current && tenant === tenantKey()
@@ -142,7 +143,15 @@ const DetailPage = ({
       }}
     >
       <HeaderLeft>
-        <Flex align="center">
+        <Flex align="center" gap={14}>
+          <h1 className="ais-page-title">
+            {intl.formatMessage({
+              id:
+                target.kind === 'gpu'
+                  ? 'menu.resources.gpuDetail'
+                  : 'menu.resources.workerDetail'
+            })}
+          </h1>
           <div className={breadcrumbStyles.breadcrumb}>
             <PageBreadcrumb items={breadcrumbItems} />
           </div>

@@ -216,7 +216,17 @@ const InstancesTab = () => {
             </Typography.Text>
             <Typography.Paragraph
               type="secondary"
-              ellipsis={{ rows: 2, tooltip: launchImage }}
+              ellipsis={{
+                rows: 2,
+                tooltip: launchImage,
+                expandable: 'collapsible',
+                symbol: (expanded) =>
+                  intl.formatMessage({
+                    id: expanded
+                      ? 'common.button.collapse'
+                      : 'common.button.expand'
+                  })
+              }}
               style={{
                 margin: 0,
                 fontSize: 13,
