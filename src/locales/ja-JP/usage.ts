@@ -120,6 +120,19 @@ export default {
   'usage.export.tableNamed': 'テーブルデータをエクスポート — {name}',
 
   // --- Summary tab ---
+  'usage.hint.empty':
+    '該当する使用履歴がありません。期間か絞り込み条件を変更してください。',
+  'usage.hint.unavailable':
+    'グラフのデータを取得できません。更新して再試行してください。',
+  'usage.hint.noBreakdown': '内訳データがありません',
+  'usage.hint.noTrend': '推移データがありません',
+  'usage.hint.noPlots':
+    '合計のみ表示しています。内訳と推移のデータがありません。',
+  'usage.hint.events':
+    '該当するリソースイベントがありません。期間、リソース種別、イベント種別を変更してください。',
+  'usage.summary.total': '合計',
+  'usage.hint.noUsage':
+    '指定条件での{resource}の使用履歴はありません。期間または条件を変更してください。',
   'usage.summary.compute': 'コンピュート',
   'usage.summary.tokensOverTime': 'Token数の推移',
   'usage.summary.usageOverTime': '使用量の推移',

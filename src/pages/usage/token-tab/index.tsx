@@ -1,11 +1,9 @@
-import { baseColorMap } from '@/pages/dashboard/config';
-import { formatLargeNumber } from '@/utils';
-import { SimpleCard } from '@gpustack/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import React, { useEffect, useMemo, useState } from 'react';
 import DailyUsage from '../components/daily-usage';
 import ExportData from '../components/export-data';
 import FilterBar from '../components/filter-bar';
+import UsageMetrics from '../components/usage-metrics';
 import useExportTable from '../hooks/use-export-table';
 import { useUsageFilters } from '../hooks/use-usage-filters';
 import useQueryUsageMetaData from '../services/use-query-meta-data';
@@ -90,43 +88,7 @@ const TokenTab: React.FC = () => {
     fetchData(commonFilters, { ...chartFilters, [type]: value });
   };
 
-  const summaryCards = useMemo(() => {
-    const summary = timeSeriesData?.summary || {
-      input_tokens: 0,
-      output_tokens: 0,
-      total_tokens: 0,
-      api_requests: 0,
-      models_called: 0
-    };
-    return [
-      {
-        label: formatLargeNumber(summary.input_tokens) as string,
-        value: intl.formatMessage({ id: 'usage.filter.inputTokens' }),
-        color: baseColorMap.baseR3
-      },
-      {
-        label: formatLargeNumber(summary.output_tokens) as string,
-        value: intl.formatMessage({ id: 'usage.filter.outputTokens' }),
-        color: baseColorMap.base
-      },
-      {
-        label: formatLargeNumber(summary.total_tokens) as string,
-        value: intl.formatMessage({ id: 'usage.filter.totalTokens' }),
-        color: baseColorMap.baseL1
-      },
-      {
-        label: formatLargeNumber(summary.api_requests) as string,
-        value: intl.formatMessage({ id: 'usage.filter.apiRequests' }),
-        color: baseColorMap.baseR1
-      },
-      {
-        label: summary.models_called.toString(),
-        value: intl.formatMessage({ id: 'usage.filter.modelsUsed' }),
-        color: baseColorMap.baseR2
-      }
-    ];
-  }, [timeSeriesData.summary]);
-
+  const summary = timeSeriesData?.summary;
   const breakdownDateRange = useMemo(
     () => ({
       start_date: commonFilters.start_date,
@@ -199,22 +161,15 @@ const TokenTab: React.FC = () => {
         }
         onExportChart={handleExportChart}
       />
-      <div
-        style={{
-          marginBlock: 24
-        }}
-      >
-        <SimpleCard
-          dataList={summaryCards}
-          height={80}
-          styles={{
-            item: {
-              backgroundColor: 'var(--ant-color-fill-quaternary)',
-              borderRadius: '6px'
-            }
-          }}
-        />
-      </div>
+      <UsageMetrics
+        items={[
+          { label: 'usage.filter.inputTokens', value: summary?.input_tokens },
+          { label: 'usage.filter.outputTokens', value: summary?.output_tokens },
+          { label: 'usage.filter.totalTokens', value: summary?.total_tokens },
+          { label: 'usage.filter.apiRequests', value: summary?.api_requests },
+          { label: 'usage.filter.modelsUsed', value: summary?.models_called }
+        ]}
+      />
       <DailyUsage
         timeSeriesData={timeSeriesData}
         metric={chartFilters.metric}

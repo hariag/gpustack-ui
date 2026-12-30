@@ -121,6 +121,17 @@ export default {
   'usage.export.tableNamed': 'Экспорт данных таблицы — {name}',
 
   // --- Summary tab ---
+  'usage.hint.empty':
+    'Нет записей об использовании. Измените период или фильтры.',
+  'usage.hint.unavailable': 'Данные графика недоступны. Обновите страницу.',
+  'usage.hint.noBreakdown': 'Нет детализации',
+  'usage.hint.noTrend': 'Нет данных о динамике',
+  'usage.hint.noPlots': 'Показаны итоги. Нет данных для детализации и графика.',
+  'usage.hint.events':
+    'Нет событий ресурсов. Измените период, тип ресурса или тип события.',
+  'usage.summary.total': 'Всего',
+  'usage.hint.noUsage':
+    '{resource} — нет записей об использовании. Измените период или фильтры.',
   'usage.summary.compute': 'Вычисления',
   'usage.summary.tokensOverTime': 'Token по времени',
   'usage.summary.usageOverTime': 'Потребление во времени',

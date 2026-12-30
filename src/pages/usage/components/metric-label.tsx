@@ -1,6 +1,7 @@
 import { QuestionCircleOutlined } from '@ant-design/icons';
 import { Tooltip } from 'antd';
 import React from 'react';
+import css from './usage-metrics.module.less';
 
 /**
  * KPI card caption with a trailing help icon. The metering metrics
@@ -13,11 +14,19 @@ const MetricLabel: React.FC<{
 }> = ({ text, tooltip }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center' }}>
     {text}
-    <Tooltip title={tooltip} styles={{ root: { maxWidth: 320 } }}>
-      <QuestionCircleOutlined
-        className="m-l-5"
-        style={{ cursor: 'help', opacity: 0.6 }}
-      />
+    <Tooltip
+      trigger={['hover', 'focus']}
+      title={tooltip}
+      styles={{ root: { maxWidth: 320 } }}
+    >
+      <span
+        role="img"
+        tabIndex={0}
+        aria-label={typeof tooltip === 'string' ? tooltip : text}
+        className={css.help}
+      >
+        <QuestionCircleOutlined aria-hidden="true" />
+      </span>
     </Tooltip>
   </span>
 );

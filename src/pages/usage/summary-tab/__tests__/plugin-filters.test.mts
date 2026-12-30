@@ -10,6 +10,13 @@ Object.defineProperties(globalThis, {
   React: { configurable: true, value: React },
   IS_REACT_ACT_ENVIRONMENT: { configurable: true, value: true }
 });
+mock.module(new URL('../summary.module.less', import.meta.url).href, {
+  defaultExport: {}
+});
+mock.module(
+  new URL('../../components/usage-hint.module.less', import.meta.url).href,
+  { defaultExport: {} }
+);
 const empty = () => null;
 const wrapper = ({ children }: any) => createElement('div', null, children);
 const resourceMeta = {
@@ -22,6 +29,7 @@ const resourceMeta = {
 const userIdentity = { value: { user_name: 'alice' }, current: { user_id: 7 } };
 let tokenMeta = { users: [{ label: 'alice', identity: userIdentity }] };
 let filterBar: any;
+let data: Record<string, any> = {};
 let plugin: any;
 const summaryQuery = mock.fn(async (_params: any) => ({}));
 const tokenQuery = mock.fn(async (_params: any) => ({}));
@@ -53,7 +61,7 @@ for (const path of ['bar-chart', 'pie-chart']) {
   mock.module(
     new URL(`../../../_components/${path}/index.tsx`, import.meta.url).href,
     {
-      defaultExport: empty
+      defaultExport: () => createElement('div', { 'data-chart': path })
     }
   );
 }
@@ -82,7 +90,11 @@ for (const [path, fetchData] of [
   ['use-query-storage-breakdown', storageQuery]
 ] as const) {
   mock.module(new URL(`../services/${path}.ts`, import.meta.url).href, {
-    defaultExport: () => ({ detailData: {}, loading: false, fetchData })
+    defaultExport: () => ({
+      detailData: data[path] ?? {},
+      loading: false,
+      fetchData
+    })
   });
 }
 const { createRoot } = await import('react-dom/client');
@@ -95,6 +107,7 @@ const mount = async () => {
 afterEach(async () => {
   await act(async () => root?.unmount());
   plugin = undefined;
+  data = {};
   resourceMeta.organizations = [];
   resourceMeta.user_groups = [];
   for (const query of [summaryQuery, tokenQuery, resourceQuery, storageQuery]) {
@@ -103,6 +116,59 @@ afterEach(async () => {
 });
 after(() => dom.window.close());
 
+test('empty overview shows one message per section and keeps reported zeros', async () => {
+  data = {
+    'use-query-usage-summary': {
+      total_tokens: 0,
+      input_tokens: 0,
+      output_tokens: 0,
+      unit_hours: 0,
+      distribution: [],
+      storage_gb_days: 0
+    },
+    'use-query-timeseries-data': { items: [] },
+    'use-query-resource-breakdown': { items: [] },
+    'use-query-storage-breakdown': { items: [] }
+  };
+  await mount();
+  assert.equal(document.querySelectorAll('[role="status"]').length, 3);
+  assert.equal(document.querySelectorAll('[data-chart]').length, 0);
+  assert.equal(
+    document.body.textContent?.match(/usage\.hint\.noUsage/g)?.length,
+    3
+  );
+  assert.match(document.body.textContent || '', /0 h/);
+});
+test('unavailable metrics do not look like successful zero responses', async () => {
+  await mount();
+  assert.equal(
+    document.body.textContent?.match(/usage\.hint\.unavailable/g)?.length,
+    3
+  );
+  assert.doesNotMatch(document.body.textContent || '', /0 h/);
+});
+test('a live distribution remains visible when its trend is missing', async () => {
+  data = {
+    'use-query-usage-summary': {
+      total_tokens: 19,
+      input_tokens: 16,
+      output_tokens: 3
+    }
+  };
+  await mount();
+  assert.equal(document.querySelectorAll('[data-chart="pie-chart"]').length, 1);
+  assert.equal(document.querySelectorAll('[data-chart="bar-chart"]').length, 0);
+  assert.match(document.body.textContent || '', /usage\.hint\.unavailable/);
+});
+test('a nonzero summary without plotted detail is distinct from zero usage', async () => {
+  data = {
+    'use-query-usage-summary': { unit_hours: 1, distribution: [] },
+    'use-query-resource-breakdown': { items: [] }
+  };
+  await mount();
+  assert.match(document.body.textContent || '', /usage\.hint\.noPlots/);
+  assert.doesNotMatch(document.body.textContent || '', /usage\.hint\.noUsage/);
+});
 test('summary forwards both metadata sources to the option extension', async () => {
   const options = [{ value: 4, label: 'testa' }];
   const resolveOptions = mock.fn(() => ({ organizations: options }));

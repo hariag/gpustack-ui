@@ -15,6 +15,7 @@ import dayjs from 'dayjs';
 import React from 'react';
 import styled from 'styled-components';
 import { granularities } from '../config';
+import UsageHint from './usage-hint';
 
 const ControlsWrapper = styled.div`
   display: flex;
@@ -41,6 +42,7 @@ interface MetricOption {
 
 interface MetricChartCardProps {
   loading?: boolean;
+  rowCount?: number;
   metric: string;
   metricOptions: MetricOption[];
   granularity: string;
@@ -57,6 +59,7 @@ interface MetricChartCardProps {
 
 const MetricChartCard: React.FC<MetricChartCardProps> = ({
   loading,
+  rowCount,
   metric,
   metricOptions,
   granularity,
@@ -137,21 +140,28 @@ const MetricChartCard: React.FC<MetricChartCardProps> = ({
           onChange={onGranularityChange}
         />
       </ControlsWrapper>
-      <BarChart
-        loading={loading}
-        seriesData={seriesData}
-        xAxisData={xAxisData}
-        height={280}
-        labelFormatter={labelFormatter}
-        // Auto-show a legend once the trend is split into multiple series, and
-        // reserve room below the x-axis so it doesn't overlap the date labels.
-        legendData={
-          seriesData.length > 1
-            ? seriesData.map((s) => ({ name: s.name }))
-            : undefined
-        }
-        grid={seriesData.length > 1 ? { bottom: 28 } : undefined}
-      />
+      {!loading && !rowCount ? (
+        <UsageHint
+          state={rowCount === 0 ? 'empty' : 'unavailable'}
+          height={160}
+        />
+      ) : (
+        <BarChart
+          loading={loading}
+          seriesData={seriesData}
+          xAxisData={xAxisData}
+          height={280}
+          labelFormatter={labelFormatter}
+          // Auto-show a legend once the trend is split into multiple series, and
+          // reserve room below the x-axis so it doesn't overlap the date labels.
+          legendData={
+            seriesData.length > 1
+              ? seriesData.map((s) => ({ name: s.name }))
+              : undefined
+          }
+          grid={seriesData.length > 1 ? { bottom: 28 } : undefined}
+        />
+      )}
     </CardWrapper>
   );
 };

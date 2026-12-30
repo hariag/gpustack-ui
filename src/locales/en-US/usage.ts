@@ -120,6 +120,18 @@ export default {
   'usage.export.tableNamed': 'Export Table Data — {name}',
 
   // --- Summary tab ---
+  'usage.hint.empty':
+    'No usage records in this range. Try a different date range or filter.',
+  'usage.hint.unavailable': 'Chart data unavailable. Refresh to try again.',
+  'usage.hint.noBreakdown': 'No breakdown available',
+  'usage.hint.noTrend': 'No trend data available',
+  'usage.hint.noPlots':
+    'Totals are available. No breakdown or trend data to plot.',
+  'usage.hint.events':
+    'No resource events found. Try changing the dates, resource type or event type.',
+  'usage.summary.total': 'Total',
+  'usage.hint.noUsage':
+    'No usage recorded for {resource}. Try a different date range or filter.',
   'usage.summary.compute': 'Compute',
   'usage.summary.tokensOverTime': 'Tokens over time',
   'usage.summary.usageOverTime': 'Usage over time',

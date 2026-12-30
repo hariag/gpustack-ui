@@ -26,6 +26,7 @@ import _ from 'lodash';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ResourceEventItem } from '../apis/resource';
 import ResourceFilterBar from '../components/resource-filter-bar';
+import UsageHint from '../components/usage-hint';
 import { parseRollup } from '../utils/time-buckets';
 import useQueryResourceEvents from './services/use-query-resource-events';
 
@@ -305,6 +306,13 @@ const ResourceEvents: React.FC = () => {
           dataSource={data?.items ?? []}
           columns={columns as any}
           loading={loading}
+          empty={
+            !loading ? (
+              <UsageHint
+                state={Array.isArray(data?.items) ? 'events' : 'unavailable'}
+              />
+            ) : undefined
+          }
           emptyMinHeight="calc(100vh - 340px)"
           scroll={{ x: true }}
           pagination={{

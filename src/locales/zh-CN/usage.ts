@@ -120,6 +120,16 @@ export default {
   'usage.export.tableNamed': '导出表格数据 — {name}',
 
   // --- Summary tab ---
+  'usage.hint.empty': '所选范围内暂无用量记录，可调整日期或筛选条件。',
+  'usage.hint.unavailable': '暂时无法获取图表数据，请刷新重试。',
+  'usage.hint.noBreakdown': '暂无分布明细',
+  'usage.hint.noTrend': '暂无趋势明细',
+  'usage.hint.noPlots': '已显示汇总值，暂无可绘制的分布和趋势明细。',
+  'usage.hint.events':
+    '所选范围内暂无资源事件，可调整日期、资源类型或事件类型。',
+  'usage.summary.total': '总量',
+  'usage.hint.noUsage':
+    '所选范围内暂无{resource}用量记录，可调整日期或筛选条件。',
   'usage.summary.compute': '算力',
   'usage.summary.tokensOverTime': 'Token 数趋势',
   'usage.summary.usageOverTime': '用量趋势',

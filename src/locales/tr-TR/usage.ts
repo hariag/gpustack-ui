@@ -120,6 +120,19 @@ export default {
   'usage.export.tableNamed': 'Tablo Verilerini Dışa Aktar — {name}',
 
   // --- Summary tab ---
+  'usage.hint.empty':
+    'Bu aralıkta kullanım kaydı yok. Tarih aralığını veya filtreleri değiştirin.',
+  'usage.hint.unavailable':
+    'Grafik verileri alınamadı. Yenileyip tekrar deneyin.',
+  'usage.hint.noBreakdown': 'Dağılım verisi yok',
+  'usage.hint.noTrend': 'Eğilim verisi yok',
+  'usage.hint.noPlots':
+    'Toplamlar gösteriliyor. Dağılım veya eğilim verisi yok.',
+  'usage.hint.events':
+    'Kaynak olayı bulunamadı. Tarihi, kaynak türünü veya olay türünü değiştirin.',
+  'usage.summary.total': 'Toplam',
+  'usage.hint.noUsage':
+    '{resource} için kullanım kaydı yok. Tarih aralığını veya filtreleri değiştirin.',
   'usage.summary.compute': 'Hesaplama',
   'usage.summary.tokensOverTime': 'Zaman içinde Token',
   'usage.summary.usageOverTime': 'Zaman içinde kullanım',

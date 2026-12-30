@@ -55,6 +55,7 @@ mock.module(local('../../../../hooks/use-pagination-status.ts'), {
     })
   }
 });
+mock.module(local('../../components/usage-hint.tsx'), { defaultExport: empty });
 mock.module(local('../../components/resource-filter-bar.tsx'), {
   defaultExport: empty
 });

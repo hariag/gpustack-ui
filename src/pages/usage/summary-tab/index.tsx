@@ -33,9 +33,11 @@ import { Col, Row } from 'antd';
 import dayjs from 'dayjs';
 import React, { useEffect, useMemo, useState } from 'react';
 import ResourceFilterBar from '../components/resource-filter-bar';
+import UsageHint from '../components/usage-hint';
 import { FilterOptionType } from '../config/types';
 import useResourceMeta, { SelectOption } from '../hooks/use-resource-meta';
 import useQueryUsageMetaData from '../services/use-query-meta-data';
+import { formatUsageNumber } from '../utils/format-usage-number';
 import {
   bucketKey,
   generateBucketRange,
@@ -45,6 +47,7 @@ import useQueryResourceBreakdown from './services/use-query-resource-breakdown';
 import useQueryStorageBreakdown from './services/use-query-storage-breakdown';
 import useQueryTimeSeriesData from './services/use-query-timeseries-data';
 import useQueryUsageSummary from './services/use-query-usage-summary';
+import css from './summary.module.less';
 
 type Scope = 'self' | 'all';
 
@@ -59,9 +62,6 @@ type QueryParams = {
 
 // Round to at most 2 decimals everywhere (avoid 1.60999999… in the donut center).
 const round2 = (n?: number) => Math.round((Number(n) || 0) * 100) / 100;
-const fmt = (n?: number) => formatLargeNumber(round2(n));
-
-// Tick/tooltip label for a trend's x-axis, per granularity.
 const trendLabel = (gran: Granularity) => (v: any) =>
   gran === 'hour'
     ? dayjs(v).format('MM-DD HH:00')
@@ -99,22 +99,12 @@ const Stat: React.FC<{ value: React.ReactNode; label: string }> = ({
   value,
   label
 }) => (
-  <span style={{ whiteSpace: 'nowrap' }}>
-    <span
-      className="font-600 tabular-nums"
-      style={{ fontSize: 18, color: 'var(--ant-color-text)' }}
-    >
-      {value}
-    </span>{' '}
-    <span className="text-secondary" style={{ fontSize: 13 }}>
-      {label}
-    </span>
+  <span className={css.stat}>
+    <span>{label}</span>
+    <span className={css.value}>{value}</span>
   </span>
 );
 
-// One compact card per domain: accent + title + headline stats on a single
-// row, then a donut (left, legend hugging it) beside a trend (right) that
-// carries its own chart title — no wasteful caption rows.
 const DomainSection: React.FC<{
   pieLoading?: boolean;
   barLoading?: boolean;
@@ -132,6 +122,9 @@ const DomainSection: React.FC<{
   trendData: number[];
   trendColor: string;
   trendGran: Granularity;
+  total?: number;
+  pieReady: boolean;
+  barReady: boolean;
 }> = ({
   pieLoading,
   barLoading,
@@ -145,7 +138,10 @@ const DomainSection: React.FC<{
   trendXAxis,
   trendData,
   trendColor,
-  trendGran
+  trendGran,
+  total,
+  pieReady,
+  barReady
 }) => {
   const donutTotal = round2(donutData.reduce((s, d) => s + (d.value || 0), 0));
 
@@ -153,7 +149,15 @@ const DomainSection: React.FC<{
     return [{ name: trendTitle, data: trendData, color: trendColor }].filter(
       (s) => s.data.some((v) => !!v)
     );
-  }, [trendData, trendColor]);
+  }, [trendData, trendColor, trendTitle]);
+  const showPie = pieLoading || donutData.some((item) => item.value > 0);
+  const showTrend = barLoading || seriesData.length > 0;
+  const noPlots =
+    !pieReady || !barReady || total == null
+      ? 'unavailable'
+      : total > 0
+        ? 'noPlots'
+        : 'empty';
 
   return (
     <CardWrapper
@@ -165,68 +169,61 @@ const DomainSection: React.FC<{
         boxShadow: 'var(--ais-shadow)'
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 16,
-          rowGap: 4,
-          flexWrap: 'wrap',
-          marginBottom: 12
-        }}
-      >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+      <div className={css.header}>
+        <span className={css.title}>
           <span
-            style={{
-              width: 4,
-              height: 14,
-              borderRadius: 2,
-              background: accent
-            }}
+            aria-hidden="true"
+            className={css.line}
+            style={{ background: accent }}
           />
-          <span className="font-600" style={{ fontSize: 17 }}>
-            {title}
-          </span>
+          {title}
         </span>
-        <span style={{ display: 'inline-flex', gap: 16, flexWrap: 'wrap' }}>
-          {headline}
-        </span>
+        <span className={css.stats}>{headline}</span>
       </div>
-      <div
-        style={{
-          display: 'flex',
-          gap: 24,
-          alignItems: 'center',
-          flexWrap: 'wrap'
-        }}
-      >
-        <div style={{ width: 340, maxWidth: '100%', flexShrink: 0 }}>
-          <PieChart
-            loading={pieLoading}
-            data={donutData}
-            height={180}
-            total={donutTotal}
-            totalLabel={donutTotalLabel}
-            totalUnit={donutTotalUnit}
-          />
+      {!showPie && !showTrend ? (
+        <UsageHint state={noPlots} resource={title} />
+      ) : (
+        <div className={css.content}>
+          <div className={css.pie}>
+            {showPie ? (
+              <PieChart
+                loading={pieLoading}
+                data={donutData}
+                height={190}
+                total={donutTotal}
+                totalLabel={donutTotalLabel}
+                totalUnit={donutTotalUnit}
+              />
+            ) : (
+              <UsageHint
+                state={pieReady ? 'noBreakdown' : 'unavailable'}
+                height={146}
+              />
+            )}
+          </div>
+          <div className={css.trend}>
+            {showTrend ? (
+              <BarChart
+                loading={barLoading}
+                seriesData={seriesData}
+                xAxisData={trendXAxis}
+                height={190}
+                grid={{ bottom: 0 }}
+                title={trendTitle}
+                labelFormatter={trendLabel(trendGran)}
+                tooltipValueFormatter={(v) =>
+                  formatLargeNumber(round2(Number(v))) as string
+                }
+              />
+            ) : (
+              <UsageHint
+                state={barReady ? 'noTrend' : 'unavailable'}
+                height={146}
+              />
+            )}
+          </div>
         </div>
-        <div style={{ flex: 1, minWidth: 260 }}>
-          <BarChart
-            loading={barLoading}
-            seriesData={seriesData}
-            xAxisData={trendXAxis}
-            height={180}
-            grid={{
-              bottom: 0
-            }}
-            title={trendTitle}
-            labelFormatter={trendLabel(trendGran)}
-            tooltipValueFormatter={(v) =>
-              formatLargeNumber(round2(Number(v))) as string
-            }
-          />
-        </div>
-      </div>
+      )}
     </CardWrapper>
   );
 };
@@ -234,6 +231,8 @@ const DomainSection: React.FC<{
 const SummaryTab: React.FC = () => {
   const access = useAccess();
   const intl = useIntl();
+  const fmt = (n?: number, unit = '') =>
+    formatUsageNumber(n, intl.locale, unit);
   const { initialState } = useModel('@@initialState');
   const currentUserId = initialState?.currentUser?.id;
   const t = (id: string) => intl.formatMessage({ id });
@@ -593,7 +592,12 @@ const SummaryTab: React.FC = () => {
       <Row gutter={[0, 16]}>
         <Col span={24}>
           <DomainSection
-            title={t('usage.metric.tokens')}
+            title={t('usage.tabs.tokens')}
+            total={summary?.total_tokens}
+            pieReady={
+              summary?.input_tokens != null && summary?.output_tokens != null
+            }
+            barReady={Array.isArray(tokenSeriesData?.items)}
             accent={coolColors[0]}
             donutData={tokenDonut}
             donutTotalLabel={t('usage.metric.tokens')}
@@ -608,7 +612,7 @@ const SummaryTab: React.FC = () => {
               <>
                 <Stat
                   value={fmt(summary?.total_tokens)}
-                  label={t('usage.metric.tokens')}
+                  label={t('usage.summary.total')}
                 />
                 <Stat
                   value={fmt(summary?.input_tokens)}
@@ -619,7 +623,7 @@ const SummaryTab: React.FC = () => {
                   label={t('usage.metric.output')}
                 />
                 <Stat
-                  value={summary?.token_active_users ?? 0}
+                  value={fmt(summary?.token_active_users)}
                   label={t('usage.metric.activeUsers')}
                 />
               </>
@@ -630,6 +634,9 @@ const SummaryTab: React.FC = () => {
         <Col span={24}>
           <DomainSection
             title={t('usage.summary.compute')}
+            total={summary?.unit_hours}
+            pieReady={Array.isArray(summary?.distribution)}
+            barReady={Array.isArray(computeByDate?.items)}
             accent={coolColors[1]}
             donutData={computeDonut}
             donutTotalLabel={t('usage.metric.usage')}
@@ -648,15 +655,15 @@ const SummaryTab: React.FC = () => {
               // tab keeps the figure because that screen has no such split.
               <>
                 <Stat
-                  value={`${fmt(summary?.unit_hours)} h`}
+                  value={fmt(summary?.unit_hours, ' h')}
                   label={t('usage.metric.usage')}
                 />
                 <Stat
-                  value={`${fmt(summary?.instance_hours)} h`}
+                  value={fmt(summary?.instance_hours, ' h')}
                   label={t('usage.metric.runningTime')}
                 />
                 <Stat
-                  value={computeSum?.active_instances ?? 0}
+                  value={fmt(computeSum?.active_instances)}
                   label={t('usage.metric.activeInstances')}
                 />
               </>
@@ -667,6 +674,9 @@ const SummaryTab: React.FC = () => {
         <Col span={24}>
           <DomainSection
             title={t('usage.tabs.storage')}
+            total={summary?.storage_gb_days}
+            pieReady={Array.isArray(storageByType?.items)}
+            barReady={Array.isArray(storageByDate?.items)}
             accent={coolColors[2]}
             donutData={storageDonut}
             donutTotalLabel={t('usage.metric.gbDays')}
@@ -680,15 +690,22 @@ const SummaryTab: React.FC = () => {
             headline={
               <>
                 <Stat
-                  value={fmt(summary?.storage_gb_days)}
-                  label={t('usage.metric.gbDays')}
+                  value={fmt(
+                    summary?.storage_gb_days,
+                    ` ${t('usage.metric.gbDays')}`
+                  )}
+                  label={t('usage.metric.usage')}
                 />
                 <Stat
-                  value={storageSum?.active_volumes ?? 0}
+                  value={fmt(storageSum?.active_volumes)}
                   label={t('usage.metric.activeStorage')}
                 />
                 <Stat
-                  value={storageDonut.length}
+                  value={
+                    Array.isArray(storageByType?.items)
+                      ? storageDonut.length
+                      : '—'
+                  }
                   label={t('usage.metric.storageTypes')}
                 />
               </>
