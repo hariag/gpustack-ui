@@ -1,6 +1,9 @@
 export default {
   'routes.title': 'Маршруты',
   'routes.button.add': 'Добавить маршрут',
+  'routes.table.readyTargets': 'Цели (готово / всего)',
+  'routes.target.state.active': 'Активна',
+  'routes.target.state.unavailable': 'Недоступна',
   'routes.table.routeTargets': 'Цели маршрута',
   'routes.table.traffic': 'Доля трафика',
   'routes.table.setAsFallback': 'Назначить резервной целью',

@@ -149,7 +149,7 @@ const ResourceTable = ({
           },
           {
             dataIndex: 'worker_name',
-            title: 'Worker',
+            title: intl.formatMessage({ id: 'resources.worker' }),
             minWidth: compact ? 186 : 174,
             span: 3,
             render: (name: string) =>

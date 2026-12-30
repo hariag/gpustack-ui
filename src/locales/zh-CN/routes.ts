@@ -1,6 +1,9 @@
 export default {
   'routes.title': '路由',
   'routes.button.add': '添加路由',
+  'routes.table.readyTargets': '路由目标（就绪 / 全部）',
+  'routes.target.state.active': '可用',
+  'routes.target.state.unavailable': '不可用',
   'routes.table.routeTargets': '路由目标',
   'routes.table.traffic': '流量',
   'routes.table.setAsFallback': 'Fallback',
@@ -37,7 +40,7 @@ export default {
   'routes.lb.routeBy.rr.tips': '未启用任何策略：请求在目标之间轮询分配',
   'routes.table.lbMode': '路由方式',
   'routes.lb.mode.weighted': '目标权重',
-  'routes.lb.mode.policy': '策略',
+  'routes.lb.mode.policy': '策略路由',
   'routes.lb.form.mode.weighted': '目标权重',
   'routes.lb.form.mode.policy': '策略',
   'routes.lb.form.mode.weighted.tips':

@@ -1,6 +1,9 @@
 export default {
   'routes.title': 'ルート',
   'routes.button.add': 'ルートを追加',
+  'routes.table.readyTargets': 'ルーティング先（準備完了 / 合計）',
+  'routes.target.state.active': '有効',
+  'routes.target.state.unavailable': '利用不可',
   'routes.table.routeTargets': 'ルーティング先',
   'routes.table.traffic': 'トラフィックの割合',
   'routes.table.setAsFallback': 'フォールバックに設定',

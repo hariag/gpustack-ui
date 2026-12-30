@@ -221,15 +221,15 @@ const useAccessColumns = ({
       },
       ...afterName,
       {
-        title: intl.formatMessage({ id: 'routes.table.routeTargets' }),
+        title: intl.formatMessage({ id: 'routes.table.readyTargets' }),
         dataIndex: 'targets',
         span: targetsSpan,
         // Wide enough for the header label and for the expanded target row's
         // source + weight + status sub-grid before horizontal scroll kicks in.
         minWidth: 240,
         render: (value: number, record: RouteItem) => (
-          <span>
-            {record.ready_targets} / {value}
+          <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {record.ready_targets ?? '—'} / {value ?? '—'}
           </span>
         )
       },

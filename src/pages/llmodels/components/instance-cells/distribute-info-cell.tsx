@@ -66,7 +66,8 @@ const renderGpuIndexs = (gpuIndexes: number[]) => {
 
 const distributeCols: ColumnProps[] = [
   {
-    title: 'Worker',
+    title: 'resources.worker',
+    locale: true,
     key: 'worker_name',
     style: {
       wordBreak: 'break-word'

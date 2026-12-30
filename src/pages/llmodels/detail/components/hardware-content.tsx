@@ -320,7 +320,7 @@ export const DeviceDrawer = ({
               { key: 'name', label: t('device'), children: currentDevice.name },
               {
                 key: 'worker',
-                label: 'Worker',
+                label: intl.formatMessage({ id: 'resources.worker' }),
                 children: currentDevice.worker_name
               },
               {

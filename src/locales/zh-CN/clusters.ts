@@ -242,7 +242,7 @@ export default {
   'clusters.topology.load.failed': '拓扑信息加载失败。',
   'clusters.topology.save.failed': '保存失败。',
   'clusters.topology.preview.failed': '无法按这份映射预览。',
-  'clusters.topology.preview.noWorkers': '这个集群还没有 worker。',
+  'clusters.topology.preview.noWorkers': '该集群暂无节点。',
   'clusters.topology.preview.capacity':
     '{workers} 台 · {gpus} 卡 · 未分配 {free}',
   'clusters.topology.cluster': '集群',
@@ -262,7 +262,7 @@ export default {
   'clusters.topology.field.rack.tips': '机柜',
   'clusters.topology.field.switch.tips': '手填，或由 Topograph 等工具写入',
   'clusters.topology.field.acceleratorDomain.tips': '设备未自报时手填',
-  'clusters.topology.overview.workers': '{count} 台 worker',
+  'clusters.topology.overview.workers': '{count} 台节点',
   'clusters.topology.overview.domains': '{field} {count} 个',
   'clusters.topology.overview.unfilled': '{count} 台还没有{field}',
   'clusters.topology.previewing': '● 预览中',
@@ -282,19 +282,17 @@ export default {
   'clusters.topology.batch.value.placeholder': '选择或输入标签值',
   'clusters.topology.batch.labelKey': '标签：{key}',
   'clusters.topology.batch.summary':
-    '将为 {count} 台 Worker 设置{field}值：{value}',
+    '将为 {count} 台节点设置{field}值：{value}',
   'clusters.topology.batch.noWritableLayers':
     '暂无可设置的层级，请先在「管理层级」中配置标签键。',
   'clusters.topology.batch.clearHint':
     '移除写入的标签后，层级可能恢复为其他候选标签或设备自报的值。',
   'clusters.topology.batch.clearSummary':
-    '将从 {count} 台 Worker 移除该层级写入的标签。',
+    '将从 {count} 台节点移除该层级写入的标签。',
   'clusters.topology.batch.clearExisting':
-    '将移除 {count} 台 Worker 的标签：{names}',
-  'clusters.topology.batch.overwrite':
-    '将覆盖 {count} 台 Worker 的已有值：{names}',
-  'clusters.topology.batch.overwriteAuto':
-    '将覆盖 {count} 台 Worker 的设备自报值',
+    '将移除 {count} 台节点的标签：{names}',
+  'clusters.topology.batch.overwrite': '将覆盖 {count} 台节点的已有值：{names}',
+  'clusters.topology.batch.overwriteAuto': '将覆盖 {count} 台节点的设备自报值',
   'clusters.topology.batch.more': '{names} 等 {count} 台',
   'clusters.topology.batch.apply': '应用到 {count} 台',
   'clusters.topology.toast.setOne': '{host} 的{field}已设为 {value}',
@@ -337,14 +335,13 @@ export default {
   'clusters.topology.tree.expandAll': '全部展开',
   'clusters.topology.tree.collapseAll': '全部折叠',
   'clusters.topology.tree.unfilled': '未设置',
-  'clusters.topology.tree.unmatched.tips':
-    '这些 Worker 尚未匹配到该层级的标签值。',
+  'clusters.topology.tree.unmatched.tips': '这些节点尚未匹配到该层级的标签值。',
   'clusters.topology.tree.candidateKeys': '候选标签键（设置任一标签即可）',
   'clusters.topology.tree.more': '还有 {count} 台',
   'clusters.topology.tree.hostCapacity': '{gpus} 卡 · 未分配 {free}',
   'clusters.topology.mapping.title': '管理层级',
   'clusters.topology.mapping.intro':
-    '层级值按候选标签键从 Worker 标签中读取。键的排列顺序决定优先级，优先使用第一个非空值。',
+    '层级值按候选标签键从节点标签中读取。键的排列顺序决定优先级，优先使用第一个非空值。',
   'clusters.topology.mapping.keysPriority': '候选标签键（按优先级排序）',
   'clusters.topology.mapping.classified': '识别 {classified} / {total}',
   'clusters.topology.mapping.noKeys': '未设置标签键',
@@ -365,7 +362,7 @@ export default {
   'clusters.topology.layer.inUse.tips':
     '以下模型的拓扑亲和性指向该层级，删除会使它们失去约束：{models}。请先修改这些模型。',
   'clusters.topology.layer.name': '名称',
-  'clusters.topology.advanced.hostKeys': '内置，按 worker 名',
+  'clusters.topology.advanced.hostKeys': '内置，按节点名称',
   'clusters.topology.advanced.locked':
     'GPUStack 自有键：表格里手填的值写在这里，不可删、不可移。',
   'clusters.topology.advanced.suggestions': '发现的标签键',
@@ -377,11 +374,11 @@ export default {
   'clusters.topology.advanced.discard.cancel': '继续编辑',
   'clusters.topology.advanced.saved':
     '已保存，只影响之后的调度；已运行的组不会被重新放置。',
-  'clusters.topology.keys.workerLabels': 'Worker 标签',
+  'clusters.topology.keys.workerLabels': '节点标签',
   'clusters.topology.keys.placeholder': '输入或选择标签键',
   'clusters.topology.keys.invalid':
     '不是合法的 Kubernetes 标签键（前缀 ≤ 253、名称 ≤ 63、字母数字 - _ .）',
-  'clusters.topology.keys.usage': '{count} 台 worker 带这个键（{values} 个值）',
+  'clusters.topology.keys.usage': '{count} 台节点含有该标签键（{values} 个值）',
   'clusters.topology.keys.exists': '这个键已经加过了',
   'clusters.topology.custom.title': '添加层级',
   'clusters.topology.custom.insertHere': '在此插入层级',
@@ -408,11 +405,11 @@ export default {
   'clusters.load.onlineGpus': '在线 GPU',
   'clusters.load.liveSnapshot': '实时负载快照',
   'clusters.load.liveSnapshotHelp':
-    '基于集群内在线（Ready）Worker 实时汇总的资源利用率与容量压力。',
+    '根据集群内已就绪的节点实时汇总资源利用率与容量压力。',
   'clusters.load.noGpus': '当前集群无 GPU',
-  'clusters.load.noReadyWorkers': '无就绪 Worker',
+  'clusters.load.noReadyWorkers': '暂无就绪节点',
   'clusters.monitoring.historyHelp':
-    '数据来源：Prometheus 采集的集群内授权 Worker 硬件监控样本。',
+    '数据来源：Prometheus 采集的集群内授权节点硬件监控样本。',
   'clusters.monitoring.helpValues':
     '图例右侧为末个有效采样值；— 表示无有效数据，0 为真实采得值。',
   'clusters.monitoring.helpAvgPeak':
@@ -426,11 +423,10 @@ export default {
   'clusters.monitoring.vramCapacityHelp':
     '所选时间窗内集群 GPU 实际已用显存总量与物理总显存容量对比。',
   'clusters.monitoring.cpuUtilHelp':
-    '集群内 Worker 的平均与单节点峰值 CPU 利用率。',
-  'clusters.monitoring.ramUtilHelp':
-    '集群内 Worker 的平均与单节点峰值内存利用率。',
+    '集群内节点的平均与单节点峰值 CPU 利用率。',
+  'clusters.monitoring.ramUtilHelp': '集群内节点的平均与单节点峰值内存利用率。',
   'clusters.monitoring.ramCapacityHelp':
-    '集群内 Worker 实际已用内存总量与物理总内存容量对比。',
+    '集群内节点实际已用内存总量与物理总内存容量对比。',
   'clusters.monitoring.gpuSectionHelp':
     '集群级 GPU 算力与显存趋势，同时展示均值与峰值以避免掩盖单卡热点。',
   'clusters.monitoring.hostSectionHelp':

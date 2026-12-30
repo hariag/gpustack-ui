@@ -1,6 +1,9 @@
 export default {
   'routes.title': 'Yönlendirmeler',
   'routes.button.add': 'Yönlendirme Ekle',
+  'routes.table.readyTargets': 'Hedefler (hazır / toplam)',
+  'routes.target.state.active': 'Etkin',
+  'routes.target.state.unavailable': 'Kullanılamıyor',
   'routes.table.routeTargets': 'Yönlendirme Hedefleri',
   'routes.table.traffic': 'Trafik Payı',
   'routes.table.setAsFallback': 'Yedek Olarak Ayarla',

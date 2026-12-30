@@ -124,7 +124,7 @@ const InstancesTab = () => {
     },
     {
       dataIndex: 'worker_name',
-      title: 'Worker',
+      title: intl.formatMessage({ id: 'resources.worker' }),
       minWidth: 195,
       span: 2,
       render: (name: string) => (

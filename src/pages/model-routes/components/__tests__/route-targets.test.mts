@@ -95,7 +95,7 @@ test('displays full LoRA overridden_model_name for local LoRA targets and base n
               provider_id: 7,
               overridden_model_name: 'kimi/kimi-k3',
               weight: 100,
-              state: 'active',
+              state: 'unavailable',
               created_at: '2026-06-02T00:00:00Z'
             } as any
           ]
@@ -108,6 +108,18 @@ test('displays full LoRA overridden_model_name for local LoRA targets and base n
     ).map((row) => row.textContent || '');
 
     assert.equal(rows.length, 4);
+    assert.deepEqual(
+      Array.from(
+        dom.window.document.querySelectorAll('.stub-status'),
+        (item) => item.textContent
+      ),
+      [
+        'routes.target.state.active',
+        'routes.target.state.active',
+        'routes.target.state.active',
+        'routes.target.state.unavailable'
+      ]
+    );
     assert.match(rows[0], /qwen3-8b/);
     assert.doesNotMatch(rows[0], /LoRA/);
     assert.match(rows[1], /qwen3-8b:devops/);

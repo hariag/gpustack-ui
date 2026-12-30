@@ -1,6 +1,9 @@
 export default {
   'routes.title': 'Routes',
   'routes.button.add': 'Add Route',
+  'routes.table.readyTargets': 'Targets (ready / total)',
+  'routes.target.state.active': 'Active',
+  'routes.target.state.unavailable': 'Unavailable',
   'routes.table.routeTargets': 'Route Targets',
   'routes.table.traffic': 'Traffic Share',
   'routes.table.setAsFallback': 'Set as Fallback',

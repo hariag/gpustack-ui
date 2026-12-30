@@ -134,7 +134,12 @@ const RouteItem: React.FC<TargetItemProps> = ({
     <StatusTag
       statusValue={{
         status: TargetStatus[data.state],
-        text: TargetStatusLabelMap[data.state],
+        text: TargetStatusLabelMap[data.state]
+          ? intl.formatMessage({
+              id: `routes.target.state.${data.state}`,
+              defaultMessage: TargetStatusLabelMap[data.state]
+            })
+          : data.state || '—',
         message: ''
       }}
     />
