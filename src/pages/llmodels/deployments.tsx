@@ -1,6 +1,14 @@
+import { WatchEventType } from '@/config';
 import { PaginationKey } from '@/config/settings';
 import { usePaginationStatus } from '@/hooks/use-pagination-status';
 import { MODEL_ROUTE_TARGETS } from '@/pages/model-routes/apis';
+import {
+  applyWatchChanges,
+  createPaginatedWatchStream,
+  reconcileWatchPage,
+  recordWatchChanges,
+  type WatchChanges
+} from '@/utils/paginated-watch';
 import {
   TableOrder,
   TableProvider,
@@ -10,7 +18,7 @@ import {
   useWatchList
 } from '@gpustack/core-ui';
 import { useAccess } from '@umijs/max';
-import { useMemoizedFn } from 'ahooks';
+import { useDebounceFn, useMemoizedFn } from 'ahooks';
 import _ from 'lodash';
 import qs from 'query-string';
 import {
@@ -30,6 +38,23 @@ import TableList from './components/table-list';
 import { useDeploymentsContext } from './config/deploments-context';
 import { ListItem } from './config/types';
 import { shouldRefreshPDListStatus } from './utils/deployment-lifecycle';
+
+const MODEL_WATCH_EVENTS = ['UPDATE', 'DELETE', 'CREATE'] as const;
+
+const mergeDeploymentWatchItem = (
+  incoming: ListItem,
+  previous: ListItem
+): ListItem => {
+  // The watch sends runtime rows without calculated PD summaries.
+  // Keep those summaries from the last paged read until the next read.
+  if (!incoming.disaggregation || incoming.pd_revision_status != null) {
+    return incoming;
+  }
+  return {
+    ...incoming,
+    pd_revision_status: previous.pd_revision_status
+  };
+};
 
 const Models = forwardRef((props: { active?: boolean }, ref) => {
   const canSaveRecipe = !!useAccess().canSeeOrgAdmin;
@@ -67,6 +92,14 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
   });
   const chunkRequedtRef = useRef<any>();
   const chunkInstanceRequedtRef = useRef<any>();
+  const cacheDataListRef = useRef<ListItem[]>([]);
+  const pendingWatchChangesRef = useRef<WatchChanges<ListItem> | null>(null);
+  const watchGenerationRef = useRef(0);
+  const modelsWatchActiveRef = useRef(false);
+  const watchRestorePendingRef = useRef(false);
+  const streamsSuspendedRef = useRef(false);
+  const initialReadSucceededRef = useRef(false);
+  const initialWatchTimer = useRef<ReturnType<typeof setTimeout>>();
   const isPageHidden = useRef(false);
   const pdStatusRefreshTimer = useRef<ReturnType<typeof setTimeout>>();
   const silentSearchTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -82,35 +115,11 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
     sort_by: '',
     ...pagination
   });
+  const queryParamsRef = useRef(queryParams);
 
-  const { updateChunkedList, cacheDataListRef } = useUpdateChunkedList({
-    events: ['UPDATE', 'DELETE'],
-    dataList: dataSource.dataList,
-    onDelete(rows: ListItem[]) {
-      if (rows.length && !isPageHidden.current) {
-        void fetchData({ loadingVal: false });
-      }
-    },
-    mapFun(model: ListItem): ListItem {
-      // The watch sends runtime rows without calculated PD summaries.
-      // Keep those summaries from the last paged read until the next read.
-      const previous = cacheDataListRef.current.find(
-        (item: ListItem) => item.id === model.id
-      );
-      if (!model.disaggregation || !previous) return model;
-      return {
-        ...model,
-        pd_revision_status: previous.pd_revision_status
-      };
-    },
-    setDataList(list, opts?: any) {
-      setDataSource((previous) => ({
-        ...previous,
-        dataList: list,
-        deletedIds: opts?.deletedIds || []
-      }));
-    }
-  });
+  useEffect(() => {
+    queryParamsRef.current = queryParams;
+  }, [queryParams]);
 
   const {
     updateChunkedList: updateInstanceChunkedList,
@@ -152,6 +161,8 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
       };
     }) => {
       const { loadingVal, query } = params || {};
+      const watchChanges: WatchChanges<ListItem> = new Map();
+      pendingWatchChangesRef.current = watchChanges;
       modelRequest.current?.cancel?.();
       const request = createAxiosToken();
       modelRequest.current = request;
@@ -162,39 +173,81 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
         loading: loadingVal ?? true
       }));
       try {
-        const params = {
-          ..._.pickBy(query || queryParams, (val: any) => !!val),
+        const currentQuery = query || queryParamsRef.current;
+        const requestParams = {
+          ..._.pickBy(currentQuery, (val: any) => !!val),
           include_pd_status: true
         };
         const options = { cancelToken: request.token, skipErrorHandler: true };
-        let res = await queryModelsList(params, options);
-        if (!isCurrent()) return;
+        let res = await queryModelsList(requestParams, options);
+        if (!isCurrent()) return false;
 
         // if the current page is beyond total page, fetch again
         if (
           !res.items.length &&
-          params.page > res.pagination.totalPage &&
+          requestParams.page > res.pagination.totalPage &&
           res.pagination.totalPage > 0
         ) {
+          const fallbackPage = res.pagination.totalPage;
           const newParams = {
-            ...params,
-            page: res.pagination.totalPage
+            ...requestParams,
+            page: fallbackPage
           };
           res = await queryModelsList(newParams, options);
-          if (!isCurrent()) return;
+          if (!isCurrent()) return false;
+          const nextQuery = { ...queryParamsRef.current, page: fallbackPage };
+          queryParamsRef.current = nextQuery;
+          setQueryParams(nextQuery);
         }
 
+        const dataList = applyWatchChanges(
+          res.items || [],
+          watchChanges,
+          mergeDeploymentWatchItem
+        );
+        cacheDataListRef.current = dataList;
         setDataSource({
-          dataList: res.items || [],
+          dataList,
           loading: false,
           loadend: true,
           total: res.pagination.total,
           deletedIds: []
         });
+        // The first current successful read owns initialization, including a
+        // filter read that superseded the initial request.
+        if (!initialReadSucceededRef.current) {
+          initialReadSucceededRef.current = true;
+          if (!streamsSuspendedRef.current) {
+            initialWatchTimer.current = setTimeout(() => {
+              initialWatchTimer.current = undefined;
+              if (isPageHidden.current || streamsSuspendedRef.current) return;
+              if (!chunkInstanceRequedtRef.current) {
+                void createModelsInstanceChunkRequest();
+              }
+              if (
+                !modelsWatchActiveRef.current &&
+                !watchRestorePendingRef.current
+              ) {
+                void createModelsChunkRequest();
+              }
+            }, 1000);
+          }
+        }
+        // Any current successful read may supersede a filter or resume read.
+        // Restore the watch for its current query even when the original
+        // request was canceled by a background refresh.
+        if (watchRestorePendingRef.current || streamsSuspendedRef.current) {
+          await ensureActiveWatchStreams(watchGenerationRef.current);
+        }
+        return true;
       } catch (error) {
         if (isCurrent()) {
+          if (!initialReadSucceededRef.current) {
+            streamsSuspendedRef.current = true;
+          }
           const status = (error as { response?: { status?: number } })?.response
             ?.status;
+          cacheDataListRef.current = [];
           setDataSource({
             dataList: [],
             loading: false,
@@ -204,22 +257,40 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
             error: status === 403 ? 'forbidden' : 'failed'
           });
         }
+        return false;
+      } finally {
+        if (modelRequest.current === request) {
+          pendingWatchChangesRef.current = null;
+        }
       }
     }
   );
 
+  const { run: debounceFetchData, cancel: cancelDebouncedFetch } =
+    useDebounceFn(
+      () => {
+        if (!isPageHidden.current) {
+          void fetchData({ loadingVal: false });
+        }
+      },
+      { wait: 1000, maxWait: 3000 }
+    );
+
   const handleQueryChange = (params: any) => {
-    setQueryParams({
-      ...queryParams,
+    const nextQuery = {
+      ...queryParamsRef.current,
       ...params
-    });
-    fetchData({ query: { ...queryParams, ...params } });
+    };
+    cancelDebouncedFetch();
+    queryParamsRef.current = nextQuery;
+    setQueryParams(nextQuery);
+    return fetchData({ query: nextQuery });
   };
 
   const handlePageChange = useMemoizedFn(
     (page: number, pageSize: number | undefined) => {
       console.log('page change', page, pageSize);
-      handleQueryChange({
+      void handleQueryChange({
         page: page,
         perPage: pageSize || 10
       });
@@ -229,12 +300,37 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
     }
   );
 
-  const updateHandler = (list: any) => {
-    _.each(list, (data: any) => {
-      const previous = data.data?.disaggregation
-        ? cacheDataListRef.current.find(
-            (row: ListItem) => row.id === data.data.id
-          )
+  const updateHandler = useMemoizedFn((list: any[]) => {
+    // The stream intentionally includes rows outside the REST state/cluster
+    // filter: an UPDATE can move a row into or out of that filter. REST remains
+    // authoritative for membership, ordering and totals.
+    const query = queryParamsRef.current;
+    const membershipFields = [
+      ...(query.state ? ['state', 'ready_replicas', 'replicas'] : []),
+      ...(query.cluster_id ? ['cluster_id'] : [])
+    ];
+    const membershipChanged =
+      membershipFields.length > 0 &&
+      list.some((event) => {
+        if (event.type !== WatchEventType.UPDATE) return false;
+        const row = event.data ?? event.collection?.[0];
+        if (!row) return false;
+        const previous = cacheDataListRef.current.find(
+          (item) => item.id === row.id
+        );
+        if (!previous && !event.changed_fields) return true;
+        return membershipFields.some(
+          (field) =>
+            Object.hasOwn(event.changed_fields || {}, field) ||
+            (previous &&
+              Object.hasOwn(row, field) &&
+              !_.isEqual(_.get(previous, field), _.get(row, field)))
+        );
+      });
+    for (const data of list) {
+      const row = data.data ?? data.collection?.[0];
+      const previous = row?.disaggregation
+        ? cacheDataListRef.current.find((item: ListItem) => item.id === row.id)
         : undefined;
       if (
         previous &&
@@ -247,15 +343,48 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
           if (!isPageHidden.current) void fetchData({ loadingVal: false });
         }, 350);
       }
-      updateChunkedList(data);
-    });
-  };
+    }
+
+    recordWatchChanges(
+      pendingWatchChangesRef.current,
+      list,
+      MODEL_WATCH_EVENTS,
+      mergeDeploymentWatchItem
+    );
+    const { dataList, needsRefresh, deletedIds } = reconcileWatchPage(
+      cacheDataListRef.current,
+      list,
+      {
+        events: MODEL_WATCH_EVENTS,
+        sortBy: queryParamsRef.current.sort_by,
+        mergeItem: mergeDeploymentWatchItem
+      }
+    );
+    if (dataList !== cacheDataListRef.current) {
+      cacheDataListRef.current = dataList;
+      setDataSource((previous) => ({
+        ...previous,
+        dataList,
+        deletedIds
+      }));
+    }
+    if ((needsRefresh || membershipChanged) && !isPageHidden.current) {
+      debounceFetchData();
+    }
+  });
 
   const updateInstanceHandler = (list: any) => {
     // filter the data
     _.each(list, (data: any) => {
       updateInstanceChunkedList(data);
     });
+  };
+
+  const cancelModelsChunkRequest = () => {
+    modelsWatchActiveRef.current = false;
+    watchGenerationRef.current += 1;
+    cancelDebouncedFetch();
+    chunkRequedtRef.current?.current?.cancel?.();
   };
 
   const createModelsChunkRequest = useMemoizedFn(
@@ -265,18 +394,32 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
       cluster_id: number;
       state?: string;
     }) => {
-      const search = params?.search || queryParams.search;
-      const categories = params?.categories || queryParams.categories;
-      chunkRequedtRef.current?.current?.cancel?.();
+      cancelModelsChunkRequest();
+      const generation = watchGenerationRef.current;
+      const isCurrentWatch = () =>
+        !isPageHidden.current && generation === watchGenerationRef.current;
       try {
+        const currentParams = params || queryParamsRef.current;
         const query = {
-          search: search,
-          categories: categories
+          search: currentParams.search,
+          categories: currentParams.categories
         };
+        const stream = createPaginatedWatchStream(
+          (list: any[]) => {
+            if (isCurrentWatch()) updateHandler(list);
+          },
+          () => {
+            if (isCurrentWatch()) {
+              cancelDebouncedFetch();
+              void fetchData({ loadingVal: false });
+            }
+          }
+        );
         chunkRequedtRef.current = setChunkRequest({
           url: `${MODELS_API}?${qs.stringify(_.pickBy(query, (val: any) => !!val))}`,
-          handler: updateHandler
+          ...stream
         });
+        modelsWatchActiveRef.current = true;
       } catch (error) {
         // ignore
       }
@@ -303,31 +446,85 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
     }
   });
 
+  const restoreSuspendedStreams = useMemoizedFn(async (generation: number) => {
+    const isCurrent = () =>
+      !isPageHidden.current && generation === watchGenerationRef.current;
+    if (!isCurrent()) return;
+    await getAllModelInstances();
+    if (!isCurrent()) return;
+    await createModelsInstanceChunkRequest();
+    if (!isCurrent()) return;
+    await createModelsChunkRequest();
+    const restoredGeneration = watchGenerationRef.current;
+    await resumeTargetsWatch();
+    if (
+      !isPageHidden.current &&
+      restoredGeneration === watchGenerationRef.current &&
+      modelsWatchActiveRef.current
+    ) {
+      streamsSuspendedRef.current = false;
+    }
+  });
+
+  const ensureActiveWatchStreams = useMemoizedFn(async (generation: number) => {
+    if (isPageHidden.current || generation !== watchGenerationRef.current) {
+      return;
+    }
+    if (streamsSuspendedRef.current) {
+      await restoreSuspendedStreams(generation);
+    } else if (!modelsWatchActiveRef.current) {
+      await createModelsChunkRequest(queryParamsRef.current);
+    }
+    if (!streamsSuspendedRef.current && modelsWatchActiveRef.current) {
+      watchRestorePendingRef.current = false;
+    }
+  });
+
+  const handleFilterQueryChange = useMemoizedFn(async (params: any) => {
+    cancelModelsChunkRequest();
+    watchRestorePendingRef.current = true;
+    await handleQueryChange(params);
+  });
+
+  const { run: handleNameChange, cancel: cancelSearchFilterDebounce } =
+    useDebounceFn(
+      (e: any) => {
+        void handleFilterQueryChange({
+          page: 1,
+          search: e.target.value
+        });
+      },
+      { wait: 350 }
+    );
+
   const cancelRequestsOnPageInactive = useMemoizedFn(() => {
     isPageHidden.current = true;
+    streamsSuspendedRef.current = true;
+    cancelSearchFilterDebounce();
     modelRequest.current?.cancel?.();
     modelRequest.current = undefined;
+    pendingWatchChangesRef.current = null;
+    clearTimeout(initialWatchTimer.current);
+    initialWatchTimer.current = undefined;
     clearTimeout(pdStatusRefreshTimer.current);
     pdStatusRefreshTimer.current = undefined;
     clearTimeout(silentSearchTimer.current);
     silentSearchTimer.current = undefined;
-    chunkRequedtRef.current?.current?.cancel?.();
+    cancelModelsChunkRequest();
     cacheDataListRef.current = [];
     cacheInsDataListRef.current = [];
     chunkInstanceRequedtRef.current?.current?.cancel?.();
+    chunkInstanceRequedtRef.current = undefined;
     instancesToken.current?.cancel?.();
     cancelTargetsWatch();
   });
 
   const resumeRequestsOnPageActive = useMemoizedFn(async () => {
     isPageHidden.current = false;
-    fetchData({
+    streamsSuspendedRef.current = true;
+    await fetchData({
       loadingVal: false
     });
-    await getAllModelInstances();
-    await createModelsInstanceChunkRequest();
-    await createModelsChunkRequest();
-    await resumeTargetsWatch();
   });
 
   const handleOnCancelViewLogs = useMemoizedFn(async () => {
@@ -370,53 +567,23 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
     ]);
   });
 
-  const debounceUpdateFilter = _.debounce((e: any) => {
-    handleQueryChange({
-      page: 1,
-      search: e.target.value
-    });
-    createModelsChunkRequest({
-      search: e.target.value,
-      categories: queryParams.categories,
-      cluster_id: queryParams.cluster_id || 0
-    });
-  }, 350);
-
-  const handleNameChange = useMemoizedFn(debounceUpdateFilter);
-
   const handleCategoryChange = async (value: any) => {
-    handleQueryChange({
+    await handleFilterQueryChange({
       page: 1,
-      categories: value
-    });
-    createModelsChunkRequest({
-      search: queryParams.search,
-      cluster_id: queryParams.cluster_id || 0,
       categories: value
     });
   };
 
   const handleOnStatusChange = async (value: string | undefined) => {
-    handleQueryChange({
+    await handleFilterQueryChange({
       page: 1,
-      state: value
-    });
-    createModelsChunkRequest({
-      search: queryParams.search,
-      categories: queryParams.categories,
-      cluster_id: queryParams.cluster_id || 0,
       state: value
     });
   };
 
   const handleClusterChange = async (value: number) => {
-    handleQueryChange({
+    await handleFilterQueryChange({
       page: 1,
-      cluster_id: value
-    });
-    createModelsChunkRequest({
-      search: queryParams.search,
-      categories: queryParams.categories,
       cluster_id: value
     });
   };
@@ -430,33 +597,25 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
       });
     }
     const sortKeys = handleMultiSortChange(orderList);
-    setQueryParams((pre: any) => {
-      return {
-        ...pre,
-        page: 1,
-        sort_by: sortKeys.join(',')
-      };
-    });
-    fetchData({
-      query: {
-        ...queryParams,
-        page: 1,
-        sort_by: sortKeys.join(',')
-      }
+    const nextQuery = {
+      ...queryParamsRef.current,
+      page: 1,
+      sort_by: sortKeys.join(',')
+    };
+    cancelDebouncedFetch();
+    queryParamsRef.current = nextQuery;
+    setQueryParams(nextQuery);
+    void fetchData({
+      query: nextQuery
     });
   };
 
   const handleOnFilterChange = (filters: any) => {
-    handleQueryChange({
+    setFilterValues(filters);
+    void handleFilterQueryChange({
       page: 1,
       ...filters
     });
-    createModelsChunkRequest({
-      search: queryParams.search,
-      ...filters
-    });
-
-    setFilterValues(filters);
   };
 
   const handleDeleteInstanceFromCache = (id: number) => {
@@ -468,22 +627,10 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
 
   useEffect(() => {
     isPageHidden.current = false;
-    let disposed = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const init = async () => {
-      await fetchData();
-      if (disposed || isPageHidden.current) return;
-      timer = setTimeout(() => {
-        createModelsInstanceChunkRequest();
-        createModelsChunkRequest();
-      }, 1000);
-    };
-    void init();
-    return () => {
-      disposed = true;
-      clearTimeout(timer);
-      cancelRequestsOnPageInactive();
-    };
+    streamsSuspendedRef.current = false;
+    initialReadSucceededRef.current = false;
+    void fetchData();
+    return cancelRequestsOnPageInactive;
   }, []);
 
   // watch events can still be lost (stream hiccup, reconnect gap); a low

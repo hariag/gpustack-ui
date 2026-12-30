@@ -61,6 +61,28 @@ import useCreateCluster from './hooks/use-create-cluster';
 import { queryClusterInventory } from './services/worker-load';
 import { toCredentialOption } from './utils/credentials';
 
+const mergeClusterWatchItem = (
+  incoming: ListItem,
+  previous: ListItem
+): ListItem => {
+  if (incoming.load != null || previous.load == null) return incoming;
+  if (!previous.loadFromWorkers) return { ...incoming, load: previous.load };
+
+  // A worker-derived snapshot describes one cluster and its exact inventory.
+  // Wait for the next paged read if membership or ownership has changed.
+  if (
+    incoming.load !== undefined ||
+    incoming.id !== previous.id ||
+    incoming.owner_principal_id !== previous.owner_principal_id ||
+    incoming.workers !== previous.workers ||
+    incoming.ready_workers !== previous.ready_workers ||
+    incoming.gpus !== previous.gpus
+  ) {
+    return incoming;
+  }
+  return { ...incoming, load: previous.load, loadFromWorkers: true };
+};
+
 const Clusters: React.FC = () => {
   const {
     dataSource,
@@ -76,12 +98,15 @@ const Clusters: React.FC = () => {
     handleNameChange
   } = useTableFetch<ListItem>({
     key: PaginationKey.Clusters,
+    events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI: queryClusterInventory,
     deleteAPI: deleteCluster,
     afterDelete: () => {
       refreshGpuServiceClusterAccess();
     },
     watch: true,
+    updateManually: true,
+    mergeWatchItem: mergeClusterWatchItem,
     API: CLUSTERS_API,
     contentForDelete: 'menu.resources.clusters',
     defaultQueryParams: {

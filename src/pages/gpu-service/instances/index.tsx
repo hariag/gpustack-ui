@@ -82,9 +82,11 @@ const GPUService: React.FC = () => {
     handleNameChange
   } = useTableFetch<ListItem>({
     key: PaginationKey.Instances,
+    events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI: queryGPUServiceInstances,
     deleteAPI: deleteGPUServiceInstance,
     watch: true,
+    updateManually: true,
     API: GPU_SERVICE_INSTANCES_API,
     contentForDelete: 'gpuservice.instance',
     // Batch delete runs its requests through handleBatchRequest, which always
