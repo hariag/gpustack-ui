@@ -1,5 +1,10 @@
 import { useIntl } from '@umijs/max';
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef
+} from 'react';
 import '../style/input-list.less';
 import { MultimodalImageItem } from '../utils/multimodal-input';
 import MultimodalRowInput from './multimodal-row-input';
@@ -11,6 +16,7 @@ interface InputListProps {
   disabled?: boolean;
   extra?: (data: any) => React.ReactNode;
   showLabel?: boolean;
+  addButtonRef?: React.RefObject<HTMLButtonElement>;
   textList: {
     content: string;
     imgs?: MultimodalImageItem[];
@@ -47,6 +53,7 @@ const InputList: React.FC<InputListProps> = forwardRef(
     {
       textList,
       showLabel = true,
+      addButtonRef,
       showUpload = true,
       disabled = false,
       onUploadImage,
@@ -60,7 +67,20 @@ const InputList: React.FC<InputListProps> = forwardRef(
   ) => {
     const intl = useIntl();
     const messageId = useRef(0);
-    const containerRef = useRef<any>(null);
+    const inputs = useRef<Array<{ focus: () => void } | null>>([]);
+    const focusIndex = useRef<number | null>(null);
+
+    // Only move focus for a user action that inserts or removes a control.
+    useLayoutEffect(() => {
+      const index = focusIndex.current;
+      if (index === null) return;
+      focusIndex.current = null;
+      if (!textList.length) {
+        addButtonRef?.current?.focus();
+      } else {
+        inputs.current[Math.min(index, textList.length - 1)]?.focus();
+      }
+    }, [textList, addButtonRef]);
 
     const setMessageId = () => {
       messageId.current = messageId.current + 1;
@@ -76,6 +96,7 @@ const InputList: React.FC<InputListProps> = forwardRef(
         name: `Document ${dataList.length + 1}`,
         role: 'user'
       });
+      focusIndex.current = dataList.length - 1;
       onChange?.(dataList);
     };
 
@@ -84,8 +105,18 @@ const InputList: React.FC<InputListProps> = forwardRef(
       const index = dataList.findIndex((item) => item.uid === dataItem.uid);
       if (index !== -1) {
         dataList.splice(index, 1);
+        focusIndex.current = index;
         onChange?.(dataList);
       }
+    };
+
+    const handleClear = (index: number) => {
+      focusIndex.current = index;
+      onChange?.(
+        textList.map((item, i) =>
+          i === index ? { ...item, content: '', imgs: [] } : item
+        )
+      );
     };
 
     const handleTextChange = (
@@ -106,13 +137,18 @@ const InputList: React.FC<InputListProps> = forwardRef(
     }));
 
     return (
-      <div className="input-list" ref={containerRef}>
+      <div className="input-list">
         {textList.map((item, index) => {
           const extraNode = extra?.(item);
           return (
             <div key={item.uid} className="input-item" data-uid={item.uid}>
               <div className="input-wrap">
                 <MultimodalRowInput
+                  inputRef={(node) => {
+                    inputs.current[index] = node;
+                  }}
+                  position={index + 1}
+                  onClear={() => handleClear(index)}
                   showUpload={showUpload}
                   disabled={disabled}
                   hasExtra={Boolean(extraNode)}

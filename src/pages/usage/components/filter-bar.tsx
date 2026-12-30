@@ -9,7 +9,7 @@ import {
   SimpleSelect
 } from '@gpustack/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
-import { Button, DatePicker, Dropdown, MenuProps } from 'antd';
+import { Button, DatePicker, Dropdown, MenuProps, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import React from 'react';
 import { GroupOption } from '../config';
@@ -102,6 +102,7 @@ const FilterBar: React.FC<FilterBarProps> = (props) => {
     handleSearch
   } = props;
   const intl = useIntl();
+  const refreshLabel = intl.formatMessage({ id: 'common.button.refresh' });
   const {
     disabledRangeDaysDate,
     rangePresets,
@@ -383,16 +384,27 @@ const FilterBar: React.FC<FilterBarProps> = (props) => {
               optionLabelRender: singleOptionRender
             }}
           />
-          <Button
-            type="text"
-            style={{ color: 'var(--ant-color-text-tertiary)' }}
-            onClick={handleSearch}
-            icon={<SyncOutlined></SyncOutlined>}
-          ></Button>
+          <Tooltip title={refreshLabel} trigger={['hover', 'focus']}>
+            <Button
+              type="text"
+              aria-label={refreshLabel}
+              style={{ color: 'var(--ant-color-text-secondary)' }}
+              onClick={handleSearch}
+              icon={<SyncOutlined />}
+            />
+          </Tooltip>
         </div>
         {pageType === 'page' && (
-          <Dropdown menu={{ items: exportMenuItems }}>
-            <Button icon={<DownloadOutlined />} loading={exportingTable} />
+          <Dropdown
+            menu={{ items: exportMenuItems }}
+            trigger={['hover', 'click']}
+          >
+            <Button
+              icon={<DownloadOutlined />}
+              loading={exportingTable}
+              aria-label={intl.formatMessage({ id: 'common.button.export' })}
+              aria-haspopup="menu"
+            />
           </Dropdown>
         )}
       </div>

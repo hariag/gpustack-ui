@@ -36,6 +36,9 @@ const SourceConfigEntry: React.FC<SourceConfigEntryProps> = ({
   const intl = useIntl();
   const { saveScrollHeight, restoreScrollHeight } = useBodyScroll();
   const [open, setOpen] = useState(false);
+  const entryLabel = intl.formatMessage({
+    id: config.entryLabelKey || 'common.source.manage'
+  });
 
   const handleOpen = () => {
     saveScrollHeight();
@@ -52,12 +55,14 @@ const SourceConfigEntry: React.FC<SourceConfigEntryProps> = ({
       {/* Icon only, with the label as its tooltip: a secondary action sitting
           beside the toolbar's primary button. Default styling, so it keeps the
           border that tells it apart from the page behind it. */}
-      <Tooltip
-        title={intl.formatMessage({
-          id: config.entryLabelKey || 'common.source.manage'
-        })}
-      >
-        <Button icon={<SettingOutlined />} onClick={handleOpen}></Button>
+      <Tooltip title={entryLabel} trigger={['hover', 'focus']}>
+        <Button
+          aria-label={entryLabel}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          icon={<SettingOutlined />}
+          onClick={handleOpen}
+        />
       </Tooltip>
       <SourceConfigDrawer
         open={open}

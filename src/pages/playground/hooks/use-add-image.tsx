@@ -50,7 +50,6 @@ const useAddImage = (options: {
 
   const handleOnOpenChange = (open: boolean) => {
     setDropDownOpen(open);
-    console.log('handleOnOpenChange', open);
   };
   const inputImgRef = useRef<any>(null);
 
@@ -120,6 +119,7 @@ const useAddImage = (options: {
         ></Input>
         <div className="del-btn">
           <Button
+            aria-label={intl.formatMessage({ id: 'common.button.close' })}
             onClick={handleClose}
             icon={<DeleteOutlined />}
             size="small"
@@ -163,6 +163,9 @@ const useAddImage = (options: {
         type="text"
         size={size}
         icon={<PictureOutlined />}
+        aria-label={intl.formatMessage({ id: 'playground.img.upload' })}
+        aria-haspopup="menu"
+        aria-expanded={dropDownOpen}
         onClick={(e) => {
           e.stopPropagation();
         }}

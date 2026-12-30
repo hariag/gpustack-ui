@@ -69,6 +69,7 @@ const GroundEmbedding: React.FC<MessageProps> = forwardRef((props, ref) => {
   const contentRef = useRef<any>('');
   const scroller = useRef<any>(null);
   const inputListRef = useRef<any>(null);
+  const addDocumentRef = useRef<HTMLButtonElement>(null);
   const messageListLengthCache = useRef<number>(0);
   const requestToken = useRef<any>(null);
   const [outputType, setOutputType] = useState<string>('chart');
@@ -568,14 +569,15 @@ const GroundEmbedding: React.FC<MessageProps> = forwardRef((props, ref) => {
 
                 <Button
                   size="middle"
+                  ref={addDocumentRef}
                   onClick={handleAddText}
                   disabled={loading}
                 >
-                  <PlusOutlined />
+                  <PlusOutlined aria-hidden />
                   {intl.formatMessage({ id: 'playground.embedding.addtext' })}
                 </Button>
                 <Button
-                  icon={<ClearOutlined />}
+                  icon={<ClearOutlined aria-hidden />}
                   size="middle"
                   disabled={loading}
                   onClick={handleClearDocuments}
@@ -632,6 +634,7 @@ const GroundEmbedding: React.FC<MessageProps> = forwardRef((props, ref) => {
             <div className="docs-wrapper">
               <InputList
                 ref={inputListRef}
+                addButtonRef={addDocumentRef}
                 textList={textList}
                 disabled={loading}
                 onChange={handleTextListChange}

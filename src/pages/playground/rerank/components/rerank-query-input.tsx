@@ -1,14 +1,10 @@
 import { SendOutlined } from '@ant-design/icons';
-import {
-  IconFont,
-  ImageURLInput,
-  SmallCloseButton,
-  ThumbImage
-} from '@gpustack/core-ui';
+import { IconFont, ImageURLInput, ThumbImage } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Input, Tooltip, Typography, message } from 'antd';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
+import ClearInputButton from '../../components/clear-input-button';
 import SingleImageUploadButton from '../../components/single-image-upload-button';
 import {
   ACCEPTED_IMAGE_FORMATS_LABEL,
@@ -54,6 +50,7 @@ const RerankQueryInput: React.FC<RerankQueryInputProps> = ({
 }) => {
   const intl = useIntl();
   const inputImgRef = useRef<any>(null);
+  const queryRef = useRef<React.ComponentRef<typeof Input.TextArea>>(null);
   const uidCounterRef = useRef(0);
   const [isFromUrl, setIsFromUrl] = useState(false);
   const [openImgTips, setOpenImgTips] = useState(false);
@@ -170,6 +167,8 @@ const RerankQueryInput: React.FC<RerankQueryInputProps> = ({
         )}
         <Flex align="flex-end" gap={8}>
           <Input.TextArea
+            ref={queryRef}
+            aria-label={intl.formatMessage({ id: 'playground.rerank.query' })}
             variant="borderless"
             disabled={loading}
             className={styles.textarea}
@@ -182,7 +181,15 @@ const RerankQueryInput: React.FC<RerankQueryInputProps> = ({
           />
           <Flex align="center" gap={4} className={styles.actions}>
             {hasAnyContent && !loading && (
-              <SmallCloseButton onClick={onClear} />
+              <ClearInputButton
+                label={intl.formatMessage({
+                  id: 'playground.rerank.clearQuery'
+                })}
+                onClear={() => {
+                  onClear();
+                  queryRef.current?.focus();
+                }}
+              />
             )}
             {!loading && (
               <SingleImageUploadButton

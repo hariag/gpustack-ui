@@ -1,5 +1,5 @@
 import { DeleteOutlined } from '@ant-design/icons';
-import { ImageURLInput, SmallCloseButton, ThumbImage } from '@gpustack/core-ui';
+import { ImageURLInput, ThumbImage } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Input, Tooltip, message } from 'antd';
 import classNames from 'classnames';
@@ -13,6 +13,7 @@ import {
   readImageFilesAsDataUrls,
   validateImageFile
 } from '../utils/multimodal-input';
+import ClearInputButton from './clear-input-button';
 import styles from './multimodal-row-input.module.less';
 import SingleImageUploadButton from './single-image-upload-button';
 
@@ -25,6 +26,9 @@ export interface MultimodalRowInputProps {
     role?: string;
   };
   label?: React.ReactNode;
+  inputRef: (node: React.ComponentRef<typeof Input.TextArea> | null) => void;
+  position: number;
+  onClear: () => void;
   placeholder?: string;
   showUpload?: boolean;
   hasExtra?: boolean;
@@ -45,6 +49,9 @@ export interface MultimodalRowInputProps {
 const MultimodalRowInput: React.FC<MultimodalRowInputProps> = ({
   data,
   label,
+  position,
+  inputRef,
+  onClear,
   placeholder,
   showUpload = true,
   hasExtra = false,
@@ -109,11 +116,11 @@ const MultimodalRowInput: React.FC<MultimodalRowInputProps> = ({
     }
   };
 
-  const handleClear = (e?: any) => {
-    e?.stopPropagation?.();
-    onChange('');
-    onDeleteImage?.([]);
-  };
+  const row = { index: position };
+  const deleteLabel = intl.formatMessage(
+    { id: 'playground.document.delete' },
+    row
+  );
 
   const handleDeleteImage = (uid: number | string) => {
     const updatedImgs = (data.imgs || []).filter((img) => img.uid !== uid);
@@ -189,6 +196,11 @@ const MultimodalRowInput: React.FC<MultimodalRowInputProps> = ({
             </div>
           )}
           <Input.TextArea
+            ref={inputRef}
+            aria-label={intl.formatMessage(
+              { id: 'playground.document.label' },
+              row
+            )}
             variant="borderless"
             disabled={disabled}
             className={styles.textarea}
@@ -212,17 +224,27 @@ const MultimodalRowInput: React.FC<MultimodalRowInputProps> = ({
           })}
         >
           {hasAnyContent && !disabled && (
-            <SmallCloseButton onClick={handleClear} />
+            <ClearInputButton
+              label={intl.formatMessage(
+                { id: 'playground.document.clear' },
+                row
+              )}
+              onClear={onClear}
+            />
           )}
           {showUpload && !disabled && (
             <SingleImageUploadButton
+              label={intl.formatMessage(
+                { id: 'playground.document.upload' },
+                row
+              )}
               size="small"
               onOpenChange={setDropDownOpen}
               onUpdateImgList={(list) => onUploadImage?.(list)}
               onAddFromUrl={handleAddImgFromUrl}
             />
           )}
-          <Tooltip title={intl.formatMessage({ id: 'common.button.delete' })}>
+          <Tooltip title={deleteLabel} trigger={['hover', 'focus']}>
             <Button
               danger
               disabled={disabled}
@@ -230,7 +252,7 @@ const MultimodalRowInput: React.FC<MultimodalRowInputProps> = ({
               type="text"
               icon={<DeleteOutlined />}
               onClick={onDelete}
-              aria-label={intl.formatMessage({ id: 'common.button.delete' })}
+              aria-label={deleteLabel}
             />
           </Tooltip>
         </Flex>

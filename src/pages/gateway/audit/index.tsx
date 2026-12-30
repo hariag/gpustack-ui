@@ -372,6 +372,22 @@ const Audit: React.FC = () => {
               current: queryParams.page,
               total: data?.pagination?.total ?? 0,
               hideOnSinglePage: queryParams.perPage === DEFAULT_PER_PAGE,
+              itemRender: (_, type, element) => {
+                if (
+                  (type !== 'prev' && type !== 'next') ||
+                  !React.isValidElement<{ 'aria-label'?: string }>(element)
+                ) {
+                  return element;
+                }
+                return React.cloneElement(element, {
+                  'aria-label': intl.formatMessage({
+                    id:
+                      type === 'prev'
+                        ? 'usage.chart.previousPage'
+                        : 'usage.chart.nextPage'
+                  })
+                });
+              },
               onChange: handlePageChange
             }}
           />

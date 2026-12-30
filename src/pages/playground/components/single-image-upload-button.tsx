@@ -18,6 +18,7 @@ import {
 
 export interface SingleImageUploadButtonProps {
   size?: 'small' | 'middle' | 'large';
+  label?: string;
   onOpenChange?: (open: boolean) => void;
   onUpdateImgList: (list: MultimodalImageItem[]) => void;
   onAddFromUrl: () => void;
@@ -25,6 +26,7 @@ export interface SingleImageUploadButtonProps {
 
 const SingleImageUploadButton: React.FC<SingleImageUploadButtonProps> = ({
   size = 'small',
+  label,
   onOpenChange,
   onUpdateImgList,
   onAddFromUrl
@@ -100,7 +102,10 @@ const SingleImageUploadButton: React.FC<SingleImageUploadButtonProps> = ({
         type="text"
         size={size}
         icon={<PictureOutlined />}
-        aria-label={intl.formatMessage({ id: 'playground.img.upload' })}
+        aria-label={
+          label ?? intl.formatMessage({ id: 'playground.img.upload' })
+        }
+        aria-haspopup="menu"
         onClick={(e) => {
           e.stopPropagation();
         }}

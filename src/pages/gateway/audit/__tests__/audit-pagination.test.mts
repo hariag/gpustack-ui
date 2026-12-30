@@ -126,3 +126,21 @@ test('Audit list persists pageSize across unmount and remount', async () => {
     delete paginationStore.UsageDetails;
   }
 });
+
+test('Audit pagination names both directions without replacing page links or changing disabled state', async () => {
+  const unmount = await mount();
+  try {
+    const { itemRender } = tableProps.pagination;
+    const button = createElement('button', { disabled: true, type: 'button' });
+    const prev = itemRender(1, 'prev', button);
+    const next = itemRender(2, 'next', button);
+    assert.equal(prev.props['aria-label'], 'usage.chart.previousPage');
+    assert.equal(next.props['aria-label'], 'usage.chart.nextPage');
+    assert.equal(prev.props.disabled, true);
+    assert.equal(next.props.type, 'button');
+    assert.equal(itemRender(2, 'page', button), button);
+    assert.equal(itemRender(5, 'jump-next', '…'), '…');
+  } finally {
+    await unmount();
+  }
+});
