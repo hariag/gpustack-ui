@@ -6,6 +6,7 @@ import {
 } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Typography } from 'antd';
+import ModelMark from '../../llmodels/components/model-mark';
 
 type StarterCopy = {
   title: string;
@@ -16,7 +17,7 @@ type StarterCopy = {
 const copy: Record<string, StarterCopy> = {
   'zh-CN': {
     title: '开始一段对话',
-    description: '输入消息，或选择一个示例填入输入框。',
+    description: '选择一个示例，编辑后发送，或直接输入你的问题。',
     prompts: [
       '如何为企业知识库选择向量模型？',
       '用 Python 统计一段文本的词频。',
@@ -82,28 +83,46 @@ export default function QuickPrompts({
       gap={12}
       className="playground-starters"
     >
-      <MessageOutlined aria-hidden className="starter-icon" />
-      <h2>{model || title}</h2>
+      {model && hasModels ? (
+        <ModelMark name={model} size={66} categories={['llm']} />
+      ) : (
+        <MessageOutlined aria-hidden className="starter-icon" />
+      )}
+      <h2>{(hasModels && model) || title}</h2>
       <Typography.Text type="secondary">
         {hasModels
           ? description
           : intl.formatMessage({ id: 'playground.model.noavailable' })}
       </Typography.Text>
-      <Flex justify="center" wrap gap={12} className="starter-options">
-        {prompts.map((prompt, index) => {
-          const Icon = icons[index];
-          return (
-            <Button
-              key={prompt}
-              size="middle"
-              icon={<Icon />}
-              onClick={() => onChoose(prompt)}
-            >
-              {prompt}
-            </Button>
-          );
-        })}
-      </Flex>
+      {hasModels && (
+        <Flex justify="center" wrap gap={12} className="starter-options">
+          {prompts.map((prompt, index) => {
+            const Icon = icons[index];
+            return (
+              <Button
+                key={prompt}
+                size="middle"
+                className="starter-option"
+                onClick={() => onChoose(prompt)}
+              >
+                <Flex vertical align="start" gap={8}>
+                  <Flex align="center" gap={8} className="starter-label">
+                    <Icon />
+                    {intl.formatMessage({
+                      id: [
+                        'playground.starter.knowledge',
+                        'playground.starter.code',
+                        'playground.starter.translation'
+                      ][index]
+                    })}
+                  </Flex>
+                  <span className="starter-prompt">{prompt}</span>
+                </Flex>
+              </Button>
+            );
+          })}
+        </Flex>
+      )}
     </Flex>
   );
 }

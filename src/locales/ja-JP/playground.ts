@@ -85,6 +85,31 @@ export default {
   'playground.input.text.holder': '<kbd>/</kbd> を入力してテキストを入力',
   'playground.compare.apply': '適用',
   'playground.compare.applytoall': 'すべてのモデルに適用',
+  'playground.composer.send': '送信',
+  'playground.composer.keys': 'Enter で送信、Shift + Enter で改行',
+  'playground.fields.temperature': '温度 · Temperature',
+  'playground.fields.maxTokens': '最大出力トークン数',
+  'playground.fields.topP': '核サンプリング · Top P',
+  'playground.fields.frequency': '頻度ペナルティ',
+  'playground.fields.presence': '存在ペナルティ',
+  'playground.fields.reasoning': '推論の強度',
+  'playground.fields.seed': 'シード値',
+  'playground.fields.stop': '停止シーケンス',
+  'playground.starter.knowledge': '質問',
+  'playground.starter.code': 'コード',
+  'playground.starter.translation': '翻訳',
+  'playground.embedding.emptyChart':
+    '2 件以上の文書を送信すると埋め込みの分布を比較できます。',
+  'playground.embedding.emptyJson':
+    '文書を送信すると埋め込みが JSON 形式で表示されます。',
+  'playground.availability.empty': '{type}に利用できるモデルがありません',
+  'playground.availability.deploy':
+    'カタログからモデルをデプロイし、起動後に一覧を更新してください。',
+  'playground.availability.access':
+    '管理者にモデルの状態とアクセス権を確認し、一覧を更新してください。',
+  'playground.availability.error': 'モデル一覧の取得に失敗しました',
+  'playground.availability.retry':
+    '入力内容は保持されます。時間をおいて再試行してください。',
   'playground.model.noavailable': '利用可能なモデルがありません',
   'playground.model.noavailable.tips':
     '最初にモデルをデプロイしてください。埋め込み専用モデルは使用できません。',

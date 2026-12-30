@@ -28,6 +28,7 @@ mock.module('ahooks', {
 
 mock.module('@umijs/max', {
   namedExports: {
+    useAccess: () => ({ canSeeOrgAdmin: true }),
     useIntl: () => ({
       locale: 'en-US',
       formatMessage: ({ id }: { id: string }) => id
@@ -260,7 +261,12 @@ mock.module(
   }
 );
 
+mock.module(
+  new URL('../../../llmodels/components/model-mark.tsx', import.meta.url).href,
+  { defaultExport: () => null }
+);
 for (const stylesheet of [
+  'params-container.module.less',
   'play-ground.less',
   'ground-llm.less',
   'system-message-wrap.less',
@@ -370,7 +376,7 @@ test('tab focus refreshes metadata once and updates the Max Tokens bound without
       await act(async () => root.render(h(Playground)));
 
       const maxTokensInput = container.querySelector<HTMLInputElement>(
-        'input[aria-label="Max Tokens"]'
+        'input[aria-label="playground.fields.maxTokens"]'
       )!;
       assert.equal(modelQueryCount, 1);
       assert.equal(maxTokensInput.value, '');
@@ -444,7 +450,7 @@ test('sending a chat message refreshes stale route metadata before submitting an
       await act(async () => root.render(h(Playground)));
 
       const maxTokensInput = container.querySelector<HTMLInputElement>(
-        'input[aria-label="Max Tokens"]'
+        'input[aria-label="playground.fields.maxTokens"]'
       )!;
       assert.equal(maxTokensInput.value, '');
       await editInput(dom, maxTokensInput, '1024');
@@ -476,7 +482,7 @@ test('sending a chat message refreshes stale route metadata before submitting an
         });
 
         const tempInput = container.querySelector<HTMLInputElement>(
-          'input[aria-label="Temperature"]'
+          'input[aria-label="playground.fields.temperature"]'
         )!;
         await editInput(dom, tempInput, '0.3');
 
@@ -596,7 +602,7 @@ test('older in-flight refresh resolving after a newer refresh does not overwrite
       await act(async () => root.render(h(Playground)));
 
       const maxTokensInput = container.querySelector<HTMLInputElement>(
-        'input[aria-label="Max Tokens"]'
+        'input[aria-label="playground.fields.maxTokens"]'
       )!;
       const sendButton = container.querySelector<HTMLButtonElement>(
         'button[data-testid="send-btn"]'
@@ -669,7 +675,7 @@ test('clearing Max Tokens via Slider (emitting 0) omits max_tokens and keeps it 
       await act(async () => root.render(h(Playground)));
 
       const maxTokensInput = container.querySelector<HTMLInputElement>(
-        'input[aria-label="Max Tokens"]'
+        'input[aria-label="playground.fields.maxTokens"]'
       )!;
       const sendButton = container.querySelector<HTMLButtonElement>(
         'button[data-testid="send-btn"]'

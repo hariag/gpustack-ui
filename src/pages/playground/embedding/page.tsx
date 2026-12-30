@@ -288,7 +288,6 @@ const GroundEmbedding: React.FC<MessageProps> = forwardRef((props, ref) => {
     ref: any,
     d: any
   ) => {
-    console.log('handleScaleOutputSize', e, direction, ref, d);
     if (
       d.height + outputHeight <= resizeMaxHeight &&
       d.height + outputHeight >= 180
@@ -594,7 +593,12 @@ const GroundEmbedding: React.FC<MessageProps> = forwardRef((props, ref) => {
                     <Button
                       size="middle"
                       type="primary"
-                      disabled={inputEmpty}
+                      disabled={
+                        inputEmpty || !parameters.model || !modelList.length
+                      }
+                      aria-label={intl.formatMessage({
+                        id: 'common.button.submit'
+                      })}
                       onClick={handleSendMessage}
                       icon={
                         <SendOutlined rotate={0} className="font-size-14" />
@@ -607,6 +611,9 @@ const GroundEmbedding: React.FC<MessageProps> = forwardRef((props, ref) => {
                     title={intl.formatMessage({ id: 'common.button.stop' })}
                   >
                     <Button
+                      aria-label={intl.formatMessage({
+                        id: 'common.button.stop'
+                      })}
                       style={{ width: 60 }}
                       size="middle"
                       type="primary"
@@ -738,13 +745,30 @@ const GroundEmbedding: React.FC<MessageProps> = forwardRef((props, ref) => {
                 }}
                 className="scatter"
               >
-                <Tabs
-                  defaultActiveKey={outputType}
-                  activeKey={outputType}
-                  centered
-                  renderTabBar={() => <></>}
-                  items={outputItems}
-                ></Tabs>
+                {!embeddingData.code && !scatterData.length ? (
+                  <div
+                    className="emptyOutput"
+                    style={{ height: outputHeight }}
+                    role="status"
+                  >
+                    {!loading &&
+                      !tokenResult?.errorMessage &&
+                      intl.formatMessage({
+                        id:
+                          outputType === 'chart'
+                            ? 'playground.embedding.emptyChart'
+                            : 'playground.embedding.emptyJson'
+                      })}
+                  </div>
+                ) : (
+                  <Tabs
+                    defaultActiveKey={outputType}
+                    activeKey={outputType}
+                    centered
+                    renderTabBar={() => <></>}
+                    items={outputItems}
+                  ></Tabs>
+                )}
               </div>
             </ResizePanel>
           </div>

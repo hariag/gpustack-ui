@@ -865,6 +865,7 @@ export default {
   'models.catalog.dimensions': '{size} 维',
   'models.catalog.maxTokens': '最多 {size} Token',
   'models.catalog.syncAudio': '音画同步',
+  'models.square.readyTargets': '就绪目标',
   'models.view.grid': '卡片视图',
   'models.view.list': '列表视图',
   'models.table.replicas.hint':

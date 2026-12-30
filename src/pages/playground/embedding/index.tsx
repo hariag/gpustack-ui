@@ -1,23 +1,21 @@
 import HotKeys from '@/config/hotkeys';
 import { modelCategoriesMap } from '@/pages/llmodels/config';
 import { useMemoizedFn } from 'ahooks';
-import _ from 'lodash';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
-import {
-  HeaderRight,
-  usePageContentStyle
-} from '../../_components/page-box';
-import { queryModelsList } from '../apis';
+import { HeaderRight, usePageContentStyle } from '../../_components/page-box';
 import ViewCodeButtons from '../components/view-code-buttons';
+import { ModelAvailabilityContext } from '../config/model-availability';
 import useCollapseLayout from '../hooks/use-collapse-layout';
+import { usePlaygroundModels } from '../hooks/use-playground-models';
 import '../style/play-ground.less';
 import GroundEmbedding from './page';
 
 const PlaygroundEmbedding: React.FC = () => {
   const groundLeftRef = useRef<any>(null);
-  const [modelList, setModelList] = useState<Global.BaseOption<string>[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const availability = usePlaygroundModels(modelCategoriesMap.embedding);
+  const modelList = availability.items;
+  const loaded = !availability.loading;
 
   useCollapseLayout({
     handler: () => {
@@ -33,38 +31,6 @@ const PlaygroundEmbedding: React.FC = () => {
   const handleToggleCollapse = useMemoizedFn(() => {
     groundLeftRef.current?.setCollapse?.();
   });
-
-  useEffect(() => {
-    const getModelListByEmbedding = async () => {
-      try {
-        const params = {
-          categories: modelCategoriesMap.embedding,
-          with_meta: true
-        };
-        const res = await queryModelsList(params);
-        const list = _.map(res.data || [], (item: any) => {
-          return {
-            value: item.id,
-            label: item.id,
-            meta: item.meta
-          };
-        }) as Global.BaseOption<string>[];
-        return list;
-      } catch (error) {
-        console.error(error);
-        return [];
-      }
-    };
-    const fetchData = async () => {
-      try {
-        const [dataList] = await Promise.all([getModelListByEmbedding()]);
-        setModelList(dataList);
-      } catch (error) {
-        setLoaded(true);
-      }
-    };
-    fetchData();
-  }, []);
 
   useHotkeys(
     HotKeys.RIGHT.join(','),
@@ -88,15 +54,17 @@ const PlaygroundEmbedding: React.FC = () => {
           key="view-code-buttons"
         />
       </HeaderRight>
-      <div className="play-ground">
-        <div className="chat">
-          <GroundEmbedding
-            ref={groundLeftRef}
-            modelList={modelList}
-            loaded={loaded}
-          ></GroundEmbedding>
+      <ModelAvailabilityContext.Provider value={availability}>
+        <div className="play-ground">
+          <div className="chat">
+            <GroundEmbedding
+              ref={groundLeftRef}
+              modelList={modelList}
+              loaded={loaded}
+            ></GroundEmbedding>
+          </div>
         </div>
-      </div>
+      </ModelAvailabilityContext.Provider>
     </>
   );
 };

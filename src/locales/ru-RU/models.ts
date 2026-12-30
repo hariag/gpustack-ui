@@ -920,6 +920,7 @@ export default {
   'models.catalog.dimensions': '{size} измерений',
   'models.catalog.maxTokens': 'До {size} токенов',
   'models.catalog.syncAudio': 'Синхронный звук',
+  'models.square.readyTargets': 'Готовые цели',
   'models.view.grid': 'Карточки',
   'models.view.list': 'Список',
   'models.table.replicas.hint':

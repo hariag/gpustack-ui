@@ -50,6 +50,14 @@
 
   .embed-chart {
     position: relative;
+    .emptyOutput {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding-inline: var(--ant-padding);
+      background: var(--ant-color-fill-quaternary);
+      color: var(--ant-color-text-secondary);
+    }
   }
 }
 
@@ -61,7 +69,7 @@
   }
 
   .playground-starters {
-    min-height: min(44vh, 460px);
+    min-height: min(53vh, 575px);
     padding-block: var(--ant-padding-lg);
     text-align: center;
     h2 {
@@ -81,7 +89,34 @@
     }
     .starter-options {
       margin-top: var(--ant-margin);
-      .ant-btn {
+      width: min(100%, 930px);
+
+      .starter-label {
+        color: var(--ant-color-text);
+        font-weight: 600;
+        line-height: 22px;
+      }
+      .starter-prompt {
+        font-size: 14px;
+        line-height: 22px;
+        color: var(--ant-color-text-secondary);
+      }
+      .ant-btn.starter-option {
+        flex: 1 1 250px;
+        align-items: flex-start;
+        justify-content: flex-start;
+        min-height: 102px;
+        border: 1px solid var(--ant-color-border-secondary);
+        background: color-mix(
+          in srgb,
+          var(--ant-color-primary) 3%,
+          var(--ant-color-bg-container)
+        );
+        &:hover,
+        &:focus-visible {
+          border-color: var(--ant-color-primary-border-hover);
+          background: var(--ant-color-primary-bg);
+        }
         max-width: 100%;
         height: auto;
         text-align: start;

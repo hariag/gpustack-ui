@@ -126,6 +126,7 @@ mock.module(
 );
 
 for (const stylesheet of [
+  'params-container.module.less',
   'ground-llm.less',
   'rerank.less',
   'system-message-wrap.less'

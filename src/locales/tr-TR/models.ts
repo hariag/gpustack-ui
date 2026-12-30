@@ -912,6 +912,7 @@ export default {
   'models.catalog.dimensions': '{size} boyut',
   'models.catalog.maxTokens': 'En fazla {size} token',
   'models.catalog.syncAudio': 'Ses eşitleme',
+  'models.square.readyTargets': 'Hazır hedefler',
   'models.view.grid': 'Kart görünümü',
   'models.view.list': 'Liste görünümü',
   'models.table.replicas.hint':

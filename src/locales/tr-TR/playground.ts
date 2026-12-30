@@ -84,6 +84,31 @@ export default {
   'playground.input.text.holder': 'Metin girmek için <kbd>/</kbd> yazın',
   'playground.compare.apply': 'Uygula',
   'playground.compare.applytoall': 'Tüm modellere uygula',
+  'playground.composer.send': 'Gönder',
+  'playground.composer.keys': 'Enter ile gönder, Shift + Enter ile yeni satır',
+  'playground.fields.temperature': 'Sıcaklık',
+  'playground.fields.maxTokens': 'Maksimum token',
+  'playground.fields.topP': 'Top P',
+  'playground.fields.frequency': 'Sıklık cezası',
+  'playground.fields.presence': 'Varlık cezası',
+  'playground.fields.reasoning': 'Akıl yürütme düzeyi',
+  'playground.fields.seed': 'Tohum değeri',
+  'playground.fields.stop': 'Durdurma dizisi',
+  'playground.starter.knowledge': 'Soru',
+  'playground.starter.code': 'Kod',
+  'playground.starter.translation': 'Çeviri',
+  'playground.embedding.emptyChart':
+    'Gömme dağılımını karşılaştırmak için en az iki belge gönderin.',
+  'playground.embedding.emptyJson':
+    'Belgeleri gönderdikten sonra vektörler JSON olarak burada görünür.',
+  'playground.availability.empty': '{type} için kullanılabilir model yok',
+  'playground.availability.deploy':
+    'Katalogdan bir model dağıtın ve çalışmaya başladığında listeyi yenileyin.',
+  'playground.availability.access':
+    'Yöneticinizden model durumunu ve erişimi kontrol etmesini isteyin, ardından listeyi yenileyin.',
+  'playground.availability.error': 'Modeller yüklenemedi',
+  'playground.availability.retry':
+    'Biraz sonra yeniden deneyin. Yazdıklarınız korunacak.',
   'playground.model.noavailable': 'Kullanılabilir model yok',
   'playground.model.noavailable.tips':
     'Lütfen önce bir model dağıtın ve bu bir yalnızca gömme modeli olmamalıdır.',

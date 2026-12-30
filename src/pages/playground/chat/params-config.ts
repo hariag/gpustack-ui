@@ -5,8 +5,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
     type: 'Slider',
     name: 'temperature',
     label: {
-      text: 'Temperature',
-      isLocalized: false
+      text: 'playground.fields.temperature',
+      isLocalized: true
     },
     description: {
       text: 'playground.params.temperature.tips',
@@ -29,8 +29,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
     type: 'Slider',
     name: 'max_tokens',
     label: {
-      text: 'Max Tokens',
-      isLocalized: false
+      text: 'playground.fields.maxTokens',
+      isLocalized: true
     },
     description: {
       text: 'playground.params.maxtokens.tips',
@@ -68,8 +68,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
     type: 'Slider',
     name: 'top_p',
     label: {
-      text: 'Top P',
-      isLocalized: false
+      text: 'playground.fields.topP',
+      isLocalized: true
     },
     description: {
       text: 'playground.params.topp.tips',
@@ -92,8 +92,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
     type: 'Slider',
     name: 'frequency_penalty',
     label: {
-      text: 'Frequency Penalty',
-      isLocalized: false
+      text: 'playground.fields.frequency',
+      isLocalized: true
     },
     description: {
       text: 'playground.params.frequency_penalty.tips',
@@ -117,8 +117,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
     type: 'Slider',
     name: 'presence_penalty',
     label: {
-      text: 'Presence Penalty',
-      isLocalized: false
+      text: 'playground.fields.presence',
+      isLocalized: true
     },
     description: {
       text: 'playground.params.presence_penalty.tips',
@@ -151,8 +151,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
       { label: 'Max', value: 'max' }
     ],
     label: {
-      text: 'Reasoning Effort',
-      isLocalized: false
+      text: 'playground.fields.reasoning',
+      isLocalized: true
     },
     attrs: {
       allowClear: true
@@ -173,8 +173,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
     type: 'InputNumber',
     name: 'seed',
     label: {
-      text: 'Seed',
-      isLocalized: false
+      text: 'playground.fields.seed',
+      isLocalized: true
     },
     description: {
       text: 'playground.params.seed.tips',
@@ -194,8 +194,8 @@ export const ChatParamsConfig: ParamsSchema[] = [
     type: 'Input',
     name: 'stop',
     label: {
-      text: 'Stop Sequence',
-      isLocalized: false
+      text: 'playground.fields.stop',
+      isLocalized: true
     },
     description: {
       text: 'playground.params.stop.tips',

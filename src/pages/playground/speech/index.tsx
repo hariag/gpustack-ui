@@ -6,7 +6,6 @@ import { IconFont, useWindowResize } from '@gpustack/core-ui';
 import { useIntl, useSearchParams } from '@umijs/max';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
 import { Segmented, Tabs, TabsProps } from 'antd';
-import _ from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import {
@@ -14,8 +13,9 @@ import {
   HeaderRight,
   usePageContentStyle
 } from '../../_components/page-box';
-import { queryModelsList } from '../apis';
 import ViewCodeButtons from '../components/view-code-buttons';
+import { ModelAvailabilityContext } from '../config/model-availability';
+import { usePlaygroundModels } from '../hooks/use-playground-models';
 import '../style/play-ground.less';
 import GroundSTT from './stt';
 import GroundTTS from './tts';
@@ -35,12 +35,12 @@ const Playground: React.FC = () => {
   const [activeKey, setActiveKey] = useState(modelType || TabsValueMap.Tab1);
   const groundTabRef1 = useRef<any>(null);
   const groundTabRef2 = useRef<any>(null);
-  const [textToSpeechModels, setTextToSpeechModels] = useState<
-    Global.BaseOption<string>[]
-  >([]);
-  const [speechModelList, setSpeechModelList] = useState<
-    Global.BaseOption<string>[]
-  >([]);
+  const speechOutput = usePlaygroundModels(modelCategoriesMap.text_to_speech);
+  const speechInput = usePlaygroundModels(modelCategoriesMap.speech_to_text);
+  const textToSpeechModels = speechOutput.items;
+  const speechModelList = speechInput.items;
+  const availability =
+    activeKey === TabsValueMap.Tab1 ? speechOutput : speechInput;
 
   const optionsList = useMemo(() => {
     return [
@@ -111,88 +111,6 @@ const Playground: React.FC = () => {
     }
   }, [size.width]);
 
-  useEffect(() => {
-    const getTextToSpeechModels = async () => {
-      try {
-        const params = {
-          categories: modelCategoriesMap.text_to_speech,
-          with_meta: true
-        };
-        const res = await queryModelsList(params);
-
-        const list = _.map(res.data || [], (item: any) => {
-          return {
-            value: item.id,
-            label: item.id,
-            meta: item.meta
-          };
-        }) as Global.BaseOption<string>[];
-        return list;
-      } catch (error) {
-        console.error(error);
-        return [];
-      }
-    };
-    const getSpeechToText = async () => {
-      try {
-        const params = {
-          categories: modelCategoriesMap.speech_to_text,
-          with_meta: true
-        };
-        const res = await queryModelsList(params);
-
-        const list = _.map(res.data || [], (item: any) => {
-          return {
-            value: item.id,
-            label: item.id,
-            meta: item.meta
-          };
-        }) as Global.BaseOption<string>[];
-        return list;
-      } catch (error) {
-        console.error(error);
-        return [];
-      }
-    };
-
-    const fetchData = async () => {
-      try {
-        const [textToSpeechModels, speechToTextModels] = await Promise.all([
-          getTextToSpeechModels(),
-          getSpeechToText()
-        ]);
-
-        setTextToSpeechModels(textToSpeechModels);
-        setSpeechModelList(speechToTextModels);
-      } catch (error) {
-        // error
-      }
-    };
-    fetchData();
-  }, []);
-
-  const header = useMemo(() => {
-    return {
-      title: (
-        <div className="flex items-center">
-          <span className="font-600">
-            {intl.formatMessage({ id: 'menu.playground.speech' })}
-          </span>
-          {
-            <Segmented
-              options={optionsList}
-              size="middle"
-              className="m-l-24 font-600"
-              value={activeKey}
-              onChange={(key) => setActiveKey(key)}
-              style={{ fontSize: 13 }}
-            ></Segmented>
-          }
-        </div>
-      )
-    };
-  }, [activeKey, optionsList, intl]);
-
   useHotkeys(
     HotKeys.RIGHT.join(','),
     () => {
@@ -229,11 +147,13 @@ const Playground: React.FC = () => {
           key="view-code-buttons"
         ></ViewCodeButtons>
       </HeaderRight>
-      <div className="play-ground">
-        <div className="chat">
-          <Tabs items={items} activeKey={activeKey}></Tabs>
+      <ModelAvailabilityContext.Provider value={availability}>
+        <div className="play-ground">
+          <div className="chat">
+            <Tabs items={items} activeKey={activeKey}></Tabs>
+          </div>
         </div>
-      </div>
+      </ModelAvailabilityContext.Provider>
     </>
   );
 };

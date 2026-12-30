@@ -39,7 +39,8 @@ export default function ImageCompareInput(props: ImageCompareInputProps) {
             if (
               event.key === 'Enter' &&
               !event.shiftKey &&
-              !event.nativeEvent.isComposing
+              !event.nativeEvent.isComposing &&
+              event.nativeEvent.keyCode !== 229
             ) {
               event.preventDefault();
               if (canSubmit) props.onSubmit(props.prompt);

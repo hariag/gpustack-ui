@@ -10,7 +10,7 @@ import {
   NoResult,
   useBodyScroll
 } from '@gpustack/core-ui';
-import { useIntl, useNavigate } from '@umijs/max';
+import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { Button, Segmented, Space, message } from 'antd';
 import { useAtom } from 'jotai';
 import _ from 'lodash';
@@ -27,6 +27,7 @@ import DelopyBuiltInModal from './components/deployment/deploy-builtin-modal';
 import RecipesView from './components/recipe-management/recipes-view';
 import RecipePicker from './components/recipe/recipe-picker';
 import { modelSourceMap } from './config';
+import { categoryOptions } from './config/categories';
 import {
   RecipeSelection,
   RecipeVariantRow,
@@ -41,6 +42,10 @@ const ViewMap = {
 };
 
 const Catalog: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const initialCategory = categoryOptions.find(
+    (item) => item.value === searchParams.get('category')
+  )?.value;
   const intl = useIntl();
   const [compact, setCompact] = useState(false);
   // The cards to browse and deploy, or the recipes behind them to manage.
@@ -60,6 +65,7 @@ const Catalog: React.FC = () => {
     watch: false,
     isInfiniteScroll: true,
     defaultQueryParams: {
+      ...(initialCategory ? { categories: initialCategory } : {}),
       perPage: 24
     }
   });

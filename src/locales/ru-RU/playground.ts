@@ -85,6 +85,31 @@ export default {
   'playground.input.text.holder': 'Нажмите <kbd>/</kbd> для ввода текста',
   'playground.compare.apply': 'Применить',
   'playground.compare.applytoall': 'Применить ко всем моделям',
+  'playground.composer.send': 'Отправить',
+  'playground.composer.keys': 'Enter — отправить, Shift + Enter — новая строка',
+  'playground.fields.temperature': 'Температура',
+  'playground.fields.maxTokens': 'Макс. токенов',
+  'playground.fields.topP': 'Top P',
+  'playground.fields.frequency': 'Штраф за частоту',
+  'playground.fields.presence': 'Штраф за повтор',
+  'playground.fields.reasoning': 'Глубина рассуждений',
+  'playground.fields.seed': 'Начальное значение',
+  'playground.fields.stop': 'Стоп-последовательность',
+  'playground.starter.knowledge': 'Вопрос',
+  'playground.starter.code': 'Код',
+  'playground.starter.translation': 'Перевод',
+  'playground.embedding.emptyChart':
+    'Отправьте не менее двух документов, чтобы сравнить их векторы.',
+  'playground.embedding.emptyJson':
+    'После отправки документов векторы появятся здесь в формате JSON.',
+  'playground.availability.empty': 'Нет доступных моделей для «{type}»',
+  'playground.availability.deploy':
+    'Разверните модель из каталога и обновите список после запуска.',
+  'playground.availability.access':
+    'Попросите администратора проверить состояние модели и доступ, затем обновите список.',
+  'playground.availability.error': 'Не удалось загрузить список моделей',
+  'playground.availability.retry':
+    'Повторите попытку позже. Введённый текст сохранится.',
   'playground.model.noavailable': 'Нет доступных моделей',
   'playground.model.noavailable.tips':
     'Сначала разверните модель, которая не предназначена исключительно для создания эмбеддингов.',

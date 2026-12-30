@@ -15,9 +15,8 @@ import { Button, Flex, Tooltip, Typography } from 'antd';
 import classNames from 'classnames';
 import _ from 'lodash';
 import React, { useMemo } from 'react';
-import { categoryConfig } from '../../_components/model-tag';
+import ModelTag, { categoryConfig } from '../../_components/model-tag';
 import {
-  modelCategories,
   modelCategoriesMap,
   MyModelsStatusLabelMap,
   MyModelsStatusMap
@@ -28,6 +27,7 @@ import {
   type MyModelAction
 } from '../config/button-actions';
 import styles from '../style/model-surface.module.less';
+import { formatAccessPolicy } from '../utils/model-routes';
 import ModelMark from './model-mark';
 
 const renderTag = (item: any, index = 0) => {
@@ -129,6 +129,9 @@ const ModelItem: React.FC<{
     return _.round(max_tokens / 1024);
   }, [model]);
 
+  const accessLabel = formatAccessPolicy(model.access_policy, intl);
+  const hasTargets =
+    Number.isFinite(model.ready_targets) && Number.isFinite(model.targets);
   const playground = actions.some((item) => item.key === 'playground');
   return (
     <TemplateCard
@@ -216,6 +219,28 @@ const ModelItem: React.FC<{
       }
     >
       <Flex vertical className={styles.body} gap={8}>
+        {(accessLabel || hasTargets) && (
+          <Flex gap={16} align="center" wrap className={styles.serviceFacts}>
+            {hasTargets && (
+              <Flex align="center" gap={8}>
+                <span>
+                  {intl.formatMessage({ id: 'models.square.readyTargets' })}
+                </span>
+                <strong>
+                  {model.ready_targets} / {model.targets}
+                </strong>
+              </Flex>
+            )}
+            {accessLabel && (
+              <Flex align="center" gap={8}>
+                <span>
+                  {intl.formatMessage({ id: 'modelMonitoring.access' })}
+                </span>
+                <strong>{accessLabel}</strong>
+              </Flex>
+            )}
+          </Flex>
+        )}
         {model.description && (
           <Typography.Paragraph
             className={styles.description}
@@ -230,18 +255,20 @@ const ModelItem: React.FC<{
           gap={4}
           className={hasExtra ? undefined : styles.metadata}
         >
-          {model.categories?.map((sItem: string) => (
-            <ThemeTag
-              icon={categoryConfig[sItem]?.icon}
-              key={sItem}
-              color={categoryConfig[sItem]?.color || 'blue'}
-              opacity={1}
-            >
-              {_.find(modelCategories, { value: sItem })?.label || sItem}
-            </ThemeTag>
-          ))}
+          {model.categories?.map((key: string) =>
+            categoryConfig[key] ? (
+              <ModelTag key={key} categoryKey={key} />
+            ) : (
+              <ThemeTag key={key}>{key}</ThemeTag>
+            )
+          )}
           {maxToken > 0 && (
-            <ThemeTag color="purple">{maxToken}K context</ThemeTag>
+            <ThemeTag color="purple">
+              {intl.formatMessage(
+                { id: 'models.catalog.context' },
+                { size: `${maxToken}K` }
+              )}
+            </ThemeTag>
           )}
           {model.meta?.voices?.length > 0 && (
             <TagsWrapper

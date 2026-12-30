@@ -199,7 +199,12 @@ const MessageBody: React.FC<MessageBodyProps> = forwardRef(
       if (e.key === 'Escape') {
         e.preventDefault();
         onCancelEdit?.();
-      } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      } else if (
+        e.key === 'Enter' &&
+        !e.nativeEvent.isComposing &&
+        e.nativeEvent.keyCode !== 229 &&
+        (e.metaKey || e.ctrlKey)
+      ) {
         e.preventDefault();
         onSaveEdit?.();
       }

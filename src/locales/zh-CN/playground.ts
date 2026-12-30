@@ -80,6 +80,30 @@ export default {
   'playground.input.text.holder': '按 <kbd>/</kbd> 输入文本',
   'playground.compare.apply': '应用',
   'playground.compare.applytoall': '应用到所有模型',
+  'playground.composer.send': '发送',
+  'playground.composer.keys': 'Enter 发送，Shift + Enter 换行',
+  'playground.fields.temperature': '温度 · Temperature',
+  'playground.fields.maxTokens': '最大输出 · Max Tokens',
+  'playground.fields.topP': '核采样 · Top P',
+  'playground.fields.frequency': '频率惩罚 · Frequency',
+  'playground.fields.presence': '存在惩罚 · Presence',
+  'playground.fields.reasoning': '推理强度 · Reasoning Effort',
+  'playground.fields.seed': '随机种子 · Seed',
+  'playground.fields.stop': '停止序列 · Stop Sequence',
+  'playground.starter.knowledge': '知识问答',
+  'playground.starter.code': '代码示例',
+  'playground.starter.translation': '文本翻译',
+  'playground.embedding.emptyChart':
+    '提交至少两条文档，在这里比较它们的向量分布。',
+  'playground.embedding.emptyJson':
+    '提交文档后，向量结果会以 JSON 格式显示在这里。',
+  'playground.availability.empty': '暂无可用的{type}模型',
+  'playground.availability.deploy':
+    '在模型目录中选择并部署模型，运行后刷新这里的列表。',
+  'playground.availability.access':
+    '请联系管理员确认模型状态和访问权限，然后刷新列表。',
+  'playground.availability.error': '模型列表加载失败',
+  'playground.availability.retry': '请稍后重试，已输入的内容会保留。',
   'playground.model.noavailable': '无可用模型',
   'playground.model.noavailable.tips':
     '请先部署模型，且不是 Embedding Only 的模型',

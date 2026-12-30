@@ -85,6 +85,31 @@ export default {
   'playground.input.text.holder': 'Type <kbd>/</kbd> to input text',
   'playground.compare.apply': 'Apply',
   'playground.compare.applytoall': 'Apply to all models',
+  'playground.composer.send': 'Send',
+  'playground.composer.keys': 'Enter to send, Shift + Enter for a new line',
+  'playground.fields.temperature': 'Temperature',
+  'playground.fields.maxTokens': 'Max Tokens',
+  'playground.fields.topP': 'Top P',
+  'playground.fields.frequency': 'Frequency Penalty',
+  'playground.fields.presence': 'Presence Penalty',
+  'playground.fields.reasoning': 'Reasoning Effort',
+  'playground.fields.seed': 'Seed',
+  'playground.fields.stop': 'Stop Sequence',
+  'playground.starter.knowledge': 'Ask a question',
+  'playground.starter.code': 'Write code',
+  'playground.starter.translation': 'Translate',
+  'playground.embedding.emptyChart':
+    'Submit at least two documents to compare their embeddings.',
+  'playground.embedding.emptyJson':
+    'Submit documents to view their embeddings as JSON.',
+  'playground.availability.empty': 'No models available for {type}',
+  'playground.availability.deploy':
+    'Deploy a model from the catalog. Refresh this list once it is running.',
+  'playground.availability.access':
+    'Ask your administrator to check model status and access, then refresh the list.',
+  'playground.availability.error': 'Could not load models',
+  'playground.availability.retry':
+    'Try again in a moment. Your input will be kept.',
   'playground.model.noavailable': 'No available models',
   'playground.model.noavailable.tips':
     'Please deploy a model first, and it should not be an embedding-only model.',

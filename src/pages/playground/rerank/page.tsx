@@ -561,6 +561,7 @@ const GroundReranker: React.FC<MessageProps> = forwardRef((props, ref) => {
             value={queryValue}
             imgs={queryImgs}
             loading={loading}
+            submitDisabled={!parameters.model || !modelList.length}
             isEmpty={isEmptyQuery}
             placeholder={intl.formatMessage({
               id: 'playground.rerank.query.holder'

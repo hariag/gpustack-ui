@@ -92,16 +92,19 @@ export default {
       optionSelectedFontWeight: 400
     },
     Slider: {
-      handleSize: 8,
-      handleSizeHover: 8,
+      handleSize: 10,
+      handleSizeHover: 11,
       railSize: 4,
-      handleActiveOutlineColor: '#646464', // disable default outline
-      handleActiveColor: '#656565', // same as the rail color
-      handleColor: '#474747', // same as the rail color
-      trackBg: 'rgba(255,255,255,.15)',
-      trackHoverBg: '#646464',
-      dotActiveBorderColor: 'rgba(255,255,255,0.25)',
-      dotBorderColor: 'rgba(255,255,255,0.25)'
+      handleActiveOutlineColor: 'rgba(135,168,255,0.24)',
+      handleActiveColor: '#b0caff',
+      handleColor: '#87a8ff',
+      handleHoverColor: '#b0caff',
+      railBg: '#2e4666',
+      railHoverBg: '#35527a',
+      trackBg: '#87a8ff',
+      trackHoverBg: '#b0caff',
+      dotActiveBorderColor: '#87a8ff',
+      dotBorderColor: '#546b8e'
     },
     Descriptions: {
       itemPaddingBottom: 8

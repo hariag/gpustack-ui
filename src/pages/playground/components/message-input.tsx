@@ -365,13 +365,19 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
       }
     };
 
-    const handleOnKeydown = (e: any) => {
+    const handleOnKeydown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
       if (e.key === KeyMap.ENTER.keybinding) {
-        if (e.shiftKey) {
+        // Candidate confirmation and the Add shortcut both use Enter.
+        if (
+          e.nativeEvent.isComposing ||
+          e.nativeEvent.keyCode === 229 ||
+          e.shiftKey ||
+          (e.altKey && (e.ctrlKey || e.metaKey))
+        ) {
           return;
         }
         e.preventDefault();
-        if (!loading) {
+        if (!loading && !e.repeat) {
           handleSendMessage();
         }
       }
@@ -397,13 +403,14 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
 
     useHotkeys(
       HotKeys.ADD,
-      (e: any) => {
+      (e: KeyboardEvent) => {
+        if (e.isComposing || e.keyCode === 229 || e.repeat) return;
         e.preventDefault();
         e.stopPropagation();
         handleAddMessage();
       },
       {
-        enabled: !loading && !addDisabled,
+        enabled: actions.includes('add') && !loading && !addDisabled,
         enableOnFormTags: focused,
         preventDefault: true
       }
@@ -419,6 +426,12 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
       { preventDefault: true }
     );
 
+    const sendLabel = intl.formatMessage({
+      id:
+        variant === 'card' && actions.includes('add')
+          ? 'playground.composer.send'
+          : 'common.button.submit'
+    });
     const toolbarNode = (
       <div className="tool-bar">
         <div className="actions">
@@ -467,6 +480,7 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
                 disabled={loading}
                 type="text"
                 icon={<ClearOutlined />}
+                aria-label={intl.formatMessage({ id: 'common.button.clear' })}
                 size="middle"
                 onClick={handleClearAll}
               ></Button>
@@ -486,6 +500,7 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
                     disabled={loading}
                     type="text"
                     icon={<IconFont type={option.icon}></IconFont>}
+                    aria-label={intl.formatMessage({ id: option.tips })}
                     size="middle"
                     onClick={() => handleLayoutChange(option.value)}
                   ></Button>
@@ -496,6 +511,11 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
           {ImageURLInput}
         </div>
         <div className="actions actions-right">
+          {variant === 'card' && !loading && actions.includes('add') && (
+            <span className="composer-shortcut">
+              {intl.formatMessage({ id: 'playground.composer.keys' })}
+            </span>
+          )}
           {actions.includes('add') && (
             <Tooltip
               title={
@@ -519,14 +539,14 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
             <Tooltip
               title={
                 <span>
-                  [{KeyMap.SUBMIT.textKeybinding}]{' '}
-                  {intl.formatMessage({ id: 'common.button.submit' })}
+                  [{KeyMap.SUBMIT.textKeybinding}] {sendLabel}
                 </span>
               }
             >
               <Button
-                style={{ width: 46 }}
+                style={{ minWidth: 46 }}
                 type="primary"
+                aria-label={sendLabel}
                 onClick={handleSendMessage}
                 size="middle"
                 disabled={isDisabled}
@@ -534,6 +554,7 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
                 {submitIcon ?? (
                   <SendOutlined rotate={0} className="font-size-14" />
                 )}
+                {variant === 'card' && !submitIcon && sendLabel}
               </Button>
             </Tooltip>
           ) : (

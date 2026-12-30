@@ -17,6 +17,7 @@ import {
 import { queryModelsList } from '../apis';
 import MultipleChat from '../components/multiple-chat';
 import ViewCodeButtons from '../components/view-code-buttons';
+import { ModelAvailabilityContext } from '../config/model-availability';
 import '../style/play-ground.less';
 import SingleChat from './single-chat';
 
@@ -28,6 +29,8 @@ const Playground: React.FC = () => {
   const groundRerankerRef = useRef<any>(null);
   const [modelList, setModelList] = useState<Global.BaseOption<string>[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [listFailed, setListFailed] = useState(false);
+  const [manualRefresh, setManualRefresh] = useState(false);
   const modelListRef = useRef<Global.BaseOption<string>[]>([]);
   const mountedRef = useRef(false);
   const requestIdRef = useRef(0);
@@ -63,6 +66,7 @@ const Playground: React.FC = () => {
 
           if (requestId >= latestAppliedRequestIdRef.current) {
             latestAppliedRequestIdRef.current = requestId;
+            if (mountedRef.current) setListFailed(false);
             if (mountedRef.current && !_.isEqual(modelListRef.current, list)) {
               modelListRef.current = list;
               setModelList(list);
@@ -71,6 +75,8 @@ const Playground: React.FC = () => {
           }
           return modelListRef.current;
         } catch (error) {
+          if (mountedRef.current && requestId === requestIdRef.current)
+            setListFailed(true);
           console.error(error);
           return null;
         } finally {
@@ -215,11 +221,27 @@ const Playground: React.FC = () => {
           key="view-code-buttons"
         />
       </HeaderRight>
-      <div className="play-ground">
-        <div className="chat">
-          <Tabs items={items} activeKey={activeKey}></Tabs>
+      <ModelAvailabilityContext.Provider
+        value={{
+          category: modelCategoriesMap.llm,
+          loading: !loaded || manualRefresh,
+          failed: listFailed,
+          refresh: async () => {
+            setManualRefresh(true);
+            try {
+              await fetchModels({ force: true });
+            } finally {
+              if (mountedRef.current) setManualRefresh(false);
+            }
+          }
+        }}
+      >
+        <div className="play-ground">
+          <div className="chat">
+            <Tabs items={items} activeKey={activeKey}></Tabs>
+          </div>
         </div>
-      </div>
+      </ModelAvailabilityContext.Provider>
     </>
   );
 };

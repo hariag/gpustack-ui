@@ -902,6 +902,7 @@ export default {
   'models.catalog.dimensions': '{size} dimensions',
   'models.catalog.maxTokens': '{size} max tokens',
   'models.catalog.syncAudio': 'Synchronized audio',
+  'models.square.readyTargets': 'Ready targets',
   'models.view.grid': 'Card view',
   'models.view.list': 'List view',
   'models.table.replicas.hint':

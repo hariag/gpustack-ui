@@ -1,3 +1,20 @@
+.modelHint {
+  margin-block: calc(-1 * var(--ant-margin-xs)) var(--ant-margin);
+  padding: var(--ant-padding-sm);
+  border: 1px solid var(--ant-color-primary-border);
+  border-radius: var(--ant-border-radius);
+  background: color-mix(
+    in srgb,
+    var(--ant-color-primary) 5%,
+    var(--ant-color-bg-container)
+  );
+  color: var(--ant-color-primary-text);
+
+  :global(.ant-typography-secondary) {
+    line-height: 1.6;
+    font-size: 13px;
+  }
+}
 .wrapper {
   position: relative;
   width: var(--playground-panel-width);

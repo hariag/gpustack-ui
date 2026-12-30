@@ -27,6 +27,7 @@ export interface RerankQueryInputProps {
   value: string;
   imgs: MultimodalImageItem[];
   loading?: boolean;
+  submitDisabled?: boolean;
   isEmpty?: boolean;
   placeholder?: string;
   onChange: (value: string) => void;
@@ -41,6 +42,7 @@ const RerankQueryInput: React.FC<RerankQueryInputProps> = ({
   value,
   imgs,
   loading = false,
+  submitDisabled = false,
   isEmpty = false,
   placeholder,
   onChange,
@@ -106,9 +108,14 @@ const RerankQueryInput: React.FC<RerankQueryInputProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+    if (
+      e.key === 'Enter' &&
+      !e.shiftKey &&
+      !e.nativeEvent.isComposing &&
+      e.nativeEvent.keyCode !== 229
+    ) {
       e.preventDefault();
-      if (!loading) {
+      if (!loading && !submitDisabled) {
         onSubmit();
       }
     }
@@ -193,6 +200,7 @@ const RerankQueryInput: React.FC<RerankQueryInputProps> = ({
                   size="middle"
                   type="primary"
                   onClick={onSubmit}
+                  disabled={submitDisabled}
                   icon={<SendOutlined rotate={0} className="font-size-14" />}
                   aria-label={intl.formatMessage({
                     id: 'common.button.submit'

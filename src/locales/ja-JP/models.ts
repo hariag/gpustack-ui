@@ -920,6 +920,7 @@ export default {
   'models.catalog.dimensions': '{size} 次元',
   'models.catalog.maxTokens': '最大 {size} トークン',
   'models.catalog.syncAudio': '音声同期',
+  'models.square.readyTargets': '準備完了のターゲット',
   'models.view.grid': 'カード表示',
   'models.view.list': 'リスト表示',
   'models.table.replicas.hint':

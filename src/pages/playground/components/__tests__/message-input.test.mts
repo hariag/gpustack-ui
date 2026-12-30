@@ -232,6 +232,27 @@ test('MessageInput preserves the draft when handleSubmit returns false or while 
         })
       )
     );
+    for (const init of [
+      { isComposing: true },
+      { keyCode: 229 },
+      { shiftKey: true },
+      { repeat: true },
+      { altKey: true, ctrlKey: true },
+      { altKey: true, metaKey: true }
+    ]) {
+      await act(async () => {
+        textarea.dispatchEvent(
+          new dom.window.KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            cancelable: true,
+            ...init
+          })
+        );
+      });
+      assert.equal(submitted.length, 0);
+      assert.equal(textarea.value, 'second draft');
+    }
     const activeSubmitBtn = container.querySelector<HTMLButtonElement>(
       'button.ant-btn-primary'
     )!;
@@ -240,6 +261,17 @@ test('MessageInput preserves the draft when handleSubmit returns false or while 
     });
     assert.deepEqual(submitted, ['second draft']);
     assert.equal(textarea.value, '');
+    await setDraft('已确认的中文');
+    await act(async () => {
+      textarea.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', {
+          key: 'Enter',
+          bubbles: true,
+          cancelable: true
+        })
+      );
+    });
+    assert.deepEqual(submitted, ['second draft', '已确认的中文']);
   } finally {
     await act(async () => root.unmount());
     globals.forEach((key, index) => {

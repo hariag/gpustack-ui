@@ -43,7 +43,8 @@ mock.module(
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({ formatMessage: ({ id }: any) => id }),
-    useNavigate: () => empty
+    useNavigate: () => empty,
+    useSearchParams: () => [new URLSearchParams()]
   }
 });
 mock.module('jotai', {

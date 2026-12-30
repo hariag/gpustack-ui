@@ -17,6 +17,10 @@ const childrenOnly = ({ children }: any) => children;
 
 // Avoid loading the ahooks barrel's unrelated browser integrations in Node.
 const require = createRequire(import.meta.url);
+mock.module(
+  new URL('../style/params-container.module.less', import.meta.url).href,
+  { defaultExport: {} }
+);
 mock.module('ahooks', {
   namedExports: {
     useMemoizedFn: require('ahooks/lib/useMemoizedFn').default
