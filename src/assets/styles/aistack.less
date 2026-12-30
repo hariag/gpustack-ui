@@ -150,7 +150,7 @@ html body {
     [role='tab'],
     [tabindex='0']
   ):focus-visible {
-    outline: 2px solid var(--ant-color-primary);
+    outline: 2px solid var(--ant-color-primary-text);
     outline-offset: 2px;
   }
   .ant-pro-layout .ais-profile:focus-visible,
@@ -218,6 +218,8 @@ html body {
   .ant-drawer .ant-drawer-body .label-text .note-info .star,
   .ant-modal .ant-modal-body .label-text .note-info .star,
   .ais-workspace .label-text .note-info .star {
+    // Core UI applies an inline red to required markers.
+    color: var(--color-status-error-outline) !important;
     font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
     font-size: 15px;
     font-weight: 700;

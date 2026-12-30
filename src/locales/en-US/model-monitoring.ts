@@ -196,6 +196,8 @@ export default {
   'modelMonitoring.overview': 'Overview',
   'modelMonitoring.monitoring': 'Monitoring',
   'modelMonitoring.instances': 'Instances',
+  'modelMonitoring.gpuAssignment': 'GPUs {gpus} · Nodes {workers}',
+  'modelMonitoring.cacheUnspecified': 'No configuration reported',
   'modelMonitoring.gpuResources': 'GPU resources',
   'modelMonitoring.configuration': 'Configuration',
   'modelMonitoring.viewDetails': 'View details',

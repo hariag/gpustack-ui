@@ -56,7 +56,7 @@ const useProviderColumns = (
             </AutoTooltip>
             {record.builtin && (
               <Tag color="blue" style={{ marginLeft: 8, flexShrink: 0 }}>
-                BuiltIn
+                {intl.formatMessage({ id: 'providers.table.builtin' })}
               </Tag>
             )}
           </>

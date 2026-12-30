@@ -185,6 +185,8 @@ export default {
   'modelMonitoring.overview': '概览',
   'modelMonitoring.monitoring': '监控',
   'modelMonitoring.instances': '实例',
+  'modelMonitoring.gpuAssignment': '{gpus} 张 GPU · {workers} 台节点',
+  'modelMonitoring.cacheUnspecified': '暂无配置信息',
   'modelMonitoring.gpuResources': 'GPU 资源',
   'modelMonitoring.configuration': '配置',
   'modelMonitoring.viewDetails': '查看详情',

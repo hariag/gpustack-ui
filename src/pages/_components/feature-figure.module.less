@@ -3,7 +3,7 @@
   width: 210px;
   height: 132px;
   margin-inline: auto;
-  color: color-mix(in srgb, var(--ant-color-primary) 42%, transparent);
+  color: color-mix(in srgb, var(--ant-color-primary-text) 42%, transparent);
   pointer-events: none;
 }
 .orbit {
@@ -17,7 +17,7 @@
   fill: var(--ant-color-success);
 }
 .blue {
-  fill: var(--ant-color-primary);
+  fill: var(--ant-color-primary-text);
 }
 .foot,
 .plate {
@@ -25,14 +25,14 @@
   stroke-width: 1.3;
   fill: color-mix(
     in srgb,
-    var(--ant-color-primary) 14%,
+    var(--ant-color-primary-text) 14%,
     var(--ant-color-bg-container)
   );
 }
 .plate {
   fill: color-mix(
     in srgb,
-    var(--ant-color-primary) 5%,
+    var(--ant-color-primary-text) 5%,
     var(--ant-color-bg-container)
   );
 }
@@ -51,12 +51,14 @@
   );
   border: 1px solid var(--ant-color-primary-border);
   box-shadow:
-    0 10px 20px color-mix(in srgb, var(--ant-color-primary) 15%, transparent),
-    inset 0 -4px 0 color-mix(in srgb, var(--ant-color-primary) 9%, transparent);
+    0 10px 20px
+      color-mix(in srgb, var(--ant-color-primary-text) 15%, transparent),
+    inset 0 -4px 0
+      color-mix(in srgb, var(--ant-color-primary-text) 9%, transparent);
   .figure & :global(.anticon) {
     color: color-mix(
       in srgb,
-      var(--ant-color-primary) 82%,
+      var(--ant-color-primary-text) 82%,
       var(--ant-color-text-secondary)
     );
   }
@@ -71,12 +73,12 @@
   }
   :global(.ant-empty-footer .ant-btn) {
     border-color: var(--ant-color-primary-border);
-    color: var(--ant-color-primary);
+    color: var(--ant-color-primary-text);
     font-weight: var(--font-weight-medium);
   }
   :global(.ant-empty-footer .ant-btn:hover) {
     background: var(--ant-color-primary-bg);
-    border-color: var(--ant-color-primary);
+    border-color: var(--ant-color-primary-text);
   }
 }
 .title {

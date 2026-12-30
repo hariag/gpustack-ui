@@ -142,7 +142,13 @@ export default function DeploymentSummary({
               textAlign: 'end'
             }}
           >
-            {`${resources.allocated_gpu_count ?? '—'} GPU · ${resources.allocated_worker_count ?? '—'} Worker`}
+            {intl.formatMessage(
+              { id: 'modelMonitoring.gpuAssignment' },
+              {
+                gpus: resources.allocated_gpu_count ?? '—',
+                workers: resources.allocated_worker_count ?? '—'
+              }
+            )}
           </Button>
         ) : (
           '—'

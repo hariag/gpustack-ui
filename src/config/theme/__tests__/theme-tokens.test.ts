@@ -32,7 +32,40 @@ function parseTokens(block: string): Record<string, string> {
 const lightCssTokens = parseTokens(extractBlock('html'));
 const darkCssTokens = parseTokens(extractBlock("html[data-theme='realDark']"));
 
+function relativeLuminance(color: string) {
+  assert.match(color, /^#[0-9a-f]{6}$/i);
+  return [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
+    const linear =
+      parseInt(color.slice(1 + index * 2, 3 + index * 2), 16) / 255;
+    return (
+      sum +
+      weight *
+        (linear <= 0.04045 ? linear / 12.92 : ((linear + 0.055) / 1.055) ** 2.4)
+    );
+  }, 0);
+}
+
 describe('theme token engineering invariants', () => {
+  it('keeps status labels legible on inventory and highlighted rows', () => {
+    for (const [tokens, surfaces] of [
+      [lightCssTokens, ['#ffffff', '#edf3fd']],
+      [darkCssTokens, ['#0e2753', '#1b304d']]
+    ] as const) {
+      for (const state of ['success', 'warning', 'transitioning', 'error']) {
+        const name = `--color-status-${state}-outline`;
+        const text = relativeLuminance(tokens[name]);
+        for (const surface of surfaces) {
+          const bg = relativeLuminance(surface);
+          const contrast =
+            (Math.max(text, bg) + 0.05) / (Math.min(text, bg) + 0.05);
+          assert.ok(
+            contrast >= 4.5,
+            `${name} on ${surface} measured ${contrast}`
+          );
+        }
+      }
+    }
+  });
   it('keeps Layer 1 (Antd) and Layer 2 (tokens.less) page backgrounds in sync', () => {
     assert.equal(
       light.token.colorBgLayout.toLowerCase(),

@@ -2,6 +2,7 @@ import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mock, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { act, createElement, forwardRef, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -10,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const require = createRequire(import.meta.url);
 const requireAhooks = createRequire(require.resolve('ahooks/package.json'));
 const tslib = requireAhooks('tslib/tslib.js');
-mock.module(requireAhooks.resolve('tslib'), {
+mock.module(pathToFileURL(requireAhooks.resolve('tslib')).href, {
   namedExports: tslib,
   defaultExport: tslib
 });

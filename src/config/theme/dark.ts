@@ -46,7 +46,11 @@ export default {
       dangerShadow: 'none'
     },
     Tabs: {
-      titleFontSizeLG: 14
+      titleFontSizeLG: 14,
+      itemSelectedColor: '#87bdff',
+      itemHoverColor: '#b0d5ff',
+      itemActiveColor: '#76b0ff',
+      inkBarColor: '#80a8ff'
     },
     DatePicker: {
       fontSizeLG: 14
@@ -60,7 +64,7 @@ export default {
       iconMarginInlineEnd: 12,
       itemBorderRadius: 4,
       itemHeight: 32,
-      itemSelectedColor: COLOR_PRIMARY,
+      itemSelectedColor: '#87bdff',
       darkItemSelectedBg: '#0c1629',
       darkItemHoverBg: 'rgba(255, 255, 255, 0.03)',
       groupTitleColor: 'rgba(255, 255, 255, 0.88)',
@@ -121,11 +125,11 @@ export default {
     colorPrimary: COLOR_PRIMARY,
     // Raised lightness for link / text-button readability in dark mode:
     // #4ca3ff clears 5.8:1 on #1e1e1e containers and 5.05:1 on #292929 overlays.
-    colorPrimaryText: '#4ca3ff',
-    colorPrimaryTextHover: '#73b7ff',
-    colorLink: '#4ca3ff',
-    colorLinkHover: '#73b7ff',
-    colorLinkActive: '#3b8fe8',
+    colorPrimaryText: '#87bdff',
+    colorPrimaryTextHover: '#b0d5ff',
+    colorLink: '#87bdff',
+    colorLinkHover: '#b0d5ff',
+    colorLinkActive: '#76b0ff',
     colorSuccess: '#48A77E',
     // Translucent alpha borders preserve crisp, uniform separation across all
     // dark surface depths (#141414 layout, #1e1e1e container, #292929 elevated).

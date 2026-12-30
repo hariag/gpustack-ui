@@ -20,6 +20,9 @@ export default function getThemeConfig(settings: {
 
   return {
     ...base,
+    // Ant caches component variables under the provider key. Keep the palettes
+    // separate without remounting forms or losing in-progress edits.
+    cssVar: { key: isDark ? 'ais-theme-dark' : 'ais-theme-light' },
     algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
     token: {
       ...baseToken,

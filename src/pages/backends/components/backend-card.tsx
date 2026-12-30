@@ -99,6 +99,7 @@ const BackendCard: React.FC<BackendCardProps> = ({
   };
 
   const renderTag = (item: any) => {
+    const color = getGpuColor(item);
     return (
       <AutoTooltip
         ghost
@@ -113,8 +114,12 @@ const BackendCard: React.FC<BackendCardProps> = ({
       >
         <ThemeTag
           key={item}
-          style={{ marginRight: 0 }}
-          color={getGpuColor(item)}
+          opacity={1}
+          style={{
+            marginRight: 0,
+            color: `color-mix(in srgb, var(--ant-${color}-7, var(--ant-color-primary-text)) 56%, var(--ant-color-text))`
+          }}
+          color={color}
         >
           {item}
         </ThemeTag>
@@ -169,10 +174,12 @@ const BackendCard: React.FC<BackendCardProps> = ({
             ]
           }
           className="font-400"
+          opacity={1}
           variant="filled"
           style={{
             borderRadius: 'var(--ant-border-radius)',
             margin: 0,
+            color: 'var(--ant-color-primary-text)',
             width: 'max-content'
           }}
         >
@@ -226,9 +233,10 @@ const BackendCard: React.FC<BackendCardProps> = ({
           style={{ width: '100%' }}
         >
           <Flex align="center" gap={8}>
-            {renderIcon()}
+            <span className={styles.logo}>{renderIcon()}</span>
             {data.backend_family && (
               <ThemeTag
+                opacity={1}
                 title={intl.formatMessage({ id: 'backend.form.family' })}
               >
                 {data.backend_family}

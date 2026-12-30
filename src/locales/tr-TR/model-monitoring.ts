@@ -197,6 +197,8 @@ export default {
   'modelMonitoring.overview': 'Genel bakış',
   'modelMonitoring.monitoring': 'İzleme',
   'modelMonitoring.instances': 'Örnekler',
+  'modelMonitoring.gpuAssignment': 'GPU {gpus} · Düğümler {workers}',
+  'modelMonitoring.cacheUnspecified': 'Yapılandırma bilgisi yok',
   'modelMonitoring.gpuResources': 'GPU kaynakları',
   'modelMonitoring.configuration': 'Yapılandırma',
   'modelMonitoring.viewDetails': 'Ayrıntıları görüntüle',

@@ -29,6 +29,15 @@ test('applies custom colorLink independently from colorPrimary in light and dark
   }
 });
 
+test('light and dark palettes have stable, separate component variable keys', () => {
+  const light = getThemeConfig({ theme: 'light' }).cssVar;
+  const dark = getThemeConfig({ theme: 'realDark' }).cssVar;
+  assert.ok(light && typeof light === 'object' && light.key);
+  assert.ok(dark && typeof dark === 'object' && dark.key);
+  assert.notEqual(light.key, dark.key);
+  assert.deepEqual(getThemeConfig({ theme: 'light' }).cssVar, light);
+});
+
 test('keeps the default AIStack link and primary colors when overrides are empty', () => {
   const config = getThemeConfig({
     theme: 'light',

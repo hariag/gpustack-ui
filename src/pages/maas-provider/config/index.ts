@@ -4,7 +4,7 @@ import { icons } from '@gpustack/core-ui';
 import { ProviderEnum } from './providers';
 export { maasProviderLabelMap, maasProviderOptions } from './providers';
 
-export type maasProviderType = ProviderEnum[keyof ProviderEnum];
+export type maasProviderType = `${ProviderEnum}`;
 
 export const maasProviderValueMap = ProviderEnum;
 

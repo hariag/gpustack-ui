@@ -17,6 +17,20 @@ export default function DeploymentCacheSummary({
   tagged?: boolean;
 }) {
   const intl = useIntl();
+  const bindings = deploymentCacheBindings(model);
+  if (
+    tagged &&
+    bindings.every(
+      (item) =>
+        item.enabled == null && item.mode == null && item.serviceId == null
+    )
+  ) {
+    return (
+      <span>
+        {intl.formatMessage({ id: 'modelMonitoring.cacheUnspecified' })}
+      </span>
+    );
+  }
   return (
     <Flex
       vertical
@@ -24,7 +38,7 @@ export default function DeploymentCacheSummary({
       align={tagged ? 'flex-end' : undefined}
       style={tagged ? { minWidth: 0 } : undefined}
     >
-      {deploymentCacheBindings(model).map((binding) => {
+      {bindings.map((binding) => {
         const service =
           binding.serviceId == null
             ? null

@@ -5,6 +5,7 @@ export default {
   'providers.row.renderError': 'This item could not be rendered.',
   'providers.form.tokens.savedTokenlessWarning':
     'No API key is saved for this provider. Model pulling and testing currently require a key; you can still add models manually.',
+  'providers.table.builtin': 'Built-in',
   'providers.table.providerName': 'Provider',
   'providers.table.models': 'Models',
   'providers.table.proxy': 'Proxy',

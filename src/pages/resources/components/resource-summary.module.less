@@ -13,15 +13,15 @@
   position: relative;
   min-width: 0;
   padding: 8px clamp(14px, 1.6vw, 32px);
-  --accent: var(--ant-color-primary);
+  --accent: var(--ant-color-primary-text);
   &:nth-child(2) {
-    --accent: var(--ant-color-success);
+    --accent: var(--color-status-success-outline);
   }
   &:nth-child(3) {
-    --accent: var(--ant-purple);
+    --accent: color-mix(in srgb, var(--ant-purple) 64%, var(--ant-color-text));
   }
   &:nth-child(4) {
-    --accent: var(--ant-cyan);
+    --accent: color-mix(in srgb, var(--ant-cyan) 64%, var(--ant-color-text));
   }
   & + &::before {
     content: '';

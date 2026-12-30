@@ -40,6 +40,8 @@ mock.module('@umijs/max', {
     useNavigate: () => navigate,
     useIntl: () => ({
       formatMessage: ({ id }: any, values?: any) => {
+        if (id === 'modelMonitoring.gpuAssignment')
+          return `GPUs ${values.gpus} · Nodes ${values.workers}`;
         if (id === 'modelMonitoring.clusterFallback')
           return `Cluster #${values.id}`;
         if (id === 'modelMonitoring.viewAllRoutes')
@@ -332,8 +334,23 @@ test('header shows deployment metadata and retains GPU navigation', async (t) =>
   assert.ok(
     accessTag?.querySelector('[aria-hidden="true"] [data-permission-icon]')
   );
-  await act(async () => header.button('2 GPU · 1 Worker')!.click());
+  await act(async () => header.button('GPUs 2 · Nodes 1')!.click());
   assert.equal(header.resources.mock.callCount(), 1);
+});
+
+test('a multi-role header has a single cache placeholder when no role reports configuration', async (t) => {
+  const header = await mount({
+    roles: [
+      { name: 'prefill', replicas: 1 },
+      { name: 'decode', replicas: 1 },
+      { name: 'router', replicas: 1 }
+    ]
+  });
+  t.after(header.unmount);
+  const cache = [...document.querySelectorAll('dt')].find(
+    (dt) => dt.textContent === 'modelMonitoring.cacheConfiguration'
+  )?.nextElementSibling;
+  assert.equal(cache?.textContent, 'modelMonitoring.cacheUnspecified');
 });
 
 for (const pd of [false, true]) {

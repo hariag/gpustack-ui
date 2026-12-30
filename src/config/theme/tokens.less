@@ -182,7 +182,7 @@ html {
   // The brand mint darkened along its own hue for use as TEXT.
   --color-status-success-text: #317658;
   --color-status-success-bg: #dcf8e8; // 4.82:1
-  --color-status-inactive-text: rgba(0, 0, 0, 45%);
+  --color-status-inactive-text: #4d6689;
   --color-status-inactive-bg: #f7f8fa;
   --color-status-inactive-border: #d9d9d9;
   // A filled dot is a GRAPHIC, not text. It never carries the state on its own —
@@ -194,26 +194,11 @@ html {
   --color-status-warning-dot: #fa8c16;
   --color-status-transitioning-dot: #1677ff;
   --color-status-success-dot: #54cc98;
-  // `outlined` StatusTag. A third step, because that variant has no tint under
-  // it — the label sits straight on the container. The `-text` steps above are
-  // darkened to clear 4.5:1 against their own PALE TINT, and a tint is darker
-  // than the container, so on white they overshoot to 5.4–6.2 and read muddy.
-  //
-  // These are the lightest value on each hue that still clears 4.5:1 on the
-  // container, solved in OKLCH from the vivid `-6` step. The old palette values
-  // cannot simply come back: as 12px text on white they measure error 4.08,
-  // transitioning 4.10, warning 2.38 and success 2.01 — all fails.
-  // error and transitioning land essentially back at vivid; success gets much
-  // more saturated than its `-text` step. Warning barely moves and that is
-  // arithmetic, not a choice — amber cannot be both vivid and 4.5:1 on white.
-  //
-  // Dark mode needs no counterpart: its `-text` steps are light-on-dark and
-  // already measure 6.51–10.32 on the container, so the dark block maps these
-  // straight onto `-text`.
-  --color-status-error-outline: #ec0f25; // 4.50:1
-  --color-status-warning-outline: #b46100; // 4.52:1
-  --color-status-transitioning-outline: #086ff7; // 4.54:1
-  --color-status-success-outline: #00875c; // 4.55:1
+  // Outlined labels appear on white cards and on tinted selected or hovered rows.
+  --color-status-error-outline: #c72a3e;
+  --color-status-warning-outline: #975000;
+  --color-status-transitioning-outline: #1b59c8;
+  --color-status-success-outline: #00764e;
   // The outlined pill's BORDER: a HAIRLINE, deliberately weaker than the label
   // it encloses.
   //
@@ -293,7 +278,7 @@ html[data-theme='realDark'] {
   --color-status-transitioning-bg: #213852;
   --color-status-success-text: #54cc98;
   --color-status-success-bg: #18402e;
-  --color-status-inactive-text: rgba(255, 255, 255, 45%);
+  --color-status-inactive-text: #b6c9e8;
   --color-status-inactive-bg: rgba(255, 255, 255, 4%);
   --color-status-inactive-border: #424242;
   // On a dark canvas the text steps are already vivid enough to double as dot
@@ -302,29 +287,11 @@ html[data-theme='realDark'] {
   --color-status-warning-dot: #ffc069;
   --color-status-transitioning-dot: #69b1ff;
   --color-status-success-dot: #54cc98;
-  // Same as `-text` here. On a dark container these steps are light-on-dark and
-  // already measure 6.51 / 10.32 / 7.41 / 8.31 with no tint under them, so the
-  // light block's problem — a step darkened for a tint overshooting on the
-  // container — simply does not arise.
-  // NOT the `-text` values above. The container (#1e1e1e) is DARKER than the
-  // tint those are tuned for, so reusing them overshot in the bright direction
-  // — error 6.51, transitioning 7.41, success 8.31 and warning a glaring 10.32
-  // against a 4.5 requirement. These are the dimmest step on each hue that
-  // still clears 4.5:1 on the container. Mirror image of the light block, where
-  // the same rule makes `outline` LIGHTER than `text`.
-  --color-status-error-outline: #dd5a59; // 4.51:1
-  --color-status-warning-outline: #b47913; // 4.51:1
-  --color-status-transitioning-outline: #4088d2; // 4.50:1
-  --color-status-success-outline: #009867; // 4.51:1
-  // Hairlines at dark `inactive`'s strength (`#424242`, 1.66:1) — but derived
-  // by mixing the ink above toward the surface, NOT by holding chroma and
-  // dropping lightness the way the light block does.
-  //
-  // Both methods land on the same luminance; they differ in chroma, and on a
-  // dark surface that decides everything. Holding red's chroma at the required
-  // luminance produces #8a0018 — a saturated maroon that reads as a different
-  // colour from the salmon label it encloses, not as a faint version of it. A
-  // hairline should be a whisper of the ink, so it has to be desaturated.
+  // Keep labels readable on the navy card surface and the lighter row hover.
+  --color-status-error-outline: #ff9196;
+  --color-status-warning-outline: #ffc06b;
+  --color-status-transitioning-outline: #83bdff;
+  --color-status-success-outline: #57d6a5;
   --color-status-error-outline-border: #653434; // 1.66:1
   --color-status-warning-outline-border: #543f1a; // 1.67:1
   --color-status-transitioning-outline-border: #2a4560; // 1.68:1

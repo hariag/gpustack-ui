@@ -1,8 +1,8 @@
 export default {
-  'models.filter.workersLoadFailed': 'Worker 加载失败。',
+  'models.filter.workersLoadFailed': '节点加载失败。',
   'models.table.loadFailed': '无法加载部署列表。',
-  'models.table.resourcesLoadFailed': '无法加载部分集群或 Worker 信息。',
-  'models.table.resourcesForbidden': '你无权查看部分集群或 Worker 信息。',
+  'models.table.resourcesLoadFailed': '无法加载部分集群或节点信息。',
+  'models.table.resourcesForbidden': '你无权查看部分集群或节点信息。',
   'models.table.delete.pending': '正在删除',
   'models.form.pd.preview.startup': '启动配置',
   'models.form.pd.preview.recipeConnector': '配方连接器',
@@ -117,9 +117,9 @@ export default {
   'models.form.pd.preview.reason.multipleVendors':
     '请为当前部署选择一个加速器厂商。',
   'models.form.pd.preview.reason.conductorWorkerUnconfirmed':
-    '当前调度范围内没有具备可路由 IPv4 地址且支持 KV Conductor 运行时的就绪 Worker。',
+    '当前调度范围内没有具备可路由 IPv4 地址且支持 KV Conductor 运行时的就绪节点。',
   'models.form.pd.preview.reason.workerUnconfirmed':
-    '当前调度范围内没有支持 PD 计划运行时的就绪 Worker。',
+    '当前调度范围内没有支持 PD 计划运行时的就绪节点。',
   'models.form.pd.preview.reason.motorEventsEngineRequirement':
     'Motor KV 事件选路需要官方 vLLM-Ascend {requirement} Runner 镜像。',
   'models.form.pd.preview.reason.motorEventsEnginePlatform':
@@ -137,11 +137,11 @@ export default {
   'models.form.pd.preview.reason.motorEventsEngineSettingsUnsupported':
     'Motor KV 事件选路需要启用前缀缓存并使用部署默认分词器。',
   'models.form.pd.preview.reason.routerBundlePlatformMismatch':
-    '未找到与引擎内置 Router 镜像兼容的 Worker。',
+    '未找到与引擎内置 Router 镜像兼容的节点。',
   'models.form.pd.preview.reason.routerImagePlatformMismatch':
-    '所选 Router 镜像与目标 Worker 架构不兼容。',
+    '所选 Router 镜像与目标节点架构不兼容。',
   'models.form.pd.preview.reason.multipleArtifacts':
-    '此角色匹配到多个 Runner 镜像，请缩小 Worker 调度范围。',
+    '此角色匹配到多个 Runner 镜像，请缩小节点调度范围。',
   'models.form.pd.preview.reason.bundledRouterVersionNotFound':
     '内置 Router 版本 {version} 不可用。',
   'models.form.pd.preview.reason.versionNotFound':
@@ -233,9 +233,9 @@ export default {
   'models.form.pd.preview.reason.routerCatalogStandaloneImageUnavailableGeneric':
     '没有已发布的独立 Router 镜像。',
   'models.form.pd.preview.reason.routerCatalogImageMultiple':
-    '{router} 匹配到多个兼容的发布镜像，请缩小 Worker 调度范围或指定版本。',
+    '{router} 匹配到多个兼容的发布镜像，请缩小节点调度范围或指定版本。',
   'models.form.pd.preview.reason.routerCatalogImageMultipleGeneric':
-    '匹配到多个兼容的 Router 发布镜像，请缩小 Worker 调度范围或指定版本。',
+    '匹配到多个兼容的 Router 发布镜像，请缩小节点调度范围或指定版本。',
   'models.form.pd.preview.reason.routerCommandParseError':
     'Router 启动命令格式无效：{detail}',
   'models.form.pd.preview.reason.conductorCatalogImageUnavailable':
@@ -243,7 +243,7 @@ export default {
   'models.form.pd.preview.reason.conductorCatalogImageNotPublished':
     '没有已发布的 KV Conductor 镜像。',
   'models.form.pd.preview.reason.conductorCatalogImageMultiple':
-    'KV Conductor 匹配到多个兼容的发布镜像，请缩小 Worker 调度范围或指定版本。',
+    'KV Conductor 匹配到多个兼容的发布镜像，请缩小节点调度范围或指定版本。',
   'models.form.pd.preview.reason.conductorVersionUnsupported':
     'KV Conductor 从 MindIE-Motor 继承版本，不能单独设置后端版本。',
   'models.form.pd.preview.reason.conductorBackendUnsupported':
@@ -317,7 +317,7 @@ export default {
   'models.form.pd.preview.standaloneImage': '独立镜像',
   'models.form.roles.kvConductor': 'KV Conductor',
   'models.form.roles.conductor.scheduletype':
-    '为此 CPU 角色选择兼容的 Worker。自动调度支持 Worker 标签。',
+    '为此 CPU 角色选择兼容的节点。自动调度支持节点标签。',
   'models.form.roles.conductor.description':
     'GPUStack 在 CPU 上运行此服务，为 MindIE-Motor 记录 Prefill 的 KV 缓存位置。',
   'models.form.roles.conductor.imageSource': '镜像来源',
@@ -360,7 +360,7 @@ export default {
   'models.instance.monitor.logicalRank': '逻辑 DP {rank} · 共享 Engine',
   'models.instance.monitor.logicalHint':
     '逻辑 DP 筛选共享 Engine；缺少原生 dp_rank 的指标可能显示 No data。',
-  'models.instance.monitor.target': '监控 Worker {worker} 上的 R{run}',
+  'models.instance.monitor.target': '监控节点 {worker} 上的 R{run}',
   'models.form.external.conflict': '只能启用一种数据并行负载均衡模式。',
 
   'models.scaling.paused': '已暂停',
@@ -846,11 +846,11 @@ export default {
     '显示上一次因错误自动重启之前的那次运行的日志。',
   'models.instance.logs.waiting': '正在等待日志生成…',
   'models.instance.logs.waitTimeout': '等待日志超时，请重试。',
-  'models.instance.logs.workerUnreachable': '无法连接到 Worker。',
-  'models.instance.logs.workerTimeout': '请求 Worker 超时。',
+  'models.instance.logs.workerUnreachable': '无法连接到节点。',
+  'models.instance.logs.workerTimeout': '请求节点超时。',
   'models.instance.logs.historyUnavailable': '所选历史轮次的日志已不可用。',
   'models.instance.logs.historyChanged':
-    '实例已重启，当前 Worker 无法继续读取原先选定的历史日志。',
+    '实例已重启，当前节点无法继续读取原先选定的历史日志。',
   'models.instance.logs.emptySnapshot': '此次运行没有日志输出。',
   'models.instance.logs.requestFailed': '无法读取实例日志。',
   'models.instance.logs.downloading': '正在下载… {size}',
@@ -980,7 +980,7 @@ export default {
   'models.form.roles.router.command.example.generic.note':
     '这是自定义 CLI 的写法示意，请将 your-router 和 flags 替换为镜像内实际程序及参数。',
   'models.form.roles.router.command.vars.workerIp':
-    '当前 Router 所在 Worker 的 IP 地址。',
+    '当前 Router 所在节点的 IP 地址。',
   'models.form.roles.router.command.vars.port':
     '分配给当前 Router 的服务端口，服务应监听此端口。',
   'models.form.roles.router.command.vars.ports':
@@ -1005,11 +1005,11 @@ export default {
   'models.form.roles.router.routeArgs.tips':
     '这里显示 Router 的启动参数。回填值可以编辑或删除，占位符在启动时解析。',
   'models.form.roles.router.locality':
-    '仅 CPU，由系统就近 Prefill / Decode 自动选择 Worker',
-  'models.form.roles.router.workerAllocation': 'Worker 分配',
-  'models.form.roles.router.workerSelect': 'Worker 选择器',
+    '仅用 CPU，系统会在 Prefill / Decode 附近自动选择节点',
+  'models.form.roles.router.workerAllocation': '节点分配',
+  'models.form.roles.router.workerSelect': '节点选择器',
   'models.form.roles.router.scheduletype.tips':
-    '自动：在满足节点选择器的机器里，优先选已经跑着本组 Prefill / Decode 的那台。手动：直接指定一台 Worker。',
+    '自动：在满足节点选择器的机器里，优先选已经跑着本组 Prefill / Decode 的那台。手动：直接指定一台节点。',
   'models.form.roles.router.workerSelector.tips':
     '按标签缩小候选范围。仍会在匹配到的机器里优先选离本组 Prefill / Decode 最近的。',
   'models.form.roles.cache.tips': '连接方式与优先级顺序由系统推导，无需配置。',
@@ -1104,8 +1104,8 @@ export default {
   'models.form.gather.title': '拓扑亲和性',
   'models.form.gather.target.auto': '自动',
   'models.form.gather.target.auto.tips': '选传输最快的可行位置',
-  'models.form.gather.target.host': '同 Worker',
-  'models.form.gather.target.host.tips': 'Prefill / Decode 在同一个 Worker',
+  'models.form.gather.target.host': '同一节点',
+  'models.form.gather.target.host.tips': 'Prefill / Decode 在同一节点上',
   'models.form.gather.target.layer': '同{layer}',
   'models.form.gather.target.tips':
     '希望这组成员之间的传输链路不低于哪一档。同一加速器域的传输快于同机柜，因此跨机柜的域也算满足。Router 不占卡，不参与此约束。',
@@ -1120,7 +1120,8 @@ export default {
   'models.form.gather.short':
     '最大的 {domain} 只能放 {available}，需要 {needed}',
   'models.form.gather.noRoom': '这一档没有任何域放得下',
-  'models.form.gather.unknown': '{count} 台 worker 容量读不到，这一档无法判断',
+  'models.form.gather.unknown':
+    '无法读取 {count} 台节点容量，暂时无法判断该规格是否可用',
   'models.form.gather.declare': '在集群「拓扑」里填机柜后，可以选更粗的档次。',
   'models.form.gather.largeGroup':
     '这个规模下至少约 {percent}% 的请求会落在同一台机上，与拓扑和上面的选择都无关。这是按副本数算的下界 —— 真实比例取决于这个组最终摊在几台机器上，部署后可在组摘要里看到。若追求 KV 传输局部性，考虑部署多个较小的分离组。',

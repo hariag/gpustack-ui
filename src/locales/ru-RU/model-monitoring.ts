@@ -199,6 +199,8 @@ export default {
   'modelMonitoring.overview': 'Обзор',
   'modelMonitoring.monitoring': 'Мониторинг',
   'modelMonitoring.instances': 'Экземпляры',
+  'modelMonitoring.gpuAssignment': 'GPU {gpus} · Узлы {workers}',
+  'modelMonitoring.cacheUnspecified': 'Нет данных о настройке',
   'modelMonitoring.gpuResources': 'Ресурсы GPU',
   'modelMonitoring.configuration': 'Конфигурация',
   'modelMonitoring.viewDetails': 'Подробнее',

@@ -199,6 +199,8 @@ export default {
   'modelMonitoring.overview': '概要',
   'modelMonitoring.monitoring': 'モニタリング',
   'modelMonitoring.instances': 'インスタンス',
+  'modelMonitoring.gpuAssignment': 'GPU {gpus} 枚 · ノード {workers} 台',
+  'modelMonitoring.cacheUnspecified': '構成情報なし',
   'modelMonitoring.gpuResources': 'GPU リソース',
   'modelMonitoring.configuration': '設定',
   'modelMonitoring.viewDetails': '詳細を表示',

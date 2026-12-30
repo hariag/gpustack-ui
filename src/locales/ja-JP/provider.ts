@@ -5,6 +5,7 @@ export default {
   'providers.row.renderError': 'このアイテムは表示できません。',
   'providers.form.tokens.savedTokenlessWarning':
     'このプロバイダーには API キーが保存されていません。モデルの取得とテストには現在キーが必要です。モデルは手動で追加できます。',
+  'providers.table.builtin': '組み込み',
   'providers.table.providerName': 'プロバイダー',
   'providers.table.models': 'モデル',
   'providers.table.proxy': 'プロキシ',

@@ -141,16 +141,29 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
             categoryConfig[key] ? (
               <ModelTag key={key} categoryKey={key} />
             ) : (
-              <ThemeTag key={key}>{key}</ThemeTag>
+              <ThemeTag key={key} opacity={1}>
+                {key}
+              </ThemeTag>
             )
           )}
           {size && (
-            <ThemeTag style={{ color: 'var(--ant-color-text-secondary)' }}>
+            <ThemeTag
+              opacity={1}
+              style={{ color: 'var(--ant-color-text-secondary)' }}
+            >
               {size}
             </ThemeTag>
           )}
           {data.capabilities?.map((item) => (
-            <ThemeTag key={item} color="purple" opacity={1}>
+            <ThemeTag
+              key={item}
+              color="purple"
+              opacity={1}
+              style={{
+                color: 'var(--ant-color-primary-text)',
+                backgroundColor: 'var(--ais-soft)'
+              }}
+            >
               {capabilityLabel(item, intl.formatMessage)}
             </ThemeTag>
           ))}
