@@ -399,6 +399,7 @@ export type UsageDetailsFilters = {
   user_id?: number;
   request_id?: string;
   operation?: UsageDetailsOperation | UsageDetailsOperation[] | string[];
+  exclude_operations?: string[];
   request_path?: string;
   // Exact, folded to upper case server-side.
   request_method?: string;

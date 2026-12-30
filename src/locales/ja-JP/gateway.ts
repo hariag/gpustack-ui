@@ -1,4 +1,5 @@
 export default {
+  'gateway.audit.operations.excluded': '除外された操作',
   'gateway.comingSoon.title': '近日公開',
   'gateway.comingSoon.subtitle':
     '{name}は開発中です。準備が整い次第、このページに表示されます。',

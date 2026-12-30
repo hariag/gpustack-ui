@@ -1,4 +1,5 @@
 export default {
+  'gateway.audit.operations.excluded': 'Hariç tutulan işlemler',
   'gateway.comingSoon.title': 'Yakında',
   'gateway.comingSoon.subtitle':
     '{name} geliştiriliyor. Hazır olduğunda bu sayfa burada görünecek.',

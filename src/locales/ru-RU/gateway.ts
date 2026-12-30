@@ -1,4 +1,5 @@
 export default {
+  'gateway.audit.operations.excluded': 'Исключённые операции',
   'gateway.comingSoon.title': 'Скоро будет доступно',
   'gateway.comingSoon.subtitle':
     '«{name}» находится в разработке. Страница появится здесь, когда будет готова.',

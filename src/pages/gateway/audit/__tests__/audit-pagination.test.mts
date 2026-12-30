@@ -12,19 +12,35 @@ const local = (path: string) => new URL(path, import.meta.url).href;
 const paginationStore: Record<string, { perPage?: number }> = {};
 const queries: any[] = [];
 let tableProps: any;
+let searchParams = new URLSearchParams();
+let filterBarProps: any;
+const exports: any[] = [];
 
 mock.module('@umijs/max', {
   namedExports: {
     useAccess: () => ({ canSeeOrgAdmin: true }),
     useIntl: () => ({ formatMessage: ({ id }: any) => id }),
-    useSearchParams: () => [new URLSearchParams()]
+    useSearchParams: () => [searchParams],
+    useNavigate: () => empty
   }
+});
+mock.module('antd', {
+  namedExports: {
+    Button: ({ children, onClick }: any) =>
+      createElement('button', { onClick }, children),
+    Flex: passChildren
+  }
+});
+mock.module('@ant-design/icons', {
+  namedExports: { ArrowRightOutlined: empty }
 });
 mock.module('ahooks', {
   namedExports: { useMemoizedFn: (fn: unknown) => fn }
 });
 mock.module('@gpustack/core-ui', {
   namedExports: {
+    ThemeTag: ({ children, onClose }: any) =>
+      createElement('button', { onClick: onClose }, children),
     Table: (props: any) => {
       tableProps = props;
       return null;
@@ -60,10 +76,15 @@ mock.module(local('../../../usage/services/use-export-usage.ts'), {
   defaultExport: () => ({
     exporting: false,
     estimating: false,
-    exportWithPreflight: empty
+    exportWithPreflight: (p: any) => exports.push(p)
   })
 });
-mock.module(local('../components/filter-bar.tsx'), { defaultExport: empty });
+mock.module(local('../components/filter-bar.tsx'), {
+  defaultExport: (props: any) => {
+    filterBarProps = props;
+    return null;
+  }
+});
 mock.module(local('../hooks/use-columns.tsx'), { defaultExport: () => [] });
 mock.module(local('../services/use-query.ts'), {
   defaultExport: () => ({
@@ -82,6 +103,8 @@ mock.module(local('../services/use-query-meta.ts'), {
 });
 
 const { default: Audit } = await import('../index.tsx');
+const { auditQueryString } =
+  await import('../../../usage/components/audit-link.tsx');
 
 const mount = async () => {
   const dom = new JSDOM('<div id="root"></div>');
@@ -125,4 +148,52 @@ test('Audit list persists pageSize across unmount and remount', async () => {
     await unmountSecond();
     delete paginationStore.UsageDetails;
   }
+});
+
+test('Tokens audit link carries exclusion through list, export, and removable chips', async () => {
+  queries.length = 0;
+  exports.length = 0;
+  const dates = { start_date: '2026-12-01', end_date: '2026-12-30' };
+  const excluded = ['image_generation', 'video_generation'];
+  searchParams = new URLSearchParams(
+    auditQueryString({ exclude_operations: excluded }, dates, 'all')
+  );
+  assert.deepEqual(searchParams.getAll('exclude_operations'), excluded);
+  const unmount = await mount();
+  try {
+    assert.deepEqual(queries.at(-1).exclude_operations, excluded);
+    assert.equal(queries.at(-1).operation, undefined);
+    await act(async () => filterBarProps.onExport());
+    assert.deepEqual(exports.at(-1).exclude_operations, excluded);
+    const image = Array.from(document.querySelectorAll('button')).find(
+      (b) => b.textContent === 'Image'
+    )!;
+    assert.ok(image);
+    await act(async () => image.click());
+    assert.deepEqual(queries.at(-1).exclude_operations, ['video_generation']);
+    const video = Array.from(document.querySelectorAll('button')).find(
+      (b) => b.textContent === 'Video'
+    )!;
+    await act(async () => video.click());
+    assert.equal(queries.at(-1).exclude_operations, undefined);
+  } finally {
+    await unmount();
+    searchParams = new URLSearchParams();
+  }
+});
+
+test('positive Media audit link still carries only operation filters', () => {
+  const dates = { start_date: '2026-12-01', end_date: '2026-12-30' };
+  const search = new URLSearchParams(
+    auditQueryString(
+      {
+        operations: ['image_generation'],
+        exclude_operations: ['video_generation']
+      },
+      dates,
+      'all'
+    )
+  );
+  assert.deepEqual(search.getAll('operation'), ['image_generation']);
+  assert.deepEqual(search.getAll('exclude_operations'), []);
 });
