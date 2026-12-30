@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import createProxyTable from '../../../config/proxy';
 import { documentationPaths } from '../../constants/documentation';
 import { getDocumentationUrl } from '../documentation';
 
@@ -20,6 +21,17 @@ for (const [locale, prefix] of [
     );
   });
 }
+
+test('the development proxy serves bundled help pages from the API host', () => {
+  const target = 'http://localhost:8080';
+  const help = createProxyTable(target)['/help'] as {
+    target: string;
+    pathRewrite: (path: string) => string;
+  };
+  assert.equal(help?.target, target);
+  const path = getDocumentationUrl(documentationPaths.resetPassword, 'zh-CN');
+  assert.equal(help.pathRewrite(path), path);
+});
 
 test('relative documentation keeps page paths, queries, and fragments', () => {
   assert.equal(

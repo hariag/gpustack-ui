@@ -8,6 +8,8 @@ const proxyTableList = [
   'proxy',
   'update',
   'grafana',
+  // Localized help pages and their assets are bundled by the server.
+  'help',
   // backend-served static assets (e.g. cache-provider catalog icons under
   // /static/catalog_icons); without this the dev server 404s them
   'static'
