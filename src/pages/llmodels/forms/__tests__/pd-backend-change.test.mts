@@ -1308,21 +1308,33 @@ test('unmounting during a pending backend change skips delayed form writes and o
   let pendingChange!: Promise<void>;
   const formInstance = ref.current.form;
   const setFieldsSpy = mock.method(formInstance, 'setFieldsValue');
-  await act(async () => {
-    formInstance.setFieldValue('backend', 'llama-box');
-    pendingChange = context.onBackendChange('llama-box', {
-      isBuiltIn: true,
-      default_backend_param: ['--after-unmount-param']
+  // Make the pending 100 ms production timer deterministic even under
+  // heavy parallel CI load, rather than racing wall-clock scheduling.
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    await act(async () => {
+      formInstance.setFieldValue('backend', 'llama-box');
+      pendingChange = context.onBackendChange('llama-box', {
+        isBuiltIn: true,
+        default_backend_param: ['--after-unmount-param']
+      });
     });
-  });
-  await act(async () => root.unmount());
-  setFieldsSpy.mock.resetCalls();
-  await act(async () => pendingChange);
-  assert.deepEqual(evaluated, []);
-  assert.equal(setFieldsSpy.mock.callCount(), 0);
-  assert.notDeepEqual(formInstance.getFieldValue('backend_parameters'), [
-    '--after-unmount-param'
-  ]);
+    mock.timers.tick(99);
+    assert.deepEqual(evaluated, []);
+    await act(async () => root.unmount());
+    setFieldsSpy.mock.resetCalls();
+    await act(async () => {
+      mock.timers.tick(1);
+      await pendingChange;
+    });
+    assert.deepEqual(evaluated, []);
+    assert.equal(setFieldsSpy.mock.callCount(), 0);
+    assert.notDeepEqual(formInstance.getFieldValue('backend_parameters'), [
+      '--after-unmount-param'
+    ]);
+  } finally {
+    mock.timers.reset();
+  }
 });
 
 test('selecting a Dynamo backend seeds its matching managed P/D topology', async () => {

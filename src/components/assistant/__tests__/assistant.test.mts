@@ -5704,6 +5704,17 @@ test('opens logs in place and keeps the excerpt after the standalone viewer clos
   await act(async () => {
     await import('@/pages/llmodels/components/view-logs-modal');
   });
+  // Resolving the lazy import does not guarantee that React's Suspense retry
+  // has committed, especially while other test files run concurrently.
+  const deadline = performance.now() + 2000;
+  while (
+    !Array.from(document.querySelectorAll('button')).some(
+      (button) => button.textContent === '/model-instances/56/logs'
+    ) &&
+    performance.now() < deadline
+  ) {
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  }
   assert.ok(findButton('/model-instances/56/logs'));
   assert.ok(composer());
   openRequest = {};
