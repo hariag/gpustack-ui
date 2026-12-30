@@ -254,6 +254,8 @@ export default {
   'common.button.faq': 'FAQ',
   'common.button.moreInfo': 'More Info',
   'common.text.warning': 'Warning',
+  'common.request.readUnavailable':
+    'Some data could not be loaded (HTTP {status}). Please try again later.',
   'common.text.error': 'Error',
   'common.text.tips': 'Tips',
   'common.appearance': 'Appearance',

@@ -256,6 +256,8 @@ export default {
   'common.button.faq': 'SSS',
   'common.button.moreInfo': 'Daha Fazla Bilgi',
   'common.text.warning': 'Uyarı',
+  'common.request.readUnavailable':
+    'Bazı veriler yüklenemedi (HTTP {status}). Lütfen daha sonra tekrar deneyin.',
   'common.text.error': 'Hata',
   'common.text.tips': 'İpuçları',
   'common.appearance': 'Görünüm',

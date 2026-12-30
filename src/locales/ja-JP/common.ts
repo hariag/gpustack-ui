@@ -253,6 +253,8 @@ export default {
   'common.button.faq': 'よくある質問',
   'common.button.moreInfo': '詳細情報',
   'common.text.warning': '警告',
+  'common.request.readUnavailable':
+    '一部のデータを読み込めません（HTTP {status}）。しばらくしてから再試行してください。',
   'common.text.error': 'エラー',
   'common.text.tips': 'ヒント',
   'common.appearance': '外観',

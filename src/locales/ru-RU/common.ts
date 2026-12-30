@@ -251,6 +251,8 @@ export default {
   'common.button.faq': 'Часто задаваемые вопросы',
   'common.button.moreInfo': 'Подробнее',
   'common.text.warning': 'Предупреждение',
+  'common.request.readUnavailable':
+    'Не удалось загрузить часть данных (HTTP {status}). Повторите попытку позже.',
   'common.text.error': 'Ошибка',
   'common.text.tips': 'Советы',
   'common.appearance': 'Внешний вид',

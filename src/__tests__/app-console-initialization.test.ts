@@ -50,6 +50,7 @@ function application(
     '@/atoms/settings': {},
     '@/atoms/user': {},
     '@/atoms/utils': { setAtomStorage() {} },
+    '@/components/document-language': {},
     '@/components/public-page-provider': {},
     '@/config/settings': { DEFAULT_ENTER_PAGE: { login: '/login' } },
     '@/config/theme/constants': {},

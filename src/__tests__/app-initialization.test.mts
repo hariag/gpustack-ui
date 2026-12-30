@@ -158,6 +158,7 @@ mock.module('@gpustack/core-ui/style.css', { defaultExport: {} });
 mock.module('@umijs/max', {
   namedExports: {
     history,
+    useIntl: () => ({ locale: 'en-US' }),
     request: async (path: string) => {
       requests.push(path);
       return settings;

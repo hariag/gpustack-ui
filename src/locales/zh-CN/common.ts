@@ -245,6 +245,8 @@ export default {
   'common.button.faq': '常见问题',
   'common.button.moreInfo': '更多信息',
   'common.text.warning': '警告',
+  'common.request.readUnavailable':
+    '部分数据暂时无法加载（HTTP {status}），请稍后重试。',
   'common.text.error': '错误',
   'common.text.tips': '提示',
   'settings.system': '系统设置',

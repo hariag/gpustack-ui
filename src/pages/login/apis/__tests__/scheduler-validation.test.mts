@@ -12,7 +12,9 @@ const request = mock.fn(
 );
 const push = mock.fn();
 const clearAtomStorage = mock.fn();
-mock.module('@umijs/max', { namedExports: { request, history: { push } } });
+mock.module('@umijs/max', {
+  namedExports: { request, history: { push }, getIntl: () => ({}) }
+});
 mock.module('antd', { namedExports: { message: { error: () => {} } } });
 mock.module(
   new URL('../../../_components/error-message-content.tsx', import.meta.url)

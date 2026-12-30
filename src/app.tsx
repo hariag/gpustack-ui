@@ -1,6 +1,7 @@
 import { userSettingsHelperAtom } from '@/atoms/settings';
 import { GPUStackVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
 import { setAtomStorage } from '@/atoms/utils';
+import DocumentLanguage from '@/components/document-language';
 import PublicPageProvider from '@/components/public-page-provider';
 import { DEFAULT_ENTER_PAGE, GPUSTACK_API_BASE_URL } from '@/config/settings';
 import { COLOR_PRIMARY } from '@/config/theme/constants';
@@ -264,9 +265,12 @@ export function render(oldRender: () => void) {
 
 export function innerProvider(container: React.ReactNode) {
   return (
-    <PublicPageProvider basename={routerBasename}>
-      {container}
-    </PublicPageProvider>
+    <>
+      <DocumentLanguage />
+      <PublicPageProvider basename={routerBasename}>
+        {container}
+      </PublicPageProvider>
+    </>
   );
 }
 

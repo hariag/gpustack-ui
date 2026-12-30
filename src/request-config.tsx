@@ -1,6 +1,6 @@
 import { userAtom } from '@/atoms/user';
 import { clearAtomStorage } from '@/atoms/utils';
-import { history, RequestConfig } from '@umijs/max';
+import { getIntl, history, RequestConfig } from '@umijs/max';
 import { message } from 'antd';
 import { DEFAULT_ENTER_PAGE } from './config/settings';
 import ErrorMessageContent from './pages/_components/error-message-content';
@@ -52,11 +52,10 @@ export const requestConfig: RequestConfig = {
       // readable message instead of dumping the whole array.
       const detail = response?.data?.detail;
       const firstDetailMsg = getFastApiDetailMessage(detail);
-      const errMsg =
+      const serverMessage =
         firstDetailMsg ||
         response?.data?.error?.message ||
-        response?.data?.message ||
-        errorMessage;
+        response?.data?.message;
 
       // A feature probe may fall back to an older API. Preserve the rejection
       // and the usual handling of authentication, permissions and server errors.
@@ -67,8 +66,26 @@ export const requestConfig: RequestConfig = {
         !optionalEndpointMissing &&
         response?.status
       ) {
+        const { status } = response;
+        // A page may load several independent lists at once. Group only
+        // identical gateway failures, keeping operation-specific messages.
+        const unavailableRead =
+          [502, 503, 504].includes(status) &&
+          String(
+            response.config?.method ?? opts?.method ?? 'GET'
+          ).toUpperCase() === 'GET' &&
+          !serverMessage &&
+          (!errorMessage ||
+            errorMessage === `Request failed with status code ${status}`);
+        const errMsg = unavailableRead
+          ? getIntl().formatMessage(
+              { id: 'common.request.readUnavailable' },
+              { status }
+            )
+          : serverMessage || errorMessage;
         message.error({
-          content: <ErrorMessageContent errMsg={errMsg}></ErrorMessageContent>
+          ...(unavailableRead && { key: `read-unavailable-${status}` }),
+          content: <ErrorMessageContent errMsg={errMsg} />
         });
       }
       if (
