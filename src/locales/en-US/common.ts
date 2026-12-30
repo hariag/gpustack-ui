@@ -279,6 +279,8 @@ export default {
   'common.button.clearSelection': 'Clear Selection',
   'common.select.count': '{count} selected',
   'common.login.auth': 'Authenticating...',
+  'common.login.optionsUnavailable':
+    'Sign-in options are temporarily unavailable.',
   'common.login.auth.failed': 'Authentication failed',
   'common.login.error.source_conflict':
     'An account with this username already exists from a different authentication source. Please contact an administrator to link or convert it.',

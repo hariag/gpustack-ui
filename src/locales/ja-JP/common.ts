@@ -278,6 +278,7 @@ export default {
   'common.button.clearSelection': '選択を解除',
   'common.select.count': '{count} 件選択済み',
   'common.login.auth': '認証中…',
+  'common.login.optionsUnavailable': '現在、ログイン方法を読み込めません。',
   'common.login.auth.failed': '認証に失敗しました',
   'common.login.error.source_conflict':
     'このユーザー名のアカウントは別の認証ソースで既に存在します。管理者にリンクまたは変換を依頼してください。',

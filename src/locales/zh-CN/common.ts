@@ -270,6 +270,7 @@ export default {
   'common.button.clearSelection': '清除选择',
   'common.select.count': '已选 {count} 项',
   'common.login.auth': '认证中...',
+  'common.login.optionsUnavailable': '暂时无法加载登录方式',
   'common.login.auth.failed': '认证失败',
   'common.login.error.source_conflict':
     '已存在同名账号但来源不同。请联系管理员关联或转换该账号。',

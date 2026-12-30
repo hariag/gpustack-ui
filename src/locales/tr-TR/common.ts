@@ -281,6 +281,8 @@ export default {
   'common.button.clearSelection': 'Seçimi Temizle',
   'common.select.count': '{count} seçildi',
   'common.login.auth': 'Kimlik doğrulanıyor...',
+  'common.login.optionsUnavailable':
+    'Oturum açma seçenekleri şu anda yüklenemiyor.',
   'common.login.auth.failed': 'Kimlik doğrulama başarısız',
   'common.login.error.source_conflict':
     'Bu kullanıcı adıyla farklı bir kimlik doğrulama kaynağından bir hesap zaten mevcut. Bağlamak veya dönüştürmek için lütfen yöneticinize başvurun.',

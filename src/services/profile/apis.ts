@@ -10,7 +10,9 @@ export async function queryCurrentUserState(opts?: Record<string, any>) {
 
 export async function queryVersionInfo() {
   return request(`/version`, {
-    method: 'GET'
+    // Optional build metadata must not interrupt sign-in.
+    method: 'GET',
+    skipErrorHandler: true
   });
 }
 

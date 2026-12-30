@@ -277,6 +277,7 @@ export default {
   'common.button.clearSelection': 'Сбросить выбор',
   'common.select.count': '{count} Выбрано',
   'common.login.auth': 'Аутентификация...',
+  'common.login.optionsUnavailable': 'Способы входа временно недоступны.',
   'common.login.auth.failed': 'Ошибка аутентификации',
   'common.login.error.source_conflict':
     'Учётная запись с таким именем уже существует, но с другим источником аутентификации. Обратитесь к администратору для связывания или преобразования.',

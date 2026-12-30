@@ -1,6 +1,6 @@
 // hooks/useSSOAuth.ts
 import { history, useIntl } from '@umijs/max';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalAuth, fetchAuthConfig } from '../apis';
 
 type LoginOption = {
@@ -16,10 +16,12 @@ export function useSSOAuth({
   fetchUserInfo,
   onSuccess,
   onLoading,
+  handleConfigErrorInline = false,
   onError
 }: {
   fetchUserInfo: () => Promise<any>;
   onSuccess?: (userInfo: any) => void;
+  handleConfigErrorInline?: boolean;
   onError?: (err: Error) => void;
   onLoading?: (loading: boolean) => void;
 }) {
@@ -29,6 +31,10 @@ export function useSSOAuth({
     get_initial_password_command: ''
   });
 
+  const [configState, setConfigState] = useState<
+    'loading' | 'ready' | 'unavailable' | 'retrying'
+  >('loading');
+  const pendingConfig = useRef<AbortController | null>(null);
   const intl = useIntl();
 
   const { location } = history;
@@ -41,46 +47,60 @@ export function useSSOAuth({
     }
   };
 
-  const init = async () => {
+  const loadConfig = async (retry = false) => {
+    if (pendingConfig.current) return;
+    const controller = new AbortController();
+    pendingConfig.current = controller;
+    if (retry) setConfigState('retrying');
+    let config: Awaited<ReturnType<typeof fetchAuthConfig>>;
     try {
-      const { external_auth, ...rest } = await fetchAuthConfig();
-      setLoginOption({
-        ...rest,
-        external_auth: external_auth ?? null
+      config = await fetchAuthConfig({
+        skipErrorHandler: true,
+        signal: controller.signal
       });
-      if (sso) {
-        onLoading?.(true);
-        if (external_auth) {
-          loginWithExternalAuth(external_auth);
-        } else {
-          // ``?sso`` deep-link landed on a server with no external auth
-          // configured. Surface the error AND release the loading
-          // state — otherwise the form is stuck on the spinner.
-          onLoading?.(false);
-          onError?.(
-            new Error(intl.formatMessage({ id: 'common.sso.noConfig' }))
-          );
-        }
+      if (!config || typeof config !== 'object' || Array.isArray(config)) {
+        throw new Error(
+          intl.formatMessage({ id: 'common.login.optionsUnavailable' })
+        );
       }
-    } catch (error: any) {
-      setLoginOption({
-        external_auth: null,
-        first_time_setup: false,
-        get_initial_password_command: ''
-      });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setConfigState('unavailable');
       onLoading?.(false);
-      // ``fetchAuthConfig`` failed (network, server 5xx, …). Without
-      // propagating, the login UI silently falls back to local-only —
-      // which can mask a real ``?sso`` redirect failure.
-      onError?.(error);
+      // Custom login plugins can still use the original error callback.
+      if (!handleConfigErrorInline) onError?.(error as Error);
+      return;
+    } finally {
+      if (pendingConfig.current === controller) pendingConfig.current = null;
+    }
+    if (controller.signal.aborted) return;
+    const { external_auth } = config;
+    setLoginOption({ ...config, external_auth: external_auth ?? null });
+    setConfigState('ready');
+    if (!sso) return;
+    onLoading?.(true);
+    if (external_auth) {
+      loginWithExternalAuth(external_auth);
+    } else {
+      // A valid configuration without an SSO provider is a separate error.
+      onLoading?.(false);
+      onError?.(new Error(intl.formatMessage({ id: 'common.sso.noConfig' })));
     }
   };
 
   useEffect(() => {
-    init();
+    loadConfig();
+    return () => {
+      pendingConfig.current?.abort();
+      pendingConfig.current = null;
+    };
   }, []);
 
   return {
+    configState,
+    retryConfig: async () => {
+      if (configState === 'unavailable') await loadConfig(true);
+    },
     isSSOLogin: !!sso,
     options: loginOption,
     displayName:

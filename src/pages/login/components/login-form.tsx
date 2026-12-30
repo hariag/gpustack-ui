@@ -1,9 +1,9 @@
 import { userAtom } from '@/atoms/user';
 import { history, useIntl, useModel } from '@umijs/max';
-import { Button, Flex, Form, Spin, message } from 'antd';
+import { Alert, Button, Flex, Form, Spin, message } from 'antd';
 import { createStyles } from 'antd-style';
 import { useAtom } from 'jotai';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocalAuth } from '../hooks/use-local-auth';
 import { useSSOAuth } from '../hooks/use-sso-auth';
@@ -11,6 +11,13 @@ import { checkDefaultPage } from '../utils';
 import LocalUserForm from './local-user-form';
 
 const useStyles = createStyles(({ token, css }) => ({
+  configWarning: css`
+    margin: -12px 0 24px;
+    .ant-btn-link {
+      min-height: 32px;
+      white-space: nowrap;
+    }
+  `,
   errorMessage: css`
     color: ${token.colorText};
     .title {
@@ -121,6 +128,7 @@ const LoginForm = () => {
   // SSO hook
   const SSOAuth = useSSOAuth({
     fetchUserInfo,
+    handleConfigErrorInline: true,
     onSuccess: (userInfo) => {
       setUserInfo(userInfo);
       gotoDefaultPage({});
@@ -130,6 +138,25 @@ const LoginForm = () => {
     },
     onError: handleOnError
   });
+
+  const retrying = SSOAuth.configState === 'retrying';
+  const reloadLabel = intl.formatMessage({ id: 'common.button.reload' });
+  const restoreLoginFocus = useRef(false);
+  const externalButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (SSOAuth.configState !== 'ready' || !restoreLoginFocus.current) return;
+    restoreLoginFocus.current = false;
+    // The retry action has disappeared. Leave any subsequent interaction alone.
+    if (document.activeElement !== document.body) return;
+    if (externalButton.current) {
+      externalButton.current.focus();
+    } else {
+      const nextField = form.getFieldValue('username')
+        ? 'password'
+        : 'username';
+      form.getFieldInstance(nextField)?.focus();
+    }
+  }, [SSOAuth.configState, form]);
 
   const handleLoginWithPassword = () => {
     setIsPassword(true);
@@ -153,7 +180,12 @@ const LoginForm = () => {
 
     return (
       <Flex vertical gap={24}>
-        <Button type="primary" block onClick={SSOAuth.loginWithExternalAuth}>
+        <Button
+          ref={externalButton}
+          type="primary"
+          block
+          onClick={SSOAuth.loginWithExternalAuth}
+        >
           {intl.formatMessage(
             { id: 'common.external.login' },
             { type: SSOAuth.displayName }
@@ -185,6 +217,32 @@ const LoginForm = () => {
         ) : (
           <>
             {title}
+            {(SSOAuth.configState === 'unavailable' || retrying) && (
+              <Alert
+                className={styles.configWarning}
+                type="warning"
+                showIcon
+                title={intl.formatMessage({
+                  id: 'common.login.optionsUnavailable'
+                })}
+                action={
+                  <Button
+                    size="small"
+                    type="link"
+                    htmlType="button"
+                    aria-label={reloadLabel}
+                    aria-busy={retrying}
+                    loading={retrying}
+                    onClick={() => {
+                      restoreLoginFocus.current = true;
+                      SSOAuth.retryConfig();
+                    }}
+                  >
+                    {reloadLabel}
+                  </Button>
+                }
+              />
+            )}
             {renderLoginButtons()}
             {(!hasThirdPartyLogin || isPassword) && (
               <LocalUserForm
