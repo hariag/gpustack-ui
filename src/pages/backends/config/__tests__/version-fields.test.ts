@@ -1,3 +1,5 @@
+import { YamlParseError } from '@/utils/yaml';
+import jsYaml from 'js-yaml';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { backendYamlSchema } from '../schema/backend-yaml';
@@ -7,10 +9,12 @@ import {
   backendVersionFields,
   buildBackendExportData,
   buildBackendUpdatePayload,
+  buildBackendUpdateYamlContent,
   buildBackendUpdateYamlObject,
   newBackendVersion,
   normalizeCommonParameters,
   normalizeHealthCheckPath,
+  parseBackendYamlForForm,
   shiftCollapseKeysOnRemove
 } from '../version-fields';
 
@@ -280,4 +284,292 @@ test('buildBackendExportData strips non-schema fields so exported YAML conforms 
       `Unexpected built_in_version_configs key: ${key}`
     );
   }
+});
+
+test('buildBackendUpdateYamlContent preserves unquoted dates, numeric version names, and quoted values verbatim while supplying immutable fields', () => {
+  const currentData: any = {
+    backend_name: 'qa-valid-date-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+
+  for (const rawInput of [
+    'description: 2024-02-30\nversion_configs:\n  v1-custom:\n    image_name: engine:1\n',
+    'description: 2024-13-45\nversion_configs:\n  v1-custom:\n    image_name: engine:1\n',
+    'description: 2024-02-28\nversion_configs:\n  v1-custom:\n    image_name: engine:1\n',
+    'description: "2024-02-30"\nversion_configs:\n  "24.10":\n    image_name: engine:1\n',
+    'description: original\nversion_configs:\n  24.10:\n    image_name: engine:1\n',
+    'description: original\nversion_configs:\n  1e3:\n    image_name: engine:1\n'
+  ]) {
+    const output = buildBackendUpdateYamlContent(rawInput, currentData);
+    assert.ok(
+      output.includes(rawInput.trimEnd()),
+      `Expected raw YAML to be preserved verbatim:\n${output}`
+    );
+    assert.equal(output.includes('T00:00:00.000Z'), false);
+    assert.match(output, /^backend_name: qa-valid-date-custom$/m);
+    assert.match(output, /^built_in_version_configs: \{\}$/m);
+  }
+});
+
+test('buildBackendUpdateYamlContent protects immutable fields for built-in and community backends and handles document end markers and flow mappings', () => {
+  const builtInData: any = {
+    backend_name: 'vLLM',
+    backend_source: 'built_in',
+    default_version: 'v0.12.0',
+    built_in_version_configs: {
+      'v0.12.0': { image_name: 'vllm/vllm-openai:v0.12.0' }
+    }
+  };
+
+  const builtInYaml = buildBackendUpdateYamlContent(
+    [
+      'backend_name: hijacked-custom',
+      'default_version: hijacked',
+      'built_in_version_configs:',
+      '  fake:',
+      '    image_name: evil',
+      'description: 2024-02-30',
+      'version_configs: {}',
+      '...'
+    ].join('\n'),
+    builtInData
+  );
+  assert.ok(builtInYaml.includes('description: 2024-02-30'));
+  assert.equal(builtInYaml.includes('hijacked'), false);
+  assert.equal(builtInYaml.includes('evil'), false);
+  const parsedBuiltIn = jsYaml.load(builtInYaml) as Record<string, any>;
+  assert.equal(parsedBuiltIn.backend_name, 'vLLM');
+  assert.equal(parsedBuiltIn.default_version, 'v0.12.0');
+  assert.deepEqual(
+    parsedBuiltIn.built_in_version_configs,
+    builtInData.built_in_version_configs
+  );
+
+  // Flow mapping support (including braces in strings/comments and trailing comments)
+  const flowMeta: any = {
+    backend_name: 'flow-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  const flowYaml = buildBackendUpdateYamlContent(
+    '{ description: "see } here", date: 2024-02-30, version_configs: { v1: { image_name: "{{model_path}}" } } } # trailing } note',
+    flowMeta
+  );
+  assert.ok(flowYaml.includes('date: 2024-02-30'));
+  assert.ok(flowYaml.includes('# trailing } note'));
+  const parsedFlow = jsYaml.load(flowYaml) as Record<string, any>;
+  assert.equal(parsedFlow.backend_name, 'flow-custom');
+  assert.equal(parsedFlow.description, 'see } here');
+
+  const multilineCommentFlow = buildBackendUpdateYamlContent(
+    '# leading { comment }\n{\n  description: "line1\n  # not a comment",\n  date: 2024-02-30 # inline note\n}',
+    flowMeta
+  );
+  assert.ok(multilineCommentFlow.includes('# leading { comment }'));
+  assert.ok(multilineCommentFlow.includes('date: 2024-02-30'));
+  const parsedMultilineFlow = jsYaml.load(multilineCommentFlow) as Record<
+    string,
+    any
+  >;
+  assert.equal(parsedMultilineFlow.backend_name, 'flow-custom');
+  assert.equal(parsedMultilineFlow.description, 'line1 # not a comment');
+
+  const multilineQuotedEndingFlow = buildBackendUpdateYamlContent(
+    '{\n  description: "line1\n  # hash inside multiline string"\n}',
+    flowMeta
+  );
+  const parsedMultilineQuoted = jsYaml.load(
+    multilineQuotedEndingFlow
+  ) as Record<string, any>;
+  assert.equal(parsedMultilineQuoted.backend_name, 'flow-custom');
+  assert.equal(
+    parsedMultilineQuoted.description,
+    'line1 # hash inside multiline string'
+  );
+
+  assert.throws(
+    () => buildBackendUpdateYamlContent('{ description: unclosed', flowMeta),
+    (err: unknown) => {
+      assert.ok(err instanceof YamlParseError);
+      assert.equal(err.code, 'syntax');
+      return true;
+    }
+  );
+});
+
+test('parseBackendYamlForForm rejects unquoted dates and numeric version names while preserving quoted values', () => {
+  for (const badDate of ['2024-02-30', '2024-13-45', '2024-02-28']) {
+    assert.throws(
+      () =>
+        parseBackendYamlForForm(
+          `description: ${badDate}\nversion_configs:\n  v1:\n    image_name: engine:1`
+        ),
+      (err: unknown) => {
+        assert.ok(err instanceof YamlParseError);
+        assert.equal(err.code, 'unquotedDate');
+        return true;
+      }
+    );
+  }
+
+  for (const badVersion of ['24.10', '1e3', '123']) {
+    assert.throws(
+      () =>
+        parseBackendYamlForForm(
+          `version_configs:\n  ${badVersion}:\n    image_name: engine:1`
+        ),
+      (err: unknown) => {
+        assert.ok(err instanceof YamlParseError);
+        assert.equal(err.code, 'numericVersionName');
+        return true;
+      }
+    );
+    assert.throws(
+      () =>
+        parseBackendYamlForForm(
+          `built_in_version_configs:\n  ${badVersion}:\n    image_name: engine:1`
+        ),
+      (err: unknown) => {
+        assert.ok(err instanceof YamlParseError);
+        assert.equal(err.code, 'numericVersionName');
+        return true;
+      }
+    );
+  }
+
+  assert.throws(
+    () =>
+      parseBackendYamlForForm(
+        `default_version: 24.10\nversion_configs:\n  "24.10":\n    image_name: engine:1`
+      ),
+    (err: unknown) => {
+      assert.ok(err instanceof YamlParseError);
+      assert.equal(err.code, 'numericVersionName');
+      return true;
+    }
+  );
+
+  // Quoted dates and quoted numeric version names are accepted and preserved verbatim
+  const valid = parseBackendYamlForForm(
+    [
+      'description: "2024-02-30"',
+      'default_version: "24.10"',
+      'version_configs:',
+      '  "24.10":',
+      '    image_name: engine:1',
+      "  '1e3':",
+      '    image_name: engine:2'
+    ].join('\n')
+  );
+  assert.equal(valid.description, '2024-02-30');
+  assert.equal(valid.default_version, '24.10');
+  assert.deepEqual(Object.keys(valid.version_configs), ['24.10', '1e3']);
+});
+
+test('backend YAML update accepts a flow mapping retaining immutable fields', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  const raw =
+    '{backend_name: fixture-custom, description: "keep }", built_in_version_configs: {}} # trailing';
+  const output = buildBackendUpdateYamlContent(raw, currentData);
+  assert.deepEqual(jsYaml.load(output), {
+    backend_name: 'fixture-custom',
+    description: 'keep }',
+    built_in_version_configs: {}
+  });
+  assert.ok(output.includes('description: "keep }"'));
+  assert.ok(output.includes('# trailing'));
+});
+
+test('backend YAML update preserves inline document-start flow mappings', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  const raw = '--- {description: "keep", date: 2024-02-30}\n... # end\n';
+  const output = buildBackendUpdateYamlContent(raw, currentData);
+  assert.ok(output.startsWith('--- {'));
+  assert.ok(output.includes('date: 2024-02-30'));
+  assert.ok(output.endsWith('... # end\n'));
+  const parsed: any = jsYaml.load(output);
+  assert.equal(parsed.backend_name, 'fixture-custom');
+  assert.equal(parsed.description, 'keep');
+});
+
+test('backend YAML update accepts explicit root mapping keys', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  const raw = 'description: "keep"\n? backend_name\n: fixture-custom\n';
+  const output = buildBackendUpdateYamlContent(raw, currentData);
+  assert.deepEqual(jsYaml.load(output), {
+    description: 'keep',
+    backend_name: 'fixture-custom',
+    built_in_version_configs: {}
+  });
+  assert.ok(output.includes('description: "keep"'));
+});
+
+test('flow-style backend YAML does not normalize numeric version names', () => {
+  for (const raw of [
+    '{version_configs: {24.10: {image_name: engine:1}}}',
+    '{built_in_version_configs: {1e3: {image_name: engine:1}}}',
+    '{default_version: 24.10, version_configs: {"24.10": {image_name: engine:1}}}'
+  ]) {
+    assert.throws(
+      () => parseBackendYamlForForm(raw),
+      (error: unknown) =>
+        error instanceof YamlParseError && error.code === 'numericVersionName'
+    );
+  }
+  assert.deepEqual(
+    parseBackendYamlForForm(
+      '{default_version: "24.10", version_configs: {"24.10": {image_name: engine:1}}}'
+    ),
+    {
+      default_version: '24.10',
+      version_configs: { '24.10': { image_name: 'engine:1' } }
+    }
+  );
+});
+
+test('YAML update preserves neighboring block scalars, comments, CRLF and flow separators', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  for (const raw of [
+    'description: "keep"\r\nbackend_name: fixture-custom\r\n... # end\r\n',
+    'description: "keep"\nbackend_name: # note\n',
+    'description: "keep"\nbackend_name: |\n  fixture-custom\n',
+    'description: "keep"\nbuilt_in_version_configs:\n  v1: {}\n',
+    '{description: "keep", # note\n}',
+    '{description: "keep" # note\n}'
+  ]) {
+    const output = buildBackendUpdateYamlContent(raw, currentData);
+    assert.deepEqual(jsYaml.load(output), {
+      description: 'keep',
+      backend_name: 'fixture-custom',
+      built_in_version_configs: {}
+    });
+    assert.ok(output.includes('description: "keep"'));
+    if (raw.includes('# note')) assert.ok(output.includes('# note'));
+    if (raw.includes('# end')) assert.ok(output.endsWith('... # end\r\n'));
+  }
+
+  const block = 'description: |\n  first\n  backend_name: user text\n';
+  const output = buildBackendUpdateYamlContent(block, currentData);
+  assert.ok(output.includes(block));
+  assert.equal(
+    (jsYaml.load(output) as any).description,
+    'first\nbackend_name: user text\n'
+  );
 });
