@@ -1,3 +1,4 @@
+import { WatchEventType } from '@/config';
 import { PaginationKey } from '@/config/settings';
 import { usePaginationStatus } from '@/hooks/use-pagination-status';
 import { MODEL_ROUTE_TARGETS } from '@/pages/model-routes/apis';
@@ -275,6 +276,32 @@ const Models = forwardRef((props, ref) => {
   );
 
   const updateHandler = useMemoizedFn((list: any[]) => {
+    // The stream intentionally includes rows outside the REST state/cluster
+    // filter: an UPDATE can move a row into or out of that filter. REST remains
+    // authoritative for membership, ordering and totals.
+    const query = queryParamsRef.current;
+    const membershipFields = [
+      ...(query.state ? ['state', 'ready_replicas', 'replicas'] : []),
+      ...(query.cluster_id ? ['cluster_id'] : [])
+    ];
+    const membershipChanged =
+      membershipFields.length > 0 &&
+      list.some((event) => {
+        if (event.type !== WatchEventType.UPDATE) return false;
+        const row = event.data ?? event.collection?.[0];
+        if (!row) return false;
+        const previous = cacheDataListRef.current.find(
+          (item) => item.id === row.id
+        );
+        if (!previous && !event.changed_fields) return true;
+        return membershipFields.some(
+          (field) =>
+            Object.hasOwn(event.changed_fields || {}, field) ||
+            (previous &&
+              Object.hasOwn(row, field) &&
+              !_.isEqual(_.get(previous, field), _.get(row, field)))
+        );
+      });
     for (const data of list) {
       const row = data.data ?? data.collection?.[0];
       const previous = row?.disaggregation
@@ -316,7 +343,7 @@ const Models = forwardRef((props, ref) => {
         deletedIds
       }));
     }
-    if (needsRefresh && !isPageHidden.current) {
+    if ((needsRefresh || membershipChanged) && !isPageHidden.current) {
       debounceFetchData();
     }
   });

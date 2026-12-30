@@ -469,3 +469,76 @@ test('a successful background PD refresh restores the models watch when it super
     [2]
   );
 });
+
+test('Deployments refreshes Ready membership after status-only watch transitions', async (t: TestContext) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  subscriptions.length = 0;
+  latestTableListProps = null;
+  queryModelsList.mock.resetCalls();
+  queryModelsInstances.mock.resetCalls();
+  const m1 = makeModel(1, { state: 'running' });
+  const m2 = makeModel(2, { state: 'running' });
+  const m3 = makeModel(3, { state: 'pending', ready_replicas: 0 });
+  let filteredPage = makePage([m2, m1], 2, 1, 2);
+  queryModelsList.mock.mockImplementation(async (query: any) =>
+    query.state === 'ready' ? filteredPage : makePage([m3, m2], 3, 1, 2)
+  );
+  queryModelsInstances.mock.mockImplementation(async () => ({ items: [] }));
+  const pageRef = createRef<any>();
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  await act(async () =>
+    root.render(createElement(Deployments, { ref: pageRef }))
+  );
+  await act(async () => t.mock.timers.tick(1000));
+  await act(async () => {
+    await latestTableListProps.onStatusChange('ready');
+  });
+  assert.deepEqual(
+    latestTableListProps.dataSource.map((r: any) => r.id),
+    [2, 1]
+  );
+  const watch = findModelWatch();
+  const calls = queryModelsList.mock.callCount();
+  const ready3 = { ...m3, state: 'running', ready_replicas: 1 };
+  const errored2 = { ...m2, state: 'error', ready_replicas: 0 };
+  filteredPage = makePage([ready3, m1], 2, 1, 2);
+  const events = [
+    {
+      type: EventType.UPDATE,
+      data: errored2,
+      changed_fields: { state: ['running', 'error'], ready_replicas: [1, 0] }
+    },
+    {
+      type: EventType.UPDATE,
+      data: ready3,
+      changed_fields: { state: ['pending', 'running'], ready_replicas: [0, 1] }
+    }
+  ];
+  await act(async () => {
+    if (watch.contentType === 'text') {
+      watch.response =
+        (watch.response || '') +
+        events.map((e) => JSON.stringify(e) + '\n\n').join('');
+      watch.handler(watch.response);
+    } else {
+      watch.handler(
+        events.map((e) => ({ ...e, collection: [e.data], ids: [] }))
+      );
+    }
+  });
+  assert.equal(
+    latestTableListProps.dataSource.find((row: any) => row.id === 2)?.state,
+    'error'
+  );
+  await act(async () => t.mock.timers.tick(1000));
+  assert.equal(queryModelsList.mock.callCount(), calls + 1);
+  assert.equal(queryModelsList.mock.calls.at(-1)?.arguments[0].state, 'ready');
+  assert.deepEqual(
+    latestTableListProps.dataSource.map((r: any) => r.id),
+    [3, 1]
+  );
+  assert.equal(latestTableListProps.total, 2);
+});
