@@ -44,6 +44,7 @@ export default {
   'benchmark.detail.image.topology': 'Dağıtım topolojisi',
   'benchmark.detail.image.unknownTopology': 'Bilinmiyor',
   'benchmark.detail.image.aggregateTopology': 'Birleşik dağıtım',
+  'benchmark.storage.panel': 'Kıyaslama arşivleri',
   'benchmark.storage.title': 'Arşiv depolama',
   'benchmark.storage.used': 'Kaydedilen izleme verileri',
   'benchmark.storage.remaining': 'Kullanılabilir kapasite',
@@ -56,7 +57,7 @@ export default {
   'benchmark.storage.belowUsage':
     'Sınır mevcut kullanımdan düşük. Arşivler okunabilir; yeni yazmalar boş alan bekler.',
   'benchmark.storage.policy':
-    'Tüm Server aynı sınırı paylaşır. Geçmiş otomatik silinmez. Alan boşaldığında arşivleme otomatik yeniden denenir.',
+    'Tüm kuruluşlar aynı arşiv depolama sınırını paylaşır. Mevcut arşivler otomatik olarak silinmez. Yer açtığınızda veya sınırı yükselttiğinizde bekleyen arşivleme işlemleri otomatik olarak yeniden denenir.',
   'benchmark.storage.scope':
     'Sıkıştırılmış benchmark izleme arşivlerinin boyutu hesaplanır. Veritabanı dizinleri, günlükleri ve yedekleri ayrı hesaplanır.',
   'benchmark.storage.invalid':
