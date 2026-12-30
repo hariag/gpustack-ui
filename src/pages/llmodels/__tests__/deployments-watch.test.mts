@@ -153,11 +153,6 @@ mockModule('../config/deploments-context.ts', {
     })
   }
 });
-mockModule('../utils/deployment-lifecycle.ts', {
-  namedExports: {
-    shouldRefreshPDListStatus: () => false
-  }
-});
 
 const { default: Deployments } = await import('../deployments.tsx');
 
@@ -417,4 +412,60 @@ test('Deployments restores watch streams on Retry after a transient filter or re
     [3, 2]
   );
   assert.equal(latestTableListProps.total, 3);
+});
+
+test('a successful background PD refresh restores the models watch when it supersedes a pending filter read', async (t: TestContext) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  subscriptions.length = 0;
+  latestTableListProps = null;
+  queryModelsList.mock.resetCalls();
+  queryModelsInstances.mock.resetCalls();
+  const initial = makeModel(1, { disaggregation: { mode: 'prefill_decode' } });
+  const filtered = makeModel(2);
+  queryModelsList.mock.mockImplementation(async () => makePage([initial]));
+  queryModelsInstances.mock.mockImplementation(async () => ({ items: [] }));
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  await act(async () => root.render(createElement(Deployments)));
+  await act(async () => t.mock.timers.tick(1000));
+  const watch = findModelWatch();
+  await act(async () => {
+    watch.handler(
+      JSON.stringify({
+        type: EventType.UPDATE,
+        data: initial,
+        changed_fields: { pd_revision_state: ['old', 'new'] }
+      }) + '\n\n'
+    );
+  });
+  let resolve!: (value: any) => void;
+  const slow = new Promise<any>((done) => {
+    resolve = done;
+  });
+  let next = true;
+  queryModelsList.mock.mockImplementation(async () => {
+    if (next) {
+      next = false;
+      return slow;
+    }
+    return makePage([filtered]);
+  });
+  let pending!: Promise<void>;
+  await act(async () => {
+    pending = latestTableListProps.handleCategoryChange(['llm']);
+  });
+  await act(async () => t.mock.timers.tick(350));
+  await act(async () => {
+    resolve(makePage([filtered]));
+    await pending;
+  });
+  assert.equal(watch.cancel.mock.callCount() > 0, true);
+  assert.notEqual(findModelWatch(), watch);
+  assert.match(findModelWatch().url, /categories=llm/);
+  assert.deepEqual(
+    latestTableListProps.dataSource.map((row: any) => row.id),
+    [2]
+  );
 });

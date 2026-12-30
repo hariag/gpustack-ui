@@ -296,7 +296,12 @@ export default function useTableFetch<T>(
     // Keep this policy local to the paginated table: useAddWorkerMessage uses
     // its own subscription and CREATE callbacks to count successful additions.
     // See src/hooks/__tests__/use-table-fetch.test.mts for replay and drawer cases.
-    recordWatchChanges(pendingWatchChangesRef.current, list, events);
+    recordWatchChanges(
+      pendingWatchChangesRef.current,
+      list,
+      events,
+      mergeWatchItem
+    );
     const { dataList, needsRefresh, deletedIds } = reconcileWatchPage(
       cacheDataListRef.current,
       list,

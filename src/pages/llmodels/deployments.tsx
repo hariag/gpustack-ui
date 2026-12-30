@@ -95,6 +95,7 @@ const Models = forwardRef((props, ref) => {
   const pendingWatchChangesRef = useRef<WatchChanges<ListItem> | null>(null);
   const watchGenerationRef = useRef(0);
   const modelsWatchActiveRef = useRef(false);
+  const watchRestorePendingRef = useRef(false);
   const streamsSuspendedRef = useRef(false);
   const isPageHidden = useRef(false);
   const pdStatusRefreshTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -209,6 +210,12 @@ const Models = forwardRef((props, ref) => {
           total: res.pagination.total,
           deletedIds: []
         });
+        // Any current successful read may supersede a filter or resume read.
+        // Restore the watch for its current query even when the original
+        // request was canceled by a background refresh.
+        if (watchRestorePendingRef.current || streamsSuspendedRef.current) {
+          await ensureActiveWatchStreams(watchGenerationRef.current);
+        }
         return true;
       } catch (error) {
         if (isCurrent()) {
@@ -289,7 +296,8 @@ const Models = forwardRef((props, ref) => {
     recordWatchChanges(
       pendingWatchChangesRef.current,
       list,
-      MODEL_WATCH_EVENTS
+      MODEL_WATCH_EVENTS,
+      mergeDeploymentWatchItem
     );
     const { dataList, needsRefresh, deletedIds } = reconcileWatchPage(
       cacheDataListRef.current,
@@ -386,14 +394,22 @@ const Models = forwardRef((props, ref) => {
     }
   });
 
-  const restoreSuspendedStreams = useMemoizedFn(async () => {
-    if (isPageHidden.current) return;
+  const restoreSuspendedStreams = useMemoizedFn(async (generation: number) => {
+    const isCurrent = () =>
+      !isPageHidden.current && generation === watchGenerationRef.current;
+    if (!isCurrent()) return;
     await getAllModelInstances();
-    if (isPageHidden.current) return;
+    if (!isCurrent()) return;
     await createModelsInstanceChunkRequest();
+    if (!isCurrent()) return;
     await createModelsChunkRequest();
+    const restoredGeneration = watchGenerationRef.current;
     await resumeTargetsWatch();
-    if (!isPageHidden.current) {
+    if (
+      !isPageHidden.current &&
+      restoredGeneration === watchGenerationRef.current &&
+      modelsWatchActiveRef.current
+    ) {
       streamsSuspendedRef.current = false;
     }
   });
@@ -403,19 +419,19 @@ const Models = forwardRef((props, ref) => {
       return;
     }
     if (streamsSuspendedRef.current) {
-      await restoreSuspendedStreams();
+      await restoreSuspendedStreams(generation);
     } else if (!modelsWatchActiveRef.current) {
       await createModelsChunkRequest(queryParamsRef.current);
+    }
+    if (!streamsSuspendedRef.current && modelsWatchActiveRef.current) {
+      watchRestorePendingRef.current = false;
     }
   });
 
   const handleFilterQueryChange = useMemoizedFn(async (params: any) => {
     cancelModelsChunkRequest();
-    const generation = watchGenerationRef.current;
-    const loaded = await handleQueryChange(params);
-    if (loaded) {
-      await ensureActiveWatchStreams(generation);
-    }
+    watchRestorePendingRef.current = true;
+    await handleQueryChange(params);
   });
 
   const { run: handleNameChange, cancel: cancelSearchFilterDebounce } =
@@ -451,11 +467,9 @@ const Models = forwardRef((props, ref) => {
   const resumeRequestsOnPageActive = useMemoizedFn(async () => {
     isPageHidden.current = false;
     streamsSuspendedRef.current = true;
-    const loaded = await fetchData({
+    await fetchData({
       loadingVal: false
     });
-    if (!loaded || isPageHidden.current) return;
-    await restoreSuspendedStreams();
   });
 
   const handleOnCancelViewLogs = useMemoizedFn(async () => {
@@ -489,17 +503,13 @@ const Models = forwardRef((props, ref) => {
   });
 
   const handleSearch = useMemoizedFn(async () => {
-    const generation = watchGenerationRef.current;
-    const [loaded] = await Promise.all([
+    await Promise.all([
       fetchData(),
       deploymentResourcesStatus === 'failed' ||
       deploymentResourcesStatus === 'forbidden'
         ? refreshDeploymentResources?.()
         : undefined
     ]);
-    if (loaded) {
-      await ensureActiveWatchStreams(generation);
-    }
   });
 
   const handleCategoryChange = async (value: any) => {

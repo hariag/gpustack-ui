@@ -824,3 +824,38 @@ test('mergeWatchItem preserves computed REST fields across watch updates and pen
   assert.equal(h.table.dataSource.dataList[0].state, 'ready');
   assert.deepEqual(h.table.dataSource.dataList[0].status, { load: 55 });
 });
+
+test('a later watch event without computed fields preserves the earlier watch value when REST finishes', async (t) => {
+  const h = await mount(t, {
+    mergeWatchItem: (incoming, previous) =>
+      incoming.status == null && previous.status != null
+        ? { ...incoming, status: previous.status }
+        : incoming
+  });
+  const slow = deferred<any>();
+  h.respond(() => slow.promise);
+  let pending!: Promise<boolean>;
+  await act(async () => {
+    pending = h.table.fetchData();
+  });
+  await h.emit(subscriptions[0], [
+    event(EventType.UPDATE, { ...worker(200), status: { load: 99 } })
+  ]);
+  await h.emit(subscriptions[0], [
+    event(EventType.UPDATE, { ...worker(200), state: 'ready', status: null })
+  ]);
+  assert.deepEqual(h.table.dataSource.dataList[0].status, { load: 99 });
+  await act(async () => {
+    slow.resolve({
+      items: [
+        { ...worker(200), status: { load: 55 } },
+        worker(197),
+        worker(198)
+      ],
+      pagination: { total: 3, totalPage: 1, page: 1, perPage: 3 }
+    });
+    await pending;
+  });
+  assert.equal(h.table.dataSource.dataList[0].state, 'ready');
+  assert.deepEqual(h.table.dataSource.dataList[0].status, { load: 99 });
+});

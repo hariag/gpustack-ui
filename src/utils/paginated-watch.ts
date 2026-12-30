@@ -11,7 +11,8 @@ const eventItems = (event: any) =>
 export function recordWatchChanges<T>(
   changes: WatchChanges<T> | null,
   list: any[],
-  events: Events
+  events: Events,
+  mergeItem?: MergeWatchItem<T>
 ) {
   if (!changes) return;
   for (const event of list) {
@@ -21,7 +22,13 @@ export function recordWatchChanges<T>(
       (event.type === WatchEventType.CREATE && events.includes('CREATE')) ||
       (event.type === WatchEventType.UPDATE && events.includes('UPDATE'))
     ) {
-      for (const item of eventItems(event)) changes.set(item.id, item);
+      for (const item of eventItems(event)) {
+        const previous = changes.get(item.id);
+        changes.set(
+          item.id,
+          previous != null && mergeItem ? mergeItem(item, previous) : item
+        );
+      }
     }
   }
 }
