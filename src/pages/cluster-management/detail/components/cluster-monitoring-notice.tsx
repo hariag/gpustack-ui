@@ -2,11 +2,19 @@ import { AvailabilityNotice } from '@/pages/llmodels/detail/components/metric-st
 import { metricStateMessageId } from '@/pages/llmodels/detail/utils/metric-state';
 import { samplingIsStale } from '@/pages/resources/detail/utils/metrics';
 import { useIntl } from '@umijs/max';
-import { Alert } from 'antd';
+import { Alert, Button } from 'antd';
 import { useClusterDetailContext } from '../config/context';
 
+export const isClusterHistoryMissing = (metrics: {
+  error?: unknown;
+  data?: unknown;
+}) =>
+  !metrics.data &&
+  (metrics.error as { response?: { status?: number } } | null)?.response
+    ?.status === 404;
+
 export default function ClusterMonitoringNotice() {
-  const { metrics } = useClusterDetailContext();
+  const { metrics, refresh } = useClusterDetailContext();
   const intl = useIntl();
 
   if (metrics.stale) {
@@ -20,6 +28,27 @@ export default function ClusterMonitoringNotice() {
   }
 
   if (metrics.error && !metrics.data) {
+    if (isClusterHistoryMissing(metrics)) {
+      return (
+        <Alert
+          showIcon
+          type="info"
+          title={intl.formatMessage({
+            id: 'clusters.monitoring.historyMissing'
+          })}
+          action={
+            <Button
+              type="link"
+              size="small"
+              loading={metrics.loading}
+              onClick={() => void refresh()}
+            >
+              {intl.formatMessage({ id: 'common.button.retry' })}
+            </Button>
+          }
+        />
+      );
+    }
     const restricted = (metrics.error as any)?.response?.status === 403;
     return (
       <Alert

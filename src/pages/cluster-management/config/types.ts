@@ -1,4 +1,5 @@
 import { ProviderType } from '.';
+import type { ListItem as Worker } from '../../resources/config/types';
 
 export interface CredentialFormData {
   name: string;
@@ -174,6 +175,9 @@ export interface ClusterListItem {
   workers: number;
   ready_workers: number;
   load?: ClusterLoadSummary | null;
+  /** Client-only source indicator for legacy snapshots. */
+  loadFromWorkers?: boolean;
+  snapshotWorkers?: Pick<Worker, 'id' | 'name' | 'state' | 'status'>[];
   id: number;
   state: ClusterStatusType;
   state_message: string;

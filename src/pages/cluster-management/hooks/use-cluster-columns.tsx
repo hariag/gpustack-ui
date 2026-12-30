@@ -1,5 +1,6 @@
 import { systemConfigAtom } from '@/atoms/system';
 import { tableSorter } from '@/config/settings';
+import ResourceMeter from '@/pages/resources/components/resource-meter';
 import { formatUtilizationPercent } from '@/pages/resources/utils/utilization';
 import { getGPUStackPlugin } from '@/plugins';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
@@ -10,7 +11,6 @@ import {
   DropdownButtons,
   GrafanaIcon,
   InfoColumn,
-  ProgressBar,
   StatusTag,
   icons,
   type TableColumnProps as SealColumnProps
@@ -145,23 +145,38 @@ const ramLoadFieldList = [
 const LoadProgressCell = ({
   value,
   load,
-  fieldList
+  fieldList,
+  fromWorkers
 }: {
+  fromWorkers?: boolean;
   value?: number | null;
   load?: ClusterLoadSummary | null;
   fieldList: LoadFieldItem[];
 }) => {
-  const percent = formatUtilizationPercent(value, 0);
+  const intl = useIntl();
+  const percent = formatUtilizationPercent(value, 1);
   if (!load || percent === null) {
     return <span>—</span>;
   }
   return (
-    <Flex align="center" style={{ width: '100%' }}>
-      <ProgressBar
-        percent={percent}
-        label={<InfoColumn fieldList={fieldList} data={load} />}
-      />
-    </Flex>
+    <ResourceMeter
+      percent={percent}
+      tone={
+        fieldList === ramLoadFieldList || fieldList === vramLoadFieldList
+          ? 'memory'
+          : 'compute'
+      }
+      label={
+        <Flex vertical gap={4}>
+          <InfoColumn fieldList={fieldList} data={load} />
+          {fromWorkers && (
+            <small>
+              {intl.formatMessage({ id: 'clusters.load.workerSnapshot' })}
+            </small>
+          )}
+        </Flex>
+      }
+    />
   );
 };
 
@@ -277,7 +292,8 @@ const useClusterColumns = (
         dataIndex: 'name',
         hideable: false,
         sorter: tableSorter(1),
-        minWidth: 130,
+        minWidth: 208,
+        span: 2,
         render: (text: string, record: ClusterListItem) => (
           <Flex align="center" gap={4} style={{ minWidth: 0 }}>
             <AutoTooltip ghost title={text} minWidth={20}>
@@ -322,7 +338,10 @@ const useClusterColumns = (
           <StatusTag
             statusValue={{
               status: ClusterStatus[value],
-              text: ClusterStatusLabelMap[value],
+              text: intl.formatMessage({
+                id: `clusters.state.${value}`,
+                defaultMessage: ClusterStatusLabelMap[value] || String(value)
+              }),
               message: record.state_message || undefined
             }}
           />
@@ -369,6 +388,7 @@ const useClusterColumns = (
           <LoadProgressCell
             value={record.load?.gpu_utilization}
             load={record.load}
+            fromWorkers={record.loadFromWorkers}
             fieldList={gpuLoadFieldList}
           />
         )
@@ -383,6 +403,7 @@ const useClusterColumns = (
           <LoadProgressCell
             value={record.load?.vram_utilization}
             load={record.load}
+            fromWorkers={record.loadFromWorkers}
             fieldList={vramLoadFieldList}
           />
         )
@@ -398,6 +419,7 @@ const useClusterColumns = (
           <LoadProgressCell
             value={record.load?.cpu_utilization}
             load={record.load}
+            fromWorkers={record.loadFromWorkers}
             fieldList={cpuLoadFieldList}
           />
         )
@@ -413,6 +435,7 @@ const useClusterColumns = (
           <LoadProgressCell
             value={record.load?.ram_utilization}
             load={record.load}
+            fromWorkers={record.loadFromWorkers}
             fieldList={ramLoadFieldList}
           />
         )

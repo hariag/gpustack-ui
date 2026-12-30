@@ -1,6 +1,7 @@
 import { HelpTooltip } from '@/pages/_components/monitoring';
 import { finite } from '@/pages/llmodels/detail/utils/metrics';
 import { scopeTimeLabel } from '@/pages/llmodels/detail/utils/time-range';
+import WorkerMap from '@/pages/resources/components/worker-map';
 import { convertFileSize } from '@/utils';
 import { ReloadOutlined } from '@ant-design/icons';
 import { TextAttribute } from '@gpustack/core-ui';
@@ -10,7 +11,9 @@ import ClusterChartHelp from '../components/cluster-chart-help';
 import ClusterMetricGrid, {
   useClusterCharts
 } from '../components/cluster-metric-grid';
-import ClusterMonitoringNotice from '../components/cluster-monitoring-notice';
+import ClusterMonitoringNotice, {
+  isClusterHistoryMissing
+} from '../components/cluster-monitoring-notice';
 import styles from '../components/detail.module.less';
 import { useClusterDetailContext } from '../config/context';
 
@@ -25,7 +28,8 @@ const formatBytes = (value?: number | null) => {
 };
 
 export default function OverviewTab() {
-  const { detail, scope, setTab, refresh } = useClusterDetailContext();
+  const { detail, scope, setTab, refresh, metrics } = useClusterDetailContext();
+  const historyMissing = isClusterHistoryMissing(metrics);
   const intl = useIntl();
   const charts = useClusterCharts();
   const cluster = detail.data!;
@@ -82,10 +86,18 @@ export default function OverviewTab() {
       <Flex gap={6} align="center" justify="space-between">
         <Flex align="center" gap={4}>
           <Typography.Text type="secondary">
-            {t('clusters.load.liveSnapshot')}
+            {t(
+              cluster.loadFromWorkers
+                ? 'clusters.load.workerSnapshot'
+                : 'clusters.load.liveSnapshot'
+            )}
           </Typography.Text>
           <HelpTooltip
-            label={t('clusters.load.liveSnapshot')}
+            label={t(
+              cluster.loadFromWorkers
+                ? 'clusters.load.workerSnapshot'
+                : 'clusters.load.liveSnapshot'
+            )}
             content={t('clusters.load.liveSnapshotHelp')}
           />
         </Flex>
@@ -109,27 +121,40 @@ export default function OverviewTab() {
           </Col>
         ))}
       </Row>
-      <Flex justify="space-between" align="center" gap={12}>
-        <Flex gap={6} align="center">
-          <h2 className={styles.sectionTitle}>{t('resourceDetail.trends')}</h2>
-          <span title={scopeTimeLabel(scope)}>
-            <TextAttribute variant="filled" className={styles.statBadge}>
-              {scope.start == null ? scope.window : t('resourceDetail.custom')}
-            </TextAttribute>
-          </span>
-          <ClusterChartHelp />
+      {!historyMissing && (
+        <Flex justify="space-between" align="center" gap={12}>
+          <Flex gap={6} align="center">
+            <h2 className={styles.sectionTitle}>
+              {t('resourceDetail.trends')}
+            </h2>
+            <span title={scopeTimeLabel(scope)}>
+              <TextAttribute variant="filled" className={styles.statBadge}>
+                {scope.start == null
+                  ? scope.window
+                  : t('resourceDetail.custom')}
+              </TextAttribute>
+            </span>
+            <ClusterChartHelp />
+          </Flex>
+          <Button
+            type="link"
+            size="small"
+            style={{ paddingInline: 0 }}
+            onClick={() => setTab('monitoring')}
+          >
+            {t('resourceDetail.viewMonitoring')} →
+          </Button>
         </Flex>
-        <Button
-          type="link"
-          size="small"
-          style={{ paddingInline: 0 }}
-          onClick={() => setTab('monitoring')}
-        >
-          {t('resourceDetail.viewMonitoring')} →
-        </Button>
-      </Flex>
+      )}
       <ClusterMonitoringNotice />
-      <ClusterMetricGrid charts={previewCharts} />
+      {!historyMissing && <ClusterMetricGrid charts={previewCharts} />}
+      {historyMissing && !!cluster.snapshotWorkers?.length && hasGpus && (
+        <WorkerMap
+          workers={cluster.snapshotWorkers}
+          inList={cluster.snapshotWorkers.length === 1}
+          onViewGpus={() => setTab('gpus')}
+        />
+      )}
     </Flex>
   );
 }

@@ -30,7 +30,6 @@ import {
   createWorkerPool,
   deleteCluster,
   queryClusterItem,
-  queryClusterList,
   queryCredentialList,
   queryWorkerPools,
   setDefaultCluster,
@@ -59,6 +58,7 @@ import {
 import useAddWorker from './hooks/use-add-worker';
 import useClusterColumns from './hooks/use-cluster-columns';
 import useCreateCluster from './hooks/use-create-cluster';
+import { queryClusterInventory } from './services/worker-load';
 import { toCredentialOption } from './utils/credentials';
 
 const Clusters: React.FC = () => {
@@ -76,7 +76,7 @@ const Clusters: React.FC = () => {
     handleNameChange
   } = useTableFetch<ListItem>({
     key: PaginationKey.Clusters,
-    fetchAPI: queryClusterList,
+    fetchAPI: queryClusterInventory,
     deleteAPI: deleteCluster,
     afterDelete: () => {
       refreshGpuServiceClusterAccess();

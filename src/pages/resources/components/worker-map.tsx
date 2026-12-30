@@ -39,9 +39,11 @@ function WorkerLinks({ workerId }: { workerId: string }) {
 
 export default function WorkerMap({
   workers,
+  onViewGpus,
   inList = false
 }: {
-  workers: ListItem[];
+  workers: Pick<ListItem, 'id' | 'name' | 'state' | 'status'>[];
+  onViewGpus?: () => void;
   inList?: boolean;
 }) {
   const intl = useIntl();
@@ -69,12 +71,17 @@ export default function WorkerMap({
               onChange={setPage}
             />
           )}
-          {inList && (
-            <Button size="small" type="link" href="#/resources/gpus">
+          {(inList || !!onViewGpus) && (
+            <Button
+              size="small"
+              type="link"
+              href={onViewGpus ? undefined : '#/resources/gpus'}
+              onClick={onViewGpus}
+            >
               {intl.formatMessage({ id: 'resources.gpu.all' })} →
             </Button>
           )}
-          {!inList && (
+          {!inList && !onViewGpus && (
             <Button type="link" href="#/resources/workers">
               {intl.formatMessage({ id: 'resources.nodes' })} →
             </Button>

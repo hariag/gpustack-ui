@@ -461,5 +461,12 @@ export default {
     'Tek cihazdaki yoğunlukları gizlememek için ortalama ve zirve değerleri birlikte gösteren küme geneli GPU ve VRAM eğilimleri.',
   'clusters.monitoring.hostSectionHelp':
     'Tek düğümdeki yoğunlukları gizlememek için ortalama ve zirve değerleri birlikte gösteren küme geneli CPU ve RAM eğilimleri.',
+  'clusters.state.ready': 'Hazır',
+  'clusters.state.pending': 'Bekliyor',
+  'clusters.state.provisioning': 'Hazırlanıyor',
+  'clusters.state.provisioned': 'Hazırlandı',
+  'clusters.load.workerSnapshot': 'Anlık yük · Hazır düğümlerin toplamı',
+  'clusters.monitoring.historyMissing':
+    'Sunucuda küme geçmişi bulunamadı (HTTP 404).',
   'clusters.monitoring.loadError': 'İzleme verileri yüklenemedi.'
 };

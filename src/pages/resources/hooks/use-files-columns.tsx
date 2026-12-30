@@ -16,7 +16,7 @@ import {
   type TableColumnProps
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Tag, Typography } from 'antd';
+import { Flex, Tag, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import { useMemo } from 'react';
@@ -27,45 +27,8 @@ import {
   ModelfileStateMapValue
 } from '../config';
 import { ModelFile as ListItem } from '../config/types';
-const { Paragraph } = Typography;
-
-const TextWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  cursor: default;
-  height: 100%;
-  min-width: 32px;
-`;
-
-const PathWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  height: 100%;
-  &::after {
-    content: '';
-    display: block;
-    width: 20px;
-    height: 100%;
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 1;
-  }
-  .btn-wrapper {
-    display: flex;
-    opacity: 0;
-    width: 0;
-    align-items: center;
-  }
-  &:hover {
-    .btn-wrapper {
-      width: auto;
-      opacity: 1;
-    }
-  }
-`;
-
+import { resourceHref } from '../detail/utils/navigation';
+import styles from './file-cells.module.less';
 const FilesTag = styled(Tag)`
   cursor: pointer;
   display: flex;
@@ -73,13 +36,6 @@ const FilesTag = styled(Tag)`
   margin-inline: 4px 0;
   height: 22px;
   border-radius: var(--border-radius-base);
-`;
-
-const TypographyPara = styled(Paragraph)`
-  background: transparent;
-  color: inherit;
-  margin-bottom: 0;
-  font-size: 13px;
 `;
 
 const ItemWrapper = styled.ul`
@@ -105,30 +61,9 @@ const setActionList = (record: ListItem) => {
   });
 };
 
-const TooltipTitle: React.FC<{ path: string }> = ({ path }) => {
-  const intl = useIntl();
-  return (
-    <TypographyPara
-      style={{ margin: 0 }}
-      copyable={{
-        icon: [
-          <CopyOutlined key="copy-icon" />,
-          <CheckCircleFilled key="copied-icon" />
-        ],
-        text: path,
-        tooltips: [
-          intl.formatMessage({ id: 'common.button.copy' }),
-          intl.formatMessage({ id: 'common.button.copied' })
-        ]
-      }}
-    >
-      {path}
-    </TypographyPara>
-  );
-};
-
 const InstanceStatusTag = (props: { data: ListItem }) => {
   const { data } = props;
+  const intl = useIntl();
   if (!data.state) {
     return null;
   }
@@ -145,7 +80,10 @@ const InstanceStatusTag = (props: { data: ListItem }) => {
           data.download_progress === 100
             ? ModelfileState[ModelfileStateMap.Ready]
             : ModelfileState[data.state],
-        text: ModelfileStateMapValue[data.state],
+        text: intl.formatMessage({
+          id: `dashboard.overview.resourceState.${data.state}`,
+          defaultMessage: ModelfileStateMapValue[data.state] || data.state
+        }),
         message:
           data.state === ModelfileStateMap.Downloading &&
           data.download_progress === 100
@@ -156,33 +94,22 @@ const InstanceStatusTag = (props: { data: ListItem }) => {
   );
 };
 
-const getModelInfo = (record: ListItem) => {
-  const source = _.get(modelSourceMap, record.source, '');
-  if (record.source === modelSourceMap.huggingface_value) {
-    return {
-      source: `${source}/${record.huggingface_repo_id}`,
-      repo_id: record.huggingface_repo_id,
-      title: `${record.huggingface_repo_id}/${record.huggingface_filename}`,
-      filename: record.huggingface_filename || record.huggingface_repo_id
-    };
+function fileSource(record: ListItem) {
+  switch (record.source) {
+    case modelSourceMap.huggingface_value:
+      return [record.huggingface_repo_id, record.huggingface_filename]
+        .filter(Boolean)
+        .join('/');
+    case modelSourceMap.modelscope_value:
+      return [record.model_scope_model_id, record.model_scope_file_path]
+        .filter(Boolean)
+        .join('/');
+    case modelSourceMap.ollama_library_value:
+      return record.ollama_library_model_name;
+    default:
+      return record.local_path;
   }
-
-  if (record.source === modelSourceMap.modelscope_value) {
-    return {
-      source: `${source}/${record.model_scope_model_id}`,
-      repo_id: record.model_scope_model_id,
-      title: `${record.model_scope_model_id}/${record.model_scope_file_path}`,
-      filename: record.model_scope_file_path || record.model_scope_model_id
-    };
-  }
-
-  return {
-    source: `${source}${record.local_path}`,
-    repo_id: record.local_path,
-    title: record.local_path,
-    filename: _.split(record.local_path, /[\\/]/).pop()
-  };
-};
+}
 
 const RenderParts = (props: { record: ListItem }) => {
   const { record } = props;
@@ -218,7 +145,7 @@ const ResolvedPathColumn = (props: { record: ListItem }) => {
   const { record } = props;
   const intl = useIntl();
   if (
-    !record.resolved_paths.length &&
+    !record.resolved_paths?.length &&
     record.state === ModelfileStateMap.Downloading
   ) {
     return (
@@ -229,30 +156,35 @@ const ResolvedPathColumn = (props: { record: ListItem }) => {
       </span>
     );
   }
+  const path = record.resolved_paths?.[0];
+  if (!path) return <>—</>;
   return (
-    record.resolved_paths?.length > 0 && (
-      <PathWrapper>
-        <TextWrapper>
-          <AutoTooltip
-            ghost
-            showTitle
-            title={
-              <TooltipTitle path={record.resolved_paths?.[0]}></TooltipTitle>
-            }
-          >
-            <span className="text-primary">
-              {getResolvedPath(record.resolved_paths)}
-            </span>
-          </AutoTooltip>
-        </TextWrapper>
-        {record.is_lora && (
-          <FilesTag color="purple" variant="outlined">
-            <span style={{ opacity: 1 }}>LoRA</span>
-          </FilesTag>
-        )}
-        <RenderParts record={record}></RenderParts>
-      </PathWrapper>
-    )
+    <Flex gap={6} align="center" wrap className={styles.cell}>
+      <Tooltip title={path} trigger={['hover', 'focus']}>
+        <Typography.Text
+          className={styles.path}
+          copyable={{
+            text: path,
+            icon: [
+              <CopyOutlined key="copy" />,
+              <CheckCircleFilled key="copied" />
+            ],
+            tooltips: [
+              intl.formatMessage({ id: 'common.button.copy' }),
+              intl.formatMessage({ id: 'common.button.copied' })
+            ]
+          }}
+        >
+          {getResolvedPath(record.resolved_paths) || path}
+        </Typography.Text>
+      </Tooltip>
+      {record.is_lora && (
+        <FilesTag color="purple" variant="outlined">
+          LoRA
+        </FilesTag>
+      )}
+      <RenderParts record={record} />
+    </Flex>
   );
 };
 
@@ -287,21 +219,22 @@ const useFilesColumns = (props: {
         dataIndex: 'source',
         hideable: false,
         sorter: tableSorter(1),
-        minWidth: 160,
-        span: 2,
+        minWidth: 302,
+        span: 3,
         render: (text: string, record: ListItem) => {
-          const modelInfo = getModelInfo(record);
-          const { source } = modelInfo;
+          const origin =
+            record.source === modelSourceMap.local_path_value
+              ? intl.formatMessage({ id: 'models.form.localPath' })
+              : _.get(modelSourceMap, record.source, record.source);
           return (
-            <TextWrapper
-              style={{
-                paddingRight: 8
-              }}
-            >
-              <AutoTooltip ghost title={source}>
-                {source}
-              </AutoTooltip>
-            </TextWrapper>
+            <Flex vertical gap={4} align="start" className={styles.cell}>
+              {origin && (
+                <Tag variant="filled" color="blue">
+                  {origin}
+                </Tag>
+              )}
+              <span className={styles.path}>{fileSource(record) || '—'}</span>
+            </Flex>
           );
         }
       },
@@ -310,12 +243,25 @@ const useFilesColumns = (props: {
         title: intl.formatMessage({ id: 'resources.worker' }),
         dataIndex: 'worker_id',
         sorter: tableSorter(2),
-        minWidth: 120,
+        minWidth: 206,
+        span: 2,
         render: (text: string, record: ListItem) => {
-          return (
-            <AutoTooltip ghost>
-              <span>{getWorkerName(record.worker_id, workersList)}</span>
-            </AutoTooltip>
+          const worker = getWorkerName(record.worker_id, workersList);
+          return worker ? (
+            <a
+              className={styles.worker}
+              href={resourceHref({
+                kind: 'worker',
+                id: String(record.worker_id)
+              })}
+              onClick={(event) => event.stopPropagation()}
+            >
+              {worker}
+            </a>
+          ) : record.worker_id != null ? (
+            '#' + record.worker_id
+          ) : (
+            '—'
           );
         }
       },

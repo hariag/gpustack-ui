@@ -464,5 +464,12 @@ export default {
     'クラスター全体の GPU および VRAM 使用率トレンド。単一デバイスのホットスポットを見逃さないよう平均とピークの両方を表示します。',
   'clusters.monitoring.hostSectionHelp':
     'クラスター全体のホスト CPU およびメモリ使用率トレンド。単一ノードのホットスポットを見逃さないよう平均とピークの両方を表示します。',
+  'clusters.state.ready': '準備完了',
+  'clusters.state.pending': '保留中',
+  'clusters.state.provisioning': '構成中',
+  'clusters.state.provisioned': '構成済み',
+  'clusters.load.workerSnapshot': 'リアルタイム負荷 · 準備完了ノードの集計',
+  'clusters.monitoring.historyMissing':
+    'このサーバーではクラスタの履歴を取得できません（HTTP 404）。',
   'clusters.monitoring.loadError': '監視データの読み込みに失敗しました。'
 };

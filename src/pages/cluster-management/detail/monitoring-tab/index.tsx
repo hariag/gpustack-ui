@@ -10,19 +10,24 @@ import ClusterChartHelp from '../components/cluster-chart-help';
 import ClusterMetricGrid, {
   useClusterCharts
 } from '../components/cluster-metric-grid';
-import ClusterMonitoringNotice from '../components/cluster-monitoring-notice';
+import ClusterMonitoringNotice, {
+  isClusterHistoryMissing
+} from '../components/cluster-monitoring-notice';
 import ClusterScopeToolbar from '../components/cluster-scope-toolbar';
 import styles from '../components/detail.module.less';
 import { useClusterDetailContext } from '../config/context';
+import OverviewTab from '../overview-tab';
 
 export default function MonitoringTab() {
-  const { detail, scope } = useClusterDetailContext();
+  const { detail, scope, metrics } = useClusterDetailContext();
   const intl = useIntl();
   const charts = useClusterCharts();
   const hasGpus = (detail.data?.gpus ?? 0) > 0;
   const [expanded, setExpanded] = useState<string[]>(['gpu', 'host']);
   const cancelNavigation = useRef<(() => void) | null>(null);
   useEffect(() => () => cancelNavigation.current?.(), []);
+
+  if (isClusterHistoryMissing(metrics)) return <OverviewTab />;
 
   const t = (id: string) => intl.formatMessage({ id });
 

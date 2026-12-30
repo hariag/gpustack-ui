@@ -4,17 +4,24 @@ import { resourceTimeParams } from '@/pages/resources/detail/utils/navigation';
 import { request } from '@umijs/max';
 import { CLUSTERS_API } from '../../apis';
 import type { ClusterListItem } from '../../config/types';
+import { withWorkerLoad } from '../../services/worker-load';
 import type { ClusterMetrics, TimeScope } from '../config/types';
 
-export const queryClusterDetailItem = (
+export const queryClusterDetailItem = async (
   clusterId: number,
   signal: AbortSignal
-) =>
-  request<ClusterListItem>(`${CLUSTERS_API}/${clusterId}`, {
-    method: 'GET',
-    signal,
-    skipErrorHandler: true
-  });
+) => {
+  const detail = await request<ClusterListItem>(
+    `${CLUSTERS_API}/${clusterId}`,
+    {
+      method: 'GET',
+      signal,
+      skipErrorHandler: true
+    }
+  );
+  if (detail?.id !== clusterId || signal.aborted) return detail;
+  return (await withWorkerLoad([detail], { signal }, true))[0];
+};
 
 export const queryClusterMetrics = async (
   clusterId: number,

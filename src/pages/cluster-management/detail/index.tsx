@@ -154,7 +154,10 @@ const ClusterDetailContent = ({
   return (
     <ClusterDetailContext.Provider value={{ ...data, tab: activeTab, setTab }}>
       <HeaderLeft>
-        <Flex align="center">
+        <Flex align="center" gap={14}>
+          <h1 className="ais-page-title">
+            {intl.formatMessage({ id: 'menu.resources.clusterDetail' })}
+          </h1>
           <div className={breadcrumbStyles.breadcrumb}>
             <PageBreadcrumb items={breadcrumbItems} />
           </div>

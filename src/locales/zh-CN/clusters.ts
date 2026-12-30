@@ -435,5 +435,12 @@ export default {
     '集群级 GPU 算力与显存趋势，同时展示均值与峰值以避免掩盖单卡热点。',
   'clusters.monitoring.hostSectionHelp':
     '集群级主机 CPU 与内存趋势，同时展示均值与峰值以避免掩盖单节点热点。',
+  'clusters.state.ready': '就绪',
+  'clusters.state.pending': '等待中',
+  'clusters.state.provisioning': '配置中',
+  'clusters.state.provisioned': '已配置',
+  'clusters.load.workerSnapshot': '实时负载 · 由就绪节点上报的数据汇总',
+  'clusters.monitoring.historyMissing':
+    '当前服务未提供集群历史指标（HTTP 404）。',
   'clusters.monitoring.loadError': '监控数据加载失败。'
 };

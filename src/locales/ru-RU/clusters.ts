@@ -464,5 +464,12 @@ export default {
     'Тренды загрузки GPU и VRAM по кластеру со средними и пиковыми значениями для выявления горячих точек на отдельных GPU.',
   'clusters.monitoring.hostSectionHelp':
     'Тренды загрузки CPU и RAM по кластеру со средними и пиковыми значениями для выявления горячих точек на отдельных узлах.',
+  'clusters.state.ready': 'Готов',
+  'clusters.state.pending': 'В ожидании',
+  'clusters.state.provisioning': 'Настраивается',
+  'clusters.state.provisioned': 'Настроен',
+  'clusters.load.workerSnapshot': 'Текущая нагрузка по готовым узлам',
+  'clusters.monitoring.historyMissing':
+    'История метрик кластера недоступна на этом сервере (HTTP 404).',
   'clusters.monitoring.loadError': 'Не удалось загрузить данные мониторинга.'
 };

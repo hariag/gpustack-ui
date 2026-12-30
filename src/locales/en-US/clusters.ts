@@ -452,5 +452,12 @@ export default {
     'Cluster-wide GPU compute and VRAM utilization trends, showing both average and peak values to highlight single-device hotspots.',
   'clusters.monitoring.hostSectionHelp':
     'Cluster-wide host CPU and RAM utilization trends, showing both average and peak values to highlight single-node hotspots.',
+  'clusters.state.ready': 'Ready',
+  'clusters.state.pending': 'Pending',
+  'clusters.state.provisioning': 'Provisioning',
+  'clusters.state.provisioned': 'Provisioned',
+  'clusters.load.workerSnapshot': 'Live load · Aggregated from ready workers',
+  'clusters.monitoring.historyMissing':
+    'Cluster history is unavailable on this server (HTTP 404).',
   'clusters.monitoring.loadError': 'Failed to load monitoring data.'
 };

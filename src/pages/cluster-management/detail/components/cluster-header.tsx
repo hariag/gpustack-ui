@@ -21,10 +21,16 @@ export default function ClusterHeader({
   const cluster = detail.data!;
 
   return (
-    <Flex gap={16} justify="space-between" align="start" wrap>
+    <Flex
+      className={styles.clusterHeader}
+      gap={16}
+      justify="space-between"
+      align="center"
+      wrap
+    >
       <Flex vertical gap={6} className={styles.identity}>
         <Flex gap={10} align="center" wrap>
-          <h1 className={styles.title}>{cluster.name}</h1>
+          <h2 className={styles.title}>{cluster.name}</h2>
           {cluster.is_default && (
             <Tooltip
               title={intl.formatMessage({
@@ -38,7 +44,11 @@ export default function ClusterHeader({
             statusValue={{
               status:
                 ClusterStatus[cluster.state] || ClusterStatus.provisioning,
-              text: ClusterStatusLabelMap[cluster.state] || cluster.state,
+              text: intl.formatMessage({
+                id: `clusters.state.${cluster.state}`,
+                defaultMessage:
+                  ClusterStatusLabelMap[cluster.state] || cluster.state
+              }),
               message: cluster.state_message || undefined
             }}
           />
