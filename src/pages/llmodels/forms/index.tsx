@@ -63,6 +63,7 @@ import { useGenerateGPUOptions } from '../hooks/use-form-initial-values';
 import useQueryBackends from '../hooks/use-query-backends';
 import { knownCacheService } from '../services/use-query-cache-services';
 import { useQueryContextLength } from '../services/use-query-context-length';
+import modelSurface from '../style/model-surface.module.less';
 import { derivesNativeAnthropicApi, generateGPUIds } from '../utils';
 import {
   isBackendDefinitionMissing,
@@ -1576,6 +1577,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       >
         <Form
           name="deployModel"
+          className={modelSurface.deploymentForm}
           form={form}
           onFinish={handleOk}
           preserve={false}

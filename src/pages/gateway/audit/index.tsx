@@ -310,7 +310,7 @@ const Audit: React.FC = () => {
   };
 
   return (
-    <PageBox>
+    <PageBox total={data?.pagination?.total}>
       <div>
         <FilterBar
           dateRange={queryParams.dateRange}

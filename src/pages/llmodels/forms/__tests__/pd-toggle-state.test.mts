@@ -48,6 +48,12 @@ const previewCommitContext = {
   expected_target_revision: null
 };
 
+mock.module(
+  new URL('../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@gpustack/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ message }: any) => createElement('div', null, message),

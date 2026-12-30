@@ -1,5 +1,6 @@
 import { usePublishAssistantContext } from '@/components/assistant/page-context';
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
+import modelSurface from '@/pages/llmodels/style/model-surface.module.less';
 import {
   AutoTooltip,
   BaseSelect,
@@ -234,6 +235,9 @@ const Details: React.FC = () => {
         {/* Run status sits next to the name so it's visible on every tab; it
             updates live via the watch-driven detailData refresh. */}
         <Flex align="center" gap={12}>
+          <span className={modelSurface.pageTitle}>
+            {intl.formatMessage({ id: 'menu.models.benchmarkDetail' })}
+          </span>
           <div className={breadcrumbStyles.breadcrumb}>
             <PageBreadcrumb items={breadcrumbItems} />
           </div>

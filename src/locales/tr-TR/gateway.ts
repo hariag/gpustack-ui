@@ -48,6 +48,8 @@ export default {
   'gateway.audit.link': 'Denetimi görüntüle',
 
   // --- Gateway > Priority Classes: what a request priority is granted as ---
+  'gateway.priorityClasses.unsupported':
+    'Mevcut sunucu sürümü istek öncelik sınıflarını desteklemiyor. Yapılandırmak için sunucuyu güncelleyin.',
   'gateway.priorityClasses.add': 'Sınıf ekle',
   'gateway.priorityClasses.edit': 'Sınıfı düzenle',
   'gateway.priorityClasses.delete.tips':

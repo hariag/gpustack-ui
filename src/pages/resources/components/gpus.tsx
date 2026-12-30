@@ -2,6 +2,8 @@ import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
 import PageBox from '@/pages/_components/page-box';
 import { useQueryClusterList } from '@/pages/cluster-management/services/use-query-cluster-list';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
+import { convertFileSize } from '@/utils';
 import {
   FilterBar,
   IconFont,
@@ -233,6 +235,38 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
   return (
     <>
       <PageBox>
+        {source !== 'clusterDetail' && (
+          <ResourceSummary
+            source={dataSource}
+            heading={['icon-gpu1', 'GPU 总数', 'GPUs']}
+            metrics={(rows) => [
+              [
+                'icon-resources',
+                '所属节点',
+                'Workers',
+                new Set(
+                  rows.map((item) => item.worker_id).filter((id) => id != null)
+                ).size
+              ],
+              [
+                'icon-layers',
+                '显存总量',
+                'VRAM',
+                rows.every((item) => typeof item.memory?.total === 'number')
+                  ? convertFileSize(
+                      rows.reduce((n, item) => n + (item.memory?.total ?? 0), 0)
+                    )
+                  : '—'
+              ],
+              [
+                'icon-models',
+                'GPU 型号',
+                'GPU models',
+                new Set(rows.map((item) => item.name).filter(Boolean)).size
+              ]
+            ]}
+          />
+        )}
         <FilterBar
           styles={{
             root: { flexWrap: 'wrap', gap: 'var(--ant-margin-sm)' },

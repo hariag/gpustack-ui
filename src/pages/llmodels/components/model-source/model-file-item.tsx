@@ -1,5 +1,9 @@
 import { convertFileSize } from '@/utils';
-import { InfoCircleOutlined } from '@ant-design/icons';
+import {
+  CheckCircleFilled,
+  FileOutlined,
+  InfoCircleOutlined
+} from '@ant-design/icons';
 import { ThemeTag, TooltipOverlayScroller } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import classNames from 'classnames';
@@ -78,9 +82,25 @@ const ModelFileItem: React.FC<ModelFileItemProps> = (props) => {
       className={classNames('hf-model-file', {
         active: active
       })}
+      role="button"
+      tabIndex={0}
+      aria-pressed={!!active}
+      onKeyDown={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          (event.key === 'Enter' || event.key === ' ')
+        ) {
+          event.preventDefault();
+          handleSelectModelFile(item);
+        }
+      }}
       onClick={() => handleSelectModelFile(item)}
     >
-      <div className="title">{item.path}</div>
+      <div className="title">
+        <FileOutlined className="file-icon" />
+        <span>{item.path}</span>
+        {active && <CheckCircleFilled className="file-icon" />}
+      </div>
       <div className="tags flex-between">
         <span className="flex-center gap-8">
           <ThemeTag

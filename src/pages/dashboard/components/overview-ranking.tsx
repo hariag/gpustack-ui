@@ -29,6 +29,7 @@ export interface OverviewRankingProps {
   tokens: OverviewRankingRow[];
   requests: OverviewRankingRow[];
   color?: string;
+  scope?: React.ReactNode;
 }
 
 export default function OverviewRanking({
@@ -36,7 +37,8 @@ export default function OverviewRanking({
   current,
   tokens: tokenRows,
   requests: requestRows,
-  color
+  color,
+  scope
 }: OverviewRankingProps) {
   const intl = useIntl();
   const generateCoolColors = useCoolColors();
@@ -82,17 +84,20 @@ export default function OverviewRanking({
           <SectionTitle role="heading" aria-level={2} className={css.title}>
             <OverviewLabel help={t('rankingHelp')}>{title}</OverviewLabel>
           </SectionTitle>
-          <Segmented
-            size="small"
-            value={metric}
-            options={[
-              { label: t('tokens'), value: 'total_tokens' },
-              { label: t('requests'), value: 'api_requests' }
-            ]}
-            onChange={(value) => {
-              setMetric(value as DashboardMetric);
-            }}
-          />
+          <Flex align="center" gap={8} wrap>
+            {scope}
+            <Segmented
+              size="small"
+              value={metric}
+              options={[
+                { label: t('tokens'), value: 'total_tokens' },
+                { label: t('requests'), value: 'api_requests' }
+              ]}
+              onChange={(value) => {
+                setMetric(value as DashboardMetric);
+              }}
+            />
+          </Flex>
         </Flex>
         <div
           ref={listContainer}

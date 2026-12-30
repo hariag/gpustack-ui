@@ -54,3 +54,33 @@ for (const params of [{}, { cluster_id: 7 }]) {
     ]);
   });
 }
+
+test('GPU label options fall back to unique scoped device labels only on 404', async () => {
+  request.mock.mockImplementationOnce(async () => {
+    throw { response: { status: 404 } };
+  });
+  request.mock.mockImplementationOnce(
+    async () =>
+      ({
+        items: [
+          { labels: { pool: 'blue', zone: 'north' } },
+          { labels: { pool: 'blue', 'bad=key': 'value' } },
+          { labels: { pool: 'red' } }
+        ]
+      }) as any,
+    request.mock.callCount() + 1
+  );
+  assert.deepEqual(await api.queryGPULabelOptions({ cluster_id: 9 }), [
+    { key: 'pool', values: ['blue', 'red'] },
+    { key: 'zone', values: ['north'] }
+  ]);
+  const [url, options] = request.mock.calls.at(-1)!.arguments;
+  assert.equal(url, '/gpu-devices');
+  assert.deepEqual(options.params, { cluster_id: 9, page: -1 });
+  const before = request.mock.calls.length;
+  request.mock.mockImplementationOnce(async () => {
+    throw { response: { status: 403 } };
+  });
+  await assert.rejects(api.queryGPULabelOptions({}));
+  assert.equal(request.mock.calls.length, before + 1);
+});

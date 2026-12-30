@@ -18,6 +18,24 @@ const openTransitions: boolean[] = [];
 const saveScrollHeight = mock.fn();
 const restoreScrollHeight = mock.fn();
 
+mock.module(
+  new URL('../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
+mock.module(
+  new URL('../components/catalog/categories.tsx', import.meta.url).href,
+  {
+    defaultExport: () => null
+  }
+);
+mock.module(
+  new URL('../components/catalog/catalog-item.tsx', import.meta.url).href,
+  {
+    defaultExport: () => null
+  }
+);
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({ formatMessage: ({ id }: any) => id }),

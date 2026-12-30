@@ -1,5 +1,6 @@
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
+import { usePriorityClassQuery } from '@/hooks/use-request-priority-classes';
 import useTableFetch from '@/hooks/use-table-fetch';
 import {
   DeleteModal,
@@ -12,15 +13,11 @@ import {
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
-import { message } from 'antd';
+import { Alert, message } from 'antd';
 import _ from 'lodash';
 import { useMemo } from 'react';
 import PageBox from '../../_components/page-box';
-import {
-  deletePriorityClass,
-  PRIORITY_CLASS_API,
-  queryPriorityClasses
-} from './apis';
+import { deletePriorityClass, PRIORITY_CLASS_API } from './apis';
 import EditPriorityClassModal from './components/edit-priority-class-modal';
 import { FormData, ListItem } from './config/types';
 import usePriorityClassColumns from './hooks/use-priority-class-columns';
@@ -36,6 +33,7 @@ const PriorityClasses: React.FC = () => {
   const intl = useIntl();
   const access = useAccess() || {};
   const canManage = !!access.canSeeAdmin;
+  const { query, unsupported } = usePriorityClassQuery();
 
   const {
     dataSource,
@@ -50,7 +48,7 @@ const PriorityClasses: React.FC = () => {
     handleNameChange
   } = useTableFetch<ListItem>({
     key: PaginationKey.PriorityClasses,
-    fetchAPI: queryPriorityClasses,
+    fetchAPI: query,
     deleteAPI: deletePriorityClass,
     watch: false,
     polling: false,
@@ -177,6 +175,20 @@ const PriorityClasses: React.FC = () => {
         : dataSource.dataList,
     [dataSource.dataList, keyword]
   );
+
+  if (unsupported) {
+    return (
+      <PageBox>
+        <Alert
+          type="info"
+          showIcon
+          title={intl.formatMessage({
+            id: 'gateway.priorityClasses.unsupported'
+          })}
+        />
+      </PageBox>
+    );
+  }
 
   return (
     <>

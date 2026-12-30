@@ -1,6 +1,7 @@
 import { PageAction } from '@/config';
 import { TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
 import {
   DeleteModal,
   FilterBar,
@@ -143,6 +144,30 @@ const GPUServiceStorageTypes: React.FC = () => {
   return (
     <>
       <PageBox>
+        <ResourceSummary
+          source={dataSource}
+          heading={['icon-layers', '存储类型', 'Storage types']}
+          metrics={(rows) => [
+            [
+              'icon-resources',
+              '已就绪',
+              'Ready',
+              rows.filter((item) => item.status?.phase === 'Ready').length
+            ],
+            [
+              'icon-cluster2-outline',
+              'NFS',
+              'NFS',
+              rows.filter((item) => item.spec?.nfs).length
+            ],
+            [
+              'icon-instance-template-filled',
+              'S3',
+              'S3',
+              rows.filter((item) => item.spec?.s3).length
+            ]
+          ]}
+        />
         <FilterBar
           showSelect={false}
           inputHolder={intl.formatMessage({

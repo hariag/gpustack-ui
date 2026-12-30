@@ -192,12 +192,14 @@ export default function DeploymentSummary({
               colon={false}
               styles={{
                 label: {
+                  color: 'var(--ant-color-text-secondary)',
                   alignItems: 'center',
                   minHeight: 28,
                   maxWidth: '45%',
                   overflowWrap: 'anywhere'
                 },
                 content: {
+                  fontVariantNumeric: 'tabular-nums',
                   alignItems: 'center',
                   justifyContent: 'flex-end',
                   minWidth: 0,

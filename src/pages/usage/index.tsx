@@ -103,10 +103,8 @@ const Usage: React.FC = () => {
       }
       onChange={setActiveKey}
       items={items}
-      // The content area adds 24px top padding; on table pages that space is
-      // filled immediately, but here it sits empty above the tab bar and reads
-      // as too tall. Pull the tab bar up to ~flush with the header divider.
-      tabBarStyle={{ marginTop: -20 }}
+      className="ais-usage-tabs"
+      tabBarStyle={{ marginBottom: 'var(--ant-margin-lg)' }}
     />
   );
 };

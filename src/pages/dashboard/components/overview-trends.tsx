@@ -3,14 +3,14 @@ import useUserSettings from '@/hooks/use-user-settings';
 import { SectionTitle } from '@gpustack/core-ui';
 import { Chart, type ECOption, useChartConfig } from '@gpustack/core-ui/charts';
 import { useIntl } from '@umijs/max';
-import { Col, Flex, Row, theme, Typography } from 'antd';
+import { Col, Flex, Row, Segmented, theme } from 'antd';
+import { useState } from 'react';
 import type { DashboardOverview } from '../config/types';
 import {
   averageQps,
   compactCount,
   formatTime,
-  formatTooltipTime,
-  periodMessage
+  formatTooltipTime
 } from '../utils/overview';
 import OverviewCard from './overview-card';
 import OverviewLabel from './overview-label';
@@ -41,7 +41,7 @@ export function MetricSummary({
     <Row gutter={[16, 12]} className={css.metricSummary}>
       {values.map((item) => (
         <Col key={item.label} xs={12} sm={24 / values.length}>
-          <Flex vertical gap={2}>
+          <Flex gap={8} align="center" wrap>
             <Flex gap={6} align="center">
               {item.color ? (
                 <span
@@ -62,15 +62,8 @@ export function MetricSummary({
   );
 }
 
-type TrendPanelKey = 'tokens' | 'requests' | 'activity';
-
-export default function OverviewTrends({
-  data,
-  panels: panelKeys
-}: {
-  data: DashboardOverview;
-  panels?: TrendPanelKey[];
-}) {
+export default function OverviewTrends({ data }: { data: DashboardOverview }) {
+  const [selected, setSelected] = useState('tokens');
   const intl = useIntl();
   const { token } = theme.useToken();
   const sharedChart = useChartConfig();
@@ -86,11 +79,9 @@ export default function OverviewTrends({
     formatTooltipTime(hourly ? bucket.end : bucket.start, data.timezone, hourly)
   );
   const colors = generateCoolColors(5).slice(0, 3);
-  // Monochromatic blue lightness ramp (H=250, dark -> mid -> light) for
-  // single-metric sub-splits in Token usage.
   const tokenColors = isDarkTheme
-    ? ['#005798', '#2183d8', '#5da0e5']
-    : ['#005da1', '#2a8adf', '#8ec3f9'];
+    ? ['#7295ff', '#26bfc3', '#af96ff']
+    : ['#3865ed', '#06959f', '#8869ed'];
   const base = {
     animationDurationUpdate: 180,
     aria: { enabled: true },
@@ -139,17 +130,21 @@ export default function OverviewTrends({
       }
     }
   } satisfies ECOption;
+  const hasCache = !data.legacy || data.legacy.hasCache;
+  const hasUsers = !data.legacy || data.legacy.hasUsers;
   const tokenOptions: ECOption = {
     ...base,
     series: [
       {
-        name: t('uncachedInput'),
+        name: t(hasCache ? 'uncachedInput' : 'input'),
         type: 'bar',
         stack: 'tokens',
         barMaxWidth: 32,
         color: tokenColors[0],
         data: data.buckets.map((b) => ({
-          value: b.input_tokens - b.input_cached_tokens,
+          value: hasCache
+            ? b.input_tokens - b.input_cached_tokens
+            : b.input_tokens,
           itemStyle: {
             borderRadius:
               b.input_cached_tokens === 0 && b.output_tokens === 0
@@ -211,7 +206,8 @@ export default function OverviewTrends({
         data: values.map((value) => ({ value })),
         showSymbol: false,
         symbolSize: 5,
-        lineStyle: { width: 2 },
+        lineStyle: { width: 1.5 },
+        emphasis: { lineStyle: { width: 1.5 } },
         areaStyle: {
           color: {
             type: 'linear',
@@ -228,7 +224,7 @@ export default function OverviewTrends({
       }
     ]
   });
-  const window = intl.formatMessage({ id: periodMessage(data.period) });
+
   const average = data.buckets.length
     ? data.buckets.reduce((sum, b) => sum + b.active_users, 0) /
       data.buckets.length
@@ -314,43 +310,59 @@ export default function OverviewTrends({
       )
     }
   ];
-  const visiblePanels = panelKeys
-    ? panels.filter((panel) => panelKeys.includes(panel.key as TrendPanelKey))
-    : panels;
+  if (!hasCache) {
+    if (Array.isArray(tokenOptions.series)) tokenOptions.series.splice(1, 1);
+    panels[0].values.splice(1, 1);
+    panels[0].values[0] = {
+      label: t('input'),
+      value: compactCount(data.current.input_tokens),
+      color: tokenColors[0]
+    };
+  }
+  const panel =
+    panels.find(
+      (item) => item.key === selected && (hasUsers || selected !== 'activity')
+    ) ?? panels[0];
   return (
-    <>
-      {visiblePanels.map((panel) => (
-        <Col key={panel.key} xs={24} xl={12}>
-          <OverviewCard>
-            <Flex vertical style={{ height: '100%' }}>
-              <Flex
-                justify="space-between"
-                align="center"
-                gap="small"
-                style={{ marginBottom: 16 }}
-                wrap
-              >
-                <SectionTitle
-                  role="heading"
-                  aria-level={2}
-                  className={css.title}
-                >
-                  {panel.title}
-                </SectionTitle>
-                <Typography.Text type="secondary">{window}</Typography.Text>
-              </Flex>
-              <MetricSummary values={panel.values} />
-              <div
-                role="img"
-                aria-label={panel.title}
-                style={{ flex: 1, minHeight: 220 }}
-              >
-                <Chart options={panel.options} height="100%" width="100%" />
-              </div>
-            </Flex>
-          </OverviewCard>
-        </Col>
-      ))}
-    </>
+    <OverviewCard>
+      <Flex vertical style={{ height: '100%' }}>
+        <Flex
+          align="center"
+          gap={8}
+          justify="space-between"
+          wrap
+          style={{ marginBottom: 16 }}
+        >
+          <SectionTitle role="heading" aria-level={2} className={css.title}>
+            {intl.locale?.startsWith('zh') ? '用量趋势' : 'Usage trends'}
+          </SectionTitle>
+          <Segmented
+            size="middle"
+            value={panel.key}
+            onChange={(value) => setSelected(String(value))}
+            options={[
+              { label: 'Token', value: 'tokens' },
+              { label: t('requests'), value: 'requests' },
+              ...(hasUsers
+                ? [{ label: t('activeUsers'), value: 'activity' }]
+                : [])
+            ]}
+          />
+        </Flex>
+        <MetricSummary values={panel.values} />
+        <div
+          role="img"
+          aria-label={panel.title}
+          style={{ flex: 1, minHeight: 168 }}
+        >
+          <Chart
+            key={selected}
+            options={panel.options}
+            height="100%"
+            width="100%"
+          />
+        </div>
+      </Flex>
+    </OverviewCard>
   );
 }

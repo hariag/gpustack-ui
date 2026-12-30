@@ -1,0 +1,47 @@
+.card:global(.template-card-wrapper) {
+  min-height: 164px;
+  padding: var(--ant-padding) var(--ant-padding-lg);
+  border-radius: var(--ant-border-radius-lg);
+  border-color: var(--ant-color-border-secondary);
+  background:
+    linear-gradient(
+      220deg,
+      color-mix(in srgb, var(--ant-color-primary) 5%, transparent),
+      transparent 46%
+    ),
+    var(--ant-color-bg-container);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--ant-color-primary-border);
+    box-shadow: 0 6px 18px
+      color-mix(in srgb, var(--ant-color-primary) 9%, transparent);
+  }
+}
+.icon {
+  display: inline-grid;
+  place-content: center;
+  font-size: 18px;
+  border-radius: var(--ant-border-radius-lg);
+}
+.content {
+  min-width: 0;
+  margin-top: var(--ant-margin-sm);
+}
+.name {
+  color: var(--ant-color-text);
+  font-size: var(--ant-font-size-lg);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.info {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ant-margin-xs);
+  border-top: 1px solid var(--ant-color-border-secondary);
+  padding-top: var(--ant-padding-sm);
+  color: var(--ant-color-text-secondary);
+}

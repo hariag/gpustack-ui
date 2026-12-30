@@ -1,3 +1,4 @@
+import ModelMark from '../components/model-mark';
 // columns.ts
 import { systemConfigAtom } from '@/atoms/system';
 import { OPENAI_COMPATIBLE, tableSorter } from '@/config/settings';
@@ -59,7 +60,8 @@ interface ActionItem {
 
 const useStyles = createStyles(({ css }) => ({
   modelDetailLink: css`
-    color: var(--ant-color-link);
+    color: var(--ant-color-text);
+    font-weight: var(--font-weight-medium);
 
     &:hover {
       color: var(--ant-color-link-hover);
@@ -310,23 +312,42 @@ const useModelsColumns = ({
         span: 5,
         minWidth: 220,
         render: (text: string, record: ListItem) => (
-          <Flex align="center" gap={4} style={{ maxWidth: '100%' }}>
-            <AutoTooltip
-              ghost
-              title={
-                <span style={{ color: 'var(--ant-color-text-light-solid)' }}>
-                  {text}
-                </span>
-              }
-            >
-              <Link
-                className={`${styles.modelDetailLink} font-400`}
-                to={`/models/deployments/detail?id=${record.id}`}
+          <Flex align="center" gap={12} style={{ maxWidth: '100%' }}>
+            <ModelMark
+              size={36}
+              name={record.name}
+              categories={record.categories}
+            />
+            <Flex vertical gap={4} style={{ minWidth: 0 }}>
+              <AutoTooltip
+                ghost
+                title={
+                  <span style={{ color: 'var(--ant-color-text-light-solid)' }}>
+                    {text}
+                  </span>
+                }
               >
-                {text}
-              </Link>
-            </AutoTooltip>
-            <ModelTag categoryKey={record.categories?.[0] || ''} />
+                <Link
+                  className={styles.modelDetailLink}
+                  to={`/models/deployments/detail?id=${record.id}`}
+                >
+                  {text}
+                </Link>
+              </AutoTooltip>
+              <Flex
+                align="center"
+                gap={4}
+                style={{
+                  fontSize: 'var(--font-size-small)',
+                  color: 'var(--ant-color-text-secondary)'
+                }}
+              >
+                <ModelTag categoryKey={record.categories?.[0] || ''} />
+                {record.source && (
+                  <AutoTooltip ghost>{record.source}</AutoTooltip>
+                )}
+              </Flex>
+            </Flex>
             {/* 🔴 The «xPyD» tag lived here, with the transport mode on its
                 tooltip. Both moved into the replica cell: the shape is now
                 printed beside the ready count it is the shape *of* («2P2D ·

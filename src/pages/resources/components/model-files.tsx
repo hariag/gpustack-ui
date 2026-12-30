@@ -19,6 +19,8 @@ import {
   type WorkerOption
 } from '@/pages/llmodels/hooks/use-form-initial-values';
 import useRecognizeAudio from '@/pages/llmodels/hooks/use-recognize-audio';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
+import { convertFileSize } from '@/utils';
 import {
   DeleteModal,
   FilterBar,
@@ -444,6 +446,34 @@ const ModelFiles = () => {
   return (
     <>
       <PageBox>
+        <ResourceSummary
+          source={dataSource}
+          heading={['icon-models', '模型文件', 'Model files']}
+          metrics={(rows) => [
+            [
+              'icon-resources',
+              '所属节点',
+              'Workers',
+              new Set(
+                rows.map((item) => item.worker_id).filter((id) => id != null)
+              ).size
+            ],
+            [
+              'icon-layers',
+              '文件大小合计',
+              'File size',
+              rows.every((item) => typeof item.size === 'number')
+                ? convertFileSize(rows.reduce((n, item) => n + item.size, 0))
+                : '—'
+            ],
+            [
+              'icon-instance-template-filled',
+              'LoRA 文件',
+              'LoRA files',
+              rows.filter((item) => item.is_lora).length
+            ]
+          ]}
+        />
         <FilterBar
           actionType="dropdown"
           selectHolder={intl.formatMessage({ id: 'resources.filter.worker' })}

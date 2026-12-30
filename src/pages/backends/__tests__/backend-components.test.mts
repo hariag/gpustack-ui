@@ -27,6 +27,12 @@ const mockForm = {
 
 const box = ({ children }: any) => createElement('div', null, children);
 
+mock.module(
+  new URL('../components/backend-card.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({

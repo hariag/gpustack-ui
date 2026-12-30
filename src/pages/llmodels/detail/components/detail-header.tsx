@@ -7,10 +7,12 @@ import { useEffect, useRef, useState } from 'react';
 import ModelTag from '../../../_components/model-tag';
 import useOpenPlayground from '../../../model-routes/hooks/use-open-playground';
 import APIAccessInfoModal from '../../components/api-access-info';
+import ModelMark from '../../components/model-mark';
 import { isModelServable, modelCategoriesMap } from '../../config';
 import type { ListItem, ModelInstanceListItem } from '../../config/types';
 import { useBenchmarkTargetInstance } from '../../hooks/use-run-benchmark';
 import useViewAPIInfo from '../../hooks/use-view-api-info';
+import styles from '../../style/model-surface.module.less';
 import { getDeploymentStatus } from '../../utils/deployment-status';
 import type { ModelResourceMetrics } from '../config/types';
 import useDetailHeaderMetadata from '../hooks/use-detail-header-metadata';
@@ -101,14 +103,25 @@ const DetailHeader = ({
     }
   };
   return (
-    <Flex vertical gap={12}>
-      <Flex align="flex-start" justify="space-between" wrap gap={16}>
+    <Flex vertical gap={16}>
+      <Flex
+        align="center"
+        justify="space-between"
+        wrap
+        gap={16}
+        className={styles.detailBar}
+      >
         <Flex
           align="center"
           wrap
           gap={8}
           style={{ minWidth: 0, flex: '1 1 420px' }}
         >
+          <ModelMark
+            name={model.name}
+            categories={model.categories}
+            size={52}
+          />
           <Typography.Title
             level={3}
             style={{

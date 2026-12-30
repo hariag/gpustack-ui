@@ -15,6 +15,18 @@ after(() => dom.window.close());
 const navigate = mock.fn();
 const runBenchmark = mock.fn();
 mock.module(
+  new URL('../../../components/model-mark.tsx', import.meta.url).href,
+  {
+    defaultExport: () => null
+  }
+);
+mock.module(
+  new URL('../../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
+mock.module(
   new URL('../../../hooks/use-run-benchmark.ts', import.meta.url).href,
   {
     namedExports: {

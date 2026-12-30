@@ -4,18 +4,21 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px 14px;
-  border: 1px solid var(--ant-color-border);
-  border-radius: var(--border-radius-base);
+  padding: var(--ant-padding);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: var(--ant-border-radius-lg);
   cursor: pointer;
   background-color: var(--ant-color-bg-container);
 
-  &:hover {
-    background-color: var(--ant-color-fill-tertiary);
+  &:hover,
+  &:focus-visible {
+    border-color: var(--ant-color-primary-border);
+    background-color: var(--ant-color-fill-quaternary);
   }
 
   &.active {
-    background-color: var(--ant-color-fill-tertiary);
+    border-color: var(--ant-color-primary);
+    background-color: var(--ant-color-primary-bg);
   }
 
   .tags {
@@ -26,7 +29,18 @@
   }
 
   .title {
-    margin-bottom: 14px;
+    display: grid;
+    align-items: center;
+    gap: 8px;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .file-icon {
+    color: var(--ant-color-primary-text);
+    font-size: var(--ant-font-size-lg);
   }
 
   .tag-item {

@@ -169,6 +169,12 @@ const vendorSelect = () =>
   );
 let resolveMode = defaultResolution;
 const resolutionRequests = mock.fn((params: any) => resolveMode(params));
+mock.module(
+  new URL('../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@gpustack/core-ui', {
   namedExports: {
     AlertBlockInfo: empty,
@@ -370,9 +376,12 @@ mock.module(new URL('../roles/router-scheduling.tsx', import.meta.url).href, {
 mock.module(new URL('../router-command-help.tsx', import.meta.url).href, {
   defaultExport: empty
 });
-mock.module(new URL('../volume-mounts-list.module.less', import.meta.url).href, {
-  defaultExport: {}
-});
+mock.module(
+  new URL('../volume-mounts-list.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 const { default: DataForm } = await import('../index.tsx');
 const { hasRecreateRelevantChanges } =
   await import('../../components/deployment/recreate-check.ts');

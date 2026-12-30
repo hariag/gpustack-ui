@@ -47,6 +47,12 @@ const cancelModels = mock.fn();
 const resumeInstances = mock.fn();
 const cancelInstances = mock.fn();
 
+mock.module(
+  new URL('../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({ formatMessage: ({ id }: any) => id }),

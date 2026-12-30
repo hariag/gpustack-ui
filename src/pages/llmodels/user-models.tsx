@@ -1,22 +1,22 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import useTableFetch from '@/hooks/use-table-fetch';
-import CategorySelect from '@/pages/_components/category-select';
 import { getGPUStackPlugin } from '@/plugins';
 import { SearchOutlined, SyncOutlined } from '@ant-design/icons';
 import {
   BaseSelect,
   InfiniteScrollerProvider,
   PageTools,
-  StatusDot,
-  TemplateCardList
+  StatusDot
 } from '@gpustack/core-ui';
 import { useAccess, useIntl, useNavigate } from '@umijs/max';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
 import { Button, Input, Space } from 'antd';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PageBox from '../_components/page-box';
 import { MY_MODELS_API, queryMyModels } from './apis';
 import APIAccessInfoModal from './components/api-access-info';
+import CatalogList from './components/catalog/catalog-list';
+import Categories from './components/catalog/categories';
 import ModelItem from './components/model-item';
 import { MyModelsStatusMap, MyModelsStatusValueMap } from './config';
 import useFormInitialValues from './hooks/use-form-initial-values';
@@ -51,6 +51,7 @@ const UserModels: React.FC = () => {
     }
   });
   const intl = useIntl();
+  const [compact, setCompact] = useState(false);
   const access = useAccess();
   const navigate = useNavigate();
   const { apiAccessInfo, openViewAPIInfo, closeViewAPIInfo } = useViewApIInfo();
@@ -94,14 +95,17 @@ const UserModels: React.FC = () => {
     ];
   }, [intl]);
 
-  const handleCategoryChange = (value: string) => {
+  const handleCategoryChange = (value?: string) => {
     handleQueryChange({
-      categories: value
+      categories: value,
+      page: 1
     });
   };
 
   const renderCard = (data: any) => {
-    return <ModelItem model={data} onClick={openViewAPIInfo} />;
+    return (
+      <ModelItem compact={compact} model={data} onClick={openViewAPIInfo} />
+    );
   };
 
   const loadMore = useMemoizedFn((nextPage: number) => {
@@ -193,7 +197,7 @@ const UserModels: React.FC = () => {
             <Space>
               <Input
                 placeholder={intl.formatMessage({ id: 'common.filter.name' })}
-                style={{ width: 230 }}
+                style={{ width: 300 }}
                 size="large"
                 allowClear
                 prefix={
@@ -210,18 +214,6 @@ const UserModels: React.FC = () => {
                 }
                 onChange={handleNameChange}
               ></Input>
-              <CategorySelect
-                control="filter"
-                allowClear
-                showSearch={false}
-                placeholder={intl.formatMessage({
-                  id: 'models.filter.category'
-                })}
-                style={{ width: 180 }}
-                size="large"
-                maxTagCount={1}
-                onChange={handleCategoryChange}
-              />
               <BaseSelect
                 allowClear
                 showSearch={false}
@@ -239,11 +231,19 @@ const UserModels: React.FC = () => {
                 type="text"
                 style={{ color: 'var(--ant-color-text-tertiary)' }}
                 icon={<SyncOutlined></SyncOutlined>}
+                aria-label={intl.formatMessage({ id: 'common.button.refresh' })}
                 onClick={handleRefresh}
               ></Button>
             </Space>
           }
         ></PageTools>
+        <Categories
+          value={queryParams.categories}
+          total={dataSource.loadend ? dataSource.total : undefined}
+          compact={compact}
+          onChange={handleCategoryChange}
+          onCompact={setCompact}
+        />
         <PluginExtraFields
           name="ModelBillingProvider"
           context={{ models: dataList }}
@@ -256,13 +256,13 @@ const UserModels: React.FC = () => {
             refresh: loadMore
           }}
         >
-          <TemplateCardList
+          <CatalogList
             dataList={dataList}
             loading={dataSource.loading}
-            activeId={false}
+            compact={compact}
             isFirst={!dataSource.loadend}
             renderItem={renderCard}
-          ></TemplateCardList>
+          ></CatalogList>
           {noResourceResult}
         </InfiniteScrollerProvider>
       </PageBox>

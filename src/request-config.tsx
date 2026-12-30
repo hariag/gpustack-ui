@@ -58,7 +58,15 @@ export const requestConfig: RequestConfig = {
         response?.data?.message ||
         errorMessage;
 
-      if (!opts?.skipErrorHandler && response?.status) {
+      // A feature probe may fall back to an older API. Preserve the rejection
+      // and the usual handling of authentication, permissions and server errors.
+      const optionalEndpointMissing =
+        opts?.ignoreNotFound === true && response?.status === 404;
+      if (
+        !opts?.skipErrorHandler &&
+        !optionalEndpointMissing &&
+        response?.status
+      ) {
         message.error({
           content: <ErrorMessageContent errMsg={errMsg}></ErrorMessageContent>
         });

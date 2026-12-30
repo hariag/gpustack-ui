@@ -14,6 +14,12 @@ const modes = [
   { name: 'vllm-nixl', backends: ['vLLM'], display_name: 'vLLM + NIXL' },
   { name: 'custom', backends: [], display_name: 'Custom' }
 ];
+mock.module(
+  new URL('../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@gpustack/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ message }: any) => createElement('div', null, message),

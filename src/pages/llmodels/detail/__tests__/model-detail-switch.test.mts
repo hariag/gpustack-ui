@@ -50,6 +50,12 @@ beforeEach(() => {
   finishMetrics = undefined;
 });
 
+mock.module(
+  new URL('../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('../../../../atoms/user.ts', {
   namedExports: { currentOrganizationIdAtom: atom(null) }
 });

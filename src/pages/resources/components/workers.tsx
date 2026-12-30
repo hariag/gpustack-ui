@@ -6,6 +6,7 @@ import { ClusterListItem } from '@/pages/cluster-management/config/types';
 import useAddWorker from '@/pages/cluster-management/hooks/use-add-worker';
 import { useQueryClusterList } from '@/pages/cluster-management/services/use-query-cluster-list';
 import useNoResourceResult from '@/pages/llmodels/hooks/use-no-resource-result';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
 import useGranfanaLink from '@/pages/resources/hooks/use-grafana-link';
 import {
   DeleteModal,
@@ -31,6 +32,7 @@ import useWorkerMaintenance from '../hooks/use-worker-maintenance';
 import UpdateLabels from './update-labels';
 import WorkerDetailModal from './worker-detail-modal';
 import WorkerFilters from './worker-filters';
+import WorkerMap from './worker-map';
 import WorkerRightActions from './worker-right-actions';
 import WorkerSSHModal from './worker-ssh-modal';
 
@@ -342,6 +344,37 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
   return (
     <>
       <PageBox>
+        {source !== 'clusterDetail' && (
+          <ResourceSummary
+            source={dataSource}
+            heading={['icon-resources', '节点总数', 'Workers']}
+            metrics={(rows) => [
+              [
+                'icon-resources',
+                '就绪节点',
+                'Ready',
+                rows.filter((item) => item.state === 'ready').length
+              ],
+              [
+                'icon-gpu1',
+                '已上报 GPU',
+                'Reported GPUs',
+                rows.reduce(
+                  (n, item) => n + (item.status?.gpu_devices?.length ?? 0),
+                  0
+                )
+              ],
+              [
+                'icon-cluster2-outline',
+                '所属集群',
+                'Clusters',
+                new Set(
+                  rows.map((item) => item.cluster_id).filter((id) => id != null)
+                ).size
+              ]
+            ]}
+          />
+        )}
         <FilterBar
           styles={{
             root: { flexWrap: 'wrap', gap: 'var(--ant-margin-sm)' },
@@ -421,6 +454,11 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
             onChange: handlePageChange
           }}
         ></SealTable>
+        {source !== 'clusterDetail' && dataSource.dataList.length > 0 && (
+          <div style={{ marginTop: 20 }}>
+            <WorkerMap workers={dataSource.dataList} inList />
+          </div>
+        )}
         <DeleteModal ref={modalRef}></DeleteModal>
         <UpdateLabels
           open={updateLabelsData.open}

@@ -92,10 +92,10 @@ const useStyles = createStyles(({ css }) => ({
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 1px 9px;
-    border-radius: 10px;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    padding: 2px 8px;
+    border-radius: var(--ant-border-radius);
     .glyph {
       font-size: 11px;
       line-height: 1;
@@ -130,7 +130,7 @@ const useStyles = createStyles(({ css }) => ({
   panel: css`
     background: var(--ant-color-bg-container);
     border: 1px solid
-      var(--benchmark-summary-section-border, var(--ant-color-border));
+      var(--benchmark-summary-section-border, var(--ant-color-border-secondary));
     border-radius: var(--ant-border-radius-lg);
     overflow: hidden;
     .panel-head {
@@ -138,13 +138,18 @@ const useStyles = createStyles(({ css }) => ({
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 16px 20px;
+      padding: var(--ant-padding) var(--ant-padding-lg);
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ant-color-primary) 4%, transparent),
+        transparent 55%
+      );
     }
     .panel-head.divided {
       border-bottom: 1px solid var(--ant-color-border-secondary);
     }
     .panel-head .sub {
-      font-size: 12px;
+      font-size: var(--font-size-small);
       color: var(--ant-color-text-tertiary);
     }
     .panel-head .spacer {
@@ -160,8 +165,8 @@ const useStyles = createStyles(({ css }) => ({
   // Monospace pill carrying the selected stage's load value.
   loadChip: css`
     font-family: var(--ant-font-family-code);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
     color: var(--ant-color-primary-text);
     background: var(--ant-color-primary-bg);
     border: 1px solid var(--ant-color-primary-border);

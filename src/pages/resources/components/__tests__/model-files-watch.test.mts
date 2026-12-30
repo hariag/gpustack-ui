@@ -245,6 +245,9 @@ mock.module('antd', {
   }
 });
 
+mock.module('@/pages/resources/components/resource-summary', {
+  defaultExport: () => null
+});
 const { default: ModelFiles } = await import('../model-files.tsx');
 
 const createDeferred = <T = any,>() => {

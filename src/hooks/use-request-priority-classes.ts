@@ -1,9 +1,12 @@
+import { queryPriorityClasses } from '@/pages/settings/priority-classes/apis';
 import { useQueryDataList } from '@gpustack/core-ui';
-import { request } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-export const REQUEST_PRIORITY_CLASS_API = '/request-priority-classes';
+export {
+  queryPriorityClasses as queryRequestPriorityClasses,
+  PRIORITY_CLASS_API as REQUEST_PRIORITY_CLASS_API
+} from '@/pages/settings/priority-classes/apis';
 
 export interface RequestPriorityClassItem {
   id: number;
@@ -15,11 +18,16 @@ export interface RequestPriorityClassItem {
   description?: string | null;
 }
 
-export async function queryRequestPriorityClasses(params: Global.SearchParams) {
-  return request<Global.PageResponse<RequestPriorityClassItem>>(
-    REQUEST_PRIORITY_CLASS_API,
-    { method: 'GET', params }
+export function usePriorityClassQuery() {
+  const [unsupported, setUnsupported] = useState(false);
+  const query = useMemoizedFn(
+    async (...args: Parameters<typeof queryPriorityClasses>) => {
+      const result = await queryPriorityClasses(...args);
+      setUnsupported(result.unsupported === true);
+      return result;
+    }
   );
+  return { query, unsupported };
 }
 
 // How much of the queue a user's own API keys may choose for themselves,
@@ -77,6 +85,7 @@ export const selectableRequestPriorityClasses = (
 // -- so it is fetched once per page that needs it and sorted the way the
 // server lists it: most urgent first.
 export const useRequestPriorityClasses = () => {
+  const { query, unsupported } = usePriorityClassQuery();
   // ``useQueryDataList`` folds each item into a select option, and its
   // default option value is the row id -- which would overwrite the class's
   // own ``value``. The class value is kept as the option value instead: the
@@ -86,7 +95,7 @@ export const useRequestPriorityClasses = () => {
     Global.SearchParams
   >({
     key: 'requestPriorityClasses',
-    fetchList: queryRequestPriorityClasses,
+    fetchList: query,
     getValue: (item) => item.value
   });
 
@@ -116,5 +125,5 @@ export const useRequestPriorityClasses = () => {
     [classes]
   );
 
-  return { classes, byId, byName, loading };
+  return { classes, byId, byName, loading, unsupported };
 };

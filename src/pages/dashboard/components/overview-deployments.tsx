@@ -1,6 +1,6 @@
 import { Table as SealTable, SectionTitle } from '@gpustack/core-ui';
-import { useIntl } from '@umijs/max';
-import { Flex } from 'antd';
+import { history, useIntl } from '@umijs/max';
+import { Button, Flex } from 'antd';
 import type { DashboardDeployment, DashboardPeriod } from '../config/types';
 import useOverviewDeploymentColumns, {
   deploymentKey
@@ -45,18 +45,29 @@ export default function OverviewDeployments({
               {intl.formatMessage({ id: 'dashboard.activeDeployments' })}
             </OverviewLabel>
           </SectionTitle>
+          <Button
+            size="small"
+            type="link"
+            onClick={() => history.push('/models/deployments')}
+          >
+            {intl.locale?.startsWith('zh') ? '全部部署' : 'All deployments'} →
+          </Button>
         </Flex>
-        <SealTable
-          rowKey="key"
-          columns={columns}
-          dataSource={models.map((model) => ({
-            ...model,
-            key: deploymentKey(model)
-          }))}
-          loadend
-          loading={false}
-          scroll={{ x: true }}
-        />
+        <div className={css.deployments}>
+          <SealTable
+            emptyMinHeight={168}
+            stickyPagination={false}
+            rowKey="key"
+            columns={columns}
+            dataSource={models.map((model) => ({
+              ...model,
+              key: deploymentKey(model)
+            }))}
+            loadend
+            loading={false}
+            scroll={{ x: true }}
+          />
+        </div>
       </OverviewCard>
     </section>
   );

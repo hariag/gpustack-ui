@@ -61,6 +61,12 @@ const defaultResolution = async ({ backend }: any) => ({
 });
 let resolveMode = defaultResolution;
 const resolutionRequests = mock.fn((params: any) => resolveMode(params));
+mock.module(
+  new URL('../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@gpustack/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ message }: any) => createElement('div', null, message),

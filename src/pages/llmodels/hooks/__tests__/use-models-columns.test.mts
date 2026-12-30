@@ -8,6 +8,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 let replicaCss = '';
 const passChildren = ({ children }: any) =>
   createElement(Fragment, null, children);
+mock.module(new URL('../../components/model-mark.tsx', import.meta.url).href, {
+  defaultExport: () => null
+});
 mock.module('@gpustack/core-ui', {
   namedExports: {
     AutoTooltip: passChildren,

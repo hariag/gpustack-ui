@@ -48,6 +48,8 @@ export default {
   'gateway.audit.link': 'View audit',
 
   // --- Gateway > Priority Classes: what a request priority is granted as ---
+  'gateway.priorityClasses.unsupported':
+    'This backend version does not support request priority classes. Upgrade the backend to configure them.',
   'gateway.priorityClasses.add': 'Add Class',
   'gateway.priorityClasses.edit': 'Edit Class',
   'gateway.priorityClasses.delete.tips':

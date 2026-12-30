@@ -14,6 +14,7 @@ import useFormInitialValues from './hooks/use-form-initial-values';
 import { createWorkerLookup } from './hooks/use-instance-workers';
 import InstanceView from './instance-view';
 import { subscribeModelChanges } from './model-changes';
+import styles from './style/model-surface.module.less';
 
 const TabsValueMap = {
   ModelView: 'modelView',
@@ -69,20 +70,12 @@ const LLModels: React.FC = () => {
   const title = useMemo(() => {
     return (
       <div className="flex items-center">
-        <span
-          className="flex-center"
-          style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-        >
+        <span className={styles.pageTitle}>
           {intl.formatMessage({ id: 'menu.models.deployment' })}
         </span>
         <Segmented
-          shape="round"
-          style={{
-            backgroundColor: 'var(--ant-color-fill-secondary)',
-            fontSize: 13
-          }}
           size="middle"
-          className="m-l-24 font-400"
+          className={styles.mode}
           options={[
             {
               label: intl.formatMessage({ id: 'models.table.modelView' }),

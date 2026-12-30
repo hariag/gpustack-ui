@@ -8,6 +8,7 @@ import type {
   DashboardOverview,
   DashboardOverviewRequest
 } from '../config/types';
+import { queryLegacyDashboard } from './legacy-dashboard';
 
 const queryOverview: DashboardOverviewRequest = (filters, signal) =>
   request<DashboardOverview>('/dashboard/overview', {
@@ -15,6 +16,10 @@ const queryOverview: DashboardOverviewRequest = (filters, signal) =>
     params: { period: filters.period, cluster_id: filters.cluster_id },
     signal,
     skipErrorHandler: true
+  }).catch((err) => {
+    if (signal.aborted || (err?.response?.status ?? err?.status) !== 404)
+      throw err;
+    return queryLegacyDashboard(filters, signal);
   });
 
 export default function useDashboardOverview(
@@ -56,7 +61,7 @@ export default function useDashboardOverview(
       if (id === sequence.current && !controller.signal.aborted) {
         setActiveModels(data.active_models);
         setState({
-          filters,
+          filters: data.legacy ? { ...filters, period: data.period } : filters,
           data,
           loading: false,
           error: false,

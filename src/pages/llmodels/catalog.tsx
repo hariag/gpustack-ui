@@ -1,7 +1,6 @@
 import { modelsExpandKeysAtom, modelsSessionAtom } from '@/atoms/models';
 import { PageAction } from '@/config';
 import useTableFetch from '@/hooks/use-table-fetch';
-import { categorySelectRenderProps } from '@/pages/_components/category-select';
 import { IS_FIRST_LOGIN, writeState } from '@/utils/localstore/index';
 import { SearchOutlined } from '@ant-design/icons';
 import {
@@ -20,18 +19,21 @@ import PageBox, { HeaderLeft } from '../_components/page-box';
 import { useSourceConfigVisible } from '../_components/source-config';
 import { createModel, queryCatalogItemSpec, queryCatalogList } from './apis';
 import { queryRecipe } from './apis/recipes';
+import CatalogItem from './components/catalog/catalog-item';
 import CatalogList from './components/catalog/catalog-list';
 import CatalogSourceEntry from './components/catalog/catalog-source-entry';
+import Categories from './components/catalog/categories';
 import DelopyBuiltInModal from './components/deployment/deploy-builtin-modal';
 import RecipesView from './components/recipe-management/recipes-view';
 import RecipePicker from './components/recipe/recipe-picker';
-import { categoryOptions, modelSourceMap } from './config';
+import { modelSourceMap } from './config';
 import {
   RecipeSelection,
   RecipeVariantRow,
   recipeCard
 } from './config/recipes';
 import { CatalogItem as CatalogItemType, FormData } from './config/types';
+import styles from './style/model-surface.module.less';
 
 const ViewMap = {
   Models: 'models',
@@ -40,6 +42,7 @@ const ViewMap = {
 
 const Catalog: React.FC = () => {
   const intl = useIntl();
+  const [compact, setCompact] = useState(false);
   // The cards to browse and deploy, or the recipes behind them to manage.
   const [view, setView] = useState(ViewMap.Models);
   // Gated here rather than inside the entry: a `Space` item that renders
@@ -166,17 +169,12 @@ const Catalog: React.FC = () => {
 
   const title = (
     <div className="flex items-center">
-      <span className="flex-center">
+      <span className={styles.pageTitle}>
         {intl.formatMessage({ id: 'menu.models.catalog' })}
       </span>
       <Segmented
-        shape="round"
-        style={{
-          backgroundColor: 'var(--ant-color-fill-secondary)',
-          fontSize: 13
-        }}
         size="middle"
-        className="m-l-24 font-400"
+        className={styles.mode}
         options={[
           {
             label: intl.formatMessage({ id: 'models.catalog.view.models' }),
@@ -266,14 +264,10 @@ const Catalog: React.FC = () => {
       ) : (
         <>
           <FilterBar
-            showSelect={true}
-            selectHolder={intl.formatMessage({ id: 'models.filter.category' })}
+            showSelect={false}
             handleSearch={handleSearch}
-            handleSelectChange={handleCategoryChange}
             handleInputChange={handleNameChange}
-            selectOptions={categoryOptions}
-            selectProps={categorySelectRenderProps}
-            widths={{ input: 230, select: 200 }}
+            widths={{ input: 300, select: 200 }}
             // Replaces the default right side wholesale, so the props that would
             // have built it (`buttonText` / `buttonIcon` / `handleClickPrimary`)
             // have no effect and are not passed.
@@ -294,6 +288,13 @@ const Catalog: React.FC = () => {
               </Space>
             }
           ></FilterBar>
+          <Categories
+            value={queryParams.categories}
+            total={dataSource.loadend ? dataSource.total : undefined}
+            compact={compact}
+            onChange={handleCategoryChange}
+            onCompact={setCompact}
+          />
           <InfiniteScrollerProvider
             value={{
               total: dataSource.totalPage,
@@ -306,8 +307,14 @@ const Catalog: React.FC = () => {
             <CatalogList
               dataList={dataSource.dataList}
               loading={dataSource.loading}
-              onDeploy={handleOnDeploy}
-              activeId={-1}
+              compact={compact}
+              renderItem={(item) => (
+                <CatalogItem
+                  data={item}
+                  compact={compact}
+                  onClick={handleOnDeploy}
+                />
+              )}
               isFirst={!dataSource.loadend}
             ></CatalogList>
             <NoResult

@@ -47,6 +47,8 @@ export default {
   'gateway.audit.link': '查看审计',
 
   // --- Gateway > Priority Classes: what a request priority is granted as ---
+  'gateway.priorityClasses.unsupported':
+    '当前后端版本不支持请求优先级档位。请升级后端后再配置。',
   'gateway.priorityClasses.add': '添加档位',
   'gateway.priorityClasses.edit': '编辑档位',
   'gateway.priorityClasses.delete.tips':

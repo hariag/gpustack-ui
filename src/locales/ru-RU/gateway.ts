@@ -48,6 +48,8 @@ export default {
   'gateway.audit.link': 'Открыть аудит',
 
   // --- Gateway > Priority Classes: what a request priority is granted as ---
+  'gateway.priorityClasses.unsupported':
+    'Текущая версия сервера не поддерживает классы приоритета запросов. Для их настройки обновите сервер.',
   'gateway.priorityClasses.add': 'Добавить класс',
   'gateway.priorityClasses.edit': 'Изменить класс',
   'gateway.priorityClasses.delete.tips':

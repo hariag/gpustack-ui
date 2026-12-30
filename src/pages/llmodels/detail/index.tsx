@@ -1,4 +1,5 @@
 import { usePublishAssistantContext } from '@/components/assistant/page-context';
+import modelSurface from '@/pages/llmodels/style/model-surface.module.less';
 import { HeaderLeft, PageBreadcrumb } from '@gpustack/core-ui';
 import { useAccess, useIntl, useSearchParams } from '@umijs/max';
 import { App, Button, Flex, Result, Tabs } from 'antd';
@@ -319,7 +320,10 @@ const DetailShell = ({
   return (
     <>
       <HeaderLeft>
-        <Flex align="center">
+        <Flex align="center" gap={12}>
+          <span className={modelSurface.pageTitle}>
+            {intl.formatMessage({ id: 'menu.models.deploymentDetail' })}
+          </span>
           <div className={breadcrumbStyles.breadcrumb}>
             <PageBreadcrumb
               items={[

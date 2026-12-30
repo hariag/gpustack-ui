@@ -67,6 +67,12 @@ const request = mock.fn(async (url: string, options: any) => {
   throw new Error(`Unexpected request ${url}`);
 });
 
+mock.module(
+  new URL('../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@umijs/max', {
   namedExports: {
     request,

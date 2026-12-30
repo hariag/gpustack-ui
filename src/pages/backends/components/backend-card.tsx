@@ -12,7 +12,6 @@ import { useIntl } from '@umijs/max';
 import { Button, Flex, Tag } from 'antd';
 import _ from 'lodash';
 import { useMemo } from 'react';
-import styled from 'styled-components';
 import {
   backendActions,
   BackendSourceLabelMap,
@@ -25,99 +24,7 @@ import {
   TagColorMap
 } from '../config';
 import { ListItem } from '../config/types';
-const StyledCard = styled(TemplateCard)`
-  &:hover {
-    .operations {
-      background-color: var(--ant-color-fill-tertiary);
-      border-radius: var(--ant-border-radius);
-    }
-  }
-`;
-
-// add height props
-const TagInner = styled(Tag)<{ height?: number }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  height: ${({ height }) => (height ? `${height}px` : '28px')};
-  width: ${({ height }) => (height ? `${height}px` : '28px')};
-  border-radius: var(--ant-border-radius-lg);
-  font-weight: 400;
-`;
-
-const Header = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 24px;
-  width: 100%;
-`;
-
-const CardName = styled.div`
-  font-weight: 500;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  color: var(--ant-color-text);
-  margin-bottom: 8px;
-  gap: 8px;
-`;
-
-const Content = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-top: 12px;
-  gap: 8px;
-  color: var(--ant-color-text-secondary);
-  .description {
-    margin-block: 12px;
-    color: var(--ant-color-text-tertiary);
-  }
-  .text {
-    margin-left: 4px;
-    color: var(--ant-color-text);
-  }
-  .title {
-    color: var(--ant-color-text);
-    font-weight: 500;
-    line-height: 1.5;
-  }
-  .info {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    align-items: center;
-    gap: 8px;
-    color: var(--ant-color-text-tertiary);
-    .icon {
-      color: var(--ant-color-text-tertiary);
-    }
-    .label {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-  }
-`;
-
-const InfoItem = styled.div`
-  display: grid;
-  width: 100%;
-  grid-template-columns: max-content 1fr minmax(0, max-content);
-  align-items: end;
-  gap: 8px;
-  color: var(--ant-color-text-tertiary);
-  .icon {
-    color: var(--ant-color-text-quaternary);
-  }
-  .label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-`;
-
+import styles from './backend-card.module.less';
 interface BackendCardProps {
   onClick?: (data: any) => void;
   onSelect?: (item: any) => void;
@@ -131,11 +38,15 @@ export const generateIcon = (data: ListItem, height?: number) => {
   const innHeight = height || 20;
   if (builtInBackendLogos[data.backend_name]) {
     return (
-      <img src={builtInBackendLogos[data.backend_name]} height={innHeight} />
+      <img
+        alt=""
+        src={builtInBackendLogos[data.backend_name]}
+        height={innHeight}
+      />
     );
   }
   if (data.icon) {
-    return <img src={data.icon} height={innHeight} />;
+    return <img alt="" src={data.icon} height={innHeight} />;
   }
   // Hashed on the name so a backend keeps its identity across environments —
   // `data.id % n` re-rolled both the colour and the glyph whenever ids differed.
@@ -145,9 +56,14 @@ export const generateIcon = (data: ListItem, height?: number) => {
     customIcons[backendVisualIndex(data.backend_name, customIcons.length)];
 
   return (
-    <TagInner color={color} variant="filled" height={height || 28}>
+    <Tag
+      className={styles.icon}
+      color={color}
+      variant="filled"
+      style={{ width: height || 28, height: height || 28 }}
+    >
       {icon}
-    </TagInner>
+    </Tag>
   );
 };
 
@@ -171,7 +87,7 @@ const BackendCard: React.FC<BackendCardProps> = ({
   };
 
   const renderIcon = () => {
-    return generateIcon(data);
+    return generateIcon(data, 32);
   };
 
   const actions = useMemo(() => {
@@ -210,19 +126,19 @@ const BackendCard: React.FC<BackendCardProps> = ({
     const frameworks = _.keys(data.framework_index_map || {});
 
     return (
-      <InfoItem>
-        <span className="label">
+      <div className={styles.info}>
+        <Flex align="center" gap={4}>
           <IconFont className="icon" type="icon-gpu1" />
           <span>
             {intl.formatMessage({ id: 'backend.availableFrameworks' })}:{' '}
           </span>
-        </span>
+        </Flex>
         <TagsWrapper
           gap={8}
           dataList={frameworks}
           renderTag={renderTag}
         ></TagsWrapper>
-      </InfoItem>
+      </div>
     );
   };
 
@@ -294,16 +210,21 @@ const BackendCard: React.FC<BackendCardProps> = ({
   };
 
   return (
-    <StyledCard
+    <TemplateCard
+      className={styles.card}
       onClick={handleClick}
       clickable={true}
       hoverable={true}
       disabled={false}
       active={active}
-      height={136}
-      ghost
+      height="100%"
       header={
-        <Header>
+        <Flex
+          align="center"
+          justify="space-between"
+          gap={8}
+          style={{ width: '100%' }}
+        >
           <Flex align="center" gap={8}>
             {renderIcon()}
             {data.backend_family && (
@@ -315,21 +236,21 @@ const BackendCard: React.FC<BackendCardProps> = ({
             )}
           </Flex>
           {renderActions()}
-        </Header>
+        </Flex>
       }
     >
-      <Content>
-        <CardName>
+      <Flex vertical gap={12} className={styles.content}>
+        <Flex align="center" gap={8} wrap className={styles.name}>
           <span>
             {data.backend_source === BackendSourceValueMap.CUSTOM
               ? data.backend_name.replace(/-custom$/g, '')
               : data.backend_name}
           </span>
           {renderSource()}
-        </CardName>
+        </Flex>
         {renderFrameworks()}
-      </Content>
-    </StyledCard>
+      </Flex>
+    </TemplateCard>
   );
 };
 

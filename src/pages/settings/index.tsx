@@ -21,15 +21,9 @@ const HOST_SETTINGS: SettingsSection[] = [
     component: PriorityClasses
   }
 ];
-const SIDER_WIDTH = 200;
+const SIDER_WIDTH = 228;
 const CONTAINER_MAX_WIDTH = 1152;
 
-// The page is a centred card -- the container background with the large
-// radius, no border -- so the rail and the section read as one surface inside
-// the page's own padding. The rail's heights, radii and hover fill follow the
-// host's SiderMenu items, so it reads as the same kind of navigation; the
-// selected state is a neutral fill with the default text colour, which the
-// menu's blue-on-transparent would not give on a card.
 const useStyles = createStyles(({ css, token }) => {
   // @ts-expect-error — Menu comes from theme.components, not the public token type
   const Menu = token.Menu ?? { itemHeight: 40, itemBorderRadius: 6 };
@@ -39,7 +33,8 @@ const useStyles = createStyles(({ css, token }) => {
       max-width: ${CONTAINER_MAX_WIDTH}px;
       margin: 0 auto;
       background: ${token.colorBgContainer};
-      border-radius: ${token.borderRadiusLG}px;
+      border-radius: var(--border-radius-container);
+      box-shadow: var(--ais-shadow);
       overflow: hidden;
 
       .ant-tabs {
@@ -54,8 +49,8 @@ const useStyles = createStyles(({ css, token }) => {
     nav: css`
       width: ${SIDER_WIDTH}px;
       flex-shrink: 0;
-      padding: 12px 8px;
-      padding-top: 6px;
+      padding: var(--ant-padding-lg) var(--ant-padding);
+      border-inline-end: 1px solid var(--ant-color-split);
     `,
     item: css`
       display: flex;
@@ -72,9 +67,9 @@ const useStyles = createStyles(({ css, token }) => {
       font: inherit;
       text-align: start;
       cursor: pointer;
-      height: ${Menu.itemHeight}px;
-      line-height: ${Menu.itemHeight}px;
-      border-radius: ${Menu.itemBorderRadius}px;
+      height: ${Math.max(42, Menu.itemHeight)}px;
+      line-height: ${Math.max(42, Menu.itemHeight)}px;
+      border-radius: var(--ant-border-radius);
       color: var(--ant-color-text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -88,10 +83,11 @@ const useStyles = createStyles(({ css, token }) => {
         color: var(--ant-color-text);
       }
       &.is-selected {
-        background-color: ${token.colorFillSecondary};
-        color: var(--ant-color-text);
+        background-color: var(--ais-soft);
+        font-weight: 600;
+        color: var(--ant-color-primary-text);
         .anticon {
-          color: var(--ant-color-text);
+          color: inherit;
         }
       }
       &:active {

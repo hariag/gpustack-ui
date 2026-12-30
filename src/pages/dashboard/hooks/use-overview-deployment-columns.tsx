@@ -16,8 +16,8 @@ export default function useOverviewDeploymentColumns(
     {
       dataIndex: 'name',
       title: t('name'),
-      minWidth: 180,
-      span: 6,
+      minWidth: 165,
+      span: 8,
       render: (_: unknown, row: DashboardDeployment) => (
         <AutoTooltip ghost>
           <span>{modelName(row)}</span>
@@ -31,12 +31,14 @@ export default function useOverviewDeploymentColumns(
           {intl.formatMessage({ id: 'dashboard.allocatevram' })}
         </OverviewLabel>
       ),
-      minWidth: 180,
+      minWidth: 155,
       span: 5,
       render: (_: unknown, row: DashboardDeployment) =>
         row.provider_id != null
           ? 'N/A'
-          : `${convertFileSize(row.resource_claim?.vram || 0)} / ${convertFileSize(row.resource_claim?.ram || 0)}`
+          : !row.resource_claim
+            ? '—'
+            : `${convertFileSize(row.resource_claim?.vram || 0)} / ${convertFileSize(row.resource_claim?.ram || 0)}`
     },
     {
       dataIndex: 'instance_count',
@@ -45,7 +47,7 @@ export default function useOverviewDeploymentColumns(
           {intl.formatMessage({ id: 'models.form.replicas' })}
         </OverviewLabel>
       ),
-      minWidth: 115,
+      minWidth: 88,
       span: 3,
       align: 'right',
       render: (value: number, row: DashboardDeployment) =>
@@ -58,11 +60,12 @@ export default function useOverviewDeploymentColumns(
           {t('periodTokens', { period: periodLabel })}
         </OverviewLabel>
       ),
-      minWidth: 210,
+      minWidth: 155,
       span: 5,
       align: 'right',
       render: (value: number) => {
-        const count = value ?? 0;
+        if (value == null) return '—';
+        const count = value;
         return (
           <AutoTooltip ghost showTitle title={count.toLocaleString()}>
             {compactCount(count)}
@@ -77,7 +80,7 @@ export default function useOverviewDeploymentColumns(
           {t('cumulativeTokens')}
         </OverviewLabel>
       ),
-      minWidth: 185,
+      minWidth: 128,
       span: 5,
       align: 'right',
       render: (value: number) => (

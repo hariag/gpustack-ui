@@ -48,6 +48,8 @@ export default {
   'gateway.audit.link': '監査を表示',
 
   // --- Gateway > Priority Classes: what a request priority is granted as ---
+  'gateway.priorityClasses.unsupported':
+    '現在のバックエンドはリクエスト優先度クラスに対応していません。設定するには、バックエンドをアップグレードしてください。',
   'gateway.priorityClasses.add': 'クラスを追加',
   'gateway.priorityClasses.edit': 'クラスを編集',
   'gateway.priorityClasses.delete.tips':

@@ -346,7 +346,7 @@ const ModelRoutes: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox total={dataSource.total}>
         <FilterBar
           showSelect={false}
           widths={{ input: 300 }}

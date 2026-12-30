@@ -8,10 +8,9 @@ import {
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import type { DescriptionsProps } from 'antd';
-import { Button, Descriptions, Space, Tooltip, Typography } from 'antd';
+import { Button, Descriptions, Flex, Space, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
 import React from 'react';
-import styled from 'styled-components';
 import {
   ServiceStateLabelMap,
   ServiceStatus,
@@ -21,46 +20,7 @@ import {
   profileRamGib
 } from '../config';
 import { CacheProviderItem, ListItem } from '../config/types';
-
-const Container = styled.div`
-  display: flex;
-  .left {
-    padding: 16px 0px;
-    width: 124px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    .img {
-      width: 72px;
-      height: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      background-color: var(--ant-blue-1);
-      .anticon {
-        font-size: 36px;
-      }
-      img {
-        width: 40px;
-        height: 40px;
-      }
-    }
-  }
-  .right {
-    flex: 1;
-    padding-block: 16px;
-    padding-inline: 0 24px;
-  }
-`;
-
-const Title = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
+import styles from './service-overview.module.less';
 
 interface ServiceOverviewProps {
   data: ListItem | null;
@@ -165,16 +125,16 @@ const ServiceOverview: React.FC<ServiceOverviewProps> = ({
   ];
 
   return (
-    <CardWrapper style={{ padding: 0 }}>
-      <Container>
-        <div className="left">
-          <div className="img">
+    <CardWrapper>
+      <Flex align="center" gap={24} wrap>
+        <Flex vertical align="center" gap={12} className={styles.identity}>
+          <Flex align="center" justify="center" className={styles.logo}>
             {provider?.icon ? (
               <img src={provider.icon} alt={`${data.provider_name} icon`} />
             ) : (
               <IconFont type="icon-storage-outlined" />
             )}
-          </div>
+          </Flex>
           <div className="status">
             <StatusTag
               statusValue={{
@@ -184,12 +144,12 @@ const ServiceOverview: React.FC<ServiceOverviewProps> = ({
               }}
             />
           </div>
-        </div>
-        <div className="right">
+        </Flex>
+        <div className={styles.overview}>
           <Descriptions
             column={2}
             title={
-              <Title>
+              <Flex align="center" gap={8} className={styles.title}>
                 <span>{data.name}</span>
                 {isHttpUrl(data.config?.management_url) && (
                   <Tooltip
@@ -209,7 +169,7 @@ const ServiceOverview: React.FC<ServiceOverviewProps> = ({
                     </Typography.Link>
                   </Tooltip>
                 )}
-              </Title>
+              </Flex>
             }
             extra={
               <Space>
@@ -226,7 +186,7 @@ const ServiceOverview: React.FC<ServiceOverviewProps> = ({
             items={items}
           />
         </div>
-      </Container>
+      </Flex>
     </CardWrapper>
   );
 };

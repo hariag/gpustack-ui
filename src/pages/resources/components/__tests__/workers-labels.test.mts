@@ -212,6 +212,12 @@ after(() => dom.window.close());
 
 // Exercise the real Workers handlers and real toolbar. Only their external
 // widgets, data hook and HTTP boundary are replaced; payloads come from Workers.
+mock.module('@/pages/resources/components/resource-summary', {
+  defaultExport: () => null
+});
+mock.module(new URL('../worker-map.tsx', import.meta.url).href, {
+  defaultExport: () => null
+});
 const { default: Workers } = await import('../workers.tsx');
 const worker = (id: number, labels: any) => ({
   id,

@@ -8,6 +8,12 @@ import { createRoot } from 'react-dom/client';
 const empty = () => null;
 const ScrollSpyTabs = forwardRef(({ children }: any, _ref) => children);
 
+mock.module(
+  new URL('../../style/model-surface.module.less', import.meta.url).href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({ formatMessage: ({ id }: any) => id })

@@ -83,6 +83,8 @@ mock.module('@ant-design/icons', {
 });
 mock.module('@gpustack/core-ui', {
   namedExports: {
+    HeaderLeft: container,
+    HeaderRight: container,
     BaseSelect: (props: any) =>
       createElement('select', { 'aria-label': props['aria-label'] }),
     SectionTitle: ({ children }: any) => createElement('h2', null, children)
@@ -121,7 +123,22 @@ mock.module('antd', {
         { onClick, 'aria-label': props['aria-label'] },
         children
       ),
-    Segmented: () => null,
+    Segmented: ({ options, onChange }: any) =>
+      createElement(
+        'div',
+        null,
+        ...options.map((item: any) =>
+          createElement(
+            'button',
+            {
+              key: item.value,
+              'data-select': item.value,
+              onClick: () => onChange(item.value)
+            },
+            item.label
+          )
+        )
+      ),
     Grid: { useBreakpoint: () => ({ sm: true }) },
     theme: { useToken: () => ({ token: {} }) },
     Empty: () => null,
@@ -214,21 +231,24 @@ test('the standalone host displays only common dashboard data', async () => {
     assert.equal(host.textContent?.includes('organizationTop10'), false);
     const userRow = host.querySelector('[data-rank-item="Visible user"]')!;
     assert.ok(userRow);
-    assert.equal(userRow.closest('[data-xl]')?.getAttribute('data-xl'), '12');
+    assert.equal(userRow.closest('[data-xl]')?.getAttribute('data-xl'), '10');
     assert.equal(userRow.querySelector('button'), null);
     assert.ok(userRow.textContent?.includes('130'));
+    assert.equal(host.querySelector('[data-rank-item="Prod key"]'), null);
+    await act(async () =>
+      host.querySelector<HTMLButtonElement>('[data-select="keys"]')!.click()
+    );
     const apiKeyRow = host.querySelector('[data-rank-item="Prod key"]')!;
     assert.ok(apiKeyRow);
-    assert.equal(apiKeyRow.closest('[data-xl]')?.getAttribute('data-xl'), '12');
+    assert.equal(apiKeyRow.closest('[data-xl]')?.getAttribute('data-xl'), '10');
     assert.deepEqual(
       Array.from(host.querySelectorAll('[data-metric]')).map((el) =>
         el.getAttribute('data-metric')
       ),
       [
         'overview-stats',
-        'overview-trends:tokens',
+        'overview-trends',
         'overview-models',
-        'overview-trends:requests,activity',
         'overview-deployments'
       ]
     );

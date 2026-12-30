@@ -6,11 +6,25 @@ export const PRIORITY_CLASS_API = '/request-priority-classes';
 export async function queryPriorityClasses(
   params: Global.SearchParams,
   options?: any
-) {
+): Promise<Global.PageResponse<ListItem> & { unsupported?: boolean }> {
   return request<Global.PageResponse<ListItem>>(PRIORITY_CLASS_API, {
     method: 'GET',
     params,
+    ignoreNotFound: true,
     cancelToken: options?.token
+  }).catch((error) => {
+    if (error?.response?.status !== 404) throw error;
+    // An empty list from a supported server still allows creating a class.
+    return {
+      unsupported: true,
+      items: [],
+      pagination: {
+        page: params.page,
+        perPage: params.perPage ?? 0,
+        total: 0,
+        totalPage: 0
+      }
+    };
   });
 }
 

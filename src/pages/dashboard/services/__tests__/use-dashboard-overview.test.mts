@@ -182,3 +182,100 @@ test('an injected overview request receives only the common filter lifecycle', a
   });
   assert.deepEqual(received?.filters, { period: '30d', cluster_id: 3 });
 });
+
+test('only a missing overview falls back to daily usage, omitting user details when scoped', async (t) => {
+  requests.length = 0;
+  let state!: ReturnType<typeof useDashboardOverview>;
+  function Harness() {
+    state = useDashboardOverview();
+    return null;
+  }
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  await act(async () => root.render(createElement(Harness)));
+  const notFound = Object.assign(new Error('missing'), {
+    response: { status: 404 }
+  });
+  await act(async () => requests[0].reject(notFound));
+  assert.equal(requests.length, 4);
+  const now = new Date();
+  const date = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+  const history = (value: number) => [
+    { timestamp: Math.floor(now.getTime() / 1000), value }
+  ];
+  const summary = {
+    resource_counts: {
+      worker_count: 9,
+      model_count: 5,
+      model_instance_count: 6,
+      cluster_count: 2,
+      gpu_count: 24
+    },
+    model_usage: {
+      prompt_token_history: history(11),
+      completion_token_history: history(12),
+      api_request_history: history(3)
+    },
+    active_models: [
+      { id: 7, name: 'model', token_count: 880, instance_count: 1 }
+    ]
+  };
+  const row = {
+    date,
+    model_id: 7,
+    request_count: 2,
+    user_id: 5,
+    user_name: 'One',
+    prompt_token_count: 13,
+    completion_token_count: 14,
+    prompt_cached_token_count: 3
+  };
+  await act(async () => {
+    requests[1].resolve(summary as any);
+    requests[2].resolve({ items: [{ id: 10, name: 'A' }] } as any);
+    requests[3].resolve({
+      items: [row, row, { ...row, date: '2000-01-01' }]
+    } as any);
+  });
+  assert.equal(state.data?.current.total_tokens, 54);
+  assert.equal(state.data?.current.input_cached_tokens, 6);
+  assert.equal(state.data?.current.active_users, 1);
+  assert.equal(state.data?.buckets.at(-1)?.api_requests, 4);
+  assert.equal(state.data?.resources?.gpus.total, 24);
+  assert.equal(state.data?.active_models[0].period_token_count, 54);
+  assert.equal(state.data?.active_models[0].token_count, 880);
+  assert.equal(state.data?.routes_by_tokens[0].name, 'model');
+  assert.equal(state.data?.users_by_tokens[0].name, 'One');
+  await act(async () => {
+    void state.load({ period: '30d', cluster_id: 10 });
+  });
+  await act(async () => requests[4].reject(notFound));
+  assert.equal(requests.length, 7);
+  await act(async () => {
+    requests[5].resolve(summary as any);
+    requests[6].resolve({ items: [{ id: 10, name: 'A' }] } as any);
+  });
+  assert.equal(state.data?.buckets.length, 30);
+  assert.equal(state.data?.current.total_tokens, 23);
+  assert.equal(state.data?.legacy?.hasUsers, false);
+  assert.equal(state.data?.legacy?.hasCache, false);
+  assert.equal(state.data?.routes_by_tokens.length, 0);
+  assert.equal(state.data?.active_models[0].period_token_count, null);
+  await act(async () => {
+    void state.load({ period: '7d' });
+  });
+  await act(async () =>
+    requests[7].reject(
+      Object.assign(new Error('denied'), { response: { status: 403 } })
+    )
+  );
+  assert.equal(requests.length, 8);
+  assert.equal(state.error, true);
+  assert.equal(state.data, null);
+});

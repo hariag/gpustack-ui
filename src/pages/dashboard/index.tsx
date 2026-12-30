@@ -2,9 +2,20 @@ import PluginExtraFields from '@/components/plugin-extra-fields';
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
 import { getGPUStackPlugin } from '@/plugins';
 import { ReloadOutlined } from '@ant-design/icons';
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect, HeaderLeft, HeaderRight } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Alert, Button, Col, Flex, Grid, Row, Segmented, Spin } from 'antd';
+import {
+  Alert,
+  Button,
+  Col,
+  Empty,
+  Flex,
+  Grid,
+  Row,
+  Segmented,
+  Spin
+} from 'antd';
+import { lazy, Suspense, useState } from 'react';
 import PageBox from '../_components/page-box';
 import OverviewDeployments from './components/overview-deployments';
 import OverviewModels from './components/overview-models';
@@ -15,10 +26,17 @@ import OverviewTrends from './components/overview-trends';
 import css from './components/overview.module.less';
 import type { DashboardPageProps, DashboardPeriod } from './config/types';
 import useDashboardOverview from './services/use-dashboard-overview';
-import { periodMessage } from './utils/overview';
+import { formatDashboardDate, periodMessage } from './utils/overview';
+
+const Compute = lazy(() => import('./components/overview-compute'));
 
 function DashboardPage({ requestOverview }: DashboardPageProps) {
   const intl = useIntl();
+  const [compute, setCompute] = useState(false);
+  const chinese = intl.locale?.startsWith('zh');
+  const showCompute = compute && !requestOverview;
+  const customRankings =
+    !!getGPUStackPlugin()?.components?.DashboardRankingLayout;
   const screens = Grid.useBreakpoint();
   const t = (key: string) =>
     intl.formatMessage({ id: `dashboard.overview.${key}` });
@@ -26,58 +44,88 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
     useDashboardOverview(requestOverview);
   return (
     <PageBox style={{ height: '100%' }}>
-      <Spin spinning={loading} size="middle" wrapperClassName={css.loading}>
-        <Flex vertical gap="middle" className={css.page} aria-busy={loading}>
-          {data?.resources ? (
-            <OverviewResources resources={data.resources} />
-          ) : null}
-          <ToolbarConfigProvider>
+      <HeaderLeft>
+        <Flex align="center" gap={16} wrap>
+          <h1 className={css.heading}>
+            {chinese
+              ? '平台概览'
+              : intl.formatMessage({ id: 'menu.dashboard' })}
+          </h1>
+          {!requestOverview && (
+            <Segmented
+              size="middle"
+              value={showCompute ? 'compute' : 'usage'}
+              onChange={(v) => setCompute(v === 'compute')}
+              options={[
+                { value: 'usage', label: chinese ? '运营概览' : 'Overview' },
+                { value: 'compute', label: chinese ? '算力监控' : 'Compute' }
+              ]}
+            />
+          )}
+        </Flex>
+      </HeaderLeft>
+      <HeaderRight>
+        <ToolbarConfigProvider>
+          <Flex
+            justify="space-between"
+            align="center"
+            gap="middle"
+            wrap
+            className={css.filterToolbar}
+          >
+            <Flex gap="small" wrap align="center">
+              {screens.xxl && data?.generated_at && !showCompute && (
+                <span className={css.updated}>
+                  {t('updated')}{' '}
+                  {formatDashboardDate(data.generated_at, data.timezone, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                  })}
+                </span>
+              )}
+              <PluginExtraFields
+                name="DashboardFilters"
+                context={{ options, filters, onChange: load }}
+              />
+              <BaseSelect
+                aria-label={t('cluster')}
+                placeholder={t('allClusters')}
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                style={{ width: 166 }}
+                value={filters.cluster_id}
+                options={options.clusters.map((c) => ({
+                  value: c.id,
+                  label: c.name
+                }))}
+                onChange={(cluster_id) => {
+                  void load({ ...filters, cluster_id });
+                }}
+              />
+            </Flex>
             <Flex
-              justify="space-between"
+              gap="small"
               align="center"
-              gap="middle"
               wrap
-              className={css.filterToolbar}
+              className={css.periodControls}
             >
-              <Flex gap="small" wrap>
-                <PluginExtraFields
-                  name="DashboardFilters"
-                  context={{ options, filters, onChange: load }}
-                />
-                <BaseSelect
-                  aria-label={t('cluster')}
-                  placeholder={t('allClusters')}
-                  allowClear
-                  showSearch
-                  optionFilterProp="label"
-                  style={{ minWidth: 220 }}
-                  value={filters.cluster_id}
-                  options={options.clusters.map((c) => ({
-                    value: c.id,
-                    label: c.name
-                  }))}
-                  onChange={(cluster_id) => {
-                    void load({ ...filters, cluster_id });
-                  }}
-                />
-              </Flex>
-              <Flex
-                gap="small"
-                align="center"
-                wrap
-                className={css.periodControls}
-              >
+              {!showCompute && (
                 <Segmented
                   block={!screens.sm}
                   className={css.periodFilter}
                   value={filters.period}
-                  options={(['24h', '7d', '30d'] as DashboardPeriod[]).map(
-                    (period) => ({
-                      value: period,
-                      label: period,
-                      title: intl.formatMessage({ id: periodMessage(period) })
-                    })
-                  )}
+                  options={(
+                    (data?.legacy
+                      ? ['7d', '30d']
+                      : ['24h', '7d', '30d']) as DashboardPeriod[]
+                  ).map((period) => ({
+                    value: period,
+                    label: intl.formatMessage({ id: periodMessage(period) }),
+                    title: intl.formatMessage({ id: periodMessage(period) })
+                  }))}
                   onChange={(period) => {
                     void load({
                       ...filters,
@@ -85,15 +133,29 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
                     });
                   }}
                 />
-                <Button
-                  aria-label={t('refresh')}
-                  icon={<ReloadOutlined />}
-                  loading={loading}
-                  onClick={() => void load(filters)}
-                />
-              </Flex>
+              )}
+              <Button
+                aria-label={t('refresh')}
+                icon={<ReloadOutlined />}
+                loading={loading}
+                onClick={() => void load(filters)}
+              />
             </Flex>
-          </ToolbarConfigProvider>
+          </Flex>
+        </ToolbarConfigProvider>
+      </HeaderRight>
+      <Spin spinning={loading} size="middle" wrapperClassName={css.loading}>
+        <Flex vertical gap={20} className={css.page} aria-busy={loading}>
+          {data?.resources ? (
+            <OverviewResources
+              resources={data.resources}
+              onInspect={
+                !requestOverview && !showCompute
+                  ? () => setCompute(true)
+                  : undefined
+              }
+            />
+          ) : null}
           {error ? (
             <Alert
               type="error"
@@ -106,24 +168,72 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
               }
             />
           ) : null}
-          {data ? (
+          {showCompute && data ? (
+            <Suspense fallback={<Spin />}>
+              <Compute
+                key={
+                  data.generated_at +
+                  ':' +
+                  data.period +
+                  ':' +
+                  String(filters.cluster_id)
+                }
+                clusterId={filters.cluster_id}
+              />
+            </Suspense>
+          ) : data ? (
             <>
               {data.unassigned_cluster_requests > 0 ? (
                 <Alert type="info" showIcon title={t('clusterCoverage')} />
               ) : null}
               <OverviewStats data={data} />
-              <Row gutter={[16, 16]}>
-                <OverviewTrends data={data} panels={['tokens']} />
-                <Col xs={24} xl={12}>
-                  <OverviewModels data={data} />
+              <Row gutter={[20, 20]}>
+                <Col xs={24} xl={14}>
+                  {data.legacy && !data.legacy.hasUsage ? (
+                    <Empty
+                      description={
+                        chinese
+                          ? '所选时段暂无用量记录'
+                          : 'No usage records for this period'
+                      }
+                    />
+                  ) : (
+                    <OverviewTrends data={data} />
+                  )}
                 </Col>
-                <OverviewTrends data={data} panels={['requests', 'activity']} />
+                <Col xs={24} xl={10}>
+                  {data.legacy && !data.legacy.details ? (
+                    <Empty
+                      description={
+                        chinese
+                          ? '当前范围未提供分模型用量'
+                          : 'Per-model usage is unavailable in this scope'
+                      }
+                    />
+                  ) : (
+                    <OverviewModels data={data} />
+                  )}
+                </Col>
+                <Col xs={24} xl={customRankings ? 24 : 14}>
+                  <OverviewDeployments
+                    models={data.active_models}
+                    period={data.period}
+                  />
+                </Col>
+                <Col xs={24} xl={customRankings ? 24 : 10}>
+                  {data.legacy && !data.legacy.hasUsers ? (
+                    <Empty
+                      description={
+                        chinese
+                          ? '当前范围暂无用户用量明细'
+                          : 'No user usage details in this scope'
+                      }
+                    />
+                  ) : (
+                    <OverviewRankings data={data} />
+                  )}
+                </Col>
               </Row>
-              <OverviewRankings data={data} />
-              <OverviewDeployments
-                models={data.active_models}
-                period={data.period}
-              />
             </>
           ) : null}
         </Flex>

@@ -49,10 +49,12 @@ const useStyles = createStyles(({ token, css }) => ({
      does the same job by changing the heading row's SHAPE instead of filling
      it, so the card stays quiet and the two lines stay distinguishable. */
   card: css`
-    border: 1px solid ${token.colorBorder};
-    /* 6, the theme's borderRadiusLG and what Branding / Billing / License
-       all use. 8 was this page's own value. */
-    border-radius: ${token.borderRadiusLG}px;
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: var(--border-radius-container);
+    box-shadow: var(--ais-shadow);
+    .anticon {
+      color: var(--ant-color-primary-text);
+    }
     background: ${token.colorBgContainer};
     overflow: hidden;
   `,

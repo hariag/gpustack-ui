@@ -79,7 +79,10 @@ const Users: React.FC = () => {
       is_admin: data.is_admin === 'admin',
       // A cleared class must clear the stored one: ``null`` is sent on
       // purpose, since the server only writes fields the client set.
-      request_priority_class_id: data.request_priority_class_id ?? null,
+      request_priority_class_id:
+        'request_priority_class_id' in data
+          ? (data.request_priority_class_id ?? null)
+          : undefined,
       // The row carries the resolved name and value for display; they are
       // not the administrator's to write.
       request_priority: undefined,
@@ -184,7 +187,7 @@ const Users: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox total={dataSource.total}>
         <FilterBar
           buttonText={intl.formatMessage({ id: 'users.button.create' })}
           handleSearch={handleSearch}

@@ -1,7 +1,9 @@
+import modelSurface from '@/pages/llmodels/style/model-surface.module.less';
 import { localize } from '@/utils/localize';
 import { BaseSelect, DeleteModal, useQueryDataList } from '@gpustack/core-ui';
 import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
+import { Flex } from 'antd';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HeaderLeft } from '../_components/page-box';
 import PageBreadcrumb from '../_components/page-breadcrumb';
@@ -150,9 +152,14 @@ const CacheServiceDetail: React.FC = () => {
   return (
     <>
       <HeaderLeft>
-        <div className={breadcrumbStyles.breadcrumb}>
-          <PageBreadcrumb items={breadcrumbItems} />
-        </div>
+        <Flex align="center" gap={12}>
+          <span className={modelSurface.pageTitle}>
+            {intl.formatMessage({ id: 'menu.models.kvCacheDetail' })}
+          </span>
+          <div className={breadcrumbStyles.breadcrumb}>
+            <PageBreadcrumb items={breadcrumbItems} />
+          </div>
+        </Flex>
       </HeaderLeft>
       <SubTitle style={{ marginTop: 0 }}>
         {intl.formatMessage({ id: 'kvCache.detail.overview' })}

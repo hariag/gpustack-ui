@@ -1,6 +1,8 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import { getGPUStackPlugin } from '@/plugins';
+import { ApiOutlined, PlayCircleOutlined } from '@ant-design/icons';
 import {
+  AutoTooltip,
   DropdownActions,
   IconFont,
   StatusDot,
@@ -9,137 +11,24 @@ import {
   ThemeTag
 } from '@gpustack/core-ui';
 import { useIntl, useNavigate } from '@umijs/max';
-import { Button, Tooltip } from 'antd';
-import { createStyles } from 'antd-style';
+import { Button, Flex, Tooltip, Typography } from 'antd';
+import classNames from 'classnames';
 import _ from 'lodash';
 import React, { useMemo } from 'react';
-import styled from 'styled-components';
 import { categoryConfig } from '../../_components/model-tag';
 import {
   modelCategories,
   modelCategoriesMap,
   MyModelsStatusLabelMap,
-  MyModelsStatusMap,
-  MyModelsStatusValueMap
+  MyModelsStatusMap
 } from '../config';
 import {
   categoryToPathMap,
   myModelActions,
   type MyModelAction
 } from '../config/button-actions';
-import {
-  defaultModelLogo,
-  getCategoryLogo,
-  getModelLogo,
-  isInvertibleModelLogo
-} from '../utils/model-logo';
-
-// Light-on-dark PNG marks need inverting on light themes; dark themes
-// render them as-is (mirrors provider-logo.tsx).
-const useStyles = createStyles(({ css }) => ({
-  invertOnLight: css`
-    html:not([data-theme='realDark']) & {
-      filter: invert(1);
-    }
-  `
-}));
-
-const CardWrapper = styled.div`
-  &:hover {
-    .operations {
-      background-color: var(--ant-color-fill-tertiary);
-      border-radius: var(--ant-border-radius);
-    }
-  }
-  height: 100%;
-  .template-card-wrapper {
-    min-height: 140px;
-  }
-`;
-
-const Dot = styled.span`
-  background-color: var(--ant-color-text-quaternary);
-  border-radius: 50%;
-  flex: none;
-  height: 3px;
-  width: 3px;
-`;
-
-const ModelItemContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  width: 100%;
-  cursor: pointer;
-  .content {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    flex: 1;
-    /* With a plugin block below the tags the group grows from the top
-       instead of hugging the card's bottom edge. */
-    &.has-extra {
-      justify-content: flex-start;
-    }
-  }
-  .footer {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-  }
-
-  .time {
-    color: var(--ant-color-text-secondary);
-    font-size: var(--font-size-small);
-    font-weight: 400;
-  }
-  .extra-info {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    .tag-item {
-      margin-right: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 12px;
-      height: 22px;
-    }
-  }
-`;
-
-const ModelLogo = styled.img`
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
-  object-fit: contain;
-  flex: none;
-`;
-
-const Header = styled.div`
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  // padding-bottom: 16px;
-  // border-bottom: 1px solid var(--ant-color-border-secondary);
-  .anticon {
-    font-size: 16px;
-    color: var(--ant-color-text-secondary);
-  }
-  .text {
-    display: flex;
-    align-items: center;
-    font-size: var(--font-size-base);
-    font-weight: 500;
-    color: var(--ant-color-text);
-  }
-`;
+import styles from '../style/model-surface.module.less';
+import ModelMark from './model-mark';
 
 const renderTag = (item: any, index = 0) => {
   return (
@@ -150,13 +39,13 @@ const renderTag = (item: any, index = 0) => {
 };
 
 const ModelItem: React.FC<{
+  compact?: boolean;
   model: Record<string, any>;
   onClick?: (model: Record<string, any>) => void;
 }> = (props) => {
-  const { model, onClick } = props;
+  const { model, onClick, compact } = props;
   const intl = useIntl();
   const navigate = useNavigate();
-  const { styles } = useStyles();
   // A plugin may contribute extra card actions (enterprise adds
   // "Pricing", which opens a drawer it owns) via
   // `myModels.useGenerateActions` — same seam as the cluster list's
@@ -222,15 +111,6 @@ const ModelItem: React.FC<{
     e.stopPropagation();
   };
 
-  // Logo priority: brand logo matched from the name → tinted category
-  // icon (from model_icons) → generic default image.
-  const brandLogo = getModelLogo(model.name);
-  const categoryLogo = brandLogo ? null : getCategoryLogo(model.categories);
-  const logoSrc = brandLogo || categoryLogo || defaultModelLogo;
-  // Light-on-dark marks (the TypeSafe decision logo) need inverting on
-  // light themes — same treatment as provider-logo.tsx.
-  const invertLogo = isInvertibleModelLogo(logoSrc);
-
   // context length
   const maxToken = useMemo(() => {
     const meta = model.meta || {};
@@ -249,144 +129,143 @@ const ModelItem: React.FC<{
     return _.round(max_tokens / 1024);
   }, [model]);
 
-  // Ready is the normal state — show just the dot (no label); other states
-  // (Not Ready / Stopped) keep their label so the problem is legible.
-  const statusNode = (
-    <StatusDot
-      statusValue={{
-        status: MyModelsStatusMap[model.status],
-        text:
-          model.status === MyModelsStatusValueMap.Ready ||
-          !MyModelsStatusLabelMap[model.status]
-            ? ''
-            : intl.formatMessage({
-                id: MyModelsStatusLabelMap[model.status]
-              })
-      }}
-    />
-  );
-
+  const playground = actions.some((item) => item.key === 'playground');
   return (
-    <CardWrapper>
-      <TemplateCard
-        height={'100%'}
-        clickable={true}
-        hoverable={true}
-        ghost
-        onClick={handleCardClick}
-        header={
-          <Header>
-            <span className="text gap-16">
-              <ModelLogo
-                src={logoSrc}
-                alt=""
-                className={invertLogo ? styles.invertOnLight : undefined}
-              />
-              <span className="flex-center" style={{ gap: 8, minWidth: 0 }}>
-                <span>{model.name}</span>
-                {/* Status moved to a compact dot right after the name, leaving
-                    the header's right side to the actions menu. The dot keeps
-                    the state message on hover (StatusDot has no built-in one). */}
-                <span
-                  style={{
-                    fontWeight: 400,
-                    fontSize: 'var(--font-size-small)'
+    <TemplateCard
+      height="100%"
+      className={classNames(styles.tile, compact && styles.compact)}
+      clickable
+      hoverable
+      onClick={handleCardClick}
+      header={
+        <Flex align="center" gap={12} style={{ width: '100%', minWidth: 0 }}>
+          <ModelMark name={model.name} categories={model.categories} />
+          <Flex vertical gap={4} className={styles.title}>
+            <AutoTooltip ghost>{model.name}</AutoTooltip>
+            <Tooltip title={model.state_message}>
+              <span className={styles.subTitle}>
+                <StatusDot
+                  statusValue={{
+                    status: MyModelsStatusMap[model.status],
+                    text: MyModelsStatusLabelMap[model.status]
+                      ? intl.formatMessage({
+                          id: MyModelsStatusLabelMap[model.status]
+                        })
+                      : ''
                   }}
-                >
-                  {model.state_message ? (
-                    <Tooltip title={model.state_message}>
-                      <span style={{ display: 'inline-flex' }}>
-                        {statusNode}
-                      </span>
-                    </Tooltip>
-                  ) : (
-                    statusNode
-                  )}
-                </span>
+                />
               </span>
+            </Tooltip>
+          </Flex>
+          {actions.length > 0 && (
+            <span
+              className={styles.action}
+              onClick={handleActionsClick}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <DropdownActions
+                menu={{
+                  // Strip the card-side fields before antd sees them:
+                  // it treats a menu item's own `onClick` as a click
+                  // callback and would fire a plugin action a second
+                  // time, with a menu-info arg instead of the model.
+                  items: actions.map((item) =>
+                    _.omit(item, ['show', 'order', 'onClick'])
+                  ),
+                  onClick: handleSelectAction
+                }}
+              >
+                <Button
+                  aria-label={intl.formatMessage({ id: 'common.button.more' })}
+                  icon={<IconFont type="icon-more"></IconFont>}
+                  size="small"
+                  type="text"
+                ></Button>
+              </DropdownActions>
             </span>
-            {actions.length > 0 && (
-              <span className="operations" onClick={handleActionsClick}>
-                <DropdownActions
-                  menu={{
-                    // Strip the card-side fields before antd sees them:
-                    // it treats a menu item's own `onClick` as a click
-                    // callback and would fire a plugin action a second
-                    // time, with a menu-info arg instead of the model.
-                    items: actions.map((item) =>
-                      _.omit(item, ['show', 'order', 'onClick'])
-                    ),
-                    onClick: handleSelectAction
-                  }}
-                >
-                  <Button
-                    icon={<IconFont type="icon-more"></IconFont>}
-                    size="small"
-                    type="text"
-                  ></Button>
-                </DropdownActions>
-              </span>
-            )}
-          </Header>
-        }
-      >
-        <ModelItemContent>
-          <div className={hasExtra ? 'content has-extra' : 'content'}>
-            <div className="footer">
-              <div className="extra-info">
-                {model.categories?.length > 0 &&
-                  model.categories.map((sItem: string) => {
-                    return (
-                      <ThemeTag
-                        icon={categoryConfig[sItem]?.icon}
-                        key={sItem}
-                        className="tag-item"
-                        color={categoryConfig[sItem]?.color || 'blue'}
-                        opacity={0.7}
-                      >
-                        {_.find(modelCategories, { value: sItem })?.label ||
-                          sItem}
-                      </ThemeTag>
-                    );
-                  })}
-
-                {maxToken > 0 && (
-                  <>
-                    <Dot></Dot>
-                    <ThemeTag className="tag-item" color="purple">
-                      {maxToken}K context
-                    </ThemeTag>
-                  </>
-                )}
-                {model.meta?.voices?.length > 0 && (
-                  <>
-                    <Dot></Dot>
-                    <TagsWrapper
-                      gap={8}
-                      dataList={model.meta?.voices}
-                      renderTag={renderTag}
-                    ></TagsWrapper>
-                  </>
-                )}
-              </div>
-            </div>
-            <PluginExtraFields
-              name="ModelPriceSummary"
-              context={{
-                model,
-                styles: {
-                  wrapper: {
-                    marginTop: 12,
-                    paddingTop: 12,
-                    borderTop: '1px solid var(--ant-color-border-secondary)'
-                  }
-                }
+          )}
+        </Flex>
+      }
+      footer={
+        <Flex
+          className={styles.footer}
+          align="center"
+          justify="space-between"
+          wrap
+          gap={8}
+        >
+          <Flex align="center" gap={4} className={styles.cta}>
+            <ApiOutlined />
+            {intl.formatMessage({ id: 'models.table.button.apiAccessInfo' })}
+          </Flex>
+          {playground && (
+            <Button
+              type="link"
+              size="small"
+              icon={<PlayCircleOutlined />}
+              onKeyDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSelectAction({ key: 'playground' });
               }}
+            >
+              {intl.formatMessage({ id: 'menu.playground' })}
+            </Button>
+          )}
+        </Flex>
+      }
+    >
+      <Flex vertical className={styles.body} gap={8}>
+        {model.description && (
+          <Typography.Paragraph
+            className={styles.description}
+            ellipsis={{ rows: 2, tooltip: model.description }}
+          >
+            {model.description}
+          </Typography.Paragraph>
+        )}
+        <Flex
+          wrap
+          align="center"
+          gap={4}
+          className={hasExtra ? undefined : styles.metadata}
+        >
+          {model.categories?.map((sItem: string) => (
+            <ThemeTag
+              icon={categoryConfig[sItem]?.icon}
+              key={sItem}
+              color={categoryConfig[sItem]?.color || 'blue'}
+              opacity={1}
+            >
+              {_.find(modelCategories, { value: sItem })?.label || sItem}
+            </ThemeTag>
+          ))}
+          {maxToken > 0 && (
+            <ThemeTag color="purple">{maxToken}K context</ThemeTag>
+          )}
+          {model.meta?.voices?.length > 0 && (
+            <TagsWrapper
+              gap={8}
+              dataList={model.meta.voices}
+              renderTag={renderTag}
             />
-          </div>
-        </ModelItemContent>
-      </TemplateCard>
-    </CardWrapper>
+          )}
+        </Flex>
+        <PluginExtraFields
+          name="ModelPriceSummary"
+          context={{
+            model,
+            styles: {
+              wrapper: {
+                marginTop: 12,
+                paddingTop: 12,
+                borderTop: '1px solid var(--ant-color-border-secondary)'
+              }
+            }
+          }}
+        />
+      </Flex>
+    </TemplateCard>
   );
 };
 

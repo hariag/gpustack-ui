@@ -242,7 +242,7 @@ export default function OverviewModels({ data }: { data: DashboardOverview }) {
         top: '56%',
         style: {
           text: primaryLabel,
-          fill: token.colorTextTertiary ?? token.colorTextSecondary,
+          fill: token.colorTextSecondary,
           fontSize: token.fontSizeSM
         }
       }
@@ -251,7 +251,7 @@ export default function OverviewModels({ data }: { data: DashboardOverview }) {
       {
         type: 'pie',
         cursor: 'default',
-        radius: ['65%', '86%'],
+        radius: ['67%', '92%'],
         center: ['50%', '50%'],
         itemStyle: {
           borderColor: token.colorBgContainer,
@@ -452,7 +452,7 @@ export default function OverviewModels({ data }: { data: DashboardOverview }) {
                   key="distribution"
                   ref={donutRef}
                   options={donutOptions}
-                  height={250}
+                  height={212}
                   width="100%"
                 />
               </div>
@@ -530,7 +530,7 @@ export default function OverviewModels({ data }: { data: DashboardOverview }) {
               <div
                 role="img"
                 aria-label={t('trendView')}
-                style={{ flex: 1, minHeight: 220 }}
+                style={{ flex: 1, minHeight: 164 }}
               >
                 <Chart
                   key="trend"

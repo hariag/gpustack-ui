@@ -4,6 +4,7 @@ import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
 import { ProviderValueMap } from '@/pages/cluster-management/config';
 import { useQueryClusterList } from '@/pages/cluster-management/services/use-query-cluster-list';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
 import { handleBatchRequest } from '@/utils';
 import { PlusOutlined } from '@ant-design/icons';
 import {
@@ -373,6 +374,30 @@ const GPUService: React.FC = () => {
   return (
     <>
       <PageBox>
+        <ResourceSummary
+          source={dataSource}
+          heading={['icon-layers', '实例总数', 'Instances']}
+          metrics={(rows) => [
+            [
+              'icon-resources',
+              '已就绪',
+              'Ready',
+              rows.filter((item) => item.status?.phase === 'Ready').length
+            ],
+            [
+              'icon-cpu',
+              '等待中',
+              'Pending',
+              rows.filter((item) => item.status?.phase === 'Pending').length
+            ],
+            [
+              'icon-gpu1',
+              '已停止',
+              'Stopped',
+              rows.filter((item) => item.status?.phase === 'Stopped').length
+            ]
+          ]}
+        />
         <FilterBar
           showSelect={false}
           handleSearch={handleSearch}

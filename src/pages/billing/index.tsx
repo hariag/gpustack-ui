@@ -18,18 +18,7 @@ const Billing: React.FC = () => {
   ];
   return (
     <PageBox>
-      <div
-        style={{
-          // Use a viewport-relative min-height so flex centering has
-          // something to work against — percentage heights through
-          // PageBox's wrapper chain don't always resolve. The offset
-          // accounts for the global header + the page title bar.
-          minHeight: 'calc(100vh - 180px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-      >
+      <div className="ais-feature-panel">
         <Result
           icon={
             <IconFont
@@ -59,7 +48,7 @@ const Billing: React.FC = () => {
                   </li>
                 ))}
               </ul>
-              <div style={{ textAlign: 'center', marginTop: 56 }}>
+              <div style={{ textAlign: 'center', marginTop: 32 }}>
                 <Button
                   type="primary"
                   href="https://gpustack.ai/enterprise"

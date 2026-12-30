@@ -154,7 +154,32 @@ export async function queryGPULabelOptions(
     method: 'GET',
     params,
     cancelToken: options?.token,
+    ignoreNotFound: true,
     skipErrorHandler: options?.skipErrorHandler
+  }).catch(async (error) => {
+    if ((error?.response?.status ?? error?.status) !== 404) throw error;
+    const devices = await request<Global.PageResponse<GPUDeviceItem>>(
+      GPU_DEVICES_API,
+      {
+        method: 'GET',
+        params: { ...params, page: -1 },
+        cancelToken: options?.token,
+        skipErrorHandler: true
+      }
+    );
+    const labels = new Map<string, Set<string>>();
+    for (const gpu of devices.items) {
+      for (const [key, value] of Object.entries(gpu.labels ?? {})) {
+        if (!key || key.includes('=') || typeof value !== 'string') continue;
+        const values = labels.get(key) ?? new Set<string>();
+        values.add(value);
+        labels.set(key, values);
+      }
+    }
+    return Array.from(labels, ([key, values]) => ({
+      key,
+      values: Array.from(values)
+    }));
   });
 }
 

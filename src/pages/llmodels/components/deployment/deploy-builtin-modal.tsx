@@ -1,7 +1,7 @@
 import { PageActionType } from '@/config/types';
 import { ColumnWrapper, GSDrawer, ModalFooter } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Button, message } from 'antd';
+import { Button, Flex, Typography, message } from 'antd';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
@@ -44,6 +44,7 @@ import {
   deploymentSubmitState,
   type EvaluationChangeOptions
 } from '../../utils/model-evaluation';
+import ModelMark from '../model-mark';
 import { enterRecipeGroup, leaveRecipeGroup } from '../recipe/apply-roles';
 import {
   loadGenericOptions,
@@ -748,7 +749,27 @@ const AddModal: React.FC<AddModalProps> = (props) => {
 
   return (
     <GSDrawer
-      title={title}
+      title={
+        current?.name ? (
+          <Flex align="center" gap={12}>
+            <ModelMark
+              icon={current.icon}
+              name={current.name}
+              categories={current.categories}
+              size={36}
+            />
+            <span style={{ flexShrink: 0 }}>{title}</span>
+            <Typography.Text
+              ellipsis={{ tooltip: current.name }}
+              type="secondary"
+            >
+              {current.name}
+            </Typography.Text>
+          </Flex>
+        ) : (
+          title
+        )
+      }
       open={open}
       onClose={handleCancel}
       destroyOnHidden={true}

@@ -1,5 +1,6 @@
 import { PageAction } from '@/config';
 import useTableFetch from '@/hooks/use-table-fetch';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
 import {
   DeleteModal,
   FilterBar,
@@ -193,6 +194,24 @@ const GPUServiceTemplates: React.FC = () => {
 
   return (
     <PageBox>
+      <ResourceSummary
+        source={dataSource}
+        heading={['icon-instance-template-filled', '实例模板', 'Templates']}
+        metrics={(rows) => [
+          [
+            'icon-models',
+            '镜像种类',
+            'Images',
+            new Set(rows.map((item) => item.spec?.image).filter(Boolean)).size
+          ],
+          [
+            'icon-gpu1',
+            '硬件平台',
+            'Platforms',
+            new Set(rows.map((item) => item.manufacturer).filter(Boolean)).size
+          ]
+        ]}
+      />
       <FilterBar
         widths={{
           input: 230

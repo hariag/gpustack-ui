@@ -1,6 +1,7 @@
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
 import { useQueryClusterList } from '@/pages/cluster-management/services/use-query-cluster-list';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
 import {
   DeleteModal,
   FilterBar,
@@ -236,6 +237,32 @@ const GPUServiceInstanceTypes: React.FC = () => {
   return (
     <>
       <PageBox>
+        <ResourceSummary
+          source={dataSource}
+          heading={['icon-layers', '实例类型', 'Instance types']}
+          metrics={(rows) => [
+            [
+              'icon-resources',
+              '已启用',
+              'Active',
+              rows.filter((item) => item.status?.phase === 'Active').length
+            ],
+            [
+              'icon-gpu1',
+              '支持加速器',
+              'Accelerated',
+              rows.filter((item) => item.spec?.acceleratable).length
+            ],
+            [
+              'icon-cluster2-outline',
+              '所属集群',
+              'Clusters',
+              new Set(
+                rows.map((item) => item.clusterId).filter((id) => id != null)
+              ).size
+            ]
+          ]}
+        />
         <FilterBar
           showSelect
           selectHolder={intl.formatMessage({ id: 'clusters.filterBy.cluster' })}

@@ -47,7 +47,7 @@ const AddModal: React.FC<AddModalProps> = ({
   const { loading, guard, run, release } = useSubmitLock();
   // The classes an administrator grants from; a new user is given the one
   // marked default, as on the server.
-  const { classes } = useRequestPriorityClasses();
+  const { classes, unsupported } = useRequestPriorityClasses();
   const defaultClassId = classes.find((cls) => cls.is_default)?.id;
   const selectedSource = Form.useWatch('source', form) ?? AuthSources.LOCAL;
   const existingSource = data?.source ?? AuthSources.LOCAL;
@@ -215,46 +215,50 @@ const AddModal: React.FC<AddModalProps> = ({
             the policy for what the user's own API keys may choose within it.
             Cleared on edit, the class means "no priority"; cleared on create,
             the server gives the default class, since a user starts with one. */}
-        <Form.Item<FormData> name="request_priority_class_id">
-          <SealSelect
-            allowClear
-            showSearch
-            optionLabelProp="label"
-            // The option's text is its label, not its id: without this the
-            // search would match the number.
-            optionFilterProp="label"
-            label={intl.formatMessage({ id: 'users.form.requestPriority' })}
-            description={intl.formatMessage({
-              id: 'users.form.requestPriority.description'
-            })}
-          >
-            {classes.map((cls) => (
-              <Select.Option
-                value={cls.id}
-                key={cls.id}
-                label={`${formatPriorityClassName(cls.name)} (${cls.value})`}
+        {!unsupported && (
+          <>
+            <Form.Item<FormData> name="request_priority_class_id">
+              <SealSelect
+                allowClear
+                showSearch
+                optionLabelProp="label"
+                // The option's text is its label, not its id: without this the
+                // search would match the number.
+                optionFilterProp="label"
+                label={intl.formatMessage({ id: 'users.form.requestPriority' })}
+                description={intl.formatMessage({
+                  id: 'users.form.requestPriority.description'
+                })}
               >
-                {formatPriorityClassName(cls.name)} ({cls.value})
-              </Select.Option>
-            ))}
-          </SealSelect>
-        </Form.Item>
-        <Form.Item<FormData> name="request_priority_policy">
-          <SealSelect
-            label={intl.formatMessage({
-              id: 'users.form.requestPriorityPolicy'
-            })}
-            description={intl.formatMessage({
-              id: 'users.form.requestPriorityPolicy.description'
-            })}
-          >
-            {RequestPriorityPolicyOptions.map((item) => (
-              <Select.Option value={item.value} key={item.value}>
-                {intl.formatMessage({ id: item.label })}
-              </Select.Option>
-            ))}
-          </SealSelect>
-        </Form.Item>
+                {classes.map((cls) => (
+                  <Select.Option
+                    value={cls.id}
+                    key={cls.id}
+                    label={`${formatPriorityClassName(cls.name)} (${cls.value})`}
+                  >
+                    {formatPriorityClassName(cls.name)} ({cls.value})
+                  </Select.Option>
+                ))}
+              </SealSelect>
+            </Form.Item>
+            <Form.Item<FormData> name="request_priority_policy">
+              <SealSelect
+                label={intl.formatMessage({
+                  id: 'users.form.requestPriorityPolicy'
+                })}
+                description={intl.formatMessage({
+                  id: 'users.form.requestPriorityPolicy.description'
+                })}
+              >
+                {RequestPriorityPolicyOptions.map((item) => (
+                  <Select.Option value={item.value} key={item.value}>
+                    {intl.formatMessage({ id: item.label })}
+                  </Select.Option>
+                ))}
+              </SealSelect>
+            </Form.Item>
+          </>
+        )}
 
         <Form.Item<FormData>
           name="source"

@@ -1,0 +1,206 @@
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 28%;
+  background: linear-gradient(
+    130deg,
+    var(--ant-color-primary-bg),
+    var(--ant-color-fill-quaternary)
+  );
+
+  img {
+    display: block;
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+  }
+}
+
+:global(html:not([data-theme='realDark'])) .invertOnLight {
+  filter: invert(1);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 26px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--ant-color-text);
+}
+
+.mode {
+  min-width: 0;
+  margin-inline-start: var(--ant-margin);
+  font-size: var(--ant-font-size);
+}
+
+.total {
+  color: var(--ant-color-text-secondary);
+  font-size: var(--ant-font-size);
+  line-height: var(--ant-line-height);
+  font-weight: 400;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.categoryRow {
+  margin-bottom: var(--ant-margin-lg);
+  min-width: 0;
+}
+
+.categoryRow .filter {
+  color: var(--ant-color-text-secondary);
+}
+.categoryRow .filter:hover {
+  color: var(--ant-color-primary-text);
+}
+
+.tile:global(.template-card-wrapper) {
+  padding: var(--ant-padding) var(--ant-padding-lg);
+  border-radius: var(--ant-border-radius-lg);
+  border-color: var(--ant-color-border-secondary);
+  background:
+    linear-gradient(
+      220deg,
+      color-mix(in srgb, var(--ant-color-primary) 4%, transparent),
+      transparent 42%
+    ),
+    var(--ant-color-bg-container);
+  box-shadow: 0 4px 16px
+    color-mix(in srgb, var(--ant-color-primary) 4%, transparent);
+  min-height: 222px;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--ant-color-primary-border);
+    box-shadow: 0 6px 18px
+      color-mix(in srgb, var(--ant-color-primary) 9%, transparent);
+  }
+
+  &:global(.clickable):hover:not(:global(.disabled)) {
+    background-color: var(--ant-color-bg-container);
+  }
+
+  :global(.template-card-inner),
+  :global(.template-card-content),
+  :global(.template-card-header) {
+    min-width: 0;
+  }
+
+  :global(.template-card-inner) {
+    gap: var(--ant-margin-sm);
+  }
+
+  :global(.template-card-content) {
+    display: grid;
+    align-content: stretch;
+  }
+}
+
+.title {
+  min-width: 0;
+  flex: 1;
+  color: var(--ant-color-text);
+  font-size: var(--ant-font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.subTitle {
+  min-width: 0;
+  font-size: var(--font-size-small);
+  color: var(--ant-color-text-secondary);
+  font-weight: 400;
+}
+
+.body {
+  min-width: 0;
+}
+
+.body .description {
+  margin: 0;
+  line-height: 1.6;
+  font-size: var(--ant-font-size);
+  color: var(--ant-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.metadata {
+  min-width: 0;
+  margin-top: auto;
+}
+
+.footer {
+  width: 100%;
+  padding-top: var(--ant-padding-xs);
+  border-top: 1px solid var(--ant-color-border-secondary);
+  color: var(--ant-color-text-secondary);
+  min-height: 36px;
+}
+
+.cta {
+  color: var(--ant-color-primary-text);
+  font-size: var(--ant-font-size);
+  font-weight: var(--font-weight-bold);
+  flex: none;
+}
+
+.action {
+  flex: none;
+}
+
+.detailBar {
+  padding: var(--ant-padding-lg);
+  background: var(--ant-color-bg-container);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: var(--ant-border-radius-lg);
+}
+
+.compact.tile {
+  min-height: 0;
+}
+
+.compact.tile :global(.template-card-inner) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 252px), 1fr));
+  align-items: center;
+  gap: var(--ant-margin-lg);
+}
+
+.compact .footer {
+  border: 0;
+  padding-top: 0;
+}
+
+.loading {
+  width: 100%;
+  margin-block: var(--ant-margin-lg);
+}
+
+.deploymentForm {
+  :global(.ant-collapse) {
+    border-radius: var(--ant-border-radius-lg);
+    border-color: var(--ant-color-border-secondary);
+    background: var(--ant-color-bg-container);
+  }
+  :global(.ant-collapse-item > .ant-collapse-header) {
+    align-items: center;
+    font-weight: var(--font-weight-bold);
+    color: var(--ant-color-text);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ant-color-primary) 5%, transparent),
+      transparent
+    );
+    border-radius: var(--ant-border-radius);
+  }
+  :global(.ant-collapse-item > .ant-collapse-header .ant-collapse-arrow) {
+    color: var(--ant-color-primary-text);
+  }
+  :global(.ant-form-item-extra) {
+    margin-top: var(--ant-margin-xxs);
+    font-size: var(--font-size-small);
+  }
+}

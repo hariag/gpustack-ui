@@ -3,6 +3,7 @@ import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import type { PageActionType } from '@/config/types';
 import useTableFetch from '@/hooks/use-table-fetch';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
 import { getGPUStackPlugin } from '@/plugins';
 import { refreshGpuServiceClusterAccess } from '@/utils/access-probes';
 import {
@@ -438,6 +439,30 @@ const Clusters: React.FC = () => {
   return (
     <>
       <PageBox>
+        <ResourceSummary
+          source={dataSource}
+          heading={['icon-cluster2-outline', '集群总数', 'Clusters']}
+          metrics={(rows) => [
+            [
+              'icon-resources',
+              '节点总数',
+              'Workers',
+              rows.reduce((n, item) => n + (item.workers ?? 0), 0)
+            ],
+            [
+              'icon-gpu1',
+              'GPU 总数',
+              'GPUs',
+              rows.reduce((n, item) => n + (item.gpus ?? 0), 0)
+            ],
+            [
+              'icon-models',
+              '模型数量',
+              'Models',
+              rows.reduce((n, item) => n + (item.models ?? 0), 0)
+            ]
+          ]}
+        />
         <FilterBar
           showSelect={false}
           widths={{ input: 300 }}

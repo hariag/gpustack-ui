@@ -1,5 +1,6 @@
 export interface DashboardProps {
   resource_counts: {
+    cluster_count?: number | null;
     worker_count: number;
     gpu_count: number;
     model_count: number;
@@ -132,6 +133,7 @@ export interface DashboardResourceGroup {
 }
 
 export interface DashboardResourceSummary {
+  countsOnly?: boolean;
   clusters: DashboardResourceGroup;
   workers: DashboardResourceGroup;
   gpus: DashboardResourceGroup;
@@ -144,6 +146,13 @@ export interface DashboardResourceSummary {
 }
 
 export interface DashboardOverview {
+  legacy?: {
+    details: boolean;
+    hasCache: boolean;
+    hasUsers: boolean;
+    hasUsage: boolean;
+    load?: DashboardProps['system_load']['current'];
+  };
   period: DashboardPeriod;
   timezone: string;
   start: string;

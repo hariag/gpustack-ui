@@ -100,7 +100,12 @@ const Stat: React.FC<{ value: React.ReactNode; label: string }> = ({
   label
 }) => (
   <span style={{ whiteSpace: 'nowrap' }}>
-    <span className="font-600 tabular-nums">{value}</span>{' '}
+    <span
+      className="font-600 tabular-nums"
+      style={{ fontSize: 18, color: 'var(--ant-color-text)' }}
+    >
+      {value}
+    </span>{' '}
     <span className="text-secondary" style={{ fontSize: 13 }}>
       {label}
     </span>
@@ -151,7 +156,15 @@ const DomainSection: React.FC<{
   }, [trendData, trendColor]);
 
   return (
-    <CardWrapper style={{ paddingBlock: 16, paddingInline: 20 }}>
+    <CardWrapper
+      style={{
+        paddingBlock: 18,
+        paddingInline: 24,
+        borderRadius: 'var(--border-radius-container)',
+        background: 'var(--ant-color-bg-container)',
+        boxShadow: 'var(--ais-shadow)'
+      }}
+    >
       <div
         style={{
           display: 'flex',
@@ -171,7 +184,7 @@ const DomainSection: React.FC<{
               background: accent
             }}
           />
-          <span className="font-500" style={{ fontSize: 14 }}>
+          <span className="font-600" style={{ fontSize: 17 }}>
             {title}
           </span>
         </span>

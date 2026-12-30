@@ -274,7 +274,7 @@ const APIKeys: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox total={dataSource.total}>
         <FilterBar
           left={
             <Space>

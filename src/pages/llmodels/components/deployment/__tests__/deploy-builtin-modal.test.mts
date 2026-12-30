@@ -83,6 +83,9 @@ const pickDefault = mock.fn(
   }
 );
 
+mock.module(new URL('../../model-mark.tsx', import.meta.url).href, {
+  defaultExport: () => null
+});
 mock.module('@gpustack/core-ui', {
   namedExports: {
     ColumnWrapper: ({ children, footer }: any) =>
@@ -102,7 +105,12 @@ mock.module('@umijs/max', {
   }
 });
 mock.module('antd', {
-  namedExports: { Button: passChildren, message: { error: loadError } }
+  namedExports: {
+    Flex: 'div',
+    Typography: { Text: 'span' },
+    Button: passChildren,
+    message: { error: loadError }
+  }
 });
 mock.module('styled-components', {
   defaultExport: { div: () => passChildren }

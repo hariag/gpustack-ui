@@ -1,10 +1,5 @@
 import { RightOutlined } from '@ant-design/icons';
-import {
-  CardWrapper,
-  IconFont,
-  StatusDot,
-  type StatusType
-} from '@gpustack/core-ui';
+import { IconFont, StatusDot, type StatusType } from '@gpustack/core-ui';
 import { history, useIntl } from '@umijs/max';
 import { Button, Flex, Popover, Tooltip, Typography } from 'antd';
 import type {
@@ -138,9 +133,18 @@ function formatVramBytes(bytes: number): string {
   return `${rounded} ${units[index]}`;
 }
 
+const resourceIcons = {
+  clusters: 'icon-cluster2-outline',
+  workers: 'icon-resources',
+  gpus: 'icon-gpu1',
+  deployments: 'icon-models',
+  replicas: 'icon-layers'
+};
 export default function OverviewResources({
-  resources
+  resources,
+  onInspect
 }: {
+  onInspect?: () => void;
   resources?: DashboardResourceSummary;
 }) {
   const intl = useIntl();
@@ -411,6 +415,7 @@ export default function OverviewResources({
           defaultMessage: segment.key
         });
         const meta = getFooterMeta(segment);
+        const countsOnly = resources.countsOnly;
         const tooltipText = renderTooltipBreakdown(segment);
         return (
           <div
@@ -419,61 +424,53 @@ export default function OverviewResources({
             data-resource-key={segment.key}
             data-has-issue={segment.badgeCount > 0 ? segment.badgeTone : 'none'}
           >
-            <CardWrapper
-              style={{
-                height: '100%',
-                minWidth: 0,
-                paddingBlock: 16,
-                paddingInline: 16
-              }}
-            >
-              <div className={css.resourceCardBody}>
-                <Flex
-                  justify="space-between"
-                  align="center"
-                  gap={6}
-                  className={css.resourceCardHeader}
+            <div className={css.resourceCardBody}>
+              <Flex
+                justify="space-between"
+                align="center"
+                gap={6}
+                className={css.resourceCardHeader}
+              >
+                <button
+                  type="button"
+                  className={css.resourceTitleButton}
+                  title={label}
+                  onClick={() => history.push(segment.path)}
                 >
-                  <button
-                    type="button"
-                    className={css.resourceTitleButton}
-                    title={label}
-                    onClick={() => history.push(segment.path)}
+                  <IconFont
+                    type={resourceIcons[segment.key]}
+                    aria-hidden
+                    className={css.resourceIcon}
+                  />
+                  <span className={css.resourceLabel}>{label}</span>
+                  <strong className={css.resourceValue}>
+                    {Number.isFinite(segment.group.total)
+                      ? segment.group.total.toLocaleString('en-US')
+                      : '—'}
+                  </strong>
+                  <RightOutlined className={css.resourceChevron} />
+                </button>
+                {!countsOnly && segment.badgeCount > 0 ? (
+                  <Popover
+                    trigger="click"
+                    placement="bottomRight"
+                    title={segment.popoverTitle}
+                    content={renderPopoverContent(segment)}
                   >
-                    <span className={css.resourceLabel}>{label}</span>
-                    <RightOutlined className={css.resourceChevron} />
-                  </button>
-                  {segment.badgeCount > 0 ? (
-                    <Popover
-                      trigger="click"
-                      placement="bottomRight"
-                      title={segment.popoverTitle}
-                      content={renderPopoverContent(segment)}
+                    <button
+                      type="button"
+                      className={css.statusBadge}
+                      data-tone={segment.badgeTone}
+                      data-testid={`resource-badge-${segment.key}`}
+                      onClick={(event) => event.stopPropagation()}
                     >
-                      <button
-                        type="button"
-                        className={css.statusBadge}
-                        data-tone={segment.badgeTone}
-                        data-testid={`resource-badge-${segment.key}`}
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <span className={css.statusDot} aria-hidden="true" />
-                        <span>{segment.badgeText}</span>
-                      </button>
-                    </Popover>
-                  ) : null}
-                </Flex>
-                <div className={css.resourceValueRow}>
-                  <button
-                    type="button"
-                    className={css.resourceCountButton}
-                    onClick={() => history.push(segment.path)}
-                  >
-                    <strong className={css.resourceValue}>
-                      {segment.group.total.toLocaleString('en-US')}
-                    </strong>
-                  </button>
-                </div>
+                      <span className={css.statusDot} aria-hidden="true" />
+                      <span>{segment.badgeText}</span>
+                    </button>
+                  </Popover>
+                ) : null}
+              </Flex>
+              {!countsOnly && (
                 <div
                   className={css.resourceMeta}
                   data-healthy={meta.healthy ? 'true' : 'false'}
@@ -509,11 +506,21 @@ export default function OverviewResources({
                     </Tooltip>
                   ) : null}
                 </div>
-              </div>
-            </CardWrapper>
+              )}
+            </div>
           </div>
         );
       })}
+      {onInspect && (
+        <Button
+          type="link"
+          size="middle"
+          onClick={onInspect}
+          icon={<IconFont type="icon-cluster-outline" aria-hidden />}
+        >
+          {intl.locale?.startsWith('zh') ? '资源拓扑' : 'Topology'}
+        </Button>
+      )}
     </section>
   );
 }

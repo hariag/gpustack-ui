@@ -1,6 +1,7 @@
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import ResourceSummary from '@/pages/resources/components/resource-summary';
 import {
   DeleteModal,
   FilterBar,
@@ -147,6 +148,32 @@ const GPUServiceStorage: React.FC = () => {
   return (
     <>
       <PageBox>
+        <ResourceSummary
+          source={dataSource}
+          heading={['icon-layers', '存储总数', 'Volumes']}
+          metrics={(rows) => [
+            [
+              'icon-resources',
+              '已就绪',
+              'Ready',
+              rows.filter((item) => item.status?.phase === 'Ready').length
+            ],
+            [
+              'icon-instance-template-filled',
+              '存储类型',
+              'Storage types',
+              new Set(rows.map((item) => item.spec?.type).filter(Boolean)).size
+            ],
+            [
+              'icon-cpu',
+              '已挂载',
+              'Attached',
+              rows.every((item) => Array.isArray(item.attachedInstances))
+                ? rows.filter((item) => item.attachedInstances?.length).length
+                : '—'
+            ]
+          ]}
+        />
         <FilterBar
           showSelect={false}
           buttonText={intl.formatMessage({ id: 'gpuservice.storage.add' })}

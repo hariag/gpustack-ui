@@ -1,7 +1,8 @@
 import { withDeletedMark } from '@/pages/usage/utils/deleted-label';
 import { getGPUStackPlugin } from '@/plugins';
 import { useIntl } from '@umijs/max';
-import { Col, Row } from 'antd';
+import { Row, Segmented } from 'antd';
+import { useState } from 'react';
 import type { DashboardApiKey, DashboardOverview } from '../config/types';
 import OverviewRanking from './overview-ranking';
 
@@ -11,6 +12,7 @@ export default function OverviewRankings({
   data: DashboardOverview;
 }) {
   const intl = useIntl();
+  const [category, setCategory] = useState('users');
   const Layout = getGPUStackPlugin()?.components?.DashboardRankingLayout;
   const deletedLabel = intl.formatMessage({ id: 'usage.table.deleted' });
   const formatApiKeys = (rows?: DashboardApiKey[]) =>
@@ -38,23 +40,47 @@ export default function OverviewRankings({
     />
   );
 
-  return (
-    <Row gutter={[16, 16]}>
-      {Layout ? (
+  if (data.legacy) return userRanking;
+  if (Layout) {
+    return (
+      <Row gutter={[16, 16]}>
         <Layout context={{ data }} RankingCard={OverviewRanking}>
           {userRanking}
           {apiKeyRanking}
         </Layout>
-      ) : (
-        <>
-          <Col xs={24} xl={12}>
-            {userRanking}
-          </Col>
-          <Col xs={24} xl={12}>
-            {apiKeyRanking}
-          </Col>
-        </>
-      )}
-    </Row>
+      </Row>
+    );
+  }
+  const users = category === 'users';
+  return (
+    <OverviewRanking
+      title={intl.locale?.startsWith('zh') ? '用量排行' : 'Top usage'}
+      current={data.current}
+      tokens={
+        users ? data.users_by_tokens : formatApiKeys(data.api_keys_by_tokens)
+      }
+      requests={
+        users
+          ? data.users_by_requests
+          : formatApiKeys(data.api_keys_by_requests)
+      }
+      scope={
+        <Segmented
+          size="small"
+          value={category}
+          onChange={(v) => setCategory(String(v))}
+          options={[
+            {
+              label: intl.formatMessage({ id: 'dashboard.overview.user' }),
+              value: 'users'
+            },
+            {
+              label: intl.locale?.startsWith('zh') ? 'API 密钥' : 'API keys',
+              value: 'keys'
+            }
+          ]}
+        />
+      }
+    />
   );
 }

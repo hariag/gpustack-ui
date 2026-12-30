@@ -20,6 +20,13 @@ const publishContext = mock.fn();
 const renderDetailContent = mock.fn(
   (_props: { onChange: (tab: string) => void }) => null
 );
+mock.module(
+  new URL('../../llmodels/style/model-surface.module.less', import.meta.url)
+    .href,
+  {
+    defaultExport: {}
+  }
+);
 mock.module('../../../components/assistant/page-context.ts', {
   namedExports: { usePublishAssistantContext: publishContext }
 });
