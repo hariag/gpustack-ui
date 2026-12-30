@@ -31,6 +31,10 @@ const modalShowMock = mock.fn();
 const queryBackendsListMock = mock.fn(async () => ({ items: [] }));
 const saveScroll = mock.fn();
 const restoreScroll = mock.fn();
+mock.module(
+  new URL('../../_components/feature-figure.module.less', import.meta.url).href,
+  { defaultExport: {} }
+);
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({

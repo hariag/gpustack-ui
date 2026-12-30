@@ -1,11 +1,11 @@
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   type TableOrder
 } from '@gpustack/core-ui';
@@ -131,7 +131,7 @@ const MaasProvider: React.FC = () => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -146,8 +146,8 @@ const MaasProvider: React.FC = () => {
           id: 'noresult.providers.subTitle'
         })}
         onClick={handleClickDropdown}
-        buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
-      ></NoResult>
+        buttonText={intl.formatMessage({ id: 'providers.button.add' })}
+      ></InventoryEmpty>
     );
   };
 

@@ -1,6 +1,6 @@
 import { IconFont } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Button, Result, Typography } from 'antd';
+import FeatureNotice from '../_components/feature-notice';
 import PageBox from '../_components/page-box';
 
 // OSS-only upsell page for the multi-tenancy module. The real
@@ -18,50 +18,23 @@ const Organizations: React.FC = () => {
   ];
   return (
     <PageBox>
-      <div className="ais-feature-panel">
-        <Result
-          icon={
-            <IconFont
-              type="icon-org-outlined"
-              style={{ fontSize: 64, color: 'var(--ant-color-primary)' }}
-            />
-          }
-          title={intl.formatMessage({ id: 'organizations.upsell.title' })}
-          subTitle={intl.formatMessage({ id: 'organizations.upsell.subtitle' })}
-          extra={
-            <div
-              style={{
-                maxWidth: 520,
-                margin: '0 auto',
-                textAlign: 'left'
-              }}
-            >
-              <Typography.Title level={5} style={{ marginBottom: 12 }}>
-                {intl.formatMessage({
-                  id: 'organizations.upsell.featuresTitle'
-                })}
-              </Typography.Title>
-              <ul style={{ paddingLeft: 20, marginBottom: 24 }}>
-                {features.map((id) => (
-                  <li key={id} style={{ marginBottom: 6 }}>
-                    {intl.formatMessage({ id })}
-                  </li>
-                ))}
-              </ul>
-              <div style={{ textAlign: 'center', marginTop: 32 }}>
-                <Button
-                  type="primary"
-                  href="https://gpustack.ai/enterprise"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {intl.formatMessage({ id: 'organizations.upsell.cta' })}
-                </Button>
-              </div>
-            </div>
-          }
-        />
-      </div>
+      <FeatureNotice
+        icon={<IconFont type="icon-org-outlined" />}
+        title={intl.formatMessage({ id: 'organizations.upsell.title' })}
+        description={intl.formatMessage({
+          id: 'organizations.upsell.subtitle'
+        })}
+        features={{
+          heading: intl.formatMessage({
+            id: 'organizations.upsell.featuresTitle'
+          }),
+          items: features,
+          more: intl.formatMessage({ id: 'organizations.upsell.cta' })
+        }}
+        links={[
+          { to: '/access-control/users', labelId: 'menu.accessControl.users' }
+        ]}
+      />
     </PageBox>
   );
 };

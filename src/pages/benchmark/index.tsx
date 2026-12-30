@@ -2,11 +2,11 @@ import { ResponsiveFilterBar } from '@/components/responsive-filters';
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import { useBenchmarkTargetInstance } from '@/pages/llmodels/hooks/use-run-benchmark';
 import {
   DeleteModal,
   IconFont,
-  NoResult,
   Table as SealTable,
   type TableOrder
 } from '@gpustack/core-ui';
@@ -198,7 +198,7 @@ const Benchmark: React.FC = () => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -213,8 +213,8 @@ const Benchmark: React.FC = () => {
           id: 'noresult.benchmark.subTitle'
         })}
         onClick={handleAddBenchmark}
-        buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
-      ></NoResult>
+        buttonText={intl.formatMessage({ id: 'benchmark.button.add' })}
+      ></InventoryEmpty>
     );
   };
 

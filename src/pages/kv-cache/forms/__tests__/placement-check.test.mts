@@ -2,6 +2,7 @@ import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { afterEach, beforeEach, mock, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import React, { act, createElement, useEffect, useMemo, useState } from 'react';
 import type { ClusterListItem } from '../../../cluster-management/config/types';
 import type {
@@ -184,7 +185,7 @@ const ObjectInput = ({ value, onChange, id, label }: any) =>
 const require = createRequire(import.meta.url);
 const requireAhooks = createRequire(require.resolve('ahooks/package.json'));
 const tslib = requireAhooks('tslib/tslib.js');
-mock.module(requireAhooks.resolve('tslib'), {
+mock.module(pathToFileURL(requireAhooks.resolve('tslib')).href, {
   namedExports: tslib,
   defaultExport: tslib
 });

@@ -32,7 +32,8 @@ export default {
   'noresult.users.subTitle': 'ユーザーはまだ追加されていません。',
   'noresult.users.nofound': '条件に一致するユーザーが見つかりません。',
   'noresult.keys.title': 'API キーがありません',
-  'noresult.keys.subTitle': 'API キーはまだ追加されていません。',
+  'noresult.keys.subTitle':
+    'アプリごとに専用のキーを作成し、利用権限のあるモデルを呼び出します。',
   'noresult.keys.nofound': '条件に一致する API キーが見つかりません。',
   'noresult.catalog.title': 'モデルがありません',
   'noresult.catalog.subTitle': 'モデルはまだ設定されていません。',
@@ -47,13 +48,16 @@ export default {
   'noresult.resources.addk8scluster': 'Kubernetes クラスターを追加',
   'noresult.resources.gotoworker': 'Worker を追加',
   'noresult.benchmark.title': 'ベンチマークがありません',
-  'noresult.benchmark.subTitle': 'ベンチマークはまだ追加されていません。',
+  'noresult.benchmark.subTitle':
+    'デプロイとデータセットを選択し、同時実行数ごとのレイテンシとスループットを比較します。',
   'noresult.benchmark.nofound': '条件に一致するベンチマークが見つかりません。',
   'noresult.providers.title': 'プロバイダーがありません',
-  'noresult.providers.subTitle': 'プロバイダーはまだ追加されていません。',
+  'noresult.providers.subTitle':
+    '外部プロバイダーに接続すると、そのモデルをルートの転送先に設定できます。',
   'noresult.providers.nofound': '条件に一致するプロバイダーが見つかりません。',
   'noresult.routes.title': 'ルートがありません',
-  'noresult.routes.subTitle': 'ルートはまだ追加されていません。',
+  'noresult.routes.subTitle':
+    'ローカルのデプロイや外部モデルを転送先として設定し、リクエストを振り分けます。',
   'noresult.routes.nofound': '条件に一致するルートが見つかりません。',
   'noresult.instances.title': 'インスタンスがありません',
   'noresult.instances.subTitle':

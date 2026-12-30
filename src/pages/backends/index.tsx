@@ -1,11 +1,11 @@
 import { PageAction } from '@/config';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import {
   DeleteModal,
   FilterBar,
   IconFont,
-  InfiniteScrollerProvider,
-  NoResult
+  InfiniteScrollerProvider
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
@@ -292,7 +292,7 @@ const BackendList = () => {
           isFirst={!dataSource.loadend}
           onSelect={handleOnSelect}
         ></BackendCardList>
-        <NoResult
+        <InventoryEmpty
           minHeight="calc(100vh - 300px)"
           loading={dataSource.loading}
           loadend={dataSource.loadend}
@@ -309,7 +309,7 @@ const BackendList = () => {
             id: 'backend.button.browseMarketplace'
           })}
           buttonIcon={<IconFont type="icon-public" />}
-        ></NoResult>
+        ></InventoryEmpty>
       </InfiniteScrollerProvider>
       <AddModal
         action={openBackendModalStatus.action}

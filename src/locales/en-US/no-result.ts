@@ -29,7 +29,8 @@ export default {
   'noresult.users.subTitle': 'No users have been added yet.',
   'noresult.users.nofound': 'No matching users found.',
   'noresult.keys.title': 'No API Keys',
-  'noresult.keys.subTitle': 'No API keys have been added yet.',
+  'noresult.keys.subTitle':
+    'Create a separate key for each application to call models it can access.',
   'noresult.keys.nofound': 'No matching API keys found.',
   'noresult.catalog.title': 'No Models',
   'noresult.catalog.subTitle': 'No models have been configured yet.',
@@ -44,13 +45,16 @@ export default {
   'noresult.resources.addk8scluster': 'Add a Kubernetes Cluster',
   'noresult.resources.gotoworker': 'Add Worker',
   'noresult.benchmark.title': 'No Benchmarks',
-  'noresult.benchmark.subTitle': 'No benchmarks have been added yet.',
+  'noresult.benchmark.subTitle':
+    'Select a deployment and dataset to compare latency and throughput at different concurrency levels.',
   'noresult.benchmark.nofound': 'No matching benchmarks found.',
   'noresult.providers.title': 'No Providers',
-  'noresult.providers.subTitle': 'No providers have been added yet.',
+  'noresult.providers.subTitle':
+    'Connect an external provider to use its models in gateway routes.',
   'noresult.providers.nofound': 'No matching providers found.',
   'noresult.routes.title': 'No Routes',
-  'noresult.routes.subTitle': 'No routes have been added yet.',
+  'noresult.routes.subTitle':
+    'Route requests to local deployments or external models from one endpoint.',
   'noresult.routes.nofound': 'No matching routes found.',
   'noresult.instances.title': 'No instances',
   'noresult.instances.subTitle':

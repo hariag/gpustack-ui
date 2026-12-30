@@ -31,7 +31,8 @@ export default {
   'noresult.users.subTitle': 'Пользователи еще не добавлены.',
   'noresult.users.nofound': 'Подходящие пользователи не найдены.',
   'noresult.keys.title': 'Нет API-ключей',
-  'noresult.keys.subTitle': 'API-ключи еще не добавлены.',
+  'noresult.keys.subTitle':
+    'Создайте отдельный ключ для каждого приложения для вызова доступных моделей.',
   'noresult.keys.nofound': 'Подходящие API-ключи не найдены.',
   'noresult.catalog.title': 'Нет моделей',
   'noresult.catalog.subTitle': 'Модели еще не настроены.',
@@ -46,13 +47,16 @@ export default {
   'noresult.resources.addk8scluster': 'Добавить кластер Kubernetes',
   'noresult.resources.gotoworker': 'Добавить Worker',
   'noresult.benchmark.title': 'Нет бенчмарков',
-  'noresult.benchmark.subTitle': 'Бенчмарки ещё не добавлены.',
+  'noresult.benchmark.subTitle':
+    'Выберите развёртывание и набор данных, чтобы сравнить задержку и пропускную способность при разной нагрузке.',
   'noresult.benchmark.nofound': 'Подходящие бенчмарки не найдены.',
   'noresult.providers.title': 'Нет провайдеров',
-  'noresult.providers.subTitle': 'Провайдеры ещё не добавлены.',
+  'noresult.providers.subTitle':
+    'Подключите внешнего провайдера, чтобы использовать его модели в маршрутах шлюза.',
   'noresult.providers.nofound': 'Подходящие провайдеры не найдены.',
   'noresult.routes.title': 'Нет маршрутов',
-  'noresult.routes.subTitle': 'Маршруты ещё не добавлены.',
+  'noresult.routes.subTitle':
+    'Направляйте запросы к локальным развёртываниям или внешним моделям через единый адрес.',
   'noresult.routes.nofound': 'Подходящие маршруты не найдены.',
   'noresult.instances.title': 'Нет экземпляров',
   'noresult.instances.subTitle':

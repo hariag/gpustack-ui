@@ -31,7 +31,8 @@ export default {
   'noresult.users.subTitle': 'Henüz kullanıcı eklenmedi.',
   'noresult.users.nofound': 'Eşleşen kullanıcı bulunamadı.',
   'noresult.keys.title': 'API Anahtarı Yok',
-  'noresult.keys.subTitle': 'Henüz API anahtarı eklenmedi.',
+  'noresult.keys.subTitle':
+    'Her uygulamada erişilebilir modelleri çağırmak için ayrı bir anahtar oluşturun.',
   'noresult.keys.nofound': 'Eşleşen API anahtarı bulunamadı.',
   'noresult.catalog.title': 'Model Yok',
   'noresult.catalog.subTitle': 'Henüz model yapılandırılmadı.',
@@ -46,13 +47,16 @@ export default {
   'noresult.resources.addk8scluster': 'Kubernetes Kümesi Ekle',
   'noresult.resources.gotoworker': 'İşçi Düğüm Ekle',
   'noresult.benchmark.title': 'Kıyaslama Yok',
-  'noresult.benchmark.subTitle': 'Henüz kıyaslama eklenmedi.',
+  'noresult.benchmark.subTitle':
+    'Farklı eşzamanlılık düzeylerinde gecikmeyi ve işlem kapasitesini karşılaştırmak için bir dağıtım ve veri kümesi seçin.',
   'noresult.benchmark.nofound': 'Eşleşen kıyaslama bulunamadı.',
   'noresult.providers.title': 'Sağlayıcı Yok',
-  'noresult.providers.subTitle': 'Henüz sağlayıcı eklenmedi.',
+  'noresult.providers.subTitle':
+    'Harici bir sağlayıcı bağlayarak modellerini ağ geçidi rotalarında kullanın.',
   'noresult.providers.nofound': 'Eşleşen sağlayıcı bulunamadı.',
   'noresult.routes.title': 'Yönlendirme Yok',
-  'noresult.routes.subTitle': 'Henüz yönlendirme eklenmedi.',
+  'noresult.routes.subTitle':
+    'İstekleri tek bir uç noktadan yerel dağıtımlara veya harici modellere yönlendirin.',
   'noresult.routes.nofound': 'Eşleşen yönlendirme bulunamadı.',
   'noresult.instances.title': 'Örnek yok',
   'noresult.instances.subTitle':

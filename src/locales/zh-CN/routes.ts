@@ -70,7 +70,7 @@ export default {
   'routes.form.target.setFallback.tips':
     '将该目标设为兜底: 其他目标失败时才会尝试它, 它在列表中的位置保持不变。',
   'routes.form.target.advanced': '高级',
-  'routes.form.target.setFallback.pending': '请先为该目标选择模型或提供商',
+  'routes.form.target.setFallback.pending': '请先为该目标选择模型或服务商',
   'routes.lb.systemone': '决策服务路由',
   'routes.lb.systemone.tips':
     '按任务难度选择模型:每个请求(截断后)连同模型选择问题发送给 Jev 兼容决策服务,决策结果折算为加权投票。决策失败、超时或服务返回非 2xx 时,静默回退到其余插件。',

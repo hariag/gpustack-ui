@@ -1,7 +1,7 @@
+import FeatureNotice from '@/pages/_components/feature-notice';
 import PageBox from '@/pages/_components/page-box';
 import { ApiOutlined, AppstoreAddOutlined } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
-import { Card, Result } from 'antd';
 import React from 'react';
 
 /**
@@ -17,23 +17,24 @@ const ComingSoon: React.FC<{ nameId: string }> = ({ nameId }) => {
   const intl = useIntl();
   return (
     <PageBox>
-      <Card style={{ margin: '64px auto', maxWidth: 760 }}>
-        <Result
-          icon={
-            nameId.toLowerCase().includes('mcp') ? (
-              <ApiOutlined />
-            ) : (
-              <AppstoreAddOutlined />
-            )
-          }
-          status="info"
-          title={intl.formatMessage({ id: 'gateway.comingSoon.title' })}
-          subTitle={intl.formatMessage(
-            { id: 'gateway.comingSoon.subtitle' },
-            { name: intl.formatMessage({ id: nameId }) }
-          )}
-        />
-      </Card>
+      <FeatureNotice
+        icon={
+          nameId.toLowerCase().includes('mcp') ? (
+            <ApiOutlined />
+          ) : (
+            <AppstoreAddOutlined />
+          )
+        }
+        title={intl.formatMessage({ id: 'gateway.comingSoon.title' })}
+        description={intl.formatMessage(
+          { id: 'gateway.comingSoon.subtitle' },
+          { name: intl.formatMessage({ id: nameId }) }
+        )}
+        links={[
+          { to: '/gateway/routes', labelId: 'menu.gateway.routes' },
+          { to: '/gateway/providers', labelId: 'menu.gateway.providers' }
+        ]}
+      />
     </PageBox>
   );
 };

@@ -7,6 +7,7 @@ import {
   useRequestPriorityClasses
 } from '@/hooks/use-request-priority-classes';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import { renderUserOption } from '@/pages/users/components/user-option-content';
 import useQueryUserList from '@/pages/users/services/use-query-user-list';
 import {
@@ -19,7 +20,6 @@ import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   type TableOrder
 } from '@gpustack/core-ui';
@@ -235,7 +235,7 @@ const APIKeys: React.FC = () => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -251,8 +251,8 @@ const APIKeys: React.FC = () => {
         title={intl.formatMessage({ id: 'noresult.keys.title' })}
         subTitle={intl.formatMessage({ id: 'noresult.keys.subTitle' })}
         onClick={handleAddKey}
-        buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
-      ></NoResult>
+        buttonText={intl.formatMessage({ id: 'apikeys.button.create' })}
+      ></InventoryEmpty>
     );
   };
 

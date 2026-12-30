@@ -2,6 +2,7 @@ import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import { PageActionType } from '@/config/types';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import { useSourceConfigVisible } from '@/pages/_components/source-config';
 import useGranfanaLink from '@/pages/resources/hooks/use-grafana-link';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
@@ -9,7 +10,6 @@ import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   TableProvider,
   useExpandedRowKeys,
@@ -174,7 +174,7 @@ const KVCache: React.FC = () => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -190,7 +190,7 @@ const KVCache: React.FC = () => {
         })}
         onClick={handleAddService}
         buttonText={intl.formatMessage({ id: 'kvCache.button.add' })}
-      ></NoResult>
+      ></InventoryEmpty>
     );
   };
 

@@ -56,7 +56,7 @@ export default {
   'usage.export.suggest.split': '分片导出（{parts} 个 CSV 文件）',
   'usage.user.currentAccount': '当前账户',
   'usage.table.cluster': '集群',
-  'usage.table.provider': '提供商',
+  'usage.table.provider': '服务商',
   'usage.table.deleted': '已删除',
   'usage.chart.cached': '缓存',
   'usage.chart.uncached': '非缓存',

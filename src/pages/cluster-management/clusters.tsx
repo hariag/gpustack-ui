@@ -3,6 +3,7 @@ import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import type { PageActionType } from '@/config/types';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import ResourceSummary from '@/pages/resources/components/resource-summary';
 import { getGPUStackPlugin } from '@/plugins';
 import { refreshGpuServiceClusterAccess } from '@/utils/access-probes';
@@ -10,7 +11,6 @@ import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   TableOrder,
   TableProvider,
@@ -510,7 +510,7 @@ const Clusters: React.FC = () => {
             childParentKey="cluster_id"
             expandable={true}
             empty={
-              <NoResult
+              <InventoryEmpty
                 minHeight="calc(100vh - 300px)"
                 loading={dataSource.loading}
                 loadend={dataSource.loadend}
@@ -525,8 +525,8 @@ const Clusters: React.FC = () => {
                   id: 'noresult.cluster.subTitle'
                 })}
                 onClick={handleClickDropdown}
-                buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
-              ></NoResult>
+                buttonText={intl.formatMessage({ id: 'clusters.button.add' })}
+              ></InventoryEmpty>
             }
             pagination={{
               size: 'middle',

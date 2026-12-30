@@ -3,11 +3,11 @@ import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import type { PageActionType } from '@/config/types';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   type TableOrder
 } from '@gpustack/core-ui';
@@ -155,7 +155,7 @@ const Users: React.FC = () => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -168,8 +168,8 @@ const Users: React.FC = () => {
         title={intl.formatMessage({ id: 'noresult.users.title' })}
         subTitle={intl.formatMessage({ id: 'noresult.users.subTitle' })}
         onClick={handleAddUser}
-        buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
-      ></NoResult>
+        buttonText={intl.formatMessage({ id: 'users.button.create' })}
+      ></InventoryEmpty>
     );
   };
 

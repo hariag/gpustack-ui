@@ -157,8 +157,73 @@ html body {
   .ant-pro-layout .menu-item:focus-visible {
     outline-offset: -3px;
   }
-  .ant-modal .ant-modal-container,
-  .ant-drawer .ant-drawer-content {
+  .ant-modal-mask,
+  .ant-drawer .ant-drawer-mask {
+    background: rgb(14 34 73 / 36%);
+    backdrop-filter: blur(3px);
+  }
+  .ant-drawer .ant-drawer-section {
+    box-shadow: 0 20px 62px rgb(12 38 97 / 18%);
+    background: var(--ant-color-bg-container);
+
+    .ant-drawer-header {
+      padding-block: 16px;
+      border-bottom-color: var(--ant-color-border-secondary);
+      background: linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--ais-soft) 76%, var(--ant-color-bg-container)),
+        var(--ant-color-bg-container) 78%
+      );
+    }
+
+    .ant-drawer-title > .flex-between > span:first-child {
+      --font-size-base: 18px;
+      --font-weight-medium: 700;
+      line-height: 1.45;
+    }
+
+    .ant-drawer-title > .flex-between > button.ant-btn-sm,
+    .ant-drawer-close {
+      min-height: 32px;
+      min-width: 32px;
+      border-radius: 10px;
+      color: var(--ant-color-text-secondary);
+      &:hover {
+        color: var(--ant-color-primary);
+        background: var(--ant-color-primary-bg);
+      }
+    }
+
+    .ant-collapse > .ant-collapse-item {
+      --ant-collapse-header-bg: color-mix(
+        in srgb,
+        var(--ais-soft) 72%,
+        var(--ant-color-bg-container)
+      );
+      .ant-collapse-title {
+        font-weight: 600;
+      }
+    }
+    .ant-segmented .ant-segmented-item-label {
+      font-size: 14px;
+    }
+    .ant-segmented .ant-segmented-item-selected {
+      color: var(--ant-color-primary-text);
+      font-weight: 600;
+    }
+    .ant-drawer-footer {
+      border-top-color: var(--ant-color-border-secondary);
+    }
+  }
+  .ant-drawer .ant-drawer-body .label-text .note-info .star,
+  .ant-modal .ant-modal-body .label-text .note-info .star,
+  .ais-workspace .label-text .note-info .star {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 14px;
+  }
+  .ant-modal .ant-modal-container {
     box-shadow: 0 20px 80px rgb(12 38 97 / 15%);
   }
   .ant-modal .ant-modal-title {
@@ -246,20 +311,6 @@ html body .ais-workspace {
     .ant-tabs-ink-bar {
       display: none;
     }
-  }
-  .ais-feature-panel {
-    max-width: 780px;
-    margin: 64px auto;
-    padding: var(--ant-padding-lg);
-    background: var(--ant-color-bg-container);
-    box-shadow: var(--ais-shadow);
-    border-radius: var(--border-radius-container);
-  }
-  .ais-feature-panel .ant-result-title {
-    font-weight: 700;
-  }
-  .ais-feature-panel li::marker {
-    color: var(--ant-color-primary);
   }
 }
 html body .ais-workspace {

@@ -1,11 +1,11 @@
 export default {
-  'providers.title': '提供商',
-  'providers.button.add': '添加提供商',
-  'providers.button.clone': '克隆提供商',
+  'providers.title': '服务商',
+  'providers.button.add': '添加服务商',
+  'providers.button.clone': '克隆服务商',
   'providers.row.renderError': '该条目无法渲染。',
   'providers.form.tokens.savedTokenlessWarning':
-    '该提供商尚未保存 API Key。拉取与测试模型目前需要 Key，你可以手动添加模型。',
-  'providers.table.providerName': '提供商',
+    '该服务商尚未保存 API Key。拉取与测试模型目前需要 Key，你可以手动添加模型。',
+  'providers.table.providerName': '服务商',
   'providers.table.models': '模型',
   'providers.table.proxy': '代理',
   'providers.form.tokens.title': 'API Key',
@@ -17,12 +17,12 @@ export default {
   'providers.form.customConfig': '自定义配置',
   'providers.form.model.test': '测试',
   'providers.form.model.test.tips': '测试连接（只支持 LLM）',
-  'providers.form.target.placeholder': '提供商/模型',
+  'providers.form.target.placeholder': '服务商/模型',
   'providers.form.fallback.token': '备用 API Key',
   'providers.form.custombeckendUrl': '自定义 Base URL',
   'providers.form.claudeCustomUrl': '自定义 API 地址',
   'providers.form.claudeCustomUrl.tips':
-    '填写后该提供商仅提供 Anthropic 协议（/v1/messages），OpenAI 协议的请求不会被转换。留空则使用 api.anthropic.com 并通过 OpenAI 协议访问。',
+    '填写后该服务商仅提供 Anthropic 协议（/v1/messages），OpenAI 协议的请求不会被转换。留空则使用 api.anthropic.com 并通过 OpenAI 协议访问。',
   'providers.form.qwenDomain': '自定义域名',
   'providers.form.qwenDomain.tips':
     '可选。域名可在阿里云百炼（DashScope）控制台的「业务空间」中查看（形如 maas.aliyuncs.com）。兼容模式图像生成接口未部署在默认域名 dashscope.aliyuncs.com 上，图像模型需填写工作空间域名。',

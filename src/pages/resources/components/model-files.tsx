@@ -2,6 +2,7 @@ import { modelsExpandKeysAtom } from '@/atoms/models';
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import PageBox from '@/pages/_components/page-box';
 import { createModel } from '@/pages/llmodels/apis';
 import DeployModal from '@/pages/llmodels/components/deployment/deploy-modal';
@@ -25,7 +26,6 @@ import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   useAppUtils,
   useBodyScroll,
@@ -358,7 +358,7 @@ const ModelFiles = () => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -368,7 +368,7 @@ const ModelFiles = () => {
         noFoundText={intl.formatMessage({ id: 'noresult.modelfiles.nofound' })}
         title={intl.formatMessage({ id: 'noresult.modelfiles.title' })}
         subTitle={intl.formatMessage({ id: 'noresult.modelfiles.subTitle' })}
-      ></NoResult>
+      ></InventoryEmpty>
     );
   };
 

@@ -4,12 +4,12 @@ import PluginExtraFields from '@/components/plugin-extra-fields';
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import APIAccessInfoModal from '@/pages/llmodels/components/api-access-info';
 import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   TableOrder,
   TableProvider,
@@ -383,7 +383,7 @@ const ModelRoutes: React.FC = () => {
             childParentKey="route_id"
             expandable={true}
             empty={
-              <NoResult
+              <InventoryEmpty
                 minHeight="calc(100vh - 300px)"
                 loading={dataSource.loading}
                 loadend={dataSource.loadend}
@@ -398,8 +398,8 @@ const ModelRoutes: React.FC = () => {
                   id: 'noresult.routes.subTitle'
                 })}
                 onClick={handleClickDropdown}
-                buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
-              ></NoResult>
+                buttonText={intl.formatMessage({ id: 'routes.button.add' })}
+              ></InventoryEmpty>
             }
             pagination={{
               size: 'middle',

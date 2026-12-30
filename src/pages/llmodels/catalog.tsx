@@ -1,13 +1,13 @@
 import { modelsExpandKeysAtom, modelsSessionAtom } from '@/atoms/models';
 import { PageAction } from '@/config';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import { IS_FIRST_LOGIN, writeState } from '@/utils/localstore/index';
 import { SearchOutlined } from '@ant-design/icons';
 import {
   FilterBar,
   IconFont,
   InfiniteScrollerProvider,
-  NoResult,
   useBodyScroll
 } from '@gpustack/core-ui';
 import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
@@ -320,7 +320,7 @@ const Catalog: React.FC = () => {
               )}
               isFirst={!dataSource.loadend}
             ></CatalogList>
-            <NoResult
+            <InventoryEmpty
               minHeight="calc(100vh - 300px)"
               loading={dataSource.loading}
               loadend={dataSource.loadend}
@@ -332,7 +332,7 @@ const Catalog: React.FC = () => {
               })}
               title={intl.formatMessage({ id: 'noresult.catalog.title' })}
               subTitle={intl.formatMessage({ id: 'noresult.catalog.subTitle' })}
-            ></NoResult>
+            ></InventoryEmpty>
           </InfiniteScrollerProvider>
         </>
       )}

@@ -1,5 +1,6 @@
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import PageBox, { HeaderRight } from '@/pages/_components/page-box';
 import { useQueryClusterList } from '@/pages/cluster-management/services/use-query-cluster-list';
 import ResourceSummary from '@/pages/resources/components/resource-summary';
@@ -7,7 +8,6 @@ import { convertFileSize } from '@/utils';
 import {
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   type TableOrder
 } from '@gpustack/core-ui';
@@ -194,7 +194,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -210,7 +210,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
         noFoundText={intl.formatMessage({ id: 'noresult.gpus.nofound' })}
         title={intl.formatMessage({ id: 'noresult.gpus.title' })}
         subTitle={intl.formatMessage({ id: 'noresult.gpus.subTitle' })}
-      ></NoResult>
+      ></InventoryEmpty>
     );
   };
 
