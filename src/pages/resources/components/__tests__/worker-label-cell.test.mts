@@ -86,7 +86,7 @@ test('long labels retain their complete tooltip', async (t) => {
   const value = 'a-very-long-label-value-that-does-not-fit-in-the-table-cell';
   await mount(t, { region: value });
   assert.equal(tooltips[0].title, `region: ${value}`);
-  assert.equal(tooltips[0].maxWidth, 155);
+  assert.equal(tooltips[0].maxWidth, '100%');
 });
 
 test('unrepresentable label keys remain visible without a misleading filter action', async (t) => {

@@ -1,5 +1,6 @@
 import { tableSorter } from '@/config/settings';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
+import { convertFileSize } from '@/utils';
 import {
   EditOutlined,
   InfoCircleOutlined,
@@ -7,10 +8,9 @@ import {
   ToolOutlined
 } from '@ant-design/icons';
 import {
-  AutoTooltip,
   DropdownButtons,
+  IconFont,
   InfoColumn,
-  ProgressBar,
   type TableColumnProps
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
@@ -18,9 +18,11 @@ import { Flex, Tooltip } from 'antd';
 import _ from 'lodash';
 import { useMemo } from 'react';
 import GPUAllocationCell from '../components/gpu-allocation-cell';
+import ResourceMeter from '../components/resource-meter';
 import WorkerLabelCell from '../components/worker-label-cell';
 import { memoryFields } from '../config/memory-fields';
 import { GPUDeviceItem } from '../config/types';
+import workerCss from '../styles/worker.less';
 import {
   calcMemoryUtilization,
   formatUtilizationPercent
@@ -41,22 +43,13 @@ const GPUActionList = [
 ];
 
 const useGPUColumns = (props: {
-  loadend: boolean;
-  firstLoad: boolean;
   clusterList: Global.BaseOption<number>[];
   sortOrder: string[];
   source?: 'clusterDetail';
   handleSelect?: (val: string, record: GPUDeviceItem) => void;
   onLabelFilter?: (label: string) => void;
 }): TableColumnProps[] => {
-  const {
-    clusterList,
-    loadend,
-    firstLoad,
-    source,
-    handleSelect,
-    onLabelFilter
-  } = props;
+  const { clusterList, source, handleSelect, onLabelFilter } = props;
   const intl = useIntl();
   const pluginCols = usePluginListColumns('gpus');
 
@@ -73,22 +66,29 @@ const useGPUColumns = (props: {
         title: intl.formatMessage({ id: 'common.table.name' }),
         dataIndex: 'name',
         hideable: false,
-        minWidth: 240,
-        span: 2,
+        minWidth: 204,
         sorter: tableSorter(1),
         render: (text: string, record: GPUDeviceItem) => (
           <Flex align="center" gap={6} style={{ minWidth: 0 }}>
-            <AutoTooltip ghost title={text}>
+            <span className={workerCss.deviceIcon} aria-hidden>
+              <IconFont type="icon-gpu1" />
+            </span>
+            <span className={workerCss.deviceInfo}>
               <a
                 href={`#/resources/gpus/detail?id=${encodeURIComponent(record.id)}`}
                 onClick={(event) => event.stopPropagation()}
-                style={{ color: 'var(--ant-color-primary)' }}
+                title={text}
+                className={`${workerCss.wrapName} ${workerCss.deviceName}`}
               >
                 {text}
               </a>
-            </AutoTooltip>
+              {!!record.memory?.total && (
+                <small>{convertFileSize(record.memory.total)}</small>
+              )}
+            </span>
             {record.maintenance?.enabled && (
               <Tooltip
+                trigger={['hover', 'focus']}
                 title={
                   record.maintenance.message
                     ? `${intl.formatMessage({ id: 'resources.worker.maintenance.tag' })}: ${record.maintenance.message}`
@@ -98,6 +98,7 @@ const useGPUColumns = (props: {
                 }
               >
                 <InfoCircleOutlined
+                  tabIndex={0}
                   aria-label={intl.formatMessage({
                     id: 'resources.worker.maintenance.tag'
                   })}
@@ -126,27 +127,39 @@ const useGPUColumns = (props: {
             {
               title: intl.formatMessage({ id: 'clusters.title' }),
               dataIndex: 'cluster_id',
-              minWidth: 120,
+              minWidth: 188,
               sorter: tableSorter(3),
               render: (text: number) => (
-                <AutoTooltip ghost>
-                  {clusterList.find((item) => item.value === text)?.label}
-                </AutoTooltip>
+                <span className={workerCss.wrapName}>
+                  {clusterList.find((item) => item.value === text)?.label ||
+                    '—'}
+                </span>
               )
             }
           ]),
       {
         title: intl.formatMessage({ id: 'resources.worker' }),
         dataIndex: 'worker_name',
-        minWidth: 130,
+        minWidth: 202,
         sorter: tableSorter(4),
-        render: (text: string) => <AutoTooltip ghost>{text}</AutoTooltip>
+        render: (text: string, record: GPUDeviceItem) =>
+          record.worker_id != null ? (
+            <a
+              href={`#/resources/workers/detail?id=${record.worker_id}`}
+              className={workerCss.wrapName}
+              title={text}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {text}
+            </a>
+          ) : (
+            <span className={workerCss.wrapName}>{text || '—'}</span>
+          )
       },
       {
         title: intl.formatMessage({ id: 'resources.table.labels' }),
         dataIndex: 'labels',
-        minWidth: 180,
-        span: 2,
+        minWidth: 150,
         render: (_text: any, record: GPUDeviceItem) => {
           const labels = record.labels || {};
           if (!Object.keys(labels).length) {
@@ -164,19 +177,23 @@ const useGPUColumns = (props: {
         title: intl.formatMessage({ id: 'resources.table.vendor' }),
         dataIndex: 'vendor',
         minWidth: 100,
-        sorter: tableSorter(5)
+        sorter: tableSorter(5),
+        render: (name: string) =>
+          name?.toLowerCase() === 'nvidia' ? 'NVIDIA' : name || '—'
       },
       {
         title: `${intl.formatMessage({ id: 'resources.table.temperature' })} (°C)`,
         dataIndex: 'temperature',
-        minWidth: 130,
-        render: (text: number) => <span>{text ? _.round(text, 1) : '-'}</span>
+        minWidth: 108,
+        render: (text: number) => (
+          <span>{Number.isFinite(text) ? _.round(text, 1) : '-'}</span>
+        )
       },
       {
         title: `${intl.formatMessage({ id: 'resources.table.utilization' })}`,
         dataIndex: 'core.utilization_rate',
         key: 'core.utilization_rate',
-        minWidth: 140,
+        minWidth: 126,
         sorter: tableSorter(6),
         render: (text: number, record: GPUDeviceItem) => {
           const percent = formatUtilizationPercent(
@@ -186,7 +203,7 @@ const useGPUColumns = (props: {
           return (
             <span className="flex-center flex-full">
               {record.core && percent !== null ? (
-                <ProgressBar percent={percent}></ProgressBar>
+                <ResourceMeter percent={percent} />
               ) : (
                 '-'
               )}
@@ -198,18 +215,15 @@ const useGPUColumns = (props: {
         title: intl.formatMessage({ id: 'resources.table.vramutilization' }),
         dataIndex: 'memory.utilization_rate',
         key: 'memory.utilization_rate',
-        minWidth: 140,
+        minWidth: 126,
         sorter: tableSorter(7),
-        render: (
-          text: number,
-          record: GPUDeviceItem & { rowIndex?: number }
-        ) => {
+        render: (text: number, record: GPUDeviceItem) => {
           const percent = calcMemoryUtilization(record.memory);
           return (
             <span className="flex-center flex-full">
               {record.memory && percent !== null ? (
-                <ProgressBar
-                  defaultOpen={record.rowIndex === 0 && loadend && firstLoad}
+                <ResourceMeter
+                  tone="memory"
                   percent={percent}
                   label={
                     <InfoColumn
@@ -217,7 +231,7 @@ const useGPUColumns = (props: {
                       data={record.memory}
                     ></InfoColumn>
                   }
-                ></ProgressBar>
+                />
               ) : (
                 '-'
               )}
@@ -229,7 +243,7 @@ const useGPUColumns = (props: {
         title: intl.formatMessage({ id: 'resources.table.vramallocated' }),
         dataIndex: 'memory.allocated',
         key: 'memory.allocated',
-        minWidth: 140,
+        minWidth: 126,
         render: (_text: any, record: GPUDeviceItem) => (
           <span className="flex-center flex-full">
             <GPUAllocationCell
@@ -271,16 +285,7 @@ const useGPUColumns = (props: {
     }
 
     return columns;
-  }, [
-    intl,
-    clusterList,
-    loadend,
-    firstLoad,
-    pluginCols,
-    source,
-    handleSelect,
-    onLabelFilter
-  ]);
+  }, [intl, clusterList, pluginCols, source, handleSelect, onLabelFilter]);
 };
 
 export default useGPUColumns;

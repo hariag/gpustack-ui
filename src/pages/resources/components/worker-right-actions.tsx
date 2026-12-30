@@ -1,5 +1,5 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { DropdownButtons, IconFont } from '@gpustack/core-ui';
+import { DropdownButtons, HeaderRight, IconFont } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Space } from 'antd';
 import React from 'react';
@@ -58,14 +58,18 @@ const WorkerRightActions: React.FC<WorkerRightActionsProps> = ({
 
   return (
     <Space size={12} wrap style={{ maxWidth: '100%' }}>
-      {MonitorButton}
-      <Button
-        icon={<PlusOutlined />}
-        type="primary"
-        onClick={handleClickPrimary}
-      >
-        {intl.formatMessage({ id: 'resources.button.create' })}
-      </Button>
+      <HeaderRight>
+        <Space size={12}>
+          {MonitorButton}
+          <Button
+            icon={<PlusOutlined />}
+            type="primary"
+            onClick={handleClickPrimary}
+          >
+            {intl.formatMessage({ id: 'resources.button.create' })}
+          </Button>
+        </Space>
+      </HeaderRight>
       {batchActions}
     </Space>
   );

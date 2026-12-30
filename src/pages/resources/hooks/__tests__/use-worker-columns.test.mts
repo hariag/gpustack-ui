@@ -3,6 +3,10 @@ import { mock, test } from 'node:test';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+mock.module(
+  new URL('../../components/resource-meter.module.less', import.meta.url).href,
+  { defaultExport: {} }
+);
 const empty = () => null;
 const passChildren = ({ children }: any) =>
   createElement(Fragment, null, children);
@@ -45,6 +49,7 @@ const TestProgressBar = ({ percent, label, defaultOpen }: any) => {
 mock.module('@ant-design/icons', {
   namedExports: {
     DeleteOutlined: empty,
+    DownOutlined: empty,
     EditOutlined: empty,
     InfoCircleOutlined: empty,
     SafetyOutlined: empty,
@@ -70,12 +75,13 @@ mock.module('@umijs/max', {
 mock.module('antd', {
   namedExports: {
     Flex: passChildren,
+    Popover: passChildren,
     Tooltip: ({ title, children, open }: any) =>
       createElement(
         'span',
         { 'data-testid': 'tooltip', 'data-open': String(Boolean(open)) },
         children,
-        // Eagerly evaluate tooltip content to cover both autoOpen and hover paths.
+        // Exercise the memory breakdown even though it is hidden until hover or focus.
         createElement('span', { 'data-testid': 'tooltip-title' }, title)
       )
   }
@@ -133,16 +139,10 @@ mock.module(
 
 const { default: useWorkerColumns } = await import('../use-worker-columns.tsx');
 
-const renderColumn = (
-  dataIndex: string,
-  record: any,
-  opts: { loadend?: boolean; firstLoad?: boolean } = {}
-) => {
+const renderColumn = (dataIndex: string, record: any) => {
   const Harness = () => {
     const columns = useWorkerColumns({
       clusterData: { list: [], data: {} },
-      loadend: opts.loadend ?? true,
-      firstLoad: opts.firstLoad ?? true,
       sortOrder: [],
       handleSelect: () => {},
       onLabelFilter: () => {}
@@ -177,7 +177,7 @@ test('Workers VRAM column renders placeholder without crashing when GPU memory i
     }
   };
 
-  const html = renderColumn('vram', worker, { loadend: true, firstLoad: true });
+  const html = renderColumn('vram', worker);
   assert.match(html, /\[0\].*-/);
   assert.match(html, /\[1\].*-/);
   assert.match(html, /\[2\].*50%/);
@@ -262,8 +262,6 @@ test('Cluster detail workers table hides cluster and operation columns', () => {
   const Harness = () => {
     const columns = useWorkerColumns({
       clusterData: { list: [], data: {} },
-      loadend: true,
-      firstLoad: true,
       sortOrder: [],
       source: 'clusterDetail',
       handleSelect: () => {},
@@ -275,6 +273,26 @@ test('Cluster detail workers table hides cluster and operation columns', () => {
   renderToStaticMarkup(createElement(Harness));
   assert.equal(keys.includes('cluster_id'), false);
   assert.equal(keys.includes('operation'), false);
+});
+
+test('Workers summarize many devices without treating missing telemetry as idle or obscuring the next row', () => {
+  const render = (rates: (number | null)[]) =>
+    renderColumn('gpu', {
+      id: 3,
+      name: 'worker-3',
+      state: 'ready',
+      status: {
+        gpu_devices: rates.map((utilization_rate, index) => ({
+          index,
+          core: { utilization_rate }
+        }))
+      }
+    });
+  const html = render([0, 20, 40, null, null, 60, 80, 100]);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /data-percent="50"/);
+  assert.equal((html.match(/data-testid="progress-bar"/g) || []).length, 1);
+  assert.doesNotMatch(render([null, null, null, null]), /progress-bar|0%|NaN/);
 });
 
 test('Workers allocation column lists the devices in index order with their ids', () => {

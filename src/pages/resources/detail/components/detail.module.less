@@ -8,8 +8,8 @@
 }
 .title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: var(--ant-font-weight-strong);
   overflow-wrap: anywhere;
 }
 .meta {
@@ -21,7 +21,7 @@
   height: 100%;
   min-width: 0;
   padding: var(--ant-padding-sm) var(--ant-padding);
-  border: 1px solid var(--ant-color-border);
+  border: 1px solid var(--ant-color-border-secondary);
   border-radius: var(--ant-border-radius-lg);
   background: var(--ant-color-bg-container);
   font-size: var(--ant-font-size);
@@ -65,8 +65,8 @@
 }
 .sectionTitle {
   margin: 0;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: var(--ant-font-weight-strong);
 }
 .ellipsis {
   min-width: 0;
@@ -84,6 +84,10 @@
   min-width: 0;
   max-width: 100%;
 }
+.table :global(.seal-table-container) {
+  border-radius: var(--ant-border-radius-lg);
+  background-color: var(--ant-color-bg-container);
+}
 .table :global(.seal-table-cell) {
   min-width: 0;
 }
@@ -99,7 +103,7 @@
 }
 .refreshGroup {
   height: var(--ant-control-height);
-  border: 1px solid var(--ant-color-border);
+  border: 1px solid var(--ant-color-border-secondary);
   border-radius: var(--ant-border-radius);
   background: var(--ant-color-bg-container);
   overflow: hidden;

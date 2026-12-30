@@ -12,11 +12,18 @@ import MetricGrid, { useHardwareCharts } from '../components/metric-grid';
 import ScopeToolbar from '../components/scope-toolbar';
 import { useResource } from '../config/context';
 import { useResourceIntl } from '../hooks/use-resource-intl';
+import { historyQueryFailed } from '../utils/metrics';
 import NetworkLinkHealth from './components/network-link-health';
 
 export default function MonitoringTab() {
-  const { detail, target, scope, monitoringFocus, clearMonitoringFocus } =
-    useResource();
+  const {
+    detail,
+    metrics,
+    target,
+    scope,
+    monitoringFocus,
+    clearMonitoringFocus
+  } = useResource();
   const t = useResourceIntl(),
     charts = useHardwareCharts();
   const [expanded, setExpanded] = useState([
@@ -41,7 +48,7 @@ export default function MonitoringTab() {
       clearMonitoringFocus?.();
     }
   }, [target.kind, monitoringFocus, clearMonitoringFocus]);
-  const groups =
+  const sections =
     target.kind === 'gpu'
       ? [
           {
@@ -81,6 +88,10 @@ export default function MonitoringTab() {
             help: t('networkHelp')
           }
         ];
+  const groups =
+    !metrics.stale && historyQueryFailed(metrics.data)
+      ? sections.filter((section) => !section.charts)
+      : sections;
   const open = (key: string) => {
     setExpanded((values) => (values.includes(key) ? values : [...values, key]));
     cancelNavigation.current?.();

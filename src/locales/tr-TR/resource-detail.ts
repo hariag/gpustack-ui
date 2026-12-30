@@ -45,6 +45,8 @@ export default {
   'resourceDetail.memoryUsedTotal': 'GPU belleği kullanılan / toplam',
   'resourceDetail.actions': 'İşlemler',
   'resourceDetail.viewMonitoring': 'İzlemeyi görüntüle',
+  'resourceDetail.historyQueryFailed':
+    'Geçmiş metrikler alınamadı. Yeniden deneyin veya izleme hizmeti bağlantısını kontrol edin.',
   'resourceDetail.viewWorker': 'Worker’ı görüntüle',
   'resourceDetail.viewModel': 'Modeli görüntüle',
   'resourceDetail.viewAll': 'Tümünü görüntüle',

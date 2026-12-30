@@ -1,14 +1,34 @@
 import { RequestNotice } from '@/pages/_components/monitoring';
 import { AvailabilityNotice } from '@/pages/llmodels/detail/components/metric-state';
 import { metricStateMessageId } from '@/pages/llmodels/detail/utils/metric-state';
-import { Alert } from 'antd';
+import { useIntl } from '@umijs/max';
+import { Alert, Button } from 'antd';
 import { useResource } from '../config/context';
 import { useResourceIntl } from '../hooks/use-resource-intl';
-import { samplingIsStale } from '../utils/metrics';
+import { historyQueryFailed, samplingIsStale } from '../utils/metrics';
 
 export default function CollectionNotice() {
-  const { metrics } = useResource();
+  const { metrics, changeScope } = useResource();
+  const intl = useIntl();
   const t = useResourceIntl();
+  if (!metrics.stale && historyQueryFailed(metrics.data)) {
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        title={t('historyQueryFailed')}
+        action={
+          <Button
+            size="small"
+            loading={metrics.loading}
+            onClick={() => changeScope({})}
+          >
+            {intl.formatMessage({ id: 'common.button.retry' })}
+          </Button>
+        }
+      />
+    );
+  }
   const reason = metrics.data?.reason;
   const reasonMessageId = metricStateMessageId({ reason });
   const showAvailabilityNotice = Boolean(

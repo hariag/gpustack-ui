@@ -15,24 +15,22 @@ import {
   GrafanaIcon,
   IconFont,
   InfoColumn,
-  ProgressBar,
   StatusTag,
   type TableColumnProps
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Flex, Tooltip } from 'antd';
+import { Tooltip } from 'antd';
 import { useAtom, useAtomValue } from 'jotai';
 import _ from 'lodash';
-import { useEffect, useMemo, useState } from 'react';
-import GPUAllocationCell from '../components/gpu-allocation-cell';
+import { useMemo } from 'react';
+import DeviceMeters from '../components/device-meters';
+import ResourceMeter from '../components/resource-meter';
 import WorkerLabelCell from '../components/worker-label-cell';
 import { status, WorkerStatusMap, WorkerStatusMapValue } from '../config';
 import { capacityFields, memoryFields } from '../config/memory-fields';
-import { Filesystem, GPUDeviceItem, ListItem } from '../config/types';
+import { Filesystem, ListItem } from '../config/types';
 import workerCss from '../styles/worker.less';
-import { gpuDeviceId } from '../utils/gpu-device-id';
 import {
-  calcMemoryUtilization,
   formatRatioPercent,
   formatUtilizationPercent
 } from '../utils/utilization';
@@ -95,190 +93,18 @@ const showUpgrade = (
   );
 };
 
-const calcStorage = (files?: (Filesystem | null)[] | null) => {
-  const mountRoot = _.find(
-    files,
-    (item?: Filesystem | null) => item?.mount_point === '/'
-  );
-  return mountRoot ? formatRatioPercent(mountRoot.used, mountRoot.total, 0) : 0;
-};
-
-const GPUCell = ({
-  devices
-}: {
-  devices?: (GPUDeviceItem | null)[] | null;
-}) => (
-  <Flex orientation="vertical" gap={3} style={{ width: '100%' }}>
-    {_.map(
-      _.sortBy((devices || []).filter(Boolean) as GPUDeviceItem[], ['index']),
-      (item: GPUDeviceItem, index: number) => {
-        const percent = formatUtilizationPercent(
-          item.core?.utilization_rate,
-          0
-        );
-        return (
-          <span className="flex-center" key={index} style={{ height: 18 }}>
-            <span
-              className="m-r-5"
-              style={{
-                display: 'flex',
-                fontSize: 12,
-                width: 40,
-                lineHeight: 1,
-                justifyContent: 'flex-end'
-              }}
-            >
-              [{item.index}]
-            </span>
-            {item.core && percent !== null ? (
-              <ProgressBar percent={percent} />
-            ) : (
-              '-'
-            )}
-          </span>
-        );
-      }
-    )}
-  </Flex>
-);
-
-// index + ProgressBar
-const VRAMItem = ({
-  item,
-  autoOpen
-}: {
-  item: GPUDeviceItem;
-  autoOpen: boolean;
-}) => {
-  const [open, setOpen] = useState(false);
-  const percent = calcMemoryUtilization(item.memory);
-
-  useEffect(() => {
-    setOpen(item.memory ? autoOpen : false);
-  }, [autoOpen, item.memory]);
-
-  if (!item.memory || percent === null) {
-    return (
-      <span className="flex-center" style={{ height: 18 }}>
-        <span
-          className="m-r-5"
-          style={{
-            display: 'flex',
-            fontSize: 12,
-            width: 40,
-            lineHeight: 1,
-            justifyContent: 'flex-end'
-          }}
-        >
-          [{item.index}]
-        </span>
-        -
-      </span>
-    );
-  }
-
-  return (
-    <Tooltip
-      title={
-        <InfoColumn fieldList={memoryFields(item.memory)} data={item.memory} />
-      }
-      open={open}
-      onOpenChange={setOpen}
-    >
-      <span className="flex-center" style={{ cursor: 'pointer' }}>
-        <span
-          className="m-r-5"
-          style={{
-            display: 'flex',
-            fontSize: 12,
-            width: 40,
-            lineHeight: 1,
-            justifyContent: 'flex-end'
-          }}
-        >
-          <span className="dashed-underline">[{item.index}]</span>
-        </span>
-        <ProgressBar percent={percent} />
-      </span>
-    </Tooltip>
-  );
-};
-
-// `rIndex` is the row's position in the current page. SealTable's `render`
-// signature is `(text, record)` — no row index argument — but the row context
-// merges `rowIndex` into the record it hands the cell, so the caller reads it
-// off `record.rowIndex`.
-const VRAMCell = ({
-  devices,
-  rIndex,
-  loadend,
-  firstLoad
-}: {
-  devices?: (GPUDeviceItem | null)[] | null;
-  rIndex: number;
-  loadend: boolean;
-  firstLoad: boolean;
-}) => (
-  <Flex orientation="vertical" gap={5} style={{ width: '100%' }}>
-    {_.map(
-      _.sortBy((devices || []).filter(Boolean) as GPUDeviceItem[], ['index']),
-      (item: GPUDeviceItem, index: number) => (
-        <VRAMItem
-          key={index}
-          item={item}
-          autoOpen={rIndex === 0 && index === 0 && loadend && firstLoad}
-        />
-      )
-    )}
-  </Flex>
-);
-
-const VRAMAllocationCell = ({
-  workerName,
-  devices
-}: {
-  workerName: string;
-  devices?: (GPUDeviceItem | null)[] | null;
-}) => (
-  <Flex orientation="vertical" gap={3} style={{ width: '100%' }}>
-    {_.map(_.sortBy(_.compact(devices), ['index']), (item: GPUDeviceItem) => (
-      <Flex
-        key={`${item.type}:${item.index}`}
-        align="center"
-        style={{ height: 18 }}
-      >
-        <Flex
-          className="m-r-5"
-          justify="flex-end"
-          style={{ fontSize: 12, width: 40, lineHeight: 1, flexShrink: 0 }}
-        >
-          [{item.index}]
-        </Flex>
-        <GPUAllocationCell
-          gpuId={gpuDeviceId(workerName, item)}
-          index={item.index}
-          memory={item.memory}
-        />
-      </Flex>
-    ))}
-  </Flex>
-);
-
 const StorageCell = ({ files }: { files?: (Filesystem | null)[] | null }) => {
   const mountRoot = _.find(
     files,
     (item?: Filesystem | null) => item?.mount_point === '/'
   );
+  if (!mountRoot || !Number.isFinite(mountRoot.used) || !(mountRoot.total > 0))
+    return <>—</>;
   return (
-    <ProgressBar
-      percent={calcStorage(files)}
-      label={
-        mountRoot ? (
-          <InfoColumn fieldList={capacityFields} data={mountRoot} />
-        ) : (
-          0
-        )
-      }
+    <ResourceMeter
+      tone="disk"
+      percent={formatRatioPercent(mountRoot.used, mountRoot.total)}
+      label={<InfoColumn fieldList={capacityFields} data={mountRoot} />}
     />
   );
 };
@@ -297,8 +123,6 @@ const HolderStatus = () => {
 
 const useWorkerColumns = ({
   clusterData,
-  loadend,
-  firstLoad,
   sortOrder,
   source,
   handleSelect,
@@ -309,8 +133,6 @@ const useWorkerColumns = ({
     data: Record<number, string>;
   };
   source?: string;
-  loadend: boolean;
-  firstLoad: boolean;
   sortOrder: string[];
   handleSelect: (action: string, record: ListItem) => void;
   onLabelFilter: (label: string) => void;
@@ -410,6 +232,7 @@ const useWorkerColumns = ({
 
     return (
       <Tooltip
+        trigger={['hover', 'focus']}
         title={
           <div
             style={{
@@ -449,7 +272,7 @@ const useWorkerColumns = ({
           </div>
         }
       >
-        <span className={workerCss.versionInfo}>
+        <span className={workerCss.versionInfo} tabIndex={0}>
           {shouldUpgrade ? (
             <IconFont
               type="icon-upgrade"
@@ -485,20 +308,21 @@ const useWorkerColumns = ({
         title: intl.formatMessage({ id: 'common.table.name' }),
         dataIndex: 'name',
         hideable: false,
-        minWidth: 150,
+        minWidth: 220,
         sorter: tableSorter(1),
         render: (text: string, record: ListItem) => (
           <div className={workerCss.name}>
-            <AutoTooltip ghost maxWidth={200} title={text}>
-              <a
-                href={`#/resources/workers/detail?id=${record.id}`}
-                onClick={(event) => event.stopPropagation()}
-                className="name-text"
-                style={{ color: 'var(--ant-color-primary)' }}
-              >
-                {text}
-              </a>
-            </AutoTooltip>
+            <span className={workerCss.deviceIcon} aria-hidden>
+              <IconFont type="icon-resources" />
+            </span>
+            <a
+              href={`#/resources/workers/detail?id=${record.id}`}
+              onClick={(event) => event.stopPropagation()}
+              className={`${workerCss.wrapName} ${workerCss.deviceName}`}
+              title={text}
+            >
+              {text}
+            </a>
             {renderVersionInfo(record)}
           </div>
         )
@@ -506,7 +330,7 @@ const useWorkerColumns = ({
       {
         title: intl.formatMessage({ id: 'resources.table.labels' }),
         dataIndex: 'labels',
-        minWidth: 180,
+        minWidth: 142,
         render: (_text: any, record: ListItem) => (
           <WorkerLabelCell labels={record.labels} onFilter={onLabelFilter} />
         )
@@ -518,18 +342,21 @@ const useWorkerColumns = ({
             {
               title: intl.formatMessage({ id: 'clusters.title' }),
               dataIndex: 'cluster_id',
-              minWidth: 120,
+              minWidth: 150,
               render: (id: number) => (
-                <AutoTooltip ghost maxWidth={240}>
-                  {_.get(clusterData.data, id, '')}
-                </AutoTooltip>
+                <span
+                  className={workerCss.wrapName}
+                  title={clusterData.data[id]}
+                >
+                  {clusterData.data[id] || '—'}
+                </span>
               )
             }
           ]),
       {
         title: intl.formatMessage({ id: 'common.table.status' }),
         dataIndex: 'state',
-        minWidth: 130,
+        minWidth: 110,
         sorter: tableSorter(2),
         render: (_text: any, record: ListItem) => (
           <StatusTag
@@ -537,7 +364,11 @@ const useWorkerColumns = ({
             suffix={record.provision_progress}
             statusValue={{
               status: status[record.state] as any,
-              text: WorkerStatusMapValue[record.state],
+              text: intl.formatMessage({
+                id: 'dashboard.overview.resourceState.' + record.state,
+                defaultMessage:
+                  WorkerStatusMapValue[record.state] || record.state
+              }),
               message: record.state_message
             }}
           />
@@ -546,7 +377,7 @@ const useWorkerColumns = ({
       {
         title: 'IP',
         dataIndex: 'ip',
-        minWidth: 160,
+        minWidth: 134,
         sorter: tableSorter(3),
         render: (text: string, record: ListItem) => (
           <AutoTooltip ghost maxWidth={240}>
@@ -559,7 +390,7 @@ const useWorkerColumns = ({
         // column by `dataIndex`, which becomes the `sort_by` param.
         title: 'CPU',
         dataIndex: 'status.cpu.utilization_rate',
-        minWidth: 110,
+        minWidth: 85,
         sorter: tableSorter(4),
         render: (_text: any, record: ListItem) => {
           const cpuPercent = formatUtilizationPercent(
@@ -570,7 +401,7 @@ const useWorkerColumns = ({
             <span className="flex-center flex-full">
               {statusAvailable(record) ? (
                 record?.status?.cpu && cpuPercent !== null ? (
-                  <ProgressBar percent={cpuPercent} />
+                  <ResourceMeter percent={cpuPercent} />
                 ) : (
                   '-'
                 )
@@ -584,13 +415,14 @@ const useWorkerColumns = ({
       {
         title: intl.formatMessage({ id: 'resources.table.memory' }),
         dataIndex: 'status.memory.utilization_rate',
-        minWidth: 110,
+        minWidth: 85,
         sorter: tableSorter(5),
         render: (_text: any, record: ListItem) => (
           <span className="flex-center flex-full">
             {statusAvailable(record) ? (
               record?.status?.memory ? (
-                <ProgressBar
+                <ResourceMeter
+                  tone="memory"
                   percent={formatRatioPercent(
                     record.status.memory.used,
                     record.status.memory.total,
@@ -615,10 +447,14 @@ const useWorkerColumns = ({
       {
         title: 'GPU',
         dataIndex: 'gpu',
-        minWidth: 100,
+        minWidth: 108,
         render: (_text: any, record: ListItem) =>
           statusAvailable(record) ? (
-            <GPUCell devices={record?.status?.gpu_devices} />
+            <DeviceMeters
+              metric="compute"
+              workerName={record.name}
+              devices={record.status?.gpu_devices}
+            />
           ) : (
             <HolderStatus />
           )
@@ -626,14 +462,13 @@ const useWorkerColumns = ({
       {
         title: intl.formatMessage({ id: 'resources.table.vramutilization' }),
         dataIndex: 'vram',
-        minWidth: 150,
-        render: (_text: any, record: ListItem & { rowIndex?: number }) =>
+        minWidth: 110,
+        render: (_text: any, record: ListItem) =>
           statusAvailable(record) ? (
-            <VRAMCell
-              devices={record?.status?.gpu_devices}
-              rIndex={record.rowIndex ?? 0}
-              loadend={loadend}
-              firstLoad={firstLoad}
+            <DeviceMeters
+              metric="memory"
+              workerName={record.name}
+              devices={record.status?.gpu_devices}
             />
           ) : (
             <HolderStatus />
@@ -642,10 +477,11 @@ const useWorkerColumns = ({
       {
         title: intl.formatMessage({ id: 'resources.table.vramallocated' }),
         dataIndex: 'vram_allocated',
-        minWidth: 150,
+        minWidth: 123,
         render: (_text: any, record: ListItem) =>
           statusAvailable(record) ? (
-            <VRAMAllocationCell
+            <DeviceMeters
+              metric="allocated"
               workerName={record.name}
               devices={record.status?.gpu_devices}
             />
@@ -656,7 +492,7 @@ const useWorkerColumns = ({
       {
         title: intl.formatMessage({ id: 'resources.table.disk' }),
         dataIndex: 'storage',
-        minWidth: 100,
+        minWidth: 84,
         render: (_text: any, record: ListItem) => (
           <span className="flex-center flex-full">
             {statusAvailable(record) ? (
@@ -686,7 +522,7 @@ const useWorkerColumns = ({
         key: 'operation',
         hideable: false,
         resizable: false,
-        width: 150,
+        width: 126,
         render: (_text: any, record: ListItem) => (
           <DropdownButtons
             items={setActions(record)}
@@ -699,9 +535,7 @@ const useWorkerColumns = ({
     intl,
     sortOrder,
     clusterData,
-    loadend,
     source,
-    firstLoad,
     handleSelect,
     onLabelFilter,
     pluginCols,

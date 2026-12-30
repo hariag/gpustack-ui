@@ -15,12 +15,16 @@ import { useResource } from '../config/context';
 import type { ResourceTab } from '../config/types';
 import { useResourceIntl } from '../hooks/use-resource-intl';
 import InstancesTab from '../instances-tab';
-import { reportedGPUCount } from '../utils/metrics';
+import {
+  historyQueryFailed,
+  reportedGPUCount,
+  smallMemorySample
+} from '../utils/metrics';
 import GPUInventory from './components/gpu-inventory';
 import overviewStyles from './index.module.less';
 
 export default function OverviewTab() {
-  const { detail, scope, target, setTab, refresh } = useResource();
+  const { detail, metrics, scope, target, setTab, refresh } = useResource();
   const intl = useIntl();
   const t = useResourceIntl(),
     charts = useHardwareCharts();
@@ -100,36 +104,50 @@ export default function OverviewTab() {
         />
       </Flex>
       <Row gutter={[16, 16]}>
-        {stats.map((s) => (
-          <Col xs={12} lg={6} key={s.label}>
-            <div className={styles.stat}>
-              <span className={styles.statLabel}>{s.label}</span>
-              <div className={styles.statValue}>
-                {s.tab ? (
-                  <Button
-                    type="link"
-                    className={overviewStyles.tabAction}
-                    onClick={() => setTab(s.tab!)}
-                  >
-                    {s.value ?? '—'}
-                  </Button>
-                ) : (
-                  displayValue(s.value, s.bytes ? 'bytes' : undefined)
-                )}
-                {finite(s.total) != null ? (
-                  <span className={styles.statUnit}>
-                    / {displayValue(s.total, 'bytes')} {s.unit || 'GiB'}
-                  </span>
-                ) : (
-                  s.unit &&
-                  finite(s.value) != null && (
-                    <span className={styles.statUnit}>{s.unit}</span>
-                  )
-                )}
+        {stats.map((s) => {
+          const precise = s.bytes ? smallMemorySample(s.value) : null;
+          return (
+            <Col xs={12} lg={6} key={s.label}>
+              <div className={styles.stat}>
+                <span className={styles.statLabel}>{s.label}</span>
+                <div className={styles.statValue}>
+                  {s.tab ? (
+                    <Button
+                      type="link"
+                      className={overviewStyles.tabAction}
+                      onClick={() => setTab(s.tab!)}
+                    >
+                      {s.value ?? '—'}
+                    </Button>
+                  ) : precise ? (
+                    <>
+                      {displayValue(precise.value, undefined, intl.locale)}
+                      <span className={styles.statUnit}>{precise.unit}</span>
+                    </>
+                  ) : (
+                    displayValue(
+                      s.value,
+                      s.bytes ? 'bytes' : undefined,
+                      intl.locale
+                    )
+                  )}
+                  {finite(s.total) != null ? (
+                    <span className={styles.statUnit}>
+                      / {displayValue(s.total, 'bytes', intl.locale)}{' '}
+                      {s.unit || 'GiB'}
+                    </span>
+                  ) : (
+                    !precise &&
+                    s.unit &&
+                    finite(s.value) != null && (
+                      <span className={styles.statUnit}>{s.unit}</span>
+                    )
+                  )}
+                </div>
               </div>
-            </div>
-          </Col>
-        ))}
+            </Col>
+          );
+        })}
       </Row>
       {!device && <GPUInventory />}
       <Flex justify="space-between" align="center" gap={12}>
@@ -152,16 +170,18 @@ export default function OverviewTab() {
         </Button>
       </Flex>
       <CollectionNotice />
-      <MetricGrid
-        charts={
-          device
-            ? charts.gpu.slice(0, 2)
-            : [
-                charts.host[0],
-                data.devices.length ? charts.gpu[0] : charts.host[1]
-              ]
-        }
-      />
+      {(metrics.stale || !historyQueryFailed(metrics.data)) && (
+        <MetricGrid
+          charts={
+            device
+              ? charts.gpu.slice(0, 2)
+              : [
+                  charts.host[0],
+                  data.devices.length ? charts.gpu[0] : charts.host[1]
+                ]
+          }
+        />
+      )}
       {target.kind === 'gpu' && (
         <>
           <Flex justify="space-between" align="center">

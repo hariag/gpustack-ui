@@ -3,6 +3,10 @@ import { mock, test } from 'node:test';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+mock.module(
+  new URL('../../components/resource-meter.module.less', import.meta.url).href,
+  { defaultExport: {} }
+);
 const passChildren = ({ children }: any) =>
   createElement(Fragment, null, children);
 
@@ -52,9 +56,24 @@ const TestDropdownButtons = ({ items }: any) =>
     null
   );
 
+mock.module('antd', {
+  namedExports: {
+    Flex: passChildren,
+    Tooltip: ({ title, children, trigger }: any) =>
+      createElement(
+        'span',
+        { 'data-trigger': trigger?.join(',') },
+        children,
+        title
+      )
+  }
+});
+mock.module('@/utils', {
+  namedExports: { convertFileSize: (n: number) => String(n) }
+});
 mock.module('@gpustack/core-ui', {
   namedExports: {
-    AutoTooltip: passChildren,
+    IconFont: () => null,
     DropdownButtons: TestDropdownButtons,
     InfoColumn: StrictInfoColumn,
     ProgressBar: TestProgressBar
@@ -99,14 +118,15 @@ mock.module(
   }
 );
 
+mock.module(new URL('../../styles/worker.less', import.meta.url).href, {
+  defaultExport: {}
+});
 const { default: useGPUColumns } = await import('../use-gpu-columns.tsx');
 
 const renderColumn = (
   dataIndex: string,
   record: any,
   opts: {
-    loadend?: boolean;
-    firstLoad?: boolean;
     handleSelect?: (val: string, record: any) => void;
     onLabelFilter?: (label: string) => void;
   } = {}
@@ -114,8 +134,6 @@ const renderColumn = (
   const Harness = () => {
     const columns = useGPUColumns({
       clusterList: [],
-      loadend: opts.loadend ?? true,
-      firstLoad: opts.firstLoad ?? true,
       sortOrder: [],
       handleSelect: opts.handleSelect,
       onLabelFilter: opts.onLabelFilter
@@ -129,11 +147,11 @@ const renderColumn = (
 
 test('GPUs VRAM column renders placeholder without crashing when memory is null or missing on row 0', () => {
   for (const memory of [null, undefined]) {
-    const html = renderColumn(
-      'memory.utilization_rate',
-      { id: 'w1:0', rowIndex: 0, memory },
-      { loadend: true, firstLoad: true }
-    );
+    const html = renderColumn('memory.utilization_rate', {
+      id: 'w1:0',
+      rowIndex: 0,
+      memory
+    });
     assert.equal(html, '<span class="flex-center flex-full">-</span>');
     assert.doesNotMatch(html, /info-column|progress-bar|NaN|Infinity/);
   }
@@ -151,7 +169,8 @@ test('GPUs VRAM column renders ProgressBar and InfoColumn for valid memory and a
     }
   });
   assert.match(validHtml, /data-percent="50"/);
-  assert.match(validHtml, /data-default-open="true"/);
+  assert.match(validHtml, /data-default-open="false"/);
+  assert.match(validHtml, /data-trigger="hover,focus"/);
   assert.match(validHtml, /data-testid="info-column"/);
 
   const zeroTotalHtml = renderColumn('memory.utilization_rate', {
@@ -219,8 +238,6 @@ test('Cluster detail GPUs table hides cluster and operations columns', () => {
   const Harness = () => {
     const columns = useGPUColumns({
       clusterList: [],
-      loadend: true,
-      firstLoad: true,
       sortOrder: [],
       source: 'clusterDetail',
       handleSelect: () => {}

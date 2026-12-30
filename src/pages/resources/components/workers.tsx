@@ -51,7 +51,6 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
     rowSelection,
     queryParams,
     modalRef,
-    extraStatus,
     sortOrder,
     handleDelete,
     handleDeleteBatch,
@@ -327,8 +326,6 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
 
   const columns = useWorkerColumns({
     clusterData,
-    loadend: dataSource.loadend,
-    firstLoad: extraStatus.firstLoad,
     sortOrder,
     source,
     handleSelect,

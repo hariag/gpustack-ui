@@ -1,12 +1,7 @@
 import { HelpTooltip } from '@/pages/_components/monitoring';
 import { InstanceStatusMapValue, status } from '@/pages/llmodels/config';
 import { convertFileSize } from '@/utils';
-import {
-  AutoTooltip,
-  OverlayScroller,
-  ProgressBar,
-  StatusDot
-} from '@gpustack/core-ui';
+import { AutoTooltip, OverlayScroller, StatusDot } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Popover, Spin, Typography } from 'antd';
 import { useState } from 'react';
@@ -14,6 +9,7 @@ import type { GPUAllocations, GPUDeviceItem } from '../config/types';
 import useQueryGPUAllocations from '../hooks/use-query-gpu-allocations';
 import { calcMemoryAllocation } from '../utils/utilization';
 import styles from './gpu-allocation-cell.module.less';
+import ResourceMeter from './resource-meter';
 
 const statusDotStyles = {
   root: { lineHeight: 'var(--ant-line-height)' }
@@ -200,7 +196,7 @@ const GPUAllocationPopover = ({
         )}
         onClick={(event) => event.stopPropagation()}
       >
-        <ProgressBar percent={percent} />
+        <ResourceMeter tone="allocated" percent={percent} />
       </button>
     </Popover>
   );
@@ -230,7 +226,7 @@ export default function GPUAllocationCell({
 
   // Servers that cannot break an allocation down do not report `allocatable`.
   if (!gpuId || memory?.allocatable === undefined) {
-    return <ProgressBar percent={percent} />;
+    return <ResourceMeter tone="allocated" percent={percent} />;
   }
 
   // The popover owns its request and open state, so both end with it when a

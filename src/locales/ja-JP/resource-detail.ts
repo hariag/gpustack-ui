@@ -46,6 +46,8 @@ export default {
   'resourceDetail.memoryUsedTotal': 'GPU メモリ 使用中 / 合計',
   'resourceDetail.actions': '操作',
   'resourceDetail.viewMonitoring': 'モニタリングを表示',
+  'resourceDetail.historyQueryFailed':
+    '過去のメトリクスを取得できません。再試行するか監視サービスへの接続を確認してください。',
   'resourceDetail.viewWorker': 'Worker を表示',
   'resourceDetail.viewModel': 'モデルを表示',
   'resourceDetail.viewAll': 'すべて表示',

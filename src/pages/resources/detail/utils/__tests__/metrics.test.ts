@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   combineMemory,
+  historyQueryFailed,
   memoryPercentage,
   reportedGPUCount,
-  samplingIsStale
+  samplingIsStale,
+  smallMemorySample
 } from '../metrics';
 import {
   resourceHref,
@@ -13,6 +15,41 @@ import {
   timeScopeFromParams,
   validResourceRange
 } from '../navigation';
+test('only collapse repeated chart failures for an unavailable history with no usable samples', () => {
+  const failed = { ...metric([[1, null]]), status: 'query_error' as const };
+  const request = {
+    available: false,
+    reason: 'query_failed',
+    metrics: { gpu: failed }
+  };
+  assert.equal(historyQueryFailed(request), true);
+  assert.equal(historyQueryFailed(null), false);
+  assert.equal(historyQueryFailed({ ...request, reason: 'no_samples' }), false);
+  assert.equal(historyQueryFailed({ ...request, available: true }), false);
+  assert.equal(
+    historyQueryFailed({
+      ...request,
+      metrics: { ...request.metrics, cpu: metric([[1, 0]]) }
+    }),
+    false
+  );
+  assert.equal(
+    historyQueryFailed({
+      ...request,
+      metrics: { gpu: { ...metric([[1, 1]]), status: 'query_error' } }
+    }),
+    false
+  );
+});
+
+test('sub-GiB samples keep their precision and zero or missing values retain normal formatting', () => {
+  assert.deepEqual(smallMemorySample(4 * 1024 ** 2), { value: 4, unit: 'MiB' });
+  assert.deepEqual(smallMemorySample(512), { value: 512, unit: 'B' });
+  assert.deepEqual(smallMemorySample(1536), { value: 1.5, unit: 'KiB' });
+  for (const value of [undefined, null, 0, 1024 ** 3, NaN])
+    assert.equal(smallMemorySample(value), null);
+});
+
 const metric = (
   points: [number, number | null][],
   id = 'gpu-a'

@@ -133,7 +133,11 @@ const ResourceHeader = () => {
             <StatusTag
               statusValue={{
                 status: status[worker.state] || status.not_ready,
-                text: WorkerStatusMapValue[worker.state] || worker.state,
+                text: intl.formatMessage({
+                  id: 'dashboard.overview.resourceState.' + worker.state,
+                  defaultMessage:
+                    WorkerStatusMapValue[worker.state] || worker.state
+                }),
                 message: worker.state_message
               }}
             />

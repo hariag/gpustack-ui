@@ -46,6 +46,8 @@ export default {
   'resourceDetail.memoryUsedTotal': 'GPU memory used / total',
   'resourceDetail.actions': 'Actions',
   'resourceDetail.viewMonitoring': 'View monitoring',
+  'resourceDetail.historyQueryFailed':
+    'Historical metrics could not be loaded. Retry or check the monitoring service connection.',
   'resourceDetail.viewWorker': 'View Worker',
   'resourceDetail.viewModel': 'View model',
   'resourceDetail.viewAll': 'View all',

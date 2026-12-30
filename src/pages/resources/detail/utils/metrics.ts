@@ -2,7 +2,37 @@ import type {
   MetricSeries,
   ModelMetric
 } from '@/pages/llmodels/detail/config/types';
-import { finite } from '@/pages/llmodels/detail/utils/metrics';
+import {
+  finite,
+  hasMetricSamples
+} from '@/pages/llmodels/detail/utils/metrics';
+import type { ResourceMetrics } from '../config/types';
+
+// A single unavailable notice replaces repeated empty charts only for a
+// failed history request. Keep partial, cached and legitimately idle samples.
+export function historyQueryFailed(
+  data?: Pick<ResourceMetrics, 'available' | 'reason' | 'metrics'> | null
+) {
+  return (
+    data?.available === false &&
+    data.reason === 'query_failed' &&
+    Object.values(data.metrics || {}).every(
+      (metric) => metric.status === 'query_error' && !hasMetricSamples(metric)
+    )
+  );
+}
+
+export function smallMemorySample(bytes?: number | null) {
+  if (
+    bytes == null ||
+    !Number.isFinite(bytes) ||
+    bytes <= 0 ||
+    bytes >= 1024 ** 3
+  )
+    return null;
+  const power = bytes >= 1024 ** 2 ? 2 : bytes >= 1024 ? 1 : 0;
+  return { value: bytes / 1024 ** power, unit: ['B', 'KiB', 'MiB'][power] };
+}
 
 export const reportedGPUCount = (
   reported: unknown,

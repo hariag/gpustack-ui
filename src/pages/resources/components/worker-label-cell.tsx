@@ -16,7 +16,7 @@ export default function WorkerLabelCell({
   const intl = useIntl();
 
   return (
-    <Flex gap={6} wrap>
+    <Flex gap={5} wrap className={styles.group}>
       {Object.entries(labels || {}).map(([key, value]) => {
         const pair = `${key}=${value}`;
         const text = `${key}: ${value}`;
@@ -24,7 +24,8 @@ export default function WorkerLabelCell({
         return (
           <AutoTooltip
             key={key}
-            maxWidth={155}
+            maxWidth="100%"
+            tooltipProps={{ trigger: ['hover', 'focus'] }}
             title={text}
             className={filterable ? styles.label : undefined}
             role={filterable ? 'button' : undefined}

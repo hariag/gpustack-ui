@@ -46,6 +46,8 @@ export default {
   'resourceDetail.memoryUsedTotal': 'Память GPU: занято / всего',
   'resourceDetail.actions': 'Действия',
   'resourceDetail.viewMonitoring': 'Открыть мониторинг',
+  'resourceDetail.historyQueryFailed':
+    'Не удалось загрузить историю метрик. Повторите попытку или проверьте подключение к сервису мониторинга.',
   'resourceDetail.viewWorker': 'Открыть Worker',
   'resourceDetail.viewModel': 'Открыть модель',
   'resourceDetail.viewAll': 'Показать все',

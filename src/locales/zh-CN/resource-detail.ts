@@ -3,8 +3,8 @@ export default {
   'resourceDetail.queryStepHelp':
     '不同页面的查询步长及首末有效查询点可能不同。对比时请对齐时间范围，固定范围图表中，悬停图例数值可查看对应时刻。查询步长不是 Prometheus 原始抓取间隔。',
   'resourceDetail.multiGPU': '多 GPU',
-  'resourceDetail.mainWorker': '主 Worker',
-  'resourceDetail.instancePlacement': '查看 {name} 的 Worker 和 GPU 分配',
+  'resourceDetail.mainWorker': '主节点',
+  'resourceDetail.instancePlacement': '查看 {name} 的工作节点和 GPU 分配',
   'resourceDetail.placementsUnavailable': '部分分配信息不可用或无权查看。',
   'resourceDetail.modelsAndInstances': '模型与实例',
   'resourceDetail.modelsInstancesCount': '{models} 个模型 · {instances} 个实例',
@@ -41,7 +41,9 @@ export default {
   'resourceDetail.memoryUsedTotal': '显存已用 / 总量',
   'resourceDetail.actions': '操作',
   'resourceDetail.viewMonitoring': '查看监控',
-  'resourceDetail.viewWorker': '查看 Worker',
+  'resourceDetail.historyQueryFailed':
+    '暂时无法获取历史指标。请重试或检查监控服务的连接。',
+  'resourceDetail.viewWorker': '查看工作节点',
   'resourceDetail.viewModel': '查看模型',
   'resourceDetail.viewAll': '查看全部',
   'resourceDetail.fullDetails': '完整详情',
@@ -56,14 +58,14 @@ export default {
   'resourceDetail.edit': '编辑',
   'resourceDetail.saved': '已保存',
   'resourceDetail.chip': '芯片',
-  'resourceDetail.noGPU': '此 Worker 未配置 GPU',
+  'resourceDetail.noGPU': '此节点 未配置 GPU',
   'resourceDetail.instance': '实例',
   'resourceDetail.model': '部署模型',
   'resourceDetail.status': '状态',
   'resourceDetail.role': '角色',
   'resourceDetail.inference': '推理',
   'resourceDetail.devices': 'GPU 设备',
-  'resourceDetail.distributed': '跨 Worker',
+  'resourceDetail.distributed': '跨节点',
   'resourceDetail.logs': '日志',
   'resourceDetail.searchInstances': '搜索实例或模型',
   'resourceDetail.gpuMonitoring': 'GPU 监控',
@@ -81,7 +83,7 @@ export default {
   'resourceDetail.cluster': '集群',
   'resourceDetail.basic': '基础信息',
   'resourceDetail.name': '名称',
-  'resourceDetail.workerVersion': 'Worker 版本',
+  'resourceDetail.workerVersion': '节点版本',
   'resourceDetail.os': '操作系统',
   'resourceDetail.kernel': '内核',
   'resourceDetail.architecture': '架构',
@@ -100,19 +102,18 @@ export default {
   'resourceDetail.physicalHelp':
     '物理 GPU 采样包含所有进程，不代表模型独占消耗。每卡分别展示，不跨 GPU 相加利用率。',
   'resourceDetail.hostHelp':
-    '整台 Worker 的实际 CPU 和内存采样，与 Model 详情中的主机监控保持相同口径。',
+    '整个节点 的实际 CPU 和内存采样，与模型详情中的主机监控保持相同口径。',
   'resourceDetail.memoryHelp':
     '实际已用来自设备采样，已分配来自调度。两者存在重叠，不能相加，也不能用差值推算实例实际消耗。',
   'resourceDetail.filesystemHelp':
-    '按挂载点显示容量使用率，不代表磁盘读写吞吐。同一文件系统的多个挂载点不相加。历史需要 Worker 上报带归属标识的文件系统指标。',
+    '按挂载点显示容量使用率，不代表磁盘读写吞吐。同一文件系统的多个挂载点不相加。历史需要节点上报带归属标识的文件系统指标。',
   'resourceDetail.associationHelp':
     '仅显示当前有权限查看的关联部署和实例；物理指标不会按实例分摊。当前关联关系不随历史时间回放。',
   'resourceDetail.topology': '拓扑',
   'resourceDetail.networkLinkHealth': '网络 / 链路健康',
   'resourceDetail.networkHelp':
     '按物理 InfiniBand 与 RoCE 适配器端口展示当前链路状态与时间窗口内的链路健康计数。不支持的计数器会明确标记为不可用，绝不显示为 0。',
-  'resourceDetail.noRdmaPorts':
-    '此 Worker 未检测到物理 InfiniBand 或 RoCE 网卡。',
+  'resourceDetail.noRdmaPorts': '此节点 未检测到物理 InfiniBand 或 RoCE 网卡。',
   'resourceDetail.rdmaAdapter': '适配器',
   'resourceDetail.rdmaPort': '端口',
   'resourceDetail.rdmaLinkLayer': '链路层',
@@ -139,8 +140,7 @@ export default {
   'resourceDetail.rdmaRxThroughput': '接收吞吐',
   'resourceDetail.rdmaTxThroughput': '发送吞吐',
   'resourceDetail.rdmaPhysicalState': '物理状态：{state}',
-  'resourceDetail.topologyUnavailable':
-    '此 Worker 暂不支持单节点互联拓扑展示。',
+  'resourceDetail.topologyUnavailable': '此节点 暂不支持单节点互联拓扑展示。',
   'resourceDetail.topologyUnavailableHint':
     '拓扑探测需要受支持的多 GPU 节点与兼容的运行时版本。',
   'resourceDetail.topologySummaryGpus': '加速卡',

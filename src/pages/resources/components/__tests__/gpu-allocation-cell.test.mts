@@ -2,6 +2,7 @@ import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { after, mock, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { act, createElement, Fragment, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -23,9 +24,11 @@ const queryGPUAllocations = mock.fn<(...args: any[]) => Promise<any>>(pending);
 // `tslib` is pinned to its CommonJS build: under the runner's import condition
 // `require` would resolve to a wrapper that it cannot load.
 const require = createRequire(import.meta.url);
-const requireFromAhooks = createRequire(require.resolve('ahooks'));
-mock.module(requireFromAhooks.resolve('tslib'), {
-  namedExports: requireFromAhooks('tslib/tslib.js')
+const requireFromAhooks = createRequire(require.resolve('ahooks/package.json'));
+const tslib = requireFromAhooks('tslib/tslib.js');
+mock.module(pathToFileURL(requireFromAhooks.resolve('tslib')).href, {
+  namedExports: tslib,
+  defaultExport: tslib
 });
 mock.module('ahooks', {
   namedExports: {
@@ -48,8 +51,12 @@ mock.module('@gpustack/core-ui', {
 mock.module('@umijs/max', {
   namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
 });
+mock.module(new URL('../resource-meter.module.less', import.meta.url).href, {
+  defaultExport: {}
+});
 mock.module('antd', {
   namedExports: {
+    Tooltip: ({ children }: any) => children,
     Button: ({ children, onClick }: any) =>
       createElement('button', { 'data-retry': true, onClick }, children),
     Divider: () => null,

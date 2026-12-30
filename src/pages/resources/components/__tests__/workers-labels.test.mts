@@ -36,6 +36,7 @@ mock.module('@ant-design/icons', {
 });
 mock.module('@gpustack/core-ui', {
   namedExports: {
+    HeaderRight: passChildren,
     IconFont: empty,
     DeleteModal: forwardRef(empty),
     DropdownButtons: (props: any) => {

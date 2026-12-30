@@ -1,6 +1,6 @@
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
-import PageBox from '@/pages/_components/page-box';
+import PageBox, { HeaderRight } from '@/pages/_components/page-box';
 import { useQueryClusterList } from '@/pages/cluster-management/services/use-query-cluster-list';
 import ResourceSummary from '@/pages/resources/components/resource-summary';
 import { convertFileSize } from '@/utils';
@@ -43,7 +43,6 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
     dataSource,
     rowSelection,
     queryParams,
-    extraStatus,
     sortOrder,
     fetchData,
     handlePageChange,
@@ -217,9 +216,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
 
   const columns = useGPUColumns({
     clusterList,
-    loadend: dataSource.loadend,
     sortOrder,
-    firstLoad: extraStatus.firstLoad,
     source,
     handleSelect,
     onLabelFilter: handleLabelFilter
@@ -235,6 +232,16 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
   return (
     <>
       <PageBox>
+        {source !== 'clusterDetail' && (
+          <HeaderRight>
+            <Button
+              href="#/resources/workers"
+              icon={<IconFont type="icon-resources" />}
+            >
+              {intl.formatMessage({ id: 'menu.resources.workers' })}
+            </Button>
+          </HeaderRight>
+        )}
         {source !== 'clusterDetail' && (
           <ResourceSummary
             source={dataSource}
