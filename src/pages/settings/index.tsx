@@ -164,6 +164,8 @@ const Settings: React.FC = () => {
             vertical
             gap={2}
             role="tablist"
+            aria-orientation="vertical"
+            aria-label={intl.formatMessage({ id: 'menu.settings' })}
           >
             {sections.map((item) => (
               <button

@@ -2,20 +2,22 @@ import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import { usePriorityClassQuery } from '@/hooks/use-request-priority-classes';
 import useTableFetch from '@/hooks/use-table-fetch';
+import { ReloadOutlined } from '@ant-design/icons';
 import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   useAccess,
   type TableOrder
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
-import { Alert, message } from 'antd';
+import { Button, Flex, message, Typography } from 'antd';
 import _ from 'lodash';
 import { useMemo } from 'react';
+import FeatureFigure from '../../_components/feature-figure';
+import InventoryEmpty from '../../_components/inventory-empty';
 import PageBox from '../../_components/page-box';
 import { deletePriorityClass, PRIORITY_CLASS_API } from './apis';
 import EditPriorityClassModal from './components/edit-priority-class-modal';
@@ -138,7 +140,7 @@ const PriorityClasses: React.FC = () => {
 
   const renderEmpty = () => {
     return (
-      <NoResult
+      <InventoryEmpty
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -155,7 +157,7 @@ const PriorityClasses: React.FC = () => {
           id: 'noresult.gateway.priorityClasses.subTitle'
         })}
         onClick={canManage ? handleAdd : undefined}
-        buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
+        buttonText={intl.formatMessage({ id: 'gateway.priorityClasses.add' })}
       />
     );
   };
@@ -179,14 +181,33 @@ const PriorityClasses: React.FC = () => {
   if (unsupported) {
     return (
       <PageBox>
-        <Alert
-          style={{ padding: 'var(--ant-padding-lg)' }}
-          type="info"
-          showIcon
-          title={intl.formatMessage({
-            id: 'gateway.priorityClasses.unsupported'
-          })}
-        />
+        <Flex
+          vertical
+          gap={16}
+          align="center"
+          style={{ padding: '36px 28px 48px', textAlign: 'center' }}
+          role="status"
+        >
+          <FeatureFigure>
+            <IconFont type="icon-rank1" />
+          </FeatureFigure>
+          <Typography.Title level={4} style={{ margin: 0 }}>
+            {intl.formatMessage({ id: 'menu.settings.priorityClasses' })}
+          </Typography.Title>
+          <Typography.Text
+            type="secondary"
+            style={{ maxWidth: 520, lineHeight: 1.75 }}
+          >
+            {intl.formatMessage({ id: 'gateway.priorityClasses.unsupported' })}
+          </Typography.Text>
+          <Button
+            icon={<ReloadOutlined />}
+            loading={dataSource.loading}
+            onClick={() => void fetchData()}
+          >
+            {intl.formatMessage({ id: 'common.button.retry' })}
+          </Button>
+        </Flex>
       </PageBox>
     );
   }

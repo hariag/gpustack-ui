@@ -3,16 +3,7 @@ import { COLOR_PRIMARY } from '@/config/theme';
 import { nsLocal, nsLocalJSONStorage } from '@gpustack/core-ui/utils';
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
-
-type UserSettings = {
-  theme: 'light' | 'realDark';
-  mode: 'light' | 'realDark' | 'auto';
-  colorPrimary: string;
-  colorLink?: string;
-  isDarkTheme: boolean;
-  collapsed: boolean;
-  hideAddResourceModal?: boolean;
-};
+import { resolveUserSettings, type UserSettings } from './user-preferences';
 
 export const defaultSettings: UserSettings = {
   theme: 'light',
@@ -27,10 +18,7 @@ export const getStorageUserSettings = () => {
   if (typeof window === 'undefined') return defaultSettings;
   try {
     const savedSettings = JSON.parse(nsLocal.get('userSettings') || '{}');
-    return {
-      ...defaultSettings,
-      ...savedSettings
-    };
+    return resolveUserSettings(defaultSettings, savedSettings);
   } catch {
     return defaultSettings;
   }
@@ -45,19 +33,15 @@ export const userSettingsAtom = atomWithStorage<UserSettings>(
 );
 
 export const userSettingsHelperAtom = atom(
-  (get) => get(userSettingsAtom),
+  (get) => resolveUserSettings(defaultSettings, get(userSettingsAtom)),
   (get, set, update: Partial<UserSettings>) => {
-    const prev = get(userSettingsAtom);
-    const newSettings = {
-      ...prev,
-      ...(update || {})
-    };
-    set(userSettingsAtom, {
-      ...newSettings,
-      colorPrimary: newSettings.colorPrimary || COLOR_PRIMARY,
-      colorLink: newSettings.colorLink || undefined,
-      isDarkTheme: newSettings.theme === 'realDark'
-    });
+    set(
+      userSettingsAtom,
+      resolveUserSettings(defaultSettings, {
+        ...get(userSettingsAtom),
+        ...update
+      })
+    );
   }
 );
 export const hideModalTemporarilyAtom = atom<boolean>(false);

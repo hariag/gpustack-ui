@@ -131,12 +131,17 @@ const Appearance: React.FC = () => {
         : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
           ? -1
           : 0;
-    if (!step) {
+    if (!step && e.key !== 'Home' && e.key !== 'End') {
       return;
     }
 
     e.preventDefault();
-    const next = (index + step + themeOptions.length) % themeOptions.length;
+    const next =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? themeOptions.length - 1
+          : (index + step + themeOptions.length) % themeOptions.length;
     handleSelectTheme(themeOptions[next].value);
     (
       e.currentTarget.parentElement?.children[next] as HTMLElement | undefined

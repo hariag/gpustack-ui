@@ -10,7 +10,7 @@ import SettingsSection from './components/settings-section';
 const useStyles = createStyles(({ css }) => ({
   wrapper: css`
     width: 100%;
-    max-width: 860px;
+    max-width: 1032px;
     margin: 0 auto;
     padding-block-end: var(--ant-padding-lg);
   `
