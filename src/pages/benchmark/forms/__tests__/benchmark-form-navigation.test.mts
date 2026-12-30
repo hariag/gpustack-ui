@@ -197,6 +197,16 @@ const profilesOptions = [
 ];
 const tick = async (delay = 25) =>
   act(async () => new Promise((resolve) => setTimeout(resolve, delay)));
+const finishScrollSync = async () => {
+  // ScrollSpyTabs waits for the scroll debounce, then measures on the next
+  // frame. A single wall-clock delay can finish before that frame on a busy CI host.
+  await tick(100);
+  await act(async () => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve())
+    );
+  });
+};
 const group = (key: string) => {
   const label = dom.window.document.querySelector(`[data-field="${key}"]`);
   assert.ok(label, `missing ${key} anchor`);
@@ -749,7 +759,7 @@ test(
       await act(async () => {
         rootEl.dispatchEvent(new dom.window.Event('scroll'));
       });
-      await tick(140);
+      await finishScrollSync();
       assert.equal(selectedTab(), 'benchmark.form.group.load');
       assert.equal(isOpen('execution'), false);
 
@@ -770,7 +780,7 @@ test(
       await act(async () => {
         rootEl.dispatchEvent(new dom.window.Event('scroll'));
       });
-      await tick(140);
+      await finishScrollSync();
       assert.equal(selectedTab(), 'benchmark.form.group.load');
       assert.equal(revealTimer.isPending(), true);
 
