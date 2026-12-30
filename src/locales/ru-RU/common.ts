@@ -370,6 +370,25 @@ export default {
   'common.source.load.failed':
     'Не удалось прочитать сохранённую конфигурацию, поэтому сохранять нечего. Закройте окно и откройте его снова.',
   'common.menu.search.placeholder': 'Поиск в меню',
+  'common.yaml.issue.location': 'Строка {line}, столбец {column}. {reason}',
+  'common.yaml.issue.duplicate':
+    'Ключ повторяется. Удалите или переименуйте один из ключей.',
+  'common.yaml.issue.indent': 'Выровняйте отступы на одном уровне.',
+  'common.yaml.issue.tab': 'Для отступов используйте пробелы вместо табуляции.',
+  'common.yaml.issue.quote': 'Закройте строку парной кавычкой.',
+  'common.yaml.issue.bracket':
+    'Проверьте закрывающие квадратные и фигурные скобки.',
+  'common.yaml.issue.separator':
+    'Разделите ключ и значение двоеточием и пробелом.',
+  'common.yaml.issue.comma': 'Разделите элементы запятой.',
+  'common.yaml.issue.trailing':
+    'Проверьте лишние символы в конце или пропущенный разделитель документов.',
+  'common.yaml.issue.alias':
+    'Проверьте имя якоря и объявите его до использования псевдонима.',
+  'common.yaml.issue.tag': 'Проверьте имя и тип тега.',
+  'common.yaml.issue.escape': 'Проверьте символ после обратной косой черты.',
+  'common.yaml.issue.mapping': 'Укажите пары ключей и значений.',
+  'common.yaml.issue.syntax': 'Проверьте синтаксис YAML.',
   'common.yaml.error.invalidSyntax': 'Некорректный YAML: {reason}',
   'common.yaml.error.notMapping':
     'Содержимое YAML должно быть отображением «ключ–значение», а не одиночным значением или списком.',

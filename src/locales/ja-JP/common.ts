@@ -370,6 +370,24 @@ export default {
   'common.source.load.failed':
     '保存済み設定を読み込めないため、保存できる内容がありません。閉じてから開き直してください。',
   'common.menu.search.placeholder': 'メニューを検索',
+  'common.yaml.issue.location': '{line} 行 {column} 列目で{reason}',
+  'common.yaml.issue.duplicate':
+    '同じ階層に重複するキーがあります。キーの名前を変更するか削除してください。',
+  'common.yaml.issue.indent':
+    'インデントが同じ階層のほかの項目と揃っていません。',
+  'common.yaml.issue.tab':
+    'インデントにタブが使われています。スペースに置き換えてください。',
+  'common.yaml.issue.quote': '引用符が閉じられていません。',
+  'common.yaml.issue.bracket': '角括弧または波括弧が閉じられていません。',
+  'common.yaml.issue.separator': 'キーと値の間にコロンとスペースが必要です。',
+  'common.yaml.issue.comma': '項目間のコンマがありません。',
+  'common.yaml.issue.trailing':
+    '末尾の余分な文字またはドキュメント区切りの不足を確認してください。',
+  'common.yaml.issue.alias': 'エイリアスに対応するアンカーが見つかりません。',
+  'common.yaml.issue.tag': 'タグの名前と種類を確認してください。',
+  'common.yaml.issue.escape': 'バックスラッシュの後の文字を確認してください。',
+  'common.yaml.issue.mapping': 'キーと値のマッピングが必要です。',
+  'common.yaml.issue.syntax': 'YAML の構文を確認してください。',
   'common.yaml.error.invalidSyntax': 'YAML の形式が不正です: {reason}',
   'common.yaml.error.notMapping':
     'YAML の内容は単一の値やリストではなく、キーと値のマッピングである必要があります。',

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import zhCommon from '../../locales/zh-CN/common';
 import {
   formatYamlSyntaxError,
+  getYamlParseMessages,
   parseStrictYamlMapping,
   sanitizeYamlErrorReason,
   YamlParseError
@@ -120,6 +122,39 @@ test('sanitizeYamlErrorReason redacts all dynamic js-yaml alias and tag template
   assert.equal(
     sanitizeYamlErrorReason('tag name is malformed: !secret'),
     'tag name is malformed'
+  );
+});
+
+test('localized YAML diagnostics use editor coordinates and omit draft contents', () => {
+  const messages = getYamlParseMessages({
+    locale: 'zh-CN',
+    formatMessage: ({ id }, values = {}) =>
+      zhCommon[id as keyof typeof zhCommon].replace(/\{(\w+)\}/g, (_, key) =>
+        String(values[key])
+      )
+  });
+  for (const [source, expected] of [
+    ['\nname: sample-one\nname: sample-two', /第 3 行第 1 列，.*重复字段/],
+    ['value: *sample-alias', /第 1 行第 \d+ 列，.*锚点/],
+    ['config:\n\tname: sample-value', /第 2 行第 1 列，.*Tab/],
+    ['item: [sample-value', /第 \d+ 行第 \d+ 列，.*括号/],
+    ['name: "sample-value', /第 \d+ 行第 \d+ 列，.*引号/]
+  ] as const) {
+    assert.throws(
+      () => parseStrictYamlMapping(source, { messages }),
+      (error: unknown) => {
+        assert.ok(error instanceof YamlParseError);
+        assert.equal(error.code, 'syntax');
+        assert.match(error.message, expected);
+        assert.doesNotMatch(error.message, /sample-|\(line |column /);
+        return true;
+      }
+    );
+  }
+  assert.match(messages.invalidSyntax!('unidentified alias'), /锚点/);
+  assert.match(
+    messages.invalidSyntax!('unsupported format (line 11, column 2)'),
+    /第 11 行第 2 列，unsupported format/
   );
 });
 

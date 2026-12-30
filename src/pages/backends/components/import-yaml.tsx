@@ -173,11 +173,19 @@ const ImportYAML: React.FC<ImportYAMLProps> = forwardRef(
       }
     }));
 
+    // Reserve up to two lines for diagnostics above the fixed drawer footer.
+    const contentHeight = height ?? 'calc(100vh - 260px)';
+    const editorHeight = error
+      ? typeof contentHeight === 'number'
+        ? Math.max(100, contentHeight - 56)
+        : `max(100px, calc(${contentHeight} - 56px))`
+      : contentHeight;
+
     return (
       <YamlEditor
         ref={editorRef}
         value={fileContent}
-        height={height || 'calc(100vh - 260px)'}
+        height={editorHeight}
         validateMessage={error}
         onChange={() => {
           if (error) setError('');

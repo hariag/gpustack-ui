@@ -373,6 +373,28 @@ export default {
   'common.source.load.failed':
     'Kayıtlı yapılandırma okunamadı, bu nedenle burada kaydedilecek bir şey yok. Yeniden denemek için kapatıp tekrar açın.',
   'common.menu.search.placeholder': 'Menüde ara',
+  'common.yaml.issue.location': 'Satır {line}, sütun {column}. {reason}',
+  'common.yaml.issue.duplicate':
+    'Yinelenen anahtarlardan birini silin veya yeniden adlandırın.',
+  'common.yaml.issue.indent':
+    'Girintiyi aynı düzeydeki diğer öğelerle hizalayın.',
+  'common.yaml.issue.tab': 'Girinti için sekme yerine boşluk kullanın.',
+  'common.yaml.issue.quote': 'Kapatılmamış tırnak işaretini tamamlayın.',
+  'common.yaml.issue.bracket':
+    'Eksik köşeli veya süslü parantezleri kontrol edin.',
+  'common.yaml.issue.separator':
+    'Anahtar ile değeri iki nokta ve boşlukla ayırın.',
+  'common.yaml.issue.comma': 'Satır içi öğeleri virgülle ayırın.',
+  'common.yaml.issue.trailing':
+    'Sondaki fazla karakterleri veya eksik belge ayırıcısını kontrol edin.',
+  'common.yaml.issue.alias':
+    'Bağlantı adını kontrol edin ve takma addan önce tanımlayın.',
+  'common.yaml.issue.tag': 'Etiketin adını ve türünü kontrol edin.',
+  'common.yaml.issue.escape':
+    'Ters eğik çizgiden sonraki karakteri kontrol edin.',
+  'common.yaml.issue.mapping':
+    'Anahtar ve değerlerden oluşan bir eşleme girin.',
+  'common.yaml.issue.syntax': 'YAML sözdizimini kontrol edin.',
   'common.yaml.error.invalidSyntax': 'Geçersiz YAML: {reason}',
   'common.yaml.error.notMapping':
     'YAML içeriği tek bir değer veya liste değil, anahtar-değer eşlemesi olmalıdır.',

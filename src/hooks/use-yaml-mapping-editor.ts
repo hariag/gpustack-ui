@@ -45,7 +45,7 @@ export default function useYamlMappingEditor({
     // Monaco is lazy-loaded, so `getValue()` returns `undefined` until mounted.
     // Use `??`, not `||`, so an editor the user intentionally cleared (`''`)
     // does not fall back to the stored configuration.
-    return editorRef.current?.getValue() ?? storedValueRef.current;
+    return editorRef.current?.getValue?.() ?? storedValueRef.current;
   };
 
   const setValue = (next?: string) => {

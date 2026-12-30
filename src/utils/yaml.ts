@@ -25,17 +25,65 @@ export interface StrictYamlParseMessages {
 }
 
 export interface YamlMessageFormatter {
+  locale?: string;
   formatMessage: (
     descriptor: { id: string },
     values?: Record<string, any>
   ) => string;
 }
 
+const yamlReasonIds = new Map<string, string>([
+  ['duplicated mapping key', 'duplicate'],
+  ['bad indentation of a mapping entry', 'indent'],
+  ['bad indentation of a sequence entry', 'indent'],
+  ['missing indentation for block scalar', 'indent'],
+  ['tab characters must not be used in indentation', 'tab'],
+  ['unexpected end of the stream within a flow collection', 'bracket'],
+  ['unexpected end of the stream within a single quoted scalar', 'quote'],
+  ['unexpected end of the stream within a double quoted scalar', 'quote'],
+  ['unexpected end of the document within a single quoted scalar', 'quote'],
+  ['unexpected end of the document within a double quoted scalar', 'quote'],
+  ['can not read an implicit mapping pair; a colon is missed', 'separator'],
+  [
+    'a whitespace character is expected after the key-value separator within a block mapping',
+    'separator'
+  ],
+  ['missed comma between flow collection entries', 'comma'],
+  ['end of the stream or a document separator is expected', 'trailing'],
+  ['unidentified alias', 'alias'],
+  ['unknown tag', 'tag'],
+  ['undeclared tag handle', 'tag'],
+  ['unknown escape sequence', 'escape'],
+  ['expected a YAML mapping', 'mapping'],
+  ['invalid YAML syntax', 'syntax']
+]);
+
+// Only use the sanitized diagnostic supplied by formatYamlSyntaxError.
+// The editor text and the parser's source excerpt must stay out of translations.
+const localizeYamlDetail = (intl: YamlMessageFormatter, detail: string) => {
+  const end = / \(line (\d+), column (\d+)\)$/.exec(detail);
+  const reason = end ? detail.slice(0, end.index) : detail;
+  const key = yamlReasonIds.get(reason);
+  const text = key
+    ? intl.formatMessage({ id: `common.yaml.issue.${key}` })
+    : reason;
+  if (!end) return text;
+  // Keep the parser's original English coordinates in English diagnostics.
+  if (!intl.locale || intl.locale.startsWith('en')) return text + end[0];
+  return intl.formatMessage(
+    { id: 'common.yaml.issue.location' },
+    { reason: text, line: end[1], column: end[2] }
+  );
+};
+
 export const getYamlParseMessages = (
   intl: YamlMessageFormatter
 ): StrictYamlParseMessages => ({
   invalidSyntax: (reason: string) =>
-    intl.formatMessage({ id: 'common.yaml.error.invalidSyntax' }, { reason }),
+    intl.formatMessage(
+      { id: 'common.yaml.error.invalidSyntax' },
+      { reason: localizeYamlDetail(intl, reason) }
+    ),
   notMapping: intl.formatMessage({ id: 'common.yaml.error.notMapping' }),
   empty: intl.formatMessage({ id: 'common.yaml.error.empty' })
 });

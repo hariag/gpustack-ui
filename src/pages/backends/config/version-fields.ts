@@ -362,7 +362,7 @@ export const buildBackendUpdateYamlContent = (
         .dump(fields)
         .trimEnd()
         .split('\n')
-        .map((line) => (line ? indent + line : line))
+        .map((line: string) => (line ? indent + line : line))
         .join(newline);
       const prefix =
         end > 0 && !content.slice(0, end).endsWith('\n') ? newline : '';

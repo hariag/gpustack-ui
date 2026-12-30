@@ -369,6 +369,25 @@ export default {
   'common.source.load.failed':
     'Could not read the stored configuration, so there is nothing here to save. Close and reopen to try again.',
   'common.menu.search.placeholder': 'Search menu',
+  'common.yaml.issue.location': '{reason} (line {line}, column {column})',
+  'common.yaml.issue.duplicate':
+    'Duplicate key. Remove or rename one of the keys.',
+  'common.yaml.issue.indent':
+    'Align the indentation with the other entries at this level.',
+  'common.yaml.issue.tab': 'Use spaces for indentation instead of tabs.',
+  'common.yaml.issue.quote': 'Close the quoted value with a matching quote.',
+  'common.yaml.issue.bracket': 'Check for a missing closing bracket or brace.',
+  'common.yaml.issue.separator':
+    'Separate the key and value with a colon and a space.',
+  'common.yaml.issue.comma': 'Separate inline entries with a comma.',
+  'common.yaml.issue.trailing':
+    'Check for extra trailing characters or a missing document separator.',
+  'common.yaml.issue.alias':
+    'Check the anchor name and define it before using its alias.',
+  'common.yaml.issue.tag': 'Check the tag name and type.',
+  'common.yaml.issue.escape': 'Check the character following the backslash.',
+  'common.yaml.issue.mapping': 'Expected a mapping of keys and values.',
+  'common.yaml.issue.syntax': 'Check the YAML syntax.',
   'common.yaml.error.invalidSyntax': 'Invalid YAML: {reason}',
   'common.yaml.error.notMapping':
     'YAML content must be a mapping of key-value pairs, not a single value or a list.',
