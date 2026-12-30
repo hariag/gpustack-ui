@@ -17,6 +17,7 @@ import {
 } from 'antd';
 import { lazy, Suspense, useState } from 'react';
 import PageBox from '../_components/page-box';
+import OverviewCard from './components/overview-card';
 import OverviewDeployments from './components/overview-deployments';
 import OverviewModels from './components/overview-models';
 import OverviewRankings from './components/overview-rankings';
@@ -29,6 +30,29 @@ import useDashboardOverview from './services/use-dashboard-overview';
 import { formatDashboardDate, periodMessage } from './utils/overview';
 
 const Compute = lazy(() => import('./components/overview-compute'));
+
+function EmptyPanel({
+  title,
+  description,
+  children
+}: {
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <OverviewCard style={{ minHeight: 258 }}>
+      <Flex vertical style={{ height: '100%' }} gap="small">
+        <h2 className={css.title}>{title}</h2>
+        <Flex justify="center" align="center" style={{ flex: 1 }}>
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={description}>
+            {children}
+          </Empty>
+        </Flex>
+      </Flex>
+    </OverviewCard>
+  );
+}
 
 function DashboardPage({ requestOverview }: DashboardPageProps) {
   const intl = useIntl();
@@ -190,20 +214,34 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
               <Row gutter={[20, 20]}>
                 <Col xs={24} xl={14}>
                   {data.legacy && !data.legacy.hasUsage ? (
-                    <Empty
+                    <EmptyPanel
+                      title={chinese ? '用量趋势' : 'Usage trends'}
                       description={
                         chinese
                           ? '所选时段暂无用量记录'
                           : 'No usage records for this period'
                       }
-                    />
+                    >
+                      {filters.period !== '30d' && (
+                        <Button
+                          size="middle"
+                          loading={loading}
+                          onClick={() =>
+                            void load({ ...filters, period: '30d' })
+                          }
+                        >
+                          {intl.formatMessage({ id: periodMessage('30d') })}
+                        </Button>
+                      )}
+                    </EmptyPanel>
                   ) : (
                     <OverviewTrends data={data} />
                   )}
                 </Col>
                 <Col xs={24} xl={10}>
                   {data.legacy && !data.legacy.details ? (
-                    <Empty
+                    <EmptyPanel
+                      title={chinese ? '模型用量分布' : 'Usage by model'}
                       description={
                         chinese
                           ? '当前范围未提供分模型用量'
@@ -222,7 +260,8 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
                 </Col>
                 <Col xs={24} xl={customRankings ? 24 : 10}>
                   {data.legacy && !data.legacy.hasUsers ? (
-                    <Empty
+                    <EmptyPanel
+                      title={t('userTop10')}
                       description={
                         chinese
                           ? '当前范围暂无用户用量明细'

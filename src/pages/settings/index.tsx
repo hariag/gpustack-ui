@@ -41,6 +41,7 @@ const useStyles = createStyles(({ css, token }) => {
         min-height: 100%;
       }
       .ant-tabs-content-holder {
+        padding: var(--ant-padding-lg);
         margin: 0 auto;
         border-inline-start: none;
         margin-inline-start: 0;

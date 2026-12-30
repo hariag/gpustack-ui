@@ -315,6 +315,7 @@ export default function OverviewTrends({ data }: { data: DashboardOverview }) {
     panels[0].values.splice(1, 1);
     panels[0].values[0] = {
       label: t('input'),
+      help: t('tokensHelp'),
       value: compactCount(data.current.input_tokens),
       color: tokenColors[0]
     };

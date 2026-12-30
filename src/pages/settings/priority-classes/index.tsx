@@ -180,6 +180,7 @@ const PriorityClasses: React.FC = () => {
     return (
       <PageBox>
         <Alert
+          style={{ padding: 'var(--ant-padding-lg)' }}
           type="info"
           showIcon
           title={intl.formatMessage({
