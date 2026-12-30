@@ -52,6 +52,7 @@ const LeftFilters: React.FC<LeftFiltersProps> = (props) => {
             style={{ color: 'var(--ant-color-text-placeholder)' }}
           ></SearchOutlined>
         }
+        aria-label={intl.formatMessage({ id: 'common.filter.name' })}
         placeholder={intl.formatMessage({ id: 'common.filter.name' })}
         style={{ width: 200 }}
         size="large"
@@ -61,6 +62,7 @@ const LeftFilters: React.FC<LeftFiltersProps> = (props) => {
       <BaseSelect
         allowClear
         showSearch={false}
+        aria-label={intl.formatMessage({ id: 'clusters.filterBy.cluster' })}
         placeholder={intl.formatMessage({
           id: 'clusters.filterBy.cluster'
         })}
@@ -75,6 +77,7 @@ const LeftFilters: React.FC<LeftFiltersProps> = (props) => {
           control="filter"
           allowClear
           showSearch={false}
+          aria-label={intl.formatMessage({ id: 'models.filter.category' })}
           placeholder={intl.formatMessage({
             id: 'models.filter.category'
           })}
@@ -94,6 +97,7 @@ const LeftFilters: React.FC<LeftFiltersProps> = (props) => {
       <BaseSelect
         allowClear
         showSearch={false}
+        aria-label={intl.formatMessage({ id: 'common.filter.status' })}
         placeholder={intl.formatMessage({ id: 'common.filter.status' })}
         style={{ width: 180 }}
         size="large"

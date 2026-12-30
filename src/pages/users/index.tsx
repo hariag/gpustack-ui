@@ -33,6 +33,8 @@ const Users: React.FC = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     sortOrder,
     modalRef,
     handleDelete,
@@ -43,6 +45,7 @@ const Users: React.FC = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.Users,
     fetchAPI: queryUsersList,
     deleteAPI: deleteUser,
@@ -156,6 +159,7 @@ const Users: React.FC = () => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -187,8 +191,12 @@ const Users: React.FC = () => {
 
   return (
     <>
-      <PageBox total={dataSource.total}>
+      <PageBox
+        filterKey={filterKey}
+        total={dataSource.loadError ? undefined : dataSource.total}
+      >
         <FilterBar
+          key={filterKey}
           buttonText={intl.formatMessage({ id: 'users.button.create' })}
           handleSearch={handleSearch}
           handleDeleteByBatch={handleDeleteBatch}

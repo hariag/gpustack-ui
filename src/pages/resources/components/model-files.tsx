@@ -93,6 +93,8 @@ const ModelFiles = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     sortOrder,
     modalRef,
     fetchData,
@@ -104,6 +106,7 @@ const ModelFiles = () => {
     handleNameChange,
     handleQueryChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.ModelFiles,
     events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI: queryModelFilesList,
@@ -359,6 +362,7 @@ const ModelFiles = () => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -445,7 +449,7 @@ const ModelFiles = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         <ResourceSummary
           source={dataSource}
           heading={['icon-models', '模型文件', 'Model files']}
@@ -475,6 +479,7 @@ const ModelFiles = () => {
           ]}
         />
         <FilterBar
+          key={filterKey}
           actionType="dropdown"
           selectHolder={intl.formatMessage({ id: 'resources.filter.worker' })}
           inputHolder={intl.formatMessage({ id: 'resources.filter.path' })}

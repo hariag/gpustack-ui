@@ -119,14 +119,13 @@ export const queryBenchmarkResourceMetrics = (
 
 export async function queryBenchmarkList(
   params: Global.SearchParams,
-  options?: {
-    token?: CancelToken;
-  }
+  options?: Global.ListRequestOptions
 ) {
   return request<Global.PageResponse<BenchmarkListItem>>(`${BENCHMARKS_API}`, {
     method: 'GET',
     params,
-    cancelToken: options?.token
+    cancelToken: options?.token,
+    skipErrorHandler: options?.skipErrorHandler
   });
 }
 

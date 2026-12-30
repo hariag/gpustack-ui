@@ -82,6 +82,8 @@ const ModelRoutes: React.FC = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     modalRef,
     handleTableChange,
     handleDelete,
@@ -91,6 +93,7 @@ const ModelRoutes: React.FC = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.Routes,
     events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI,
@@ -348,8 +351,12 @@ const ModelRoutes: React.FC = () => {
 
   return (
     <>
-      <PageBox total={dataSource.total}>
+      <PageBox
+        filterKey={filterKey}
+        total={dataSource.loadError ? undefined : dataSource.total}
+      >
         <FilterBar
+          key={filterKey}
           showSelect={false}
           widths={{ input: 300 }}
           buttonText={intl.formatMessage({ id: 'routes.button.add' })}
@@ -386,6 +393,7 @@ const ModelRoutes: React.FC = () => {
             expandable={true}
             empty={
               <InventoryEmpty
+                {...emptyActions}
                 minHeight="calc(100vh - 300px)"
                 loading={dataSource.loading}
                 loadend={dataSource.loadend}

@@ -50,6 +50,8 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     modalRef,
     sortOrder,
     handleDelete,
@@ -61,6 +63,7 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
     handleQueryChange,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.Workers,
     events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI: queryWorkersList,
@@ -280,7 +283,14 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
     loadend: dataSource.loadend,
     loading: dataSource.loading,
     dataSource: dataSource.dataList,
-    queryParams: queryParams,
+    queryParams: clusterId
+      ? { ...queryParams, cluster_id: undefined }
+      : queryParams,
+    ...emptyActions,
+    onReset: () => {
+      fetchLabelOptions(clusterId);
+      void emptyActions.onReset();
+    },
     iconType: 'icon-resources',
     title: intl.formatMessage({ id: 'noresult.workers.title' }),
     noClusters: !clusterData.list.length,
@@ -340,7 +350,7 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         {source !== 'clusterDetail' && (
           <ResourceSummary
             source={dataSource}
@@ -380,6 +390,7 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
           }}
           left={
             <WorkerFilters
+              key={filterKey}
               label={queryParams.label}
               labelOptions={labelOptions}
               labelOptionsLoading={labelOptionsLoading}

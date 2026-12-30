@@ -859,3 +859,74 @@ test('a later watch event without computed fields preserves the earlier watch va
   assert.equal(h.table.dataSource.dataList[0].state, 'ready');
   assert.deepEqual(h.table.dataSource.dataList[0].status, { load: 99 });
 });
+
+test('reset cancels pending typing, preserves the pinned cluster and sort and resumes one unfiltered watch', async (t) => {
+  const h = await mount(t);
+  h.respond(() => response([], 0));
+  await act(async () => {
+    await h.table.handleQueryChange({
+      search: 'missing',
+      label: ['tier=prod'],
+      maintenance: false,
+      sort_by: '-name',
+      page: 2,
+      perPage: 20
+    });
+  });
+  h.respond(() => response([19, 18], 2, 1, 20));
+  const before = h.fetchPage.mock.callCount();
+  const key = h.table.filterKey;
+  const previousWatch = subscriptions.at(-1)!;
+  await act(async () =>
+    h.table.handleNameChange({ target: { value: 'late' } })
+  );
+  await h.advance(175);
+  await act(async () => {
+    await h.table.emptyActions.onReset();
+  });
+  await h.advance(1000);
+  assert.equal(h.table.filterKey, key + 1);
+  assert.equal(h.fetchPage.mock.callCount(), before + 1);
+  assert.deepEqual(h.fetchPage.mock.calls.at(-1)!.arguments[0], {
+    page: 1,
+    perPage: 20,
+    cluster_id: 1,
+    sort_by: '-name'
+  });
+  assert.deepEqual(h.ids, [19, 18]);
+  assert.equal(previousWatch.cancel.mock.callCount(), 1);
+  const stream = subscriptions.at(-1)!.url;
+  assert.match(stream, /cluster_id=1/);
+  assert.doesNotMatch(stream, /search=|label=|maintenance=/);
+});
+
+test('failed reads stay distinct from no matches and retry keeps filters and restores the stream', async (t) => {
+  const h = await mount(t);
+  h.respond(() => {
+    throw { response: { status: 503 } };
+  });
+  await act(async () => {
+    await h.table.handleQueryChange({ search: 'worker' });
+  });
+  assert.equal(h.table.emptyActions.loadError, 'failed');
+  assert.equal(h.table.dataSource.totalPage, 0);
+  assert.equal(h.table.dataSource.total, 0);
+  const failedKey = h.table.filterKey;
+  h.respond(() => response([7], 1));
+  const before = subscriptions.length;
+  await act(async () => {
+    await h.table.emptyActions.onRetry();
+  });
+  assert.deepEqual(h.ids, [7]);
+  assert.equal(h.table.emptyActions.loadError, undefined);
+  assert.equal(h.table.filterKey, failedKey);
+  assert.equal(subscriptions.length, before + 1);
+  assert.match(subscriptions.at(-1)!.url, /search=worker/);
+  h.respond(() => {
+    throw { response: { status: 403 } };
+  });
+  await act(async () => {
+    await h.table.handleQueryChange({ search: 'restricted' });
+  });
+  assert.equal(h.table.emptyActions.loadError, 'forbidden');
+});

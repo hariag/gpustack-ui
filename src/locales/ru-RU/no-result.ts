@@ -1,4 +1,9 @@
 export default {
+  'noresult.filter.clear': 'Сбросить фильтры',
+  'noresult.filter.hint': 'Измените поисковый запрос или сбросьте фильтры.',
+  'noresult.load.forbidden': 'У вас нет прав для просмотра этого списка.',
+  'noresult.load.failed': 'Не удалось загрузить список',
+  'noresult.load.hint': 'Попробуйте ещё раз через некоторое время.',
   'noresult.button.add': 'Добавить сейчас',
   'noresult.mymodels.title': 'Нет доступных моделей',
   'noresult.mymodels.subTitle':

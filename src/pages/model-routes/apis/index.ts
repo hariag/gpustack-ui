@@ -7,12 +7,13 @@ export const MODEL_ROUTE_TARGETS = '/model-route-targets';
 
 export async function queryModelRoutes(
   params: Global.SearchParams,
-  options?: any
+  options?: Global.ListRequestOptions
 ) {
   return request<Global.PageResponse<RouteItem>>(MODEL_ROUTES, {
     params,
     method: 'GET',
-    cancelToken: options?.token
+    cancelToken: options?.token,
+    skipErrorHandler: options?.skipErrorHandler
   });
 }
 

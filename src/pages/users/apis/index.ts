@@ -4,8 +4,13 @@ import { FormData, ListItem } from '../config/types';
 export const USERS_API = '/users';
 export const USER_DIRECTORY_API = '/user-directory';
 
-export async function queryUsersList(params: Global.SearchParams) {
+export async function queryUsersList(
+  params: Global.SearchParams,
+  options?: Global.ListRequestOptions
+) {
   return request<Global.PageResponse<ListItem>>(`${USERS_API}`, {
+    ...(options?.token ? { cancelToken: options.token } : {}),
+    ...(options?.skipErrorHandler ? { skipErrorHandler: true } : {}),
     method: 'GET',
     params
   });

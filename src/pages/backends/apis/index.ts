@@ -8,9 +8,12 @@ export const FROM_YAML_API = '/from-yaml';
 export async function queryBackendsList(
   params: Global.SearchParams & {
     community?: number;
-  }
+  },
+  options?: Global.ListRequestOptions
 ) {
   return request<Global.PageResponse<ListItem>>(`${INFERENCE_BACKEND_API}`, {
+    ...(options?.token ? { cancelToken: options.token } : {}),
+    ...(options?.skipErrorHandler ? { skipErrorHandler: true } : {}),
     method: 'GET',
     params
   });

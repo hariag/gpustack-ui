@@ -205,8 +205,13 @@ export async function updateWorkerLabels(
   });
 }
 
-export async function queryModelFilesList(params: Global.SearchParams) {
+export async function queryModelFilesList(
+  params: Global.SearchParams,
+  options?: Global.ListRequestOptions
+) {
   return request<Global.PageResponse<ModelFile>>(MODEL_FILES_API, {
+    ...(options?.token ? { cancelToken: options.token } : {}),
+    ...(options?.skipErrorHandler ? { skipErrorHandler: true } : {}),
     method: 'GET',
     params
   });

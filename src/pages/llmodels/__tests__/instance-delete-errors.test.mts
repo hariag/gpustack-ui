@@ -93,6 +93,7 @@ mock.module('antd', {
 mock.module('@ant-design/icons', {
   namedExports: { DownOutlined: empty }
 });
+mock.module('@/pages/_components/inventory-empty', { defaultExport: empty });
 mock.module('@gpustack/core-ui', {
   namedExports: {
     DeleteModal: forwardRef((_props, ref: any) => {
@@ -101,6 +102,7 @@ mock.module('@gpustack/core-ui', {
     }),
     DropdownActions: empty,
     DropdownButtons: empty,
+    HeaderRight: passChildren,
     FilterBar: (props: any) => {
       batchDelete = props.handleDeleteByBatch;
       return null;

@@ -64,14 +64,15 @@ const setProxyUrl = (url: string) => {
 
 export async function queryModelsInstances(
   params: Global.SearchParams,
-  options?: any
+  options?: Global.ListRequestOptions
 ) {
   return request<Global.PageResponse<ModelInstanceListItem>>(
     MODEL_INSTANCE_API,
     {
       params,
       method: 'GET',
-      cancelToken: options?.token
+      cancelToken: options?.token,
+      skipErrorHandler: options?.skipErrorHandler
     }
   );
 }
@@ -647,12 +648,13 @@ export async function downloadModelScopeModelfile(
 
 export async function queryCatalogList(
   params: Global.SearchParams,
-  options?: any
+  options?: Global.ListRequestOptions
 ) {
   return request<Global.PageResponse<CatalogItem>>(`${CATALOG_LIST_API}`, {
     method: 'GET',
     params: { ...params, include_recipes: true },
-    cancelToken: options?.token
+    cancelToken: options?.token,
+    skipErrorHandler: options?.skipErrorHandler
   });
 }
 
@@ -743,10 +745,15 @@ export async function updateModelAccessUser(params: {
   });
 }
 
-export async function queryMyModels(params: Global.SearchParams) {
+export async function queryMyModels(
+  params: Global.SearchParams,
+  options?: Global.ListRequestOptions
+) {
   return request<Global.PageResponse<ListItem>>(
     `${MY_MODELS_API}?${qs.stringify(params)}`,
     {
+      ...(options?.token ? { cancelToken: options.token } : {}),
+      ...(options?.skipErrorHandler ? { skipErrorHandler: true } : {}),
       method: 'GET'
     }
   );

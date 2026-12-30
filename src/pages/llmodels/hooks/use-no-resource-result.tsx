@@ -1,5 +1,8 @@
 import { clusterSessionAtom } from '@/atoms/clusters';
-import { IconFont, NoResult } from '@gpustack/core-ui';
+import InventoryEmpty, {
+  type EmptyActions
+} from '@/pages/_components/inventory-empty';
+import { IconFont } from '@gpustack/core-ui';
 import { useIntl, useNavigate } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { useAtom } from 'jotai';
@@ -12,23 +15,25 @@ import React, { useMemo } from 'react';
  * @param props
  * @returns
  */
-const useNoResourceResult = (props: {
-  iconType: string;
-  loading?: boolean;
-  loadend?: boolean;
-  dataSource?: any[];
-  queryParams?: Record<string, any>;
-  title: React.ReactNode;
-  noClusters?: boolean;
-  noWorkers?: boolean;
-  subTitle?: React.ReactNode;
-  defaultContent?: {
-    subTitle: string;
-    noFoundText: string;
-    buttonText: string;
-    onClick: () => void;
-  };
-}) => {
+const useNoResourceResult = (
+  props: EmptyActions & {
+    iconType: string;
+    loading?: boolean;
+    loadend?: boolean;
+    dataSource?: any[];
+    queryParams?: Record<string, any>;
+    title: React.ReactNode;
+    noClusters?: boolean;
+    noWorkers?: boolean;
+    subTitle?: React.ReactNode;
+    defaultContent?: {
+      subTitle: string;
+      noFoundText: string;
+      buttonText: string;
+      onClick: () => void;
+    };
+  }
+) => {
   const intl = useIntl();
   const navigate = useNavigate();
   const {
@@ -91,10 +96,13 @@ const useNoResourceResult = (props: {
     return {
       ...defaultContent
     };
-  }, [noClusters, noWorkers, intl]);
+  }, [noClusters, noWorkers, intl, defaultContent, subTitle, handleClick]);
 
   const noResourceResult = (
-    <NoResult
+    <InventoryEmpty
+      loadError={props.loadError}
+      onReset={props.onReset}
+      onRetry={props.onRetry}
       minHeight="calc(100vh - 300px)"
       loading={loading}
       loadend={loadend}
@@ -106,7 +114,7 @@ const useNoResourceResult = (props: {
       subTitle={statusContent.subTitle}
       onClick={statusContent.onClick}
       buttonText={statusContent.buttonText}
-    ></NoResult>
+    ></InventoryEmpty>
   );
   return {
     noResourceResult,

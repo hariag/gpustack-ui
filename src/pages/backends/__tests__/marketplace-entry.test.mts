@@ -18,11 +18,8 @@ let filterProps: any;
 let emptyProps: any;
 let capturedTableFetchOptions: any;
 let capturedOnSelect: ((item: any) => Promise<void>) | undefined;
-const queryParams = {
-  page: 2,
-  name: 'llama',
-  backend_source: 'community'
-};
+let queryParams: Record<string, unknown>;
+const resetFilters = mock.fn();
 const refresh = mock.fn();
 const changeQuery = mock.fn();
 const fetchData = mock.fn();
@@ -47,6 +44,10 @@ mock.module('@umijs/max', {
 });
 mock.module('@ant-design/icons', {
   namedExports: {
+    ClearOutlined: empty,
+    SearchOutlined: empty,
+    ExclamationCircleOutlined: empty,
+    ReloadOutlined: empty,
     PlusOutlined: () => createElement('svg', { 'data-icon': 'plus' })
   }
 });
@@ -70,8 +71,7 @@ mock.module('@gpustack/core-ui', {
       filterProps = props;
       return createElement('div', { 'data-toolbar': true }, props.right);
     },
-    // Filtering and visibility belong to the shared NoResult. Capture the
-    // page's CTA binding without substituting its filtering behavior.
+    // Inspect the action chosen by InventoryEmpty before the core component draws it.
     NoResult: (props: any) => {
       emptyProps = props;
       return null;
@@ -93,6 +93,7 @@ moduleMock('../../../hooks/use-table-fetch.ts', {
     return {
       dataSource: { dataList: [], loading: false, loadend: true },
       queryParams,
+      emptyActions: { onReset: resetFilters },
       modalRef: { current: { show: modalShowMock } },
       handleQueryChange: changeQuery,
       fetchData,
@@ -179,7 +180,9 @@ function button(label: string): HTMLButtonElement {
 const click = async (label: string) => {
   await act(async () => button(label).click());
 };
-async function mount(t: any) {
+async function mount(t: any, query: Record<string, unknown> = { page: 1 }) {
+  queryParams = query;
+  resetFilters.mock.resetCalls();
   saveScroll.mock.resetCalls();
   restoreScroll.mock.resetCalls();
   refresh.mock.resetCalls();
@@ -233,6 +236,22 @@ for (const [locale, marketplace, addBackend, browse] of [
     await act(async () => emptyProps.onClick());
     assert.ok(document.querySelector('[data-community]'));
     await click('close market');
+  });
+}
+
+for (const [locale, label] of [
+  ['en', 'Clear filters'],
+  ['zh', '清除筛选']
+] as const) {
+  test(`${locale}: an empty search clears filters without opening the marketplace`, async (t) => {
+    language = locale;
+    isAdmin = true;
+    await mount(t, { page: 1, search: 'missing' });
+    assert.equal(emptyProps.buttonText, label);
+    await act(async () => emptyProps.onClick());
+    assert.equal(resetFilters.mock.callCount(), 1);
+    assert.equal(document.querySelector('[data-community]'), null);
+    assert.equal(document.querySelector('[data-custom]'), null);
   });
 }
 
@@ -326,13 +345,16 @@ test('source settings remain admin-only and both direct actions stay visible', a
 test('market refresh and close preserve the page query and scroll lifecycle', async (t) => {
   language = 'en';
   isAdmin = true;
-  await mount(t);
-  const filters = structuredClone(emptyProps.filters);
+  await mount(t, { page: 2, search: 'llama', backend_source: 'community' });
+  const filters = structuredClone(queryParams);
+  assert.equal(emptyProps.buttonText, 'Clear filters');
   await click('Marketplace');
   await click('refresh market');
   assert.equal(refresh.mock.callCount(), 1);
   await click('close market');
-  assert.deepEqual(emptyProps.filters, filters);
+  assert.deepEqual(queryParams, filters);
+  assert.equal(emptyProps.buttonText, 'Clear filters');
+  assert.equal(resetFilters.mock.callCount(), 0);
   assert.equal(changeQuery.mock.callCount(), 0);
   assert.equal(fetchData.mock.callCount(), 0);
   assert.equal(saveScroll.mock.callCount(), 1);

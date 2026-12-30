@@ -26,12 +26,13 @@ export async function queryCacheProviders(
 
 export async function queryCacheServices(
   params: Global.SearchParams,
-  options?: any
+  options?: Global.ListRequestOptions
 ) {
   return request<Global.PageResponse<ListItem>>(CACHE_SERVICES_API, {
     params,
     method: 'GET',
-    cancelToken: options?.token
+    cancelToken: options?.token,
+    skipErrorHandler: options?.skipErrorHandler
   });
 }
 

@@ -3,8 +3,13 @@ import { FormData, ListItem } from '../config/types';
 
 export const APIS_KEYS_API = '/api-keys';
 
-export async function queryApisKeysList(params: Global.SearchParams) {
+export async function queryApisKeysList(
+  params: Global.SearchParams,
+  options?: Global.ListRequestOptions
+) {
   return request<Global.PageResponse<ListItem>>(`${APIS_KEYS_API}`, {
+    ...(options?.token ? { cancelToken: options.token } : {}),
+    ...(options?.skipErrorHandler ? { skipErrorHandler: true } : {}),
     method: 'GET',
     params
   });

@@ -1,12 +1,12 @@
 import { usePublishAssistantContext } from '@/components/assistant/page-context';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import useTableFetch from '@/hooks/use-table-fetch';
+import InventoryEmpty from '@/pages/_components/inventory-empty';
 import PageBox from '@/pages/_components/page-box';
 import {
   DeleteModal,
   FilterBar,
   IconFont,
-  NoResult,
   Table as SealTable,
   type TableOrder
 } from '@gpustack/core-ui';
@@ -68,6 +68,8 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
       dataSource,
       rowSelection,
       queryParams,
+      filterKey,
+      emptyActions,
       modalRef,
       handleTableChange,
       cancelRequestsOnPageInactive,
@@ -80,6 +82,7 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
       handleSearch,
       handleNameChange
     } = useTableFetch<ListItem>({
+      inlineErrors: true,
       key: PaginationKey.Instances,
       fetchAPI: queryModelsInstances,
       deleteAPI: async (id: number) => {
@@ -195,7 +198,8 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
 
     const renderEmpty = () => {
       return (
-        <NoResult
+        <InventoryEmpty
+          {...emptyActions}
           minHeight="calc(100vh - 300px)"
           loading={dataSource.loading}
           loadend={dataSource.loadend}
@@ -210,7 +214,7 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
             id: 'noresult.instances.subTitle'
           })}
           buttonText={intl.formatMessage({ id: 'noresult.button.add' })}
-        ></NoResult>
+        ></InventoryEmpty>
       );
     };
 
@@ -244,7 +248,7 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
 
     return (
       <div style={{ minWidth: 0 }}>
-        <PageBox>
+        <PageBox filterKey={filterKey}>
           <FilterBar
             showSelect={false}
             widths={{ input: 300 }}
@@ -254,6 +258,7 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
             handleDeleteByBatch={handleDeleteBatch}
             left={
               <LeftFilters
+                key={filterKey}
                 handleNameChange={handleNameChange}
                 handleClusterChange={handleonClusterChange}
                 handleStatusChange={handleStatusChange}

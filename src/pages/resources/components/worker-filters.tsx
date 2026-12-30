@@ -88,6 +88,7 @@ export default function WorkerFilters({
       {showCluster ? (
         <BaseSelect
           allowClear
+          aria-label={intl.formatMessage({ id: 'clusters.filterBy.cluster' })}
           placeholder={intl.formatMessage({ id: 'clusters.filterBy.cluster' })}
           options={clusterOptions}
           onChange={onClusterChange}
@@ -98,6 +99,9 @@ export default function WorkerFilters({
         <BaseSelect
           allowClear
           value={maintenance === undefined ? undefined : String(maintenance)}
+          aria-label={intl.formatMessage({
+            id: 'resources.gpu.filter.maintenance'
+          })}
           placeholder={intl.formatMessage({
             id: 'resources.gpu.filter.maintenance'
           })}

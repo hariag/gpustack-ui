@@ -36,11 +36,14 @@ const UserModels: React.FC = () => {
   const {
     dataSource,
     queryParams,
+    filterKey,
+    emptyActions,
     fetchData,
     handleSearch,
     handleQueryChange,
     handleNameChange
   } = useTableFetch<any>({
+    inlineErrors: true,
     fetchAPI: queryMyModels,
     API: MY_MODELS_API,
     watch: false,
@@ -159,10 +162,11 @@ const UserModels: React.FC = () => {
     loading: dataSource.loading || (!!canManageResources && clustersLoading),
     loadend: dataSource.loadend,
     dataSource: dataList,
-    // Preserve the original filters heuristic: only treat the current
-    // query as an active filter when there is data across pages, so a
-    // truly empty account still shows the full empty state (CTA).
-    queryParams: dataSource.totalPage > 0 ? queryParams : {},
+    // An empty filtered response says nothing about the user's other models.
+    // Include the default ready-only filter until the user clears all states.
+    queryParams,
+    ...emptyActions,
+    onReset: () => emptyActions.onReset({ state: undefined }),
     iconType: 'icon-models',
     title: intl.formatMessage({ id: 'noresult.mymodels.title' }),
     noClusters: !!canManageResources && clustersLoaded && !clusterList.length,
@@ -189,11 +193,15 @@ const UserModels: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         <PageTools
           right={
             <CatalogView
-              total={dataSource.loadend ? dataSource.total : undefined}
+              total={
+                dataSource.loadend && !dataSource.loadError
+                  ? dataSource.total
+                  : undefined
+              }
               compact={compact}
               onCompact={setCompact}
             />
@@ -203,6 +211,8 @@ const UserModels: React.FC = () => {
           left={
             <Space>
               <Input
+                key={filterKey}
+                aria-label={intl.formatMessage({ id: 'common.filter.name' })}
                 placeholder={intl.formatMessage({ id: 'common.filter.name' })}
                 style={{ width: 300 }}
                 size="large"
@@ -212,18 +222,12 @@ const UserModels: React.FC = () => {
                     style={{ color: 'var(--ant-color-text-placeholder)' }}
                   ></SearchOutlined>
                 }
-                onClear={() =>
-                  handleNameChange({
-                    target: {
-                      value: ''
-                    }
-                  })
-                }
                 onChange={handleNameChange}
               ></Input>
               <BaseSelect
                 allowClear
                 showSearch={false}
+                aria-label={intl.formatMessage({ id: 'common.filter.status' })}
                 placeholder={intl.formatMessage({ id: 'common.filter.status' })}
                 style={{ width: 180 }}
                 size="large"

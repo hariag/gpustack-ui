@@ -40,6 +40,8 @@ const PriorityClasses: React.FC = () => {
   const {
     dataSource,
     queryParams,
+    filterKey,
+    emptyActions,
     sortOrder,
     modalRef,
     handleDelete,
@@ -141,6 +143,7 @@ const PriorityClasses: React.FC = () => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -214,8 +217,9 @@ const PriorityClasses: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         <FilterBar
+          key={filterKey}
           showSelect={false}
           inputHolder={intl.formatMessage({
             id: 'gateway.priorityClasses.filter.name'

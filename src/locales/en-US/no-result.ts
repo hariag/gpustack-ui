@@ -1,4 +1,9 @@
 export default {
+  'noresult.filter.clear': 'Clear filters',
+  'noresult.filter.hint': 'Try another keyword or clear the filters.',
+  'noresult.load.forbidden': 'You do not have permission to view this list.',
+  'noresult.load.failed': 'Could not load the list',
+  'noresult.load.hint': 'Please try again in a moment.',
   'noresult.button.add': 'Add Now',
   'noresult.mymodels.title': 'No Accessible Models',
   'noresult.mymodels.subTitle': 'Please contact the administrator for access.',

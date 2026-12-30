@@ -1,4 +1,10 @@
 export default {
+  'noresult.filter.clear': '絞り込みを解除',
+  'noresult.filter.hint':
+    'キーワードを変更するか、絞り込みを解除してください。',
+  'noresult.load.forbidden': 'この一覧を表示する権限がありません',
+  'noresult.load.failed': '一覧を読み込めませんでした',
+  'noresult.load.hint': 'しばらくしてからもう一度お試しください。',
   'noresult.button.add': '今すぐ追加',
   'noresult.mymodels.title': 'アクセス可能なモデルがありません',
   'noresult.mymodels.subTitle':

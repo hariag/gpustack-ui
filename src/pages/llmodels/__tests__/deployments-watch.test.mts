@@ -626,3 +626,60 @@ for (const initialFirst of [true, false]) {
     );
   });
 }
+
+test('model deployment reset removes all filters, cancels a pending name and keeps PD summaries', async (t: TestContext) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  subscriptions.length = 0;
+  latestTableListProps = null;
+  queryModelsList.mock.resetCalls();
+  const item = makeModel(1, {
+    disaggregation: { mode: 'prefill_decode' },
+    pd_revision_status: { state: 'ready' }
+  });
+  queryModelsList.mock.mockImplementation(async (params) =>
+    makePage(
+      params.cluster_id ||
+        params.search ||
+        params.state ||
+        params.categories?.length
+        ? []
+        : [item]
+    )
+  );
+  queryModelsInstances.mock.mockImplementation(async () => ({ items: [] }));
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  await act(async () => root.render(createElement(Deployments)));
+  await act(async () => t.mock.timers.tick(1000));
+  await act(async () => {
+    await latestTableListProps.handleClusterChange(12);
+    await latestTableListProps.onStatusChange('pending');
+    await latestTableListProps.handleCategoryChange(['llm']);
+  });
+  assert.equal(latestTableListProps.total, 0);
+  const before = queryModelsList.mock.callCount();
+  const previous = findModelWatch();
+  const filterKey = latestTableListProps.filterKey;
+  await act(async () =>
+    latestTableListProps.handleNameChange({ target: { value: 'late' } })
+  );
+  await act(async () => t.mock.timers.tick(100));
+  await act(async () => {
+    await latestTableListProps.resetFilters();
+  });
+  await act(async () => t.mock.timers.tick(1000));
+  assert.equal(queryModelsList.mock.callCount(), before + 1);
+  assert.equal(latestTableListProps.filterKey, filterKey + 1);
+  assert.equal(latestTableListProps.total, 1);
+  assert.deepEqual(
+    latestTableListProps.dataSource[0].pd_revision_status,
+    item.pd_revision_status
+  );
+  assert.notEqual(findModelWatch(), previous);
+  assert.doesNotMatch(
+    findModelWatch().url,
+    /state=|cluster_id=|categories=|search=/
+  );
+});

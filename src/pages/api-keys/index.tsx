@@ -51,6 +51,8 @@ const APIKeys: React.FC = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     sortOrder,
     modalRef,
     handleDelete,
@@ -62,6 +64,7 @@ const APIKeys: React.FC = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.APIKeys,
     fetchAPI: queryApisKeysList,
     deleteAPI: deleteApisKey,
@@ -236,6 +239,7 @@ const APIKeys: React.FC = () => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -274,8 +278,12 @@ const APIKeys: React.FC = () => {
 
   return (
     <>
-      <PageBox total={dataSource.total}>
+      <PageBox
+        filterKey={filterKey}
+        total={dataSource.loadError ? undefined : dataSource.total}
+      >
         <FilterBar
+          key={filterKey}
           left={
             <Space>
               <Input
@@ -284,6 +292,7 @@ const APIKeys: React.FC = () => {
                     style={{ color: 'var(--ant-color-text-placeholder)' }}
                   />
                 }
+                aria-label={intl.formatMessage({ id: 'common.filter.name' })}
                 placeholder={intl.formatMessage({ id: 'common.filter.name' })}
                 style={{ width: 300 }}
                 allowClear
@@ -293,6 +302,9 @@ const APIKeys: React.FC = () => {
                 <BaseSelect
                   allowClear
                   showSearch={{ filterOption: matchesUserOption }}
+                  aria-label={intl.formatMessage({
+                    id: 'common.filter.byCreator'
+                  })}
                   placeholder={intl.formatMessage({
                     id: 'common.filter.byCreator'
                   })}

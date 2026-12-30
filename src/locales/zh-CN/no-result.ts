@@ -1,4 +1,9 @@
 export default {
+  'noresult.filter.clear': '清除筛选',
+  'noresult.filter.hint': '试试其他关键词，或清除筛选条件。',
+  'noresult.load.forbidden': '没有查看此列表的权限',
+  'noresult.load.failed': '列表加载失败',
+  'noresult.load.hint': '请稍后重试。',
   'noresult.button.add': '立即添加',
   'noresult.mymodels.title': '暂无可访问的模型',
   'noresult.mymodels.subTitle': '请联系管理员获取访问权限。',

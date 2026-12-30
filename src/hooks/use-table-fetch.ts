@@ -70,6 +70,8 @@ export default function useTableFetch<T>(
     defaultQueryParams?: Record<string, any>;
     isInfiniteScroll?: boolean;
     updateManually?: boolean;
+    // The page renders read errors with retry/permission guidance in its list.
+    inlineErrors?: boolean;
     mergeWatchItem?: MergeWatchItem<T>;
     // set false when the caller already routes pause/resume by its own in-app
     // tab state, otherwise the listener here would revive an inactive tab
@@ -89,6 +91,7 @@ export default function useTableFetch<T>(
     defaultQueryParams = {},
     isInfiniteScroll = false,
     updateManually,
+    inlineErrors,
     mergeWatchItem,
     pauseOnHidden = true
   } = options;
@@ -117,6 +120,7 @@ export default function useTableFetch<T>(
     loadend: boolean;
     total: number;
     totalPage: number;
+    loadError?: 'failed' | 'forbidden';
   }>({
     dataList: [...defaultData],
     loading: false,
@@ -168,9 +172,11 @@ export default function useTableFetch<T>(
         axiosTokenRef.current?.cancel?.('CANCEL_PREVIOUS_REQUEST');
         const axiosToken = createAxiosToken();
         axiosTokenRef.current = axiosToken;
-        const res = await fetchAPI(params, {
-          token: axiosToken.token
-        });
+        const readOptions = {
+          token: axiosToken.token,
+          ...(inlineErrors ? { skipErrorHandler: true } : {})
+        };
+        const res = await fetchAPI(params, readOptions);
         if (!isCurrentRequest()) return false;
         if (!dataSource.loadend) {
           // add a delay to avoid flash
@@ -188,9 +194,7 @@ export default function useTableFetch<T>(
             ...params,
             page: res.pagination.totalPage
           };
-          const newRes = await fetchAPI(newParams, {
-            token: axiosToken.token
-          });
+          const newRes = await fetchAPI(newParams, readOptions);
 
           if (!isCurrentRequest()) return false;
           const dataList = applyWatchChanges(
@@ -235,14 +239,22 @@ export default function useTableFetch<T>(
         }
         return true;
       } catch (error: any) {
-        if (isCurrentRequest() && error.message !== 'CANCEL_PREVIOUS_REQUEST') {
+        if (
+          isCurrentRequest() &&
+          error?.message !== 'CANCEL_PREVIOUS_REQUEST'
+        ) {
           cacheDataListRef.current = [];
           setDataSource({
             dataList: [],
             loading: false,
             loadend: true,
-            total: dataSource.total,
-            totalPage: dataSource.totalPage
+            // Don't show the previous query's pager when the new read failed.
+            total: 0,
+            totalPage: 0,
+            loadError:
+              (error?.response?.status ?? error?.status) === 403
+                ? 'forbidden'
+                : 'failed'
           });
         }
         return false;
@@ -322,7 +334,9 @@ export default function useTableFetch<T>(
     watchGenerationRef.current += 1;
     cancelDebouncedFetch();
     clearTimeout(timerIDRef.current);
-    chunkRequestRef.current?.current?.cancel?.();
+    const request = chunkRequestRef.current;
+    chunkRequestRef.current = null;
+    request?.current?.cancel?.();
   };
 
   const createTableListChunkRequest = async (params?: any) => {
@@ -467,14 +481,38 @@ export default function useTableFetch<T>(
     fetchData();
   };
 
-  const debounceUpdateFilter = _.debounce((e: any) => {
-    handleQueryChange({
-      page: 1,
-      search: e.target.value
-    });
-  }, 350);
-
-  const handleNameChange = debounceUpdateFilter;
+  // Keep one debounce across rerenders. A live update during typing must not
+  // leave an old search pending after the user resets the toolbar.
+  const { run: scheduleName, cancel: cancelName } = useDebounceFn(
+    (search: string) => handleQueryChange({ page: 1, search }),
+    { wait: 350 }
+  );
+  const handleNameChange = useMemoizedFn((e: { target: { value: string } }) =>
+    scheduleName(e.target.value)
+  );
+  const [filterKey, setFilterKey] = useState(0);
+  const resetFilters = useMemoizedFn(
+    (overrides: Record<string, unknown> = {}) => {
+      cancelName();
+      // The search and select fields in FilterBar are uncontrolled.
+      // Only remount that toolbar, preserving the table, sorting and page size.
+      setFilterKey((key) => key + 1);
+      const filters = _.omit(queryParamsRef.current, [
+        'page',
+        'perPage',
+        'sort_by'
+      ]);
+      return handleQueryChange({
+        ...Object.fromEntries(
+          Object.keys(filters).map((key) => [key, defaultQueryParams[key]])
+        ),
+        search: '',
+        ...overrides,
+        page: 1
+      });
+    }
+  );
+  const retryQuery = useMemoizedFn(() => handleQueryChange({}));
 
   const handleDelete = (
     row: T & { name: string; id: number },
@@ -591,6 +629,12 @@ export default function useTableFetch<T>(
     rowSelection,
     sortOrder,
     queryParams,
+    filterKey,
+    emptyActions: {
+      onReset: resetFilters,
+      onRetry: retryQuery,
+      loadError: dataSource.loadError
+    },
     modalRef,
     extraStatus,
     TABLE_SORT_DIRECTIONS,

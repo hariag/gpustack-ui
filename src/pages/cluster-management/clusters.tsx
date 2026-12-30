@@ -88,6 +88,8 @@ const Clusters: React.FC = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     modalRef,
     handleTableChange,
     handleDelete,
@@ -97,6 +99,7 @@ const Clusters: React.FC = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.Clusters,
     events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI: queryClusterInventory,
@@ -463,7 +466,7 @@ const Clusters: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         <ResourceSummary
           source={dataSource}
           heading={['icon-cluster2-outline', '集群总数', 'Clusters']}
@@ -489,6 +492,7 @@ const Clusters: React.FC = () => {
           ]}
         />
         <FilterBar
+          key={filterKey}
           showSelect={false}
           widths={{ input: 300 }}
           buttonText={intl.formatMessage({ id: 'clusters.button.add' })}
@@ -536,6 +540,7 @@ const Clusters: React.FC = () => {
             expandable={true}
             empty={
               <InventoryEmpty
+                {...emptyActions}
                 minHeight="calc(100vh - 300px)"
                 loading={dataSource.loading}
                 loadend={dataSource.loadend}

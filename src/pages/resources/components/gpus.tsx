@@ -43,6 +43,8 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     sortOrder,
     fetchData,
     handlePageChange,
@@ -51,6 +53,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
     handleSearch,
     handleNameChange
   } = useTableFetch<GPUDeviceItem>({
+    inlineErrors: true,
     key: PaginationKey.GPUs,
     fetchAPI: queryGpuDevicesList,
     polling: true,
@@ -195,6 +198,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -202,10 +206,15 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
         image={<IconFont type="icon-gpu1" />}
         filters={{
           ..._.omit(queryParams, ['sort_by']),
+          cluster_id: clusterId ? undefined : queryParams.cluster_id,
           maintenance:
             queryParams.maintenance === undefined
               ? undefined
               : String(queryParams.maintenance)
+        }}
+        onReset={() => {
+          fetchLabelOptions(clusterId);
+          void emptyActions.onReset();
         }}
         noFoundText={intl.formatMessage({ id: 'noresult.gpus.nofound' })}
         title={intl.formatMessage({ id: 'noresult.gpus.title' })}
@@ -231,7 +240,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         {source !== 'clusterDetail' && (
           <HeaderRight>
             <Button
@@ -282,6 +291,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
           }}
           left={
             <WorkerFilters
+              key={filterKey}
               label={queryParams.label}
               labelOptions={labelOptions}
               labelOptionsLoading={labelOptionsLoading}

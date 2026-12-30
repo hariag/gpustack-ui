@@ -334,7 +334,9 @@ const useModelsColumns = ({
         hideable: false,
         sorter: tableSorter(1),
         span: 5,
-        minWidth: 275,
+        // Keep the speech category and model registry legible together while
+        // retaining room for the role replica editor in the same row.
+        minWidth: 304,
         render: (text: string, record: ListItem) => (
           <Flex align="center" gap={12} style={{ maxWidth: '100%' }}>
             <ModelMark
@@ -342,7 +344,7 @@ const useModelsColumns = ({
               name={record.name}
               categories={record.categories}
             />
-            <Flex vertical gap={4} style={{ minWidth: 0 }}>
+            <Flex vertical gap={4} style={{ minWidth: 0, flex: 1 }}>
               <Link
                 className={`${styles.cellText} ${styles.modelDetailLink}`}
                 title={text}

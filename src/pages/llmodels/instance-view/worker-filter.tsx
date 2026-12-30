@@ -96,6 +96,7 @@ export default function WorkerFilter({
   return (
     <BaseSelect
       allowClear
+      aria-label={intl.formatMessage({ id: 'resources.filter.worker' })}
       placeholder={intl.formatMessage({ id: 'resources.filter.worker' })}
       style={{ width: 160 }}
       size="large"

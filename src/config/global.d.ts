@@ -6,6 +6,10 @@ declare namespace Global {
     perPage?: number;
     watch?: boolean;
   }
+  interface ListRequestOptions {
+    token?: import('axios').CancelToken;
+    skipErrorHandler?: boolean;
+  }
   interface PageResponse<T> {
     items: T[];
     pagination: {

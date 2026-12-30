@@ -56,11 +56,14 @@ const Catalog: React.FC = () => {
   const {
     dataSource,
     queryParams,
+    filterKey,
+    emptyActions,
     fetchData,
     handleQueryChange,
     loadMore,
     handleNameChange
   } = useTableFetch<CatalogItemType>({
+    inlineErrors: true,
     fetchAPI: queryCatalogList,
     watch: false,
     isInfiniteScroll: true,
@@ -257,7 +260,7 @@ const Catalog: React.FC = () => {
   );
 
   return (
-    <PageBox>
+    <PageBox filterKey={filterKey}>
       <HeaderLeft>{title}</HeaderLeft>
       {view === ViewMap.Recipes ? (
         <RecipesView
@@ -282,13 +285,18 @@ const Catalog: React.FC = () => {
             </Space>
           </HeaderRight>
           <FilterBar
+            key={filterKey}
             showSelect={false}
             handleSearch={handleSearch}
             handleInputChange={handleNameChange}
             widths={{ input: 300, select: 200 }}
             right={
               <CatalogView
-                total={dataSource.loadend ? dataSource.total : undefined}
+                total={
+                  dataSource.loadend && !dataSource.loadError
+                    ? dataSource.total
+                    : undefined
+                }
                 compact={compact}
                 onCompact={setCompact}
               />
@@ -321,12 +329,14 @@ const Catalog: React.FC = () => {
               isFirst={!dataSource.loadend}
             ></CatalogList>
             <InventoryEmpty
+              {...emptyActions}
               minHeight="calc(100vh - 300px)"
               loading={dataSource.loading}
               loadend={dataSource.loadend}
               dataSource={dataSource.dataList}
               image={<IconFont type="icon-layers" />}
               filters={_.omit(queryParams, ['sort_by'])}
+              onReset={() => emptyActions.onReset({ categories: undefined })}
               noFoundText={intl.formatMessage({
                 id: 'noresult.catalog.nofound'
               })}

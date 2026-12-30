@@ -23,6 +23,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -218,10 +219,30 @@ const PageBox: React.FC<{
   children: React.ReactNode;
   style?: React.CSSProperties;
   total?: number;
-}> = ({ children, style, total }) => {
+  filterKey?: number;
+}> = ({ children, style, total, filterKey }) => {
   const { title } = useContext(RouteContext);
+  const container = useRef<HTMLDivElement>(null);
+  const previousKey = useRef(filterKey);
+  useLayoutEffect(() => {
+    if (previousKey.current === filterKey) return;
+    previousKey.current = filterKey;
+    const root = container.current;
+    if (!root || filterKey == null) return;
+    // Reset remounts the uncontrolled toolbar and removes its recovery button.
+    // Keep focus inside this list, including when it is nested in a cluster.
+    const active = root.ownerDocument.activeElement;
+    if (active !== root.ownerDocument.body && !root.contains(active)) return;
+    const inputs = root.querySelectorAll<HTMLInputElement>(
+      'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(:disabled)'
+    );
+    Array.from(inputs)
+      .find((input) => input.getClientRects().length > 0)
+      ?.focus({ preventScroll: true });
+  }, [filterKey]);
+
   return (
-    <div style={style}>
+    <div ref={container} style={style}>
       {typeof total === 'number' && title && (
         <HeaderLeft>
           <Flex gap="middle" align="center">

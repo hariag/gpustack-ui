@@ -2,6 +2,7 @@ import { modelsExpandKeysAtom, modelsSessionAtom } from '@/atoms/models';
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import { PageActionType } from '@/config/types';
+import PageBox from '@/pages/_components/page-box';
 import useNoResourceResult from '@/pages/llmodels/hooks/use-no-resource-result';
 import useOpenPlayground from '@/pages/model-routes/hooks/use-open-playground';
 import useGranfanaLink from '@/pages/resources/hooks/use-grafana-link';
@@ -75,6 +76,8 @@ import useSaveAsRecipe from './recipe-management/use-save-as-recipe';
 import ViewLogsModal from './view-logs-modal';
 interface ModelsProps {
   active?: boolean;
+  filterKey?: number;
+  resetFilters?: () => void;
   // Whether deployments can be saved as deployment recipes: an admin's.
   canSaveRecipe?: boolean;
   handleSearch: (params?: any) => void;
@@ -130,6 +133,8 @@ const getFormattedData = (record: any, extraData = {}) => ({
 
 const Models: React.FC<ModelsProps> = ({
   active,
+  filterKey,
+  resetFilters,
   canSaveRecipe,
   handleNameChange,
   handleSearch,
@@ -758,6 +763,7 @@ const Models: React.FC<ModelsProps> = ({
     loading: loading,
     dataSource: dataSource,
     queryParams: queryParams,
+    onReset: resetFilters,
     iconType: 'icon-rocket-launch1',
     title: intl.formatMessage({ id: 'noresult.deployments.title' }),
     noClusters: !clusterList.length,
@@ -801,12 +807,13 @@ const Models: React.FC<ModelsProps> = ({
         alignItems: 'flex-start'
       }}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <PageBox filterKey={filterKey} style={{ flex: 1, minWidth: 0 }}>
         <PageTools
           marginTop={0}
           marginBottom={16}
           left={
             <LeftFilters
+              key={filterKey}
               showCategory
               showWorker={false}
               handleNameChange={handleNameChange}
@@ -915,7 +922,7 @@ const Models: React.FC<ModelsProps> = ({
             onChange: handlePageChange
           }}
         ></SealTable>
-      </div>
+      </PageBox>
       <UpdateModelModal
         open={openEditModalStatus.open}
         action={openEditModalStatus.action}

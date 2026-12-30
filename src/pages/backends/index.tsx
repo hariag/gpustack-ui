@@ -44,6 +44,8 @@ const BackendList = () => {
   const {
     dataSource,
     queryParams,
+    filterKey,
+    emptyActions,
     modalRef,
     handleQueryChange,
     fetchData,
@@ -51,6 +53,7 @@ const BackendList = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     fetchAPI: queryBackendsList,
     deleteAPI: deleteBackend,
     API: INFERENCE_BACKEND_API,
@@ -240,8 +243,9 @@ const BackendList = () => {
       : intl.formatMessage({ id: 'backend.button.edit' });
 
   return (
-    <PageBox>
+    <PageBox filterKey={filterKey}>
       <FilterBar
+        key={filterKey}
         styles={{
           root: { flexWrap: 'wrap', gap: 'var(--ant-margin)' },
           left: { flexShrink: 0 },
@@ -285,6 +289,7 @@ const BackendList = () => {
           onSelect={handleOnSelect}
         ></BackendCardList>
         <InventoryEmpty
+          {...emptyActions}
           minHeight="calc(100vh - 300px)"
           loading={dataSource.loading}
           loadend={dataSource.loadend}

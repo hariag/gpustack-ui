@@ -1,4 +1,10 @@
 export default {
+  'noresult.filter.clear': 'Filtreleri temizle',
+  'noresult.filter.hint':
+    'Başka bir anahtar sözcük deneyin veya filtreleri temizleyin.',
+  'noresult.load.forbidden': 'Bu listeyi görüntüleme izniniz yok.',
+  'noresult.load.failed': 'Liste yüklenemedi',
+  'noresult.load.hint': 'Lütfen biraz sonra tekrar deneyin.',
   'noresult.button.add': 'Şimdi Ekle',
   'noresult.mymodels.title': 'Erişilebilir Model Yok',
   'noresult.mymodels.subTitle':

@@ -52,6 +52,8 @@ const KVCache: React.FC = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     modalRef,
     handleTableChange,
     handleDelete,
@@ -61,6 +63,7 @@ const KVCache: React.FC = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.CacheServices,
     fetchAPI: queryCacheServices,
     deleteAPI: deleteCacheService,
@@ -175,6 +178,7 @@ const KVCache: React.FC = () => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -262,8 +266,9 @@ const KVCache: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         <FilterBar
+          key={filterKey}
           showSelect={false}
           widths={{ input: 300 }}
           rowSelection={rowSelection}

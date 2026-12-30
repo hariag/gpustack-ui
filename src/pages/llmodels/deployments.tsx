@@ -567,6 +567,20 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
     ]);
   });
 
+  const [filterKey, setFilterKey] = useState(0);
+  const resetFilters = useMemoizedFn(() => {
+    cancelSearchFilterDebounce();
+    setFilterKey((key) => key + 1);
+    setFilterValues({});
+    return handleFilterQueryChange({
+      page: 1,
+      search: '',
+      cluster_id: 0,
+      categories: [],
+      state: ''
+    });
+  });
+
   const handleCategoryChange = async (value: any) => {
     await handleFilterQueryChange({
       page: 1,
@@ -670,6 +684,8 @@ const Models = forwardRef((props: { active?: boolean }, ref) => {
     >
       <TableList
         active={props.active}
+        filterKey={filterKey}
+        resetFilters={resetFilters}
         canSaveRecipe={canSaveRecipe}
         dataSource={dataSource.dataList}
         onStatusChange={handleOnStatusChange}

@@ -12,12 +12,13 @@ export const TEST_DECISION_MODEL_API = '/test-decision-model';
 
 export async function queryMaasProviders(
   params: Global.SearchParams,
-  options?: any
+  options?: Global.ListRequestOptions
 ) {
   return request<Global.PageResponse<MaasProviderItem>>(MAAS_PROVIDERS_API, {
     params,
     method: 'GET',
-    cancelToken: options?.token
+    cancelToken: options?.token,
+    skipErrorHandler: options?.skipErrorHandler
   });
 }
 

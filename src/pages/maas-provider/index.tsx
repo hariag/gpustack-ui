@@ -33,6 +33,8 @@ const MaasProvider: React.FC = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     modalRef,
     handleTableChange,
     handleDelete,
@@ -42,6 +44,7 @@ const MaasProvider: React.FC = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.Providers,
     fetchAPI: queryMaasProviders,
     deleteAPI: deleteProvider,
@@ -132,6 +135,7 @@ const MaasProvider: React.FC = () => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -155,8 +159,12 @@ const MaasProvider: React.FC = () => {
 
   return (
     <>
-      <PageBox total={dataSource.total}>
+      <PageBox
+        filterKey={filterKey}
+        total={dataSource.loadError ? undefined : dataSource.total}
+      >
         <FilterBar
+          key={filterKey}
           showSelect={false}
           widths={{ input: 300 }}
           buttonText={intl.formatMessage({ id: 'providers.button.add' })}

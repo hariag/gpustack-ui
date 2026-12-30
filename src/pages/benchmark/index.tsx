@@ -48,6 +48,8 @@ const Benchmark: React.FC = () => {
     dataSource,
     rowSelection,
     queryParams,
+    filterKey,
+    emptyActions,
     sortOrder,
     modalRef,
     handleDelete,
@@ -59,6 +61,7 @@ const Benchmark: React.FC = () => {
     handleSearch,
     handleNameChange
   } = useTableFetch<ListItem>({
+    inlineErrors: true,
     key: PaginationKey.Benchmarks,
     events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI: queryBenchmarkList,
@@ -201,6 +204,7 @@ const Benchmark: React.FC = () => {
   const renderEmpty = () => {
     return (
       <InventoryEmpty
+        {...emptyActions}
         minHeight="calc(100vh - 300px)"
         loading={dataSource.loading}
         loadend={dataSource.loadend}
@@ -232,7 +236,7 @@ const Benchmark: React.FC = () => {
 
   return (
     <>
-      <PageBox>
+      <PageBox filterKey={filterKey}>
         <ResponsiveFilterBar
           showSelect={false}
           handleSearch={handleSearch}
@@ -243,6 +247,7 @@ const Benchmark: React.FC = () => {
           widths={{ input: 300 }}
           left={
             <LeftActions
+              key={filterKey}
               handleSearch={handleSearch}
               handleQueryChange={handleQueryChange}
               filters={queryParams}

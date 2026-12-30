@@ -79,7 +79,8 @@ mock.module('../styles/page-box.less', {
   }
 });
 
-const { PageContainerInner } = await import('../page-box.tsx');
+const { default: PageBox, PageContainerInner } =
+  await import('../page-box.tsx');
 
 test('PageContainerInner mounts footerSlot after contentWrapper and exposes both via HeaderSlotContext', () => {
   const dom = new JSDOM(
@@ -134,5 +135,70 @@ test('PageContainerInner mounts footerSlot after contentWrapper and exposes both
     (globalThis as any).window = prevWindow;
     (globalThis as any).document = prevDocument;
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = prevAct;
+  }
+});
+
+test('only a reset focuses the visible search input and it stays scoped to its list', () => {
+  const dom = new JSDOM('<input id="outside"><div id="root"></div>');
+  const saved = {
+    window: globalThis.window,
+    document: globalThis.document,
+    IS_REACT_ACT_ENVIRONMENT: (globalThis as any).IS_REACT_ACT_ENVIRONMENT
+  };
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    IS_REACT_ACT_ENVIRONMENT: true
+  });
+  const root = createRoot(document.getElementById('root')!);
+  const focused: string[] = [];
+  const configure = (input: HTMLInputElement | null) => {
+    if (!input) return;
+    Object.defineProperty(input, 'getClientRects', {
+      configurable: true,
+      value: () => (input.hidden ? [] : [{}])
+    });
+    input.focus = () => {
+      focused.push(input.id);
+    };
+  };
+  const render = (filterKey: number) =>
+    act(() => {
+      root.render(
+        createElement(
+          PageBox,
+          { filterKey },
+          createElement('input', {
+            id: 'checkbox',
+            type: 'checkbox',
+            ref: configure
+          }),
+          createElement('input', {
+            id: 'hidden',
+            hidden: true,
+            ref: configure
+          }),
+          createElement('input', {
+            id: 'query',
+            key: filterKey,
+            ref: configure
+          }),
+          createElement('input', { id: 'other', ref: configure })
+        )
+      );
+    });
+  try {
+    render(0);
+    assert.deepEqual(focused, []);
+    render(1);
+    render(1);
+    assert.deepEqual(focused, ['query']);
+    document.getElementById('outside')!.focus();
+    render(2);
+    assert.deepEqual(focused, ['query']);
+  } finally {
+    act(() => root.unmount());
+    dom.window.close();
+    Object.assign(globalThis, saved);
   }
 });
