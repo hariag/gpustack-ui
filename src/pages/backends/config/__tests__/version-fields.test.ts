@@ -466,3 +466,110 @@ test('parseBackendYamlForForm rejects unquoted dates and numeric version names w
   assert.equal(valid.default_version, '24.10');
   assert.deepEqual(Object.keys(valid.version_configs), ['24.10', '1e3']);
 });
+
+test('backend YAML update accepts a flow mapping retaining immutable fields', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  const raw =
+    '{backend_name: fixture-custom, description: "keep }", built_in_version_configs: {}} # trailing';
+  const output = buildBackendUpdateYamlContent(raw, currentData);
+  assert.deepEqual(jsYaml.load(output), {
+    backend_name: 'fixture-custom',
+    description: 'keep }',
+    built_in_version_configs: {}
+  });
+  assert.ok(output.includes('description: "keep }"'));
+  assert.ok(output.includes('# trailing'));
+});
+
+test('backend YAML update preserves inline document-start flow mappings', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  const raw = '--- {description: "keep", date: 2024-02-30}\n... # end\n';
+  const output = buildBackendUpdateYamlContent(raw, currentData);
+  assert.ok(output.startsWith('--- {'));
+  assert.ok(output.includes('date: 2024-02-30'));
+  assert.ok(output.endsWith('... # end\n'));
+  const parsed: any = jsYaml.load(output);
+  assert.equal(parsed.backend_name, 'fixture-custom');
+  assert.equal(parsed.description, 'keep');
+});
+
+test('backend YAML update accepts explicit root mapping keys', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  const raw = 'description: "keep"\n? backend_name\n: fixture-custom\n';
+  const output = buildBackendUpdateYamlContent(raw, currentData);
+  assert.deepEqual(jsYaml.load(output), {
+    description: 'keep',
+    backend_name: 'fixture-custom',
+    built_in_version_configs: {}
+  });
+  assert.ok(output.includes('description: "keep"'));
+});
+
+test('flow-style backend YAML does not normalize numeric version names', () => {
+  for (const raw of [
+    '{version_configs: {24.10: {image_name: engine:1}}}',
+    '{built_in_version_configs: {1e3: {image_name: engine:1}}}',
+    '{default_version: 24.10, version_configs: {"24.10": {image_name: engine:1}}}'
+  ]) {
+    assert.throws(
+      () => parseBackendYamlForForm(raw),
+      (error: unknown) =>
+        error instanceof YamlParseError && error.code === 'numericVersionName'
+    );
+  }
+  assert.deepEqual(
+    parseBackendYamlForForm(
+      '{default_version: "24.10", version_configs: {"24.10": {image_name: engine:1}}}'
+    ),
+    {
+      default_version: '24.10',
+      version_configs: { '24.10': { image_name: 'engine:1' } }
+    }
+  );
+});
+
+test('YAML update preserves neighboring block scalars, comments, CRLF and flow separators', () => {
+  const currentData: any = {
+    backend_name: 'fixture-custom',
+    backend_source: 'custom',
+    built_in_version_configs: {}
+  };
+  for (const raw of [
+    'description: "keep"\r\nbackend_name: fixture-custom\r\n... # end\r\n',
+    'description: "keep"\nbackend_name: # note\n',
+    'description: "keep"\nbackend_name: |\n  fixture-custom\n',
+    'description: "keep"\nbuilt_in_version_configs:\n  v1: {}\n',
+    '{description: "keep", # note\n}',
+    '{description: "keep" # note\n}'
+  ]) {
+    const output = buildBackendUpdateYamlContent(raw, currentData);
+    assert.deepEqual(jsYaml.load(output), {
+      description: 'keep',
+      backend_name: 'fixture-custom',
+      built_in_version_configs: {}
+    });
+    assert.ok(output.includes('description: "keep"'));
+    if (raw.includes('# note')) assert.ok(output.includes('# note'));
+    if (raw.includes('# end')) assert.ok(output.endsWith('... # end\r\n'));
+  }
+
+  const block = 'description: |\n  first\n  backend_name: user text\n';
+  const output = buildBackendUpdateYamlContent(block, currentData);
+  assert.ok(output.includes(block));
+  assert.equal(
+    (jsYaml.load(output) as any).description,
+    'first\nbackend_name: user text\n'
+  );
+});

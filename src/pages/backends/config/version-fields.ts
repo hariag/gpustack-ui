@@ -5,6 +5,7 @@ import {
 } from '@/utils/yaml';
 import jsYaml from 'js-yaml';
 import { mapValues, omit, pick } from 'lodash';
+import { isAlias, isMap, isNode, isScalar, parseDocument } from 'yaml';
 import type { FormData, ListItem, VersionConfigs } from './types';
 
 export function normalizeCommonParameters(parameters: string[]): string[];
@@ -186,63 +187,46 @@ export const parseBackendYamlForForm = (
   input: string | undefined,
   messages: BackendYamlFormMessages = {}
 ): Record<string, any> => {
-  type StackFrame = {
-    childCount: number;
-    currentKey?: unknown;
-    isVersionConfigs: boolean;
-  };
-
-  const stack: StackFrame[] = [];
   let hasUnquotedDate = false;
-  let hasNumericVersionName = false;
-
   const parsed = parseStrictYamlMapping(input, {
     allowEmpty: false,
     messages,
     listener: (event, state) => {
-      if (event === 'open') {
-        const parent = stack[stack.length - 1];
-        const isVersionConfigs =
-          stack.length === 1 &&
-          parent.childCount % 2 === 1 &&
-          (parent.currentKey === 'version_configs' ||
-            parent.currentKey === 'built_in_version_configs');
-        stack.push({ childCount: 0, isVersionConfigs });
-        return;
-      }
-
-      stack.pop();
-      const parent = stack[stack.length - 1];
-
-      if (state.result instanceof Date) {
+      if (event === 'close' && state.result instanceof Date) {
         hasUnquotedDate = true;
-      }
-
-      if (
-        parent?.isVersionConfigs &&
-        parent.childCount % 2 === 0 &&
-        typeof state.result === 'number'
-      ) {
-        hasNumericVersionName = true;
-      }
-
-      if (
-        stack.length === 1 &&
-        parent.childCount % 2 === 1 &&
-        parent.currentKey === 'default_version' &&
-        typeof state.result === 'number'
-      ) {
-        hasNumericVersionName = true;
-      }
-
-      if (parent) {
-        if (parent.childCount % 2 === 0) {
-          parent.currentKey = state.result;
-        }
-        parent.childCount += 1;
       }
     }
   });
+
+  // js-yaml stringifies numeric mapping keys when it constructs an object.
+  // Inspect the scalar nodes instead, which retain their types in either
+  // block or flow syntax (the listener's nesting differs for flow roots).
+  const doc = parseDocument(input ?? '');
+  if (doc.errors.length || !isMap(doc.contents)) {
+    const reason = 'expected a YAML mapping';
+    throw new YamlParseError(
+      'syntax',
+      messages.invalidSyntax?.(reason) ?? `Invalid YAML: ${reason}`
+    );
+  }
+  let hasNumericVersionName = typeof parsed.default_version === 'number';
+  for (const pair of doc.contents.items) {
+    const key = isAlias(pair.key) ? pair.key.resolve(doc) : pair.key;
+    if (
+      !isScalar(key) ||
+      (key.value !== 'version_configs' &&
+        key.value !== 'built_in_version_configs')
+    ) {
+      continue;
+    }
+    const value = isAlias(pair.value) ? pair.value.resolve(doc) : pair.value;
+    if (isMap(value)) {
+      hasNumericVersionName ||= value.items.some(({ key }) => {
+        const resolved = isAlias(key) ? key.resolve(doc) : key;
+        return isScalar(resolved) && typeof resolved.value === 'number';
+      });
+    }
+  }
 
   if (hasUnquotedDate) {
     throw new YamlParseError(
@@ -259,132 +243,6 @@ export const parseBackendYamlForForm = (
   }
 
   return parsed;
-};
-
-const matchTopLevelKey = (
-  line: string,
-  baseIndent: number
-): string | undefined => {
-  const indentMatch = line.match(/^ */);
-  const indent = indentMatch ? indentMatch[0].length : 0;
-  if (indent !== baseIndent) return undefined;
-
-  const rest = line.slice(baseIndent);
-  if (!rest || rest.startsWith('#') || rest === '---' || rest === '...') {
-    return undefined;
-  }
-
-  const keyMatch = rest.match(
-    /^(?:'([^']*)'|"([^"]*)"|([^:#\s][^:]*?))\s*:(?:\s|$)/
-  );
-  if (!keyMatch) return undefined;
-  return (keyMatch[1] ?? keyMatch[2] ?? keyMatch[3])?.trim();
-};
-
-const stripTopLevelBlockKeys = (
-  lines: string[],
-  baseIndent: number,
-  keysToStrip: Set<string>
-): string[] => {
-  const result: string[] = [];
-  let skipping = false;
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    const indentMatch = line.match(/^ */);
-    const indent = indentMatch ? indentMatch[0].length : 0;
-
-    if (skipping) {
-      if (!trimmed) {
-        continue;
-      }
-      if (indent > baseIndent) {
-        continue;
-      }
-      const rest = line.slice(baseIndent);
-      if (indent === baseIndent && /^-(?:\s|$)/.test(rest)) {
-        continue;
-      }
-      skipping = false;
-    }
-
-    const key = matchTopLevelKey(line, baseIndent);
-    if (key !== undefined && keysToStrip.has(key)) {
-      skipping = true;
-      continue;
-    }
-
-    result.push(line);
-  }
-
-  return result;
-};
-
-const scanFlowMappingRoot = (
-  text: string,
-  openBraceIdx: number
-): { closeBraceIdx: number; lastToken: string } | null => {
-  let depth = 0;
-  let inSingleQuote = false;
-  let inDoubleQuote = false;
-  let lastToken = '';
-
-  for (let i = openBraceIdx; i < text.length; i++) {
-    const ch = text[i];
-
-    if (inSingleQuote) {
-      if (ch === "'") {
-        if (text[i + 1] === "'") {
-          i += 1;
-        } else {
-          inSingleQuote = false;
-          lastToken = "'";
-        }
-      }
-      continue;
-    }
-
-    if (inDoubleQuote) {
-      if (ch === '\\') {
-        i += 1;
-      } else if (ch === '"') {
-        inDoubleQuote = false;
-        lastToken = '"';
-      }
-      continue;
-    }
-
-    if (ch === '#') {
-      const prev = i > 0 ? text[i - 1] : '\n';
-      if (i === 0 || /\s/.test(prev)) {
-        while (i < text.length && text[i] !== '\n') {
-          i += 1;
-        }
-        continue;
-      }
-    }
-
-    if (ch === "'") {
-      inSingleQuote = true;
-      lastToken = "'";
-    } else if (ch === '"') {
-      inDoubleQuote = true;
-      lastToken = '"';
-    } else if (ch === '{') {
-      depth += 1;
-      lastToken = '{';
-    } else if (ch === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        return { closeBraceIdx: i, lastToken };
-      }
-      lastToken = '}';
-    } else if (!/\s/.test(ch)) {
-      lastToken = ch;
-    }
-  }
-
-  return null;
 };
 
 /**
@@ -423,96 +281,105 @@ export const buildBackendUpdateYamlContent = (
     return content;
   }
 
-  const normalized = content.replace(/\r\n/g, '\n');
-  const lines = normalized.split('\n');
-
-  // Preserve any trailing YAML document-end marker (`...`) and comments after it
-  // so injected fields stay inside the same YAML document.
-  let docEndIndex = lines.length;
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const trimmed = lines[i].trim();
-    if (!trimmed || trimmed.startsWith('#')) {
-      continue;
-    }
-    if (/^\.\.\.(?:\s+#.*)?$/.test(trimmed)) {
-      docEndIndex = i;
-    }
-    break;
+  // Use source ranges, not reserialization of the document: even valid YAML
+  // scalars such as dates or numeric-looking versions must reach the server
+  // in their original spelling. The second parser is only a source locator.
+  parseStrictYamlMapping(content, { allowEmpty: true });
+  const doc = parseDocument(content, { keepSourceTokens: true });
+  const root = doc.contents;
+  if (doc.errors.length || !isMap(root) || !root.range || !root.srcToken) {
+    throw new YamlParseError('syntax', 'Invalid YAML: expected a mapping');
   }
 
-  const bodyLines = lines.slice(0, docEndIndex);
-  const trailerLines = lines.slice(docEndIndex);
+  const newline = content.includes('\r\n') ? '\r\n' : '\n';
+  const fields = JSON.parse(JSON.stringify(injectedFields)) as Record<
+    string,
+    unknown
+  >;
+  const edits: Array<{ start: number; end: number; text: string }> = [];
 
-  // Locate the first content line (after blank lines, comments, directives, `---`)
-  let firstContentIdx = -1;
-  for (let i = 0; i < bodyLines.length; i++) {
-    const trimmed = bodyLines[i].trim();
+  // Replace immutable pairs already present in either flow or block syntax.
+  // Source ranges also cover explicit keys (? key / : value); comments and
+  // other pairs outside these ranges remain byte-for-byte unchanged.
+  for (const pair of root.items) {
     if (
-      !trimmed ||
-      trimmed.startsWith('#') ||
-      trimmed.startsWith('%') ||
-      /^---(?:\s+#.*)?$/.test(trimmed)
+      !isScalar(pair.key) ||
+      typeof pair.key.value !== 'string' ||
+      !Object.hasOwn(fields, pair.key.value) ||
+      !pair.key.range
     ) {
       continue;
     }
-    firstContentIdx = i;
-    break;
+
+    const key = pair.key.value;
+    const token = pair.srcToken;
+    const explicit = token?.start.find((t) => t.type === 'explicit-key-ind');
+    const start = explicit?.offset ?? pair.key.range[0];
+    const separator = token?.sep?.find((t) => t.type === 'map-value-ind');
+    const valueRange = isNode(pair.value) ? pair.value.range : undefined;
+    const end = Math.max(
+      pair.key.range[1],
+      valueRange?.[1] ?? 0,
+      separator ? separator.offset + separator.source.length : 0
+    );
+    const oldText = content.slice(start, end);
+    const tail =
+      !root.flow && oldText.endsWith('\n')
+        ? newline
+        : content[end] === '#'
+          ? ' '
+          : '';
+    edits.push({
+      start,
+      end,
+      text: `${key}: ${JSON.stringify(fields[key])}${tail}`
+    });
+    delete fields[key];
   }
 
-  // Handle top-level flow mapping (`{ ... }`)
-  if (
-    firstContentIdx >= 0 &&
-    bodyLines[firstContentIdx].trimStart().startsWith('{')
-  ) {
-    const bodyText = bodyLines.join('\n');
-    const contentStartOffset =
-      firstContentIdx === 0
-        ? 0
-        : bodyLines.slice(0, firstContentIdx).join('\n').length + 1;
-    const openBraceIdx = bodyText.indexOf('{', contentStartOffset);
-    const scanned = scanFlowMappingRoot(bodyText, openBraceIdx);
-    if (!scanned) {
-      throw new YamlParseError('syntax', 'Invalid YAML: unclosed flow mapping');
+  if (Object.keys(fields).length) {
+    if (root.srcToken.type === 'flow-collection') {
+      const close = root.srcToken.end.find((t) => t.type === 'flow-map-end');
+      if (!close) {
+        throw new YamlParseError(
+          'syntax',
+          'Invalid YAML: unclosed flow mapping'
+        );
+      }
+      const trailingComma =
+        root.srcToken.items.at(-1)?.start.some((t) => t.type === 'comma') &&
+        !root.srcToken.items.at(-1)?.key;
+      const separator = root.items.length && !trailingComma ? ', ' : '';
+      edits.push({
+        start: close.offset,
+        end: close.offset,
+        text: separator + JSON.stringify(fields).slice(1, -1)
+      });
+    } else {
+      const end = root.range[1];
+      const indent = ' '.repeat(root.srcToken.indent);
+      const dumped = jsYaml
+        .dump(fields)
+        .trimEnd()
+        .split('\n')
+        .map((line) => (line ? indent + line : line))
+        .join(newline);
+      const prefix =
+        end > 0 && !content.slice(0, end).endsWith('\n') ? newline : '';
+      edits.push({ start: end, end, text: prefix + dumped + newline });
     }
-    const { closeBraceIdx, lastToken } = scanned;
-    const flowEntries = JSON.stringify(injectedFields).slice(1, -1);
-    const beforeBrace = bodyText.slice(0, closeBraceIdx);
-    const separator = lastToken === '{' || lastToken === ',' ? '' : ', ';
-    const updatedBody = `${beforeBrace}${separator}${flowEntries}${bodyText.slice(closeBraceIdx)}`;
-    return trailerLines.length
-      ? `${updatedBody}\n${trailerLines.join('\n')}`
-      : updatedBody;
   }
 
-  const baseIndent =
-    firstContentIdx >= 0
-      ? (bodyLines[firstContentIdx].match(/^ */)?.[0].length ?? 0)
-      : 0;
-  const indentPrefix = ' '.repeat(baseIndent);
-
-  const cleanedBodyLines = stripTopLevelBlockKeys(
-    bodyLines,
-    baseIndent,
-    new Set(Object.keys(injectedFields))
-  );
-
-  // Trim trailing empty lines before appending injected fields cleanly
-  while (
-    cleanedBodyLines.length > 0 &&
-    cleanedBodyLines[cleanedBodyLines.length - 1].trim() === ''
-  ) {
-    cleanedBodyLines.pop();
+  let updated = content;
+  for (const edit of edits.sort((a, b) => b.start - a.start)) {
+    updated =
+      updated.slice(0, edit.start) + edit.text + updated.slice(edit.end);
   }
 
-  const dumpedInjected = (
-    jsYaml.dump(JSON.parse(JSON.stringify(injectedFields))) as string
-  )
-    .trimEnd()
-    .split('\n')
-    .map((line: string) => (line ? `${indentPrefix}${line}` : line));
-
-  const combined = [...cleanedBodyLines, ...dumpedInjected, ...trailerLines];
-  return `${combined.join('\n')}\n`;
+  // This also guards unusual syntax such as unresolved aliases after an
+  // immutable value was replaced. Never submit a malformed generated payload.
+  parseStrictYamlMapping(updated, { allowEmpty: false });
+  return updated;
 };
 
 export const buildBackendExportData = (item: ListItem) => {
