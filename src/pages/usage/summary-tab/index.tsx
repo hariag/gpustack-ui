@@ -444,6 +444,48 @@ const SummaryTab: React.FC<{ usageMeta?: UsageMetaData }> = ({
     ]
   );
 
+  // Both token totals and the trend must use the same domain exclusion.
+  const fetchTokenDomainFor = useCallback(
+    (params: QueryParams) =>
+      Promise.all([
+        fetchSummary({
+          start_date: params.start,
+          end_date: params.end,
+          scope,
+          creator_ids: params.selectedUsers.length
+            ? params.selectedUsers
+            : undefined,
+          organization_ids: params.selectedOrganizations.length
+            ? params.selectedOrganizations
+            : undefined,
+          user_group_ids: params.selectedUserGroups.length
+            ? params.selectedUserGroups
+            : undefined,
+          exclude_operations: mediaOperations
+        }),
+        fetchTokenSeries({
+          start_date: params.start,
+          end_date: params.end,
+          scope,
+          metric: 'total_tokens',
+          group_by: ['date'],
+          granularity,
+          page: -1,
+          filters: {
+            ...buildSharedTokenFilters(params),
+            exclude_operations: mediaOperations
+          }
+        })
+      ]),
+    [
+      buildSharedTokenFilters,
+      fetchSummary,
+      fetchTokenSeries,
+      mediaOperations,
+      scope
+    ]
+  );
+
   const fetchAll = async (params?: Partial<QueryParams>) => {
     const currentParams = {
       ...queryParams,
@@ -484,47 +526,13 @@ const SummaryTab: React.FC<{ usageMeta?: UsageMetaData }> = ({
           }
         : undefined;
 
-    // The token series hits /usage/breakdown, which filters users by identity
-    // rather than the creator_ids the resource endpoints take — so the token
-    // trend honors the user filter like the totals do. Exclude media operations
-    // to stay consistent with the Tokens tab.
-    const sharedTokenFilters = buildSharedTokenFilters(currentParams);
-    const tokenFilters = {
-      ...sharedTokenFilters,
-      exclude_operations: mediaOperations
-    };
-
     const requests: Promise<unknown>[] = [
-      fetchSummary({
-        ...commonParams,
-        creator_ids: currentParams.selectedUsers.length
-          ? currentParams.selectedUsers
-          : undefined,
-        organization_ids: currentParams.selectedOrganizations.length
-          ? currentParams.selectedOrganizations
-          : undefined,
-        user_group_ids: currentParams.selectedUserGroups.length
-          ? currentParams.selectedUserGroups
-          : undefined,
-        exclude_operations: mediaOperations
-      }),
+      fetchTokenDomainFor(currentParams),
 
       fetchStorageByType({
         ...paginationParams,
         group_by: ['type'],
         filters: creatorFilter
-      }),
-
-      // Date-bucketed trends: fetch the whole series via the no-pagination
-      // sentinel (page: -1). A metric-desc page would drop low-traffic (often
-      // most recent) buckets and leave gaps in the chart.
-      fetchTokenSeries({
-        ...commonParams,
-        metric: 'total_tokens',
-        group_by: ['date'],
-        granularity,
-        page: -1,
-        filters: tokenFilters
       }),
 
       fetchComputeBreakdown({
@@ -780,7 +788,14 @@ const SummaryTab: React.FC<{ usageMeta?: UsageMetaData }> = ({
     fetchAll();
   };
 
-  const prevShowMediaRef = useRef(showMedia);
+  const mediaOperationKey = JSON.stringify(
+    [...new Set(mediaOperations)].sort()
+  );
+  const prevMediaMetaRef = useRef({
+    showMedia,
+    mediaOperationKey,
+    supportsOperationGroupBy
+  });
 
   useEffect(() => {
     if (!sharedUsageMeta) {
@@ -790,11 +805,35 @@ const SummaryTab: React.FC<{ usageMeta?: UsageMetaData }> = ({
   }, []);
 
   useEffect(() => {
-    const justEnabled = !prevShowMediaRef.current && showMedia;
-    prevShowMediaRef.current = showMedia;
-    if (!justEnabled) return;
-    fetchMediaSeriesFor(queryParams);
-  }, [fetchMediaSeriesFor, queryParams, showMedia]);
+    const previous = prevMediaMetaRef.current;
+    const operationsChanged = previous.mediaOperationKey !== mediaOperationKey;
+    const groupByChanged =
+      previous.supportsOperationGroupBy !== supportsOperationGroupBy;
+    prevMediaMetaRef.current = {
+      showMedia,
+      mediaOperationKey,
+      supportsOperationGroupBy
+    };
+
+    // Metadata can arrive after the mount request. Refresh only the affected
+    // token/media domains, using the current filters, not the mount snapshot.
+    if (operationsChanged) {
+      fetchTokenDomainFor(queryParams);
+    }
+    if (
+      showMedia &&
+      (!previous.showMedia || operationsChanged || groupByChanged)
+    ) {
+      fetchMediaSeriesFor(queryParams);
+    }
+  }, [
+    mediaOperationKey,
+    showMedia,
+    supportsOperationGroupBy,
+    queryParams,
+    fetchTokenDomainFor,
+    fetchMediaSeriesFor
+  ]);
 
   return (
     <div>

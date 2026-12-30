@@ -1,4 +1,5 @@
 export default {
+  'gateway.audit.operations.excluded': '已排除的操作',
   'gateway.comingSoon.title': '即将推出',
   'gateway.comingSoon.subtitle': '{name}正在开发中，完成后将在此页面提供。',
 

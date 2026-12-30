@@ -71,6 +71,10 @@ export const auditQueryString = (
         params.append('operation', op);
       }
     });
+  } else {
+    filters.exclude_operations?.filter(Boolean).forEach((op) => {
+      params.append('exclude_operations', op);
+    });
   }
   return params.toString();
 };
