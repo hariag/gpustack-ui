@@ -155,7 +155,7 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
                 ...(item.key === 'total_tokens'
                   ? {
                       background:
-                        'linear-gradient(120deg,#404ae2 2%,#2b5fe6 45%,#5fd1ed)',
+                        'linear-gradient(120deg,#404ae2 2%,#2b5fe6 61%,#5fd1ed)',
                       borderColor: 'transparent'
                     }
                   : {})

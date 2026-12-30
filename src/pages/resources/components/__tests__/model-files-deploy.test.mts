@@ -143,6 +143,9 @@ mock.module('@/pages/resources/config', {
     WorkerStatusMapValue: { ready: 'Ready' }
   }
 });
+mockModule('../../../_components/feature-figure.module.less', {
+  defaultExport: {}
+});
 mockModule('../../hooks/use-files-columns.tsx', {
   defaultExport: (props: any) => {
     latestColumnsProps = props;

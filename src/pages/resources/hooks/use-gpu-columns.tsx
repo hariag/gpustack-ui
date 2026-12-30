@@ -66,7 +66,7 @@ const useGPUColumns = (props: {
         title: intl.formatMessage({ id: 'common.table.name' }),
         dataIndex: 'name',
         hideable: false,
-        minWidth: 204,
+        minWidth: 196,
         sorter: tableSorter(1),
         render: (text: string, record: GPUDeviceItem) => (
           <Flex align="center" gap={6} style={{ minWidth: 0 }}>
@@ -159,7 +159,7 @@ const useGPUColumns = (props: {
       {
         title: intl.formatMessage({ id: 'resources.table.labels' }),
         dataIndex: 'labels',
-        minWidth: 150,
+        minWidth: 134,
         render: (_text: any, record: GPUDeviceItem) => {
           const labels = record.labels || {};
           if (!Object.keys(labels).length) {

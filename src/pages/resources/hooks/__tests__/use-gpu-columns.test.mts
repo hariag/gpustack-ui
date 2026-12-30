@@ -145,6 +145,24 @@ const renderColumn = (
   return renderToStaticMarkup(createElement(Harness));
 };
 
+test('the default GPU inventory fits the 1920px desktop including the selector and sequence columns', () => {
+  const Harness = () => {
+    const columns = useGPUColumns({ clusterList: [], sortOrder: [] });
+    assert.ok(columns.some((column) => column.dataIndex === 'cluster_id'));
+    const minimum = columns.reduce(
+      (sum, column) => sum + Number(column.minWidth ?? column.width ?? 0),
+      0
+    );
+    const prefix = 92;
+    assert.ok(
+      minimum + prefix <= 1610,
+      `GPU table needs ${minimum + prefix}px`
+    );
+    return null;
+  };
+  renderToStaticMarkup(createElement(Harness));
+});
+
 test('GPUs VRAM column renders placeholder without crashing when memory is null or missing on row 0', () => {
   for (const memory of [null, undefined]) {
     const html = renderColumn('memory.utilization_rate', {

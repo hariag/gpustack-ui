@@ -300,7 +300,7 @@ const useClusterColumns = (
               <a
                 href={`#/resources/clusters/detail?id=${record.id}`}
                 onClick={(event) => event.stopPropagation()}
-                style={{ color: 'var(--ant-color-primary)' }}
+                style={{ color: 'var(--ant-color-primary-text)' }}
               >
                 {record.name}
               </a>

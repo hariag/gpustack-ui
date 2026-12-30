@@ -77,11 +77,10 @@ const METHOD_COLORS: Record<string, string> = {
 };
 const methodColor = (method: string): string =>
   METHOD_COLORS[method.toUpperCase()] ?? 'blue';
-// antd's preset tag paints its text with the palette's step 7, which is
-// darker than the path above it; step 5 reads like the status tag does.
-const methodTextStyle = (method: string): React.CSSProperties => ({
-  color: `var(--ant-${methodColor(method)}-5)`
-});
+// The preset palettes reverse with the theme. Step 9 keeps small text
+// legible against the tinted tag in both modes.
+const tagText = (hue: string): string =>
+  `var(--ant-${hue}-9, var(--ant-color-text))`;
 
 // A caller's colour is derived from its name so it is stable across pages
 // and refreshes without a registry; which hue a name gets is arbitrary.
@@ -279,13 +278,8 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
   return (
     <div className={CellsCss.tokenCell}>
       <div className={CellsCss.numbers}>
-        {/* Each count wears its bar segment's colour, so the numbers and the
-            bar are read as one thing and no dot is needed to tie them, one
-            palette step darker than the bar so they hold up as text. The
-            cached count in
-            parentheses right after input is the part of input that hit the
-            cache. Shown even when 0 — an absent parenthesis would read as
-            "unknown". */}
+        {/* The parenthesized count is the cached portion of the input.
+            Keep zero visible to distinguish it from missing data. */}
         <span className={CellsCss.in}>{formatNumber(record.input_tokens)}</span>
         <span className={CellsCss.paren}>
           (<span className={CellsCss.cached}>{formatNumber(cached)}</span>)
@@ -319,6 +313,10 @@ const CallerCell: React.FC<{ record: UsageDetailsItem }> = ({ record }) => {
   const intl = useIntl();
   const { user, api_key: key } = record;
   if (!user && !key) return <span>-</span>;
+  const userHue =
+    user && !user.deleted
+      ? callerColor(user.name || String(user.id))
+      : undefined;
   // A deleted caller is dimmed, like every other deleted entity's name.
   const deletedLabelStyle = (deleted?: boolean) =>
     deleted ? { color: 'var(--ant-color-text-tertiary)' } : undefined;
@@ -333,16 +331,13 @@ const CallerCell: React.FC<{ record: UsageDetailsItem }> = ({ record }) => {
           // text, not the other way round): a tag that clips its own text
           // never reports an overflow to a tooltip wrapped around it.
           <Tag
-            color={
-              user.deleted
-                ? undefined
-                : callerColor(user.name || String(user.id))
-            }
+            color={userHue}
             className={user.deleted ? 'text-tertiary' : undefined}
             // Shrink to the name: the subtitle slot stretches its child to
             // the cell's width, which would draw the colour across the column.
             style={{
               ...TAG_STYLE,
+              color: userHue ? tagText(userHue) : undefined,
               alignSelf: 'flex-start',
               width: 'fit-content'
             }}
@@ -482,7 +477,7 @@ const SourceCell: React.FC<{ record: UsageDetailsItem }> = ({ record }) => {
           is the one accent the cell gets. */}
       <ArrowRightOutlined
         style={{
-          color: 'var(--ant-color-primary)',
+          color: 'var(--ant-color-primary-text)',
           fontSize: 11,
           flexShrink: 0
         }}
@@ -612,7 +607,14 @@ const useColumns = (
                       ? 'success'
                       : 'error'
                   }
-                  style={TAG_STYLE}
+                  style={{
+                    ...TAG_STYLE,
+                    color: tagText(
+                      record.status_code === USAGE_DETAILS_STATUS_OK
+                        ? 'green'
+                        : 'red'
+                    )
+                  }}
                 >
                   {record.status_code}
                 </Tag>
@@ -662,7 +664,7 @@ const useColumns = (
                   color={methodColor(record.request_method)}
                   style={{
                     ...TAG_STYLE,
-                    ...methodTextStyle(record.request_method),
+                    color: tagText(methodColor(record.request_method)),
                     alignSelf: 'flex-start',
                     width: 'fit-content',
                     fontSize: 11,
@@ -801,9 +803,7 @@ const useColumns = (
                   <span>{formatMs(record.duration_ms)}</span>
                   {record.ttft_ms != null && (
                     <>
-                      <span
-                        style={{ color: 'var(--ant-color-text-quaternary)' }}
-                      >
+                      <span style={{ color: 'var(--ant-color-text-tertiary)' }}>
                         /
                       </span>
                       <Tooltip

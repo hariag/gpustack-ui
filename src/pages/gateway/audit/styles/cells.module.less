@@ -17,12 +17,8 @@
 // a request (long prompt, heavy cache, long answer) is seen without reading.
 // Colours are antd preset hues, the cool set the usage charts use: input
 // the brand blue, cached purple (where the input came from), output green
-// (what the request produced). Deliberately no
-// orange or red — those are reserved for warnings and failures on this
-// page, and a long answer is not a failure. The counts above the bar wear
-// the same three hues, one palette step darker than the bar so they hold
-// up as text; the dark theme takes the lighter step, as antd does for its
-// own preset-coloured text.
+// (what the request produced). Keep the numerals readable against the
+// normal and highlighted row backgrounds in both themes.
 // A segment with a share too small to
 // draw still gets two pixels, or the reader cannot tell it from zero.
 .endpoint {
@@ -55,23 +51,20 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 
-    // The counts in their bar segments' colours, one step darker than the
-    // bar so they hold up as text: the ``-text`` tokens are what antd itself
-    // uses for coloured text.
     .in {
       color: var(--ant-color-primary-text);
     }
 
     .cached {
-      color: var(--ant-purple-7);
+      color: var(--ant-purple-9);
     }
 
     .out {
-      color: var(--ant-color-success-text);
+      color: var(--color-status-success-text);
     }
 
     .separator {
-      color: var(--ant-color-text-quaternary);
+      color: var(--ant-color-text-tertiary);
       font-size: 11px;
     }
 
@@ -79,7 +72,7 @@
     // three coloured counts are what the eye lands on. The parenthesis hugs
     // the count it qualifies.
     .paren {
-      color: var(--ant-color-text-quaternary);
+      color: var(--ant-color-text-tertiary);
       margin-left: -4px;
     }
   }
@@ -131,11 +124,4 @@
     outline: 2px solid var(--ant-color-primary);
     outline-offset: 2px;
   }
-}
-
-// The purple palette does not shift with the theme; in the dark theme the
-// dark text step would sink into the background, so the count takes the
-// bar's own step instead.
-:global(html[data-theme='realDark']) .tokenCell .numbers .cached {
-  color: var(--ant-purple-5);
 }

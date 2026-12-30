@@ -19,6 +19,10 @@ const saveScrollHeight = mock.fn();
 const restoreScrollHeight = mock.fn();
 
 mock.module(
+  new URL('../../_components/feature-figure.module.less', import.meta.url).href,
+  { defaultExport: {} }
+);
+mock.module(
   new URL('../style/model-surface.module.less', import.meta.url).href,
   {
     defaultExport: {}

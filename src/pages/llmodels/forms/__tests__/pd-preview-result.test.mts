@@ -731,7 +731,7 @@ test('formatPDResolutionReason localizes structured params, setting labels, and 
       },
       formatMessage
     ).message,
-    'vLLM Router 匹配到多个兼容的发布镜像，请缩小 Worker 调度范围或指定版本。'
+    'vLLM Router 匹配到多个兼容的发布镜像，请缩小节点调度范围或指定版本。'
   );
   assert.equal(
     formatPDResolutionReason(

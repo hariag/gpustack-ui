@@ -1314,14 +1314,16 @@ test('unmounting during a pending backend change skips delayed form writes and o
   let pendingChange!: Promise<void>;
   const formInstance = ref.current.form;
   const setFieldsSpy = mock.method(formInstance, 'setFieldsValue');
-  await act(async () => {
+  // Flush the change and unmount in the same turn. Yielding between them can
+  // let the 100ms backend update finish before we test its cancellation.
+  act(() => {
     formInstance.setFieldValue('backend', 'llama-box');
     pendingChange = context.onBackendChange('llama-box', {
       isBuiltIn: true,
       default_backend_param: ['--after-unmount-param']
     });
   });
-  await act(async () => root.unmount());
+  act(() => root.unmount());
   setFieldsSpy.mock.resetCalls();
   await act(async () => pendingChange);
   assert.deepEqual(evaluated, []);
