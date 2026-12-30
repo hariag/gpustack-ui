@@ -11,6 +11,13 @@ mock.module('@/layouts/extraRender', {
   namedExports: { ExtraContent: () => createElement('div', null, 'extra') }
 });
 
+mock.module('@ant-design/icons', {
+  namedExports: {
+    MenuFoldOutlined: () => null,
+    MenuUnfoldOutlined: () => null,
+    RightOutlined: () => null
+  }
+});
 mock.module('@ant-design/pro-components', {
   namedExports: {
     PageContainer: ({ children }: any) =>
@@ -31,8 +38,28 @@ mock.module('@gpustack/core-ui', {
   }
 });
 
+mock.module('@/hooks/use-user-settings', {
+  defaultExport: () => ({
+    userSettings: { collapsed: false },
+    setUserSettings: () => {}
+  })
+});
+mock.module('@umijs/max', {
+  namedExports: {
+    useLocation: () => ({ pathname: '/access-control/api-keys' }),
+    useIntl: () => ({ formatMessage: ({ id }: any) => id })
+  }
+});
+
 mock.module('antd', {
   namedExports: {
+    Flex: ({ children }: any) => createElement('div', null, children),
+    Button: (props: any) =>
+      createElement(
+        'button',
+        { 'aria-label': props['aria-label'] },
+        props.children
+      ),
     Divider: () => createElement('span', { className: 'divider' })
   }
 });
@@ -86,6 +113,9 @@ test('PageContainerInner mounts footerSlot after contentWrapper and exposes both
     const footerEl = mountNode.querySelector('.footerSlot');
     const childEl = mountNode.querySelector('[data-testid="page-child"]');
 
+    assert.ok(
+      mountNode.querySelector('button[aria-label="common.button.collapse"]')
+    );
     assert.ok(contentEl, 'contentWrapper should render');
     assert.ok(footerEl, 'footerSlot should render');
     assert.equal(

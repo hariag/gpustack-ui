@@ -266,6 +266,8 @@ export default {
   'common.appearance.darkmode': 'Koyu Mod',
   'common.appearance.lightmode': 'Açık Mod',
   'common.appearance.tips': 'Varsayılan olarak sistem tercihini takip eder.',
+  'common.login.showPassword': 'Parolayı göster',
+  'common.login.hidePassword': 'Parolayı gizle',
   'common.button.forgotpassword': 'Şifrenizi mi unuttunuz?',
   'common.appearance.theme': 'Tema',
   'common.appearance.description':

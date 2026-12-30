@@ -209,9 +209,9 @@ const Playground: React.FC = () => {
     <>
       <HeaderLeft>
         <div className="flex items-center">
-          <span className="flex-center">
+          <h1 className="ais-page-title">
             {intl.formatMessage({ id: 'menu.playground.speech' })}
-          </span>
+          </h1>
           <Segmented
             size="middle"
             className="m-l-24 font-400"

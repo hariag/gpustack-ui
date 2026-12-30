@@ -123,23 +123,25 @@
   font-size: 15px;
   :global(.ant-dropdown-trigger) {
     min-height: 36px;
+    border-radius: var(--ant-border-radius);
+    &:hover {
+      background: var(--ant-color-fill-tertiary);
+    }
   }
 }
 
 .language {
-  position: relative;
-  padding-inline-start: 30px;
+  min-height: 36px;
   :global(.ant-dropdown-trigger) {
-    position: absolute;
-    inset: 0;
-    padding-inline: 0;
-    line-height: 36px;
+    gap: 9px;
+    padding: 0 8px;
+  }
+  :global(.anticon-global) {
     font-size: 18px;
   }
   :global(.anticon-down) {
     font-size: 12px;
   }
-  min-height: 36px;
 }
 
 .side {
@@ -153,11 +155,13 @@
 
 .footer {
   position: absolute;
+  inset-inline: 0;
+  color: var(--ant-color-text-secondary);
   bottom: 3.5vh;
   width: 100%;
   text-align: center;
-  :global(.footer-content) {
-    color: var(--ant-color-text-secondary);
+  :global(.ant-btn) {
+    font-size: 14px;
   }
 }
 
@@ -178,8 +182,12 @@
     font-size: 16px;
   }
   :global {
+    .ant-form-item .ant-form-item-label {
+      padding-bottom: 10px;
+      line-height: 24px;
+    }
     .ant-form-item-label > label {
-      height: auto;
+      height: 24px;
       font-size: 15px;
       font-weight: 500;
       line-height: 24px;
@@ -198,8 +206,34 @@
       color: var(--ant-color-text-secondary);
       margin-inline-end: 12px;
     }
-    .ant-input-password-icon {
+    .ant-input-suffix .ant-btn {
+      color: var(--ant-color-text-secondary);
       font-size: 18px;
+    }
+    .password-wrapper .ant-input-affix-wrapper {
+      padding-inline-end: 12px;
+    }
+    .ant-form-item .ant-form-item-explain-error {
+      line-height: 22px;
+    }
+    .ant-input::placeholder {
+      color: var(--ant-color-text-tertiary);
+    }
+    .ant-input-affix-wrapper:not(.ant-input-status-error):not(:hover):not(
+        :focus-within
+      ) {
+      border-color: color-mix(
+        in srgb,
+        var(--ant-color-text-secondary) 32%,
+        var(--ant-color-bg-container)
+      );
+    }
+    .ant-form-item .ant-input-affix-wrapper:focus-within {
+      box-shadow: 0 0 0 4px var(--ant-color-primary-bg);
+    }
+    .ant-form-item
+      .ant-input-affix-wrapper.ant-input-status-error:focus-within {
+      box-shadow: 0 0 0 4px var(--ant-color-error-bg);
     }
     .ant-btn-primary {
       min-height: 54px;

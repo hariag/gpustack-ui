@@ -258,6 +258,8 @@ export default {
   'common.appearance.darkmode': '深色模式',
   'common.appearance.lightmode': '浅色模式',
   'common.appearance.tips': '默认跟随系统设置',
+  'common.login.showPassword': '显示密码',
+  'common.login.hidePassword': '隐藏密码',
   'common.button.forgotpassword': '忘记密码？',
   'common.appearance.theme': '主题',
   'common.appearance.description': '自定义界面在您设备上的视觉表现。',

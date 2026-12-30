@@ -26,8 +26,7 @@ html[data-theme='realDark'] {
   --ais-hover: 0 8px 24px rgb(0 0 0 / 18%);
   .ais-wordmark img,
   .ant-pro-sider-logo img.sider-brand-logo-mini {
-    background: white;
-    border-radius: 9px;
+    filter: brightness(0) invert(1);
   }
 }
 
@@ -116,13 +115,17 @@ html body .ant-pro-layout {
       }
       .ais-account {
         min-width: 0;
+        gap: 3px;
+        line-height: 1.3;
       }
       strong {
         max-width: 100%;
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       small {
+        font-size: 12px;
         color: var(--ant-color-text-secondary);
       }
     }
@@ -140,6 +143,20 @@ html body .ant-pro-layout {
 }
 
 html body {
+  :where(
+    a[href],
+    button,
+    [role='button'],
+    [role='tab'],
+    [tabindex='0']
+  ):focus-visible {
+    outline: 2px solid var(--ant-color-primary);
+    outline-offset: 2px;
+  }
+  .ant-pro-layout .ais-profile:focus-visible,
+  .ant-pro-layout .menu-item:focus-visible {
+    outline-offset: -3px;
+  }
   .ant-modal .ant-modal-container,
   .ant-drawer .ant-drawer-content {
     box-shadow: 0 20px 80px rgb(12 38 97 / 15%);

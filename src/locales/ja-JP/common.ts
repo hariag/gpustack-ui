@@ -263,6 +263,8 @@ export default {
   'common.appearance.darkmode': 'ダークモード',
   'common.appearance.lightmode': 'ライトモード',
   'common.appearance.tips': 'デフォルトではシステムの設定に従います。',
+  'common.login.showPassword': 'パスワードを表示',
+  'common.login.hidePassword': 'パスワードを隠す',
   'common.button.forgotpassword': 'パスワードをお忘れですか？',
   'common.appearance.theme': 'テーマ',
   'common.appearance.description':

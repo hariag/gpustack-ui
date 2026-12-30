@@ -24,6 +24,12 @@ export default function getThemeConfig(settings: {
     token: {
       ...baseToken,
       colorPrimary: settings.colorPrimary || COLOR_PRIMARY,
+      ...(!settings.colorPrimary || settings.colorPrimary === COLOR_PRIMARY
+        ? {
+            colorPrimaryHover: isDark ? '#4067df' : '#294cda',
+            colorPrimaryActive: isDark ? '#304bc4' : '#1d40bd'
+          }
+        : {}),
       ...(settings.colorLink ? { colorLink: settings.colorLink } : {})
     }
   };

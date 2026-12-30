@@ -2,6 +2,8 @@ import { documentationPaths } from '@/constants/documentation';
 import { getDocumentationUrl } from '@/utils/documentation';
 import {
   ArrowRightOutlined,
+  EyeInvisibleOutlined,
+  EyeOutlined,
   InfoCircleOutlined,
   LockOutlined,
   UserOutlined
@@ -10,6 +12,7 @@ import { HighlightCode } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Form, FormInstance, Input } from 'antd';
 import { createStyles } from 'antd-style';
+import { useState } from 'react';
 
 const useStyles = createStyles(({ token, css }) => {
   return {
@@ -53,6 +56,10 @@ interface LocalUserFormProps {
 const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
   const { handleLogin, form, loginOption } = props;
   const intl = useIntl();
+  const [visible, setVisible] = useState(false);
+  const toggleLabel = intl.formatMessage({
+    id: visible ? 'common.login.hidePassword' : 'common.login.showPassword'
+  });
   const { styles } = useStyles();
 
   const renderCommandInfo = () => {
@@ -92,11 +99,18 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
       requiredMark={false}
       styles={{
         label: {
-          width: '100%',
+          height: 24,
           lineHeight: '24px'
         }
       }}
-      onFinish={handleLogin}
+      onFinish={(values) => {
+        setVisible(false);
+        handleLogin(values);
+      }}
+      onFinishFailed={({ errorFields }) => {
+        if (errorFields[0])
+          form.getFieldInstance(errorFields[0].name)?.focus?.();
+      }}
     >
       <Form.Item
         name="username"
@@ -143,7 +157,23 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
             }
           ]}
         >
-          <Input.Password
+          <Input
+            type={visible ? 'text' : 'password'}
+            suffix={
+              <Button
+                type="text"
+                size="small"
+                htmlType="button"
+                aria-label={toggleLabel}
+                title={toggleLabel}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setVisible((show) => !show);
+                }}
+                icon={visible ? <EyeOutlined /> : <EyeInvisibleOutlined />}
+              />
+            }
             autoComplete="current-password"
             prefix={<LockOutlined />}
             placeholder={intl.formatMessage({
@@ -155,6 +185,7 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
           type="link"
           size="small"
           className="forgot-password"
+          rel="noopener noreferrer"
           style={{ fontSize: 14, padding: 0 }}
           href={getDocumentationUrl(
             documentationPaths.resetPassword,
@@ -170,7 +201,8 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
         type="primary"
         block
         loading={props.loading}
-        icon={<ArrowRightOutlined />}
+        aria-label={intl.formatMessage({ id: 'common.button.login' })}
+        icon={<ArrowRightOutlined aria-hidden />}
         iconPlacement="end"
         style={{ marginTop: 8 }}
       >

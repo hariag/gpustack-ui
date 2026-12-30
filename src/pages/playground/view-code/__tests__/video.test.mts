@@ -150,16 +150,20 @@ jq() {
 sleep() { :; }
 ${code}
 `;
-    const result = spawnSync('/bin/bash', ['-c', script], {
-      cwd: directory,
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        NODE_BINARY: process.execPath,
-        CURL_ARGS_FILE: join(directory, 'arguments'),
-        YOUR_GPUSTACK_API_KEY: 'test-key'
+    const result = spawnSync(
+      process.platform === 'win32' ? 'bash' : '/bin/bash',
+      ['-c', script],
+      {
+        cwd: directory,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          NODE_BINARY: process.execPath,
+          CURL_ARGS_FILE: join(directory, 'arguments'),
+          YOUR_GPUSTACK_API_KEY: 'test-key'
+        }
       }
-    });
+    );
     assert.equal(result.status, 0, result.stderr);
     const args = readFileSync(join(directory, 'arguments'), 'utf8').split('\0');
     assert.deepEqual(
@@ -281,16 +285,20 @@ jq() {
 }
 ${curlCode}
 `;
-    await promisify(execFile)('/bin/bash', ['-c', script], {
-      cwd: directory,
-      timeout: 10000,
-      env: {
-        ...process.env,
-        NODE_BINARY: process.execPath,
-        INPUT_REFERENCE_PATH: referencePath,
-        YOUR_GPUSTACK_API_KEY: 'test-key'
+    await promisify(execFile)(
+      process.platform === 'win32' ? 'bash' : '/bin/bash',
+      ['-c', script],
+      {
+        cwd: directory,
+        timeout: 10000,
+        env: {
+          ...process.env,
+          NODE_BINARY: process.execPath,
+          INPUT_REFERENCE_PATH: referencePath,
+          YOUR_GPUSTACK_API_KEY: 'test-key'
+        }
       }
-    });
+    );
     assert.deepEqual(
       received.map(({ path }) => path),
       ['/v1/videos', '/v1/videos/video-1/content']

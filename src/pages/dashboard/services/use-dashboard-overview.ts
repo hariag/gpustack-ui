@@ -10,7 +10,11 @@ import type {
 } from '../config/types';
 import { queryLegacyDashboard } from './legacy-dashboard';
 
-const queryOverview: DashboardOverviewRequest = (filters, signal) =>
+const queryOverview = (
+  filters: DashboardFilters,
+  signal: AbortSignal,
+  firstVisit = false
+) =>
   request<DashboardOverview>('/dashboard/overview', {
     method: 'GET',
     params: { period: filters.period, cluster_id: filters.cluster_id },
@@ -19,7 +23,7 @@ const queryOverview: DashboardOverviewRequest = (filters, signal) =>
   }).catch((err) => {
     if (signal.aborted || (err?.response?.status ?? err?.status) !== 404)
       throw err;
-    return queryLegacyDashboard(filters, signal);
+    return queryLegacyDashboard(filters, signal, firstVisit);
   });
 
 export default function useDashboardOverview(
@@ -42,49 +46,56 @@ export default function useDashboardOverview(
   const active = useRef<AbortController>();
   const sequence = useRef(0);
 
-  const load = useMemoizedFn(async (filters: DashboardFilters) => {
-    active.current?.abort();
-    const controller = new AbortController();
-    active.current = controller;
-    const id = ++sequence.current;
-    // Preserve the authorized snapshot beneath the loading overlay.
-    // Tenant context changes remount the page and start with an empty snapshot.
-    setState((previous) => ({
-      filters,
-      data: previous.data,
-      loading: true,
-      error: false,
-      options: previous.options
-    }));
-    try {
-      const data = await requestOverview(filters, controller.signal);
-      if (id === sequence.current && !controller.signal.aborted) {
-        setActiveModels(data.active_models);
-        setState({
-          filters: data.legacy ? { ...filters, period: data.period } : filters,
-          data,
-          loading: false,
-          error: false,
-          options: {
-            clusters: data.clusters
-          }
-        });
-      }
-    } catch {
-      if (id === sequence.current && !controller.signal.aborted) {
-        setState((previous) => ({
-          filters,
-          data: null,
-          loading: false,
-          error: true,
-          options: previous.options
-        }));
+  const load = useMemoizedFn(
+    async (filters: DashboardFilters, firstVisit = false) => {
+      active.current?.abort();
+      const controller = new AbortController();
+      active.current = controller;
+      const id = ++sequence.current;
+      // Preserve the authorized snapshot beneath the loading overlay.
+      // Tenant context changes remount the page and start with an empty snapshot.
+      setState((previous) => ({
+        filters,
+        data: previous.data,
+        loading: true,
+        error: false,
+        options: previous.options
+      }));
+      try {
+        const data =
+          requestOverview === queryOverview
+            ? await queryOverview(filters, controller.signal, firstVisit)
+            : await requestOverview(filters, controller.signal);
+        if (id === sequence.current && !controller.signal.aborted) {
+          setActiveModels(data.active_models);
+          setState({
+            filters: data.legacy
+              ? { ...filters, period: data.period }
+              : filters,
+            data,
+            loading: false,
+            error: false,
+            options: {
+              clusters: data.clusters
+            }
+          });
+        }
+      } catch {
+        if (id === sequence.current && !controller.signal.aborted) {
+          setState((previous) => ({
+            filters,
+            data: null,
+            loading: false,
+            error: true,
+            options: previous.options
+          }));
+        }
       }
     }
-  });
+  );
 
   useEffect(() => {
-    void load({ period: '7d' });
+    void load({ period: '7d' }, true);
     return () => {
       ++sequence.current;
       active.current?.abort();

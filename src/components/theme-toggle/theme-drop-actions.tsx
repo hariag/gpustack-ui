@@ -9,14 +9,20 @@ const useStyles = createStyles(({ token, css }) => ({
   inner: css`
     display: flex;
     align-items: center;
+    border: 0;
+    background: transparent;
+    border-radius: 50%;
+    min-width: 36px;
+    height: 36px;
+    justify-content: center;
     cursor: pointer;
     color: ${token.colorText};
     font-size: var(--font-size-base);
     padding: 0 8px;
     &:hover {
-      color: ${token.colorTextTertiary};
+      color: ${token.colorPrimaryText};
       .anticon {
-        color: ${token.colorTextTertiary};
+        color: ${token.colorPrimaryText};
       }
     }
     .anticon {
@@ -58,8 +64,23 @@ const ThemeDropActions = () => {
   };
 
   return (
-    <Dropdown menu={{ items: ThemeOptions, onClick: handleOnChange }}>
-      <div className={styles.inner}>
+    <Dropdown
+      trigger={['hover', 'click']}
+      placement="bottomRight"
+      menu={{
+        items: ThemeOptions,
+        onClick: handleOnChange,
+        selectable: true,
+        selectedKeys: [userSettings.mode || 'auto']
+      }}
+    >
+      <button
+        className={styles.inner}
+        type="button"
+        aria-label={intl.formatMessage({ id: 'common.appearance.theme' })}
+        aria-haspopup="menu"
+        title={intl.formatMessage({ id: 'common.appearance.theme' })}
+      >
         {userSettings.mode === 'auto' ? (
           <IconFont type="icon-dark_theme" className="icon-auto"></IconFont>
         ) : userSettings.mode === 'realDark' ? (
@@ -67,7 +88,7 @@ const ThemeDropActions = () => {
         ) : (
           <SunOutlined />
         )}
-      </div>
+      </button>
     </Dropdown>
   );
 };

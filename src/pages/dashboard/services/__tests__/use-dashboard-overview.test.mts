@@ -183,6 +183,55 @@ test('an injected overview request receives only the common filter lifecycle', a
   assert.deepEqual(received?.filters, { period: '30d', cluster_id: 3 });
 });
 
+test('the legacy dashboard can open on recent usage without overriding an explicit empty week', async (t) => {
+  requests.length = 0;
+  let state!: ReturnType<typeof useDashboardOverview>;
+  function Harness() {
+    state = useDashboardOverview();
+    return null;
+  }
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  const then = new Date();
+  then.setDate(then.getDate() - 12);
+  const date = [
+    then.getFullYear(),
+    String(then.getMonth() + 1).padStart(2, '0'),
+    String(then.getDate()).padStart(2, '0')
+  ].join('-');
+  const row = {
+    date,
+    model_id: 1,
+    request_count: 2,
+    prompt_token_count: 3,
+    completion_token_count: 7
+  };
+  const respond = async (index: number) => {
+    await act(async () =>
+      requests[index].reject(
+        Object.assign(new Error('missing'), { status: 404 })
+      )
+    );
+    await act(async () => {
+      requests[index + 1].resolve({ resource_counts: {} } as any);
+      requests[index + 2].resolve({ items: [] } as any);
+      requests[index + 3].resolve({ items: [row] } as any);
+    });
+  };
+  await act(async () => root.render(createElement(Harness)));
+  await respond(0);
+  assert.equal(state.filters.period, '30d');
+  assert.equal(state.data?.current.total_tokens, 10);
+  await act(async () => {
+    void state.load({ period: '7d' });
+  });
+  await respond(4);
+  assert.equal(state.filters.period, '7d');
+  assert.equal(state.data?.legacy?.hasUsage, false);
+});
+
 test('only a missing overview falls back to daily usage, omitting user details when scoped', async (t) => {
   requests.length = 0;
   let state!: ReturnType<typeof useDashboardOverview>;

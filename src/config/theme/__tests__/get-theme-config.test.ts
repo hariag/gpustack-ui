@@ -29,7 +29,7 @@ test('applies custom colorLink independently from colorPrimary in light and dark
   }
 });
 
-test('omits colorLink and falls back to default colorPrimary when unset', () => {
+test('keeps the default AIStack link and primary colors when overrides are empty', () => {
   const config = getThemeConfig({
     theme: 'light',
     colorPrimary: '',
@@ -37,5 +37,5 @@ test('omits colorLink and falls back to default colorPrimary when unset', () => 
   });
 
   assert.equal(config.token?.colorPrimary, COLOR_PRIMARY);
-  assert.equal('colorLink' in (config.token || {}), false);
+  assert.equal(theme.getDesignToken(config).colorLink, '#254ed0');
 });

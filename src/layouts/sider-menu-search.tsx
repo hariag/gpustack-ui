@@ -181,13 +181,13 @@ const useStyles = createStyles(({ css, token }) => {
       padding: 0 5px;
       border-radius: var(--border-radius-base);
       border: 1px solid var(--ant-color-border);
-      background-color: transparent;
-      color: var(--ant-color-text-tertiary);
       font-family: var(--ant-font-family);
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1;
       font-weight: var(--font-weight-medium);
-      opacity: 0;
+      color: var(--ant-color-text-secondary);
+      background: var(--ant-color-bg-container);
+      opacity: 1;
       transition: opacity 0.15s ease;
       user-select: none;
     `,
@@ -575,6 +575,7 @@ const SiderMenuSearch: React.FC<SiderMenuSearchProps> = ({
       >
         <button
           ref={triggerRef}
+          aria-keyshortcuts={isMacPlatform() ? 'Meta+k' : 'Control+k'}
           type="button"
           className={cx(styles.triggerButton, 'ais-search', {
             [styles.triggerButtonCollapsed]: collapsed
@@ -628,7 +629,9 @@ const SiderMenuSearch: React.FC<SiderMenuSearchProps> = ({
                   <button
                     type="button"
                     className={styles.clearButton}
-                    aria-label="Clear"
+                    aria-label={intl.formatMessage({
+                      id: 'common.button.clear'
+                    })}
                     onClick={() => {
                       setQuery('');
                       inputRef.current?.focus();

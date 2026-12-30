@@ -242,11 +242,40 @@ export function adaptDashboard(
   };
 }
 
+export function initialUsagePeriod(
+  rows: Usage[] | undefined,
+  now = dayjs()
+): '7d' | '30d' {
+  const today = now.format('YYYY-MM-DD');
+  const week = now.subtract(6, 'day').format('YYYY-MM-DD');
+  const month = now.subtract(29, 'day').format('YYYY-MM-DD');
+  let earlier = false;
+  if (!Array.isArray(rows)) return '7d';
+  for (const row of rows) {
+    if (
+      row.date > today ||
+      row.date < month ||
+      !(
+        row.prompt_token_count > 0 ||
+        row.completion_token_count > 0 ||
+        row.request_count > 0
+      )
+    )
+      continue;
+    if (row.date >= week) return '7d';
+    earlier = true;
+  }
+  return earlier ? '30d' : '7d';
+}
+
 export async function queryLegacyDashboard(
   filters: DashboardFilters,
-  signal: AbortSignal
+  signal: AbortSignal,
+  firstVisit = false
 ) {
   const now = dayjs();
+  const discoverPeriod =
+    firstVisit && filters.period === '7d' && filters.cluster_id == null;
   const get = <T>(url: string, params: object) =>
     request<T>(url, { method: 'GET', params, signal, skipErrorHandler: true });
   const [summary, clusters, usage] = await Promise.all([
@@ -257,7 +286,10 @@ export async function queryLegacyDashboard(
     filters.cluster_id == null
       ? get<{ items: Usage[] }>('/dashboard/usage', {
           start_date: now
-            .subtract(filters.period === '30d' ? 29 : 6, 'day')
+            .subtract(
+              discoverPeriod || filters.period === '30d' ? 29 : 6,
+              'day'
+            )
             .format('YYYY-MM-DD'),
           end_date: now.format('YYYY-MM-DD')
         }).catch(() => undefined)
@@ -269,9 +301,15 @@ export async function queryLegacyDashboard(
     !Array.isArray(summary?.active_models)
   )
     throw new Error('Invalid dashboard response');
+  // The legacy endpoint only has day buckets. On entry, use its latest
+  // nonempty week if possible, otherwise show the month containing usage.
+  // Keep every explicit range selection, even when the result is empty.
+  const window = discoverPeriod
+    ? initialUsagePeriod(usage?.items, now)
+    : filters.period;
   return adaptDashboard(
     summary,
-    filters,
+    { ...filters, period: window },
     (clusters?.items ?? []).map(({ id, name }) => ({ id, name })),
     usage?.items,
     now

@@ -88,6 +88,14 @@
   }
 
   .command {
+    :global(.ant-divider-vertical) {
+      height: 16px;
+      border-color: color-mix(
+        in srgb,
+        var(--ant-color-text-secondary) 25%,
+        transparent
+      );
+    }
     height: var(--ais-command-height);
     flex-shrink: 0;
     padding-block-end: var(--ant-padding-sm);
@@ -148,7 +156,9 @@
       white-space: nowrap;
     }
 
+    .leftSlot :global(.ais-page-title),
     .defaultTitle {
+      margin: 0;
       font-size: 26px;
       line-height: 1.3;
       font-weight: 750;

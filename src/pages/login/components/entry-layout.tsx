@@ -94,9 +94,10 @@ export function EntryToolbar() {
       <ThemeDropActions />
       <Divider orientation="vertical" />
       <Flex gap={8} align="center" className={styles.language}>
-        <LangSelect />
-        <span>{language?.label || locale}</span>
-        <DownOutlined />
+        <LangSelect>
+          <span>{language?.label || locale}</span>
+          <DownOutlined />
+        </LangSelect>
       </Flex>
     </Flex>
   );

@@ -7,7 +7,14 @@
     margin-top: 16px;
     margin-bottom: 30px;
     text-align: center;
-    height: 30px;
+    height: 42px;
+    font-weight: 750;
+    font-size: 25px;
+    color: var(--ant-color-text);
+    html[data-theme='realDark'] & img {
+      border-radius: 6px;
+      background: white;
+    }
 
     img {
       height: 100%;
@@ -42,12 +49,21 @@
 
       .item {
         display: flex;
+        gap: 24px;
+        justify-content: space-between;
+        min-width: 225px;
+      }
+      .build {
+        font-family: var(--ant-font-family-code);
+        color: var(--ant-color-text);
+        max-width: 236px;
+        overflow-wrap: anywhere;
       }
 
       .tl {
         display: flex;
         justify-content: flex-start;
-        width: 60px;
+        min-width: 76px;
       }
     }
   }

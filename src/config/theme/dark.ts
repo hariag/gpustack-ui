@@ -112,6 +112,9 @@ export default {
     fontFamily: FONT_FAMILY,
     fontFamilyCode: FONT_FAMILY_CODE,
     colorText: '#e5edff',
+    colorTextSecondary: '#b6c9e8',
+    colorTextTertiary: '#9bb2d5',
+    colorTextPlaceholder: '#95aed2',
     colorPrimary: COLOR_PRIMARY,
     // Raised lightness for link / text-button readability in dark mode:
     // #4ca3ff clears 5.8:1 on #1e1e1e containers and 5.05:1 on #292929 overlays.

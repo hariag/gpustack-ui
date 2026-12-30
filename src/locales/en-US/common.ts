@@ -264,6 +264,8 @@ export default {
   'common.appearance.darkmode': 'Dark Mode',
   'common.appearance.lightmode': 'Light Mode',
   'common.appearance.tips': 'Default follows system preference.',
+  'common.login.showPassword': 'Show password',
+  'common.login.hidePassword': 'Hide password',
   'common.button.forgotpassword': 'Forgot password?',
   'common.appearance.theme': 'Theme',
   'common.appearance.description':

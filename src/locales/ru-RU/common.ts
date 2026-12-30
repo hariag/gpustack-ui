@@ -262,6 +262,8 @@ export default {
   'common.appearance.darkmode': 'Тёмная тема',
   'common.appearance.lightmode': 'Светлая тема',
   'common.appearance.tips': 'По умолчанию соответствует системным настройкам.',
+  'common.login.showPassword': 'Показать пароль',
+  'common.login.hidePassword': 'Скрыть пароль',
   'common.button.forgotpassword': 'Забыли пароль?',
   'common.appearance.theme': 'Тема',
   'common.appearance.description':

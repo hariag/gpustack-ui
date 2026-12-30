@@ -40,7 +40,7 @@ import {
   useNavigate,
   type IRoute
 } from '@umijs/max';
-import { App, Avatar, Button, ConfigProvider, Flex, Modal } from 'antd';
+import { App, ConfigProvider, Flex, Modal } from 'antd';
 import { useAtom } from 'jotai';
 import 'overlayscrollbars/overlayscrollbars.css';
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,7 +49,7 @@ import { PageContainerInner } from '../pages/_components/page-box';
 import AccessLayout from './access-layout';
 import ErrorBoundary from './error-boundary';
 import Exception from './Exception';
-import { ExtraContent } from './extraRender';
+import { AccountMenu, ExtraContent } from './extraRender';
 import { hideEmptyMenuGroups } from './hide-empty-menu-groups';
 import './Layout.css';
 import { LogoIcon, SLogoIcon } from './Logo';
@@ -532,6 +532,7 @@ export default (props: any) => {
 
   return (
     <ConfigProvider
+      button={{ autoInsertSpace: false }}
       componentSize="large"
       theme={themeData}
       modal={MODAL_CONFIG}
@@ -584,26 +585,7 @@ export default (props: any) => {
               openKeys={false}
               disableMobile={true}
               siderWidth={252}
-              menuFooterRender={() => (
-                <Button
-                  type="text"
-                  className="ais-profile"
-                  aria-label={intl.formatMessage({ id: 'menu.profile' })}
-                  onClick={() => navigate('/preferences')}
-                >
-                  <Avatar className="ais-avatar">
-                    {username?.slice(0, 1).toUpperCase()}
-                  </Avatar>
-                  {!collapsed && (
-                    <Flex vertical align="start" className="ais-account">
-                      <strong>{username}</strong>
-                      <small>
-                        {intl.formatMessage({ id: 'menu.profile' })}
-                      </small>
-                    </Flex>
-                  )}
-                </Button>
-              )}
+              menuFooterRender={() => <AccountMenu collapsed={collapsed} />}
               onCollapse={onCollapse}
               onMenuHeaderClick={onMenuHeaderClick}
               collapsed={userSettings.collapsed}
@@ -630,9 +612,6 @@ export default (props: any) => {
               <MainContentShell
                 matchedRoute={matchedRoute}
                 notFound={runtimeConfig?.notFound}
-                noFound={runtimeConfig?.noFound}
-                unAccessible={runtimeConfig?.unAccessible}
-                noAccessible={runtimeConfig?.noAccessible}
                 showAssistant={showAssistant}
                 standaloneAssistant={standaloneAssistant}
                 renderOutlet={Boolean(
