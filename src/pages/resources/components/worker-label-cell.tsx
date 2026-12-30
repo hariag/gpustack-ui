@@ -6,11 +6,13 @@ import styles from './worker-label-cell.module.less';
 
 interface WorkerLabelCellProps {
   labels: Record<string, string>;
+  workerName?: string;
   onFilter: (label: string) => void;
 }
 
 export default function WorkerLabelCell({
   labels,
+  workerName,
   onFilter
 }: WorkerLabelCellProps) {
   const intl = useIntl();
@@ -21,12 +23,16 @@ export default function WorkerLabelCell({
         const pair = `${key}=${value}`;
         const text = `${key}: ${value}`;
         const filterable = isFilterableLabelKey(key);
+        // The adjacent identity column already spells this value out.
+        const namesThisWorker =
+          key === 'worker-name' && !!workerName && workerName === value;
         return (
           <AutoTooltip
             key={key}
             maxWidth="100%"
             tooltipProps={{ trigger: ['hover', 'focus'] }}
             title={text}
+            showTitle={namesThisWorker}
             className={filterable ? styles.label : undefined}
             role={filterable ? 'button' : undefined}
             tabIndex={filterable ? 0 : undefined}
@@ -58,7 +64,7 @@ export default function WorkerLabelCell({
                 : undefined
             }
           >
-            {text}
+            {namesThisWorker ? key : text}
           </AutoTooltip>
         );
       })}

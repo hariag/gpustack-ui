@@ -7,8 +7,8 @@ import { createRoot } from 'react-dom/client';
 const tooltips: any[] = [];
 mock.module('@gpustack/core-ui', {
   namedExports: {
-    AutoTooltip: ({ maxWidth, title, children, ...props }: any) => {
-      tooltips.push({ maxWidth, title });
+    AutoTooltip: ({ maxWidth, title, children, showTitle, ...props }: any) => {
+      tooltips.push({ maxWidth, title, showTitle });
       return createElement('span', props, children);
     }
   }
@@ -37,7 +37,7 @@ Object.assign(globalThis, {
 after(() => dom.window.close());
 const WorkerLabelCell = (await import('../worker-label-cell.tsx')).default;
 
-const mount = async (t: any, labels: any) => {
+const mount = async (t: any, labels: any, workerName?: string) => {
   tooltips.length = 0;
   const onFilter = mock.fn();
   const onRowClick = mock.fn();
@@ -47,7 +47,7 @@ const mount = async (t: any, labels: any) => {
       createElement(
         'div',
         { onClick: onRowClick },
-        createElement(WorkerLabelCell, { labels, onFilter })
+        createElement(WorkerLabelCell, { labels, workerName, onFilter })
       )
     )
   );
@@ -63,6 +63,26 @@ test('clicking a readable label adds its exact pair without selecting the row', 
   await act(async () => button.click());
   assert.deepEqual(onFilter.mock.calls[0].arguments, ['arch=amd64']);
   assert.equal(onRowClick.mock.callCount(), 0);
+});
+
+test('duplicate worker identity has a compact badge with the full name on focus and in the filter', async (t) => {
+  const { onFilter } = await mount(
+    t,
+    { 'worker-name': 'gpu-node-16' },
+    'gpu-node-16'
+  );
+  const button = document.querySelector<HTMLElement>('[role="button"]')!;
+  assert.equal(button.textContent, 'worker-name');
+  assert.equal(
+    button.getAttribute('aria-label'),
+    'Filter by worker-name: gpu-node-16'
+  );
+  assert.equal(tooltips[0].title, 'worker-name: gpu-node-16');
+  assert.equal(tooltips[0].showTitle, true);
+  await act(async () => button.click());
+  assert.deepEqual(onFilter.mock.calls[0].arguments, [
+    'worker-name=gpu-node-16'
+  ]);
 });
 
 for (const key of ['Enter', ' ']) {

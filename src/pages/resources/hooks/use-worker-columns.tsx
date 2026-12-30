@@ -332,7 +332,11 @@ const useWorkerColumns = ({
         dataIndex: 'labels',
         minWidth: 142,
         render: (_text: any, record: ListItem) => (
-          <WorkerLabelCell labels={record.labels} onFilter={onLabelFilter} />
+          <WorkerLabelCell
+            labels={record.labels}
+            workerName={record.name}
+            onFilter={onLabelFilter}
+          />
         )
       },
       ...pluginRendered,

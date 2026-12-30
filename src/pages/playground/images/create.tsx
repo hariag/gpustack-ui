@@ -218,6 +218,9 @@ const GroundImages: React.FC<MessageProps> = forwardRef((props, ref) => {
                   })}
                 >
                   <Button
+                    aria-label={intl.formatMessage({
+                      id: 'playground.image.prompt.random'
+                    })}
                     onClick={handleRandomPrompt}
                     size="middle"
                     type="text"

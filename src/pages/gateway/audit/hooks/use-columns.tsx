@@ -454,10 +454,7 @@ const SourceCell: React.FC<{ record: UsageDetailsItem }> = ({ record }) => {
   const logoType = isProvider ? record.provider_type || '' : 'deployments';
   const hasLogo = hasProviderLogo(logoType);
   return (
-    // The cell is split into two equal halves with the arrow fixed between
-    // them: the arrow is in the middle of the cell whatever the two names
-    // weigh, and a long name gives up its own half (ellipsised, the full
-    // text on hover) rather than pushing the arrow aside.
+    // Reserve room for the target logo. Long names wrap within their own column.
     <Flex align="center" gap={8} style={{ minWidth: 0, width: '100%' }}>
       {/* Nothing on the left for a direct call: the arrow then leads from
           the caller to what answered. A route deleted before the row was
@@ -465,7 +462,21 @@ const SourceCell: React.FC<{ record: UsageDetailsItem }> = ({ record }) => {
           other deleted entity — not left blank, which would read as a call
           that was never routed. */}
       <Flex style={{ flex: '1 1 0', minWidth: 0, overflow: 'hidden' }}>
-        {record.route && <EntityText entity={record.route} maxWidth="100%" />}
+        {record.route && (
+          <Flex
+            align="center"
+            gap={4}
+            style={{ minWidth: 0, maxWidth: '100%' }}
+          >
+            {record.route.deleted && <DeletedMark />}
+            <span
+              className={CellsCss.endpoint}
+              data-deleted={record.route.deleted || undefined}
+            >
+              {record.route.name || `#${record.route.id}`}
+            </span>
+          </Flex>
+        )}
       </Flex>
       {/* The route leads to what answered: the brand colour on the arrow
           is the one accent the cell gets. */}
@@ -480,7 +491,7 @@ const SourceCell: React.FC<{ record: UsageDetailsItem }> = ({ record }) => {
         vertical
         align="flex-end"
         gap={2}
-        style={{ flex: '1 1 0', minWidth: 0, overflow: 'hidden' }}
+        style={{ flex: '1 1 20px', minWidth: 0, overflow: 'hidden' }}
       >
         <Flex align="center" gap={6} style={{ maxWidth: '100%', minWidth: 0 }}>
           {hasLogo && (
@@ -490,7 +501,9 @@ const SourceCell: React.FC<{ record: UsageDetailsItem }> = ({ record }) => {
           )}
           {/* Both kinds of target name their line the same way: the model
               that answered, under the logo of what served it. */}
-          <Text value={record.model_name} maxWidth="100%" />
+          <span className={CellsCss.endpoint} style={{ textAlign: 'end' }}>
+            {record.model_name || '—'}
+          </span>
         </Flex>
         {/* The subtitle says where it ran: the provider's own name for an
             external provider, the cluster for a deployment. Both are
@@ -560,8 +573,12 @@ const useColumns = (
           <Cell
             primary={
               record.request_id ? (
-                <Flex align="center" gap={4}>
-                  <Text value={record.request_id} maxWidth={330} />
+                <Flex
+                  align="center"
+                  gap={4}
+                  style={{ minWidth: 0, width: '100%' }}
+                >
+                  <Text value={record.request_id} maxWidth="100%" />
                   {/* The id a user quotes to ask about one request, so it is
                       the one cell here meant to be copied rather than read. */}
                   <CopyButton
@@ -619,7 +636,7 @@ const useColumns = (
         title: intl.formatMessage({ id: 'gateway.audit.col.caller' }),
         dataIndex: 'user',
         key: 'user',
-        minWidth: 130,
+        minWidth: 118,
         render: (_: unknown, record: UsageDetailsItem) => (
           <CallerCell record={record} />
         )
@@ -628,8 +645,8 @@ const useColumns = (
         title: intl.formatMessage({ id: 'gateway.audit.col.uri' }),
         dataIndex: 'request_path',
         key: 'request_path',
-        minWidth: 270,
-        maxWidth: 370,
+        minWidth: 201,
+        maxWidth: 252,
         render: (_: unknown, record: UsageDetailsItem) => (
           <Cell
             // The method sits beneath the path, which keeps the whole width
@@ -722,7 +739,7 @@ const useColumns = (
         settingTitle: intl.formatMessage({
           id: 'gateway.audit.col.modelProvider'
         }),
-        minWidth: 340,
+        minWidth: 474,
         render: (_: unknown, record: UsageDetailsItem) => (
           <SourceCell record={record} />
         )
@@ -765,8 +782,8 @@ const useColumns = (
         ),
         dataIndex: 'duration_ms',
         key: 'duration_ms',
-        minWidth: 130,
-        maxWidth: 150,
+        minWidth: 142,
+        maxWidth: 172,
         // ``duration / TTFT`` on the first line, the decode speed beneath.
         // The TTFT is underlined and explains itself on hover: it is the one
         // abbreviation on the row a new reader cannot unpack alone. Both
@@ -831,7 +848,7 @@ const useColumns = (
         title: intl.formatMessage({ id: 'gateway.audit.col.tags' }),
         dataIndex: 'tags',
         key: 'tags',
-        minWidth: 300,
+        minWidth: 122,
         render: (_: unknown, record: UsageDetailsItem) => {
           const entries = tagEntries(record.tags);
           if (!entries.length) return <span>-</span>;
@@ -849,8 +866,10 @@ const useColumns = (
                   // from the root, and the click-to-filter lives on them.
                   <AutoTooltip
                     key={key}
-                    maxWidth={240}
+                    maxWidth="100%"
+                    tooltipProps={{ trigger: ['hover', 'focus'] }}
                     title={text}
+                    aria-label={clickable ? text : undefined}
                     className={clickable ? CellsCss.tagLabel : undefined}
                     role={clickable ? 'button' : undefined}
                     tabIndex={clickable ? 0 : undefined}

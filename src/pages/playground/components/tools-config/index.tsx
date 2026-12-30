@@ -182,11 +182,15 @@ const ToolsConfig: React.FC<ToolsConfigProps> = ({
               <Button
                 type="text"
                 size="small"
+                aria-label={intl.formatMessage({
+                  id: 'playground.tools.modal.addTitle'
+                })}
                 icon={<PlusOutlined />}
                 onClick={() => handleOpenAddModal(tools.length === 0)}
               />
             </Tooltip>
             <Switch
+              aria-label={intl.formatMessage({ id: 'playground.tools.title' })}
               size="small"
               checked={toolsEnabled}
               onChange={handleToggleMasterSwitch}
