@@ -5,7 +5,10 @@ import { useIntl } from '@umijs/max';
 import { Button, Col, Flex, Row, Typography } from 'antd';
 import { useResource } from '../config/context';
 import type { ResourceTab } from '../config/types';
-import { useResourceIntl } from '../hooks/use-resource-intl';
+import {
+  resourceSampleCopy,
+  useResourceIntl
+} from '../hooks/use-resource-intl';
 import overviewStyles from '../overview-tab/index.module.less';
 import { reportedGPUCount, smallMemorySample } from '../utils/metrics';
 import styles from './detail.module.less';
@@ -16,6 +19,7 @@ export default function CurrentResourceStats() {
   const t = useResourceIntl();
   const data = detail.data!,
     worker = data.worker;
+  const sample = resourceSampleCopy(worker.state, t);
   const device = data.devices.find((d) => d.id === data.selected_device_id);
   const stats: {
     label: string;
@@ -77,8 +81,8 @@ export default function CurrentResourceStats() {
     <Flex vertical gap={16}>
       <Flex gap={6} align="center" justify="space-between">
         <Flex align="center" gap={4}>
-          <Typography.Text type="secondary">{t('current')}</Typography.Text>
-          <HelpTooltip label={t('current')} content={t('inventoryHelp')} />
+          <Typography.Text type="secondary">{sample.label}</Typography.Text>
+          <HelpTooltip label={sample.label} content={sample.help} />
         </Flex>
         <Button
           type="text"

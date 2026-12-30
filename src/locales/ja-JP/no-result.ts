@@ -9,6 +9,9 @@ export default {
   'noresult.mymodels.title': 'アクセス可能なモデルがありません',
   'noresult.mymodels.subTitle':
     'アクセス権について管理者にお問い合わせください。',
+  'noresult.mymodels.noReady': '利用可能なモデルはありません',
+  'noresult.mymodels.readyHint':
+    '現在は利用可能なモデルのみを表示しています。フィルターを解除すると、すべての状態のモデルを確認できます。',
   'noresult.mymodels.nofound': '条件に一致するモデルが見つかりません',
   'noresult.deployments.title': 'デプロイ済みのモデルがありません',
   'noresult.deployments.subTitle':

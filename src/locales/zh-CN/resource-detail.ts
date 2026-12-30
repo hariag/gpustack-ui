@@ -23,6 +23,9 @@ export default {
   'resourceDetail.instances': '实例',
   'resourceDetail.configuration': '配置',
   'resourceDetail.hardware': '硬件信息',
+  'resourceDetail.lastReported': '最近上报',
+  'resourceDetail.lastReportedHint':
+    '未就绪节点的资源读数来自最近一次上报，可能已过期。',
   'resourceDetail.current': '当前采样',
   'resourceDetail.relatedInstances': '关联实例',
   'resourceDetail.instanceCount': '{count} 个实例',

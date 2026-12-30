@@ -21,6 +21,7 @@ export default function InventoryEmpty({
   onReset,
   onRetry,
   filters,
+  filterHint,
   noFoundText,
   image,
   title,
@@ -29,7 +30,7 @@ export default function InventoryEmpty({
   buttonText,
   onClick,
   ...props
-}: ComponentProps<typeof NoResult> & EmptyActions) {
+}: ComponentProps<typeof NoResult> & EmptyActions & { filterHint?: string }) {
   const intl = useIntl();
   const filtered = Object.entries(filters || {}).some(([key, value]) => {
     if (['page', 'perPage', 'sort_by'].includes(key)) return false;
@@ -50,7 +51,7 @@ export default function InventoryEmpty({
   } else if (filtered) {
     image = <SearchOutlined />;
     title = noFoundText;
-    subTitle = intl.formatMessage({ id: 'noresult.filter.hint' });
+    subTitle = filterHint ?? intl.formatMessage({ id: 'noresult.filter.hint' });
     buttonIcon = <ClearOutlined aria-hidden="true" />;
     buttonText = intl.formatMessage({ id: 'noresult.filter.clear' });
     onClick = onReset ? () => onReset() : undefined;

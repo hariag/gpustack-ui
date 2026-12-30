@@ -28,6 +28,9 @@ export default {
   'resourceDetail.instances': 'インスタンス',
   'resourceDetail.configuration': '設定',
   'resourceDetail.hardware': 'ハードウェア情報',
+  'resourceDetail.lastReported': '最終報告値',
+  'resourceDetail.lastReportedHint':
+    '準備ができていないワーカーの値は最終報告時のもので、古い可能性があります。',
   'resourceDetail.current': '現在のサンプル',
   'resourceDetail.relatedInstances': '関連インスタンス',
   'resourceDetail.instanceCount': '{count} インスタンス',

@@ -9,6 +9,9 @@ export default {
   'noresult.mymodels.title': 'Erişilebilir Model Yok',
   'noresult.mymodels.subTitle':
     'Erişim için lütfen yöneticiyle iletişime geçin.',
+  'noresult.mymodels.noReady': 'Hazır model yok',
+  'noresult.mymodels.readyHint':
+    'Yalnızca hazır modeller gösteriliyor. Tüm durumlardaki modelleri görmek için filtreyi temizleyin.',
   'noresult.mymodels.nofound': 'Eşleşen model bulunamadı',
   'noresult.deployments.title': 'Dağıtılmış Model Yok',
   'noresult.deployments.subTitle':

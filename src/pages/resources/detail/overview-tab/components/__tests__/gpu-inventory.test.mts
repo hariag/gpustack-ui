@@ -80,6 +80,7 @@ test('a completed inventory request releases the core table loading layer and ex
       data: {
         worker: {
           id: 7,
+          state: 'ready',
           status: { gpu_devices: [{ index: 0, memory: { allocated: 0 } }] }
         },
         instances: [],
@@ -121,6 +122,35 @@ test('a completed inventory request releases the core table loading layer and ex
     /device_id=device-a/
   );
   assert.ok(document.body.textContent?.includes('0 %'));
+  assert.ok(document.body.textContent?.includes('resourceDetail.current'));
+  for (const state of ['not_ready', 'unreachable', 'ready']) {
+    const data = value.detail.data;
+    const changed = {
+      ...value,
+      detail: {
+        ...value.detail,
+        data: { ...data, worker: { ...data.worker, state } }
+      }
+    };
+    await act(async () =>
+      root.render(
+        createElement(
+          ResourceContext.Provider,
+          { value: changed },
+          createElement(GPUInventory)
+        )
+      )
+    );
+    assert.equal(
+      document.body.textContent?.includes('resourceDetail.current'),
+      state === 'ready'
+    );
+    assert.equal(
+      document.body.textContent?.includes('resourceDetail.lastReported'),
+      state !== 'ready'
+    );
+    assert.ok(document.body.textContent?.includes('0 %'));
+  }
   assert.match(
     document
       .querySelector('a[aria-label="resourceDetail.viewMonitoring"]')!

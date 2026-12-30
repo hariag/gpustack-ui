@@ -29,6 +29,7 @@ const useNoResourceResult = (
     defaultContent?: {
       subTitle: string;
       noFoundText: string;
+      filterHint?: string;
       buttonText: string;
       onClick: () => void;
     };
@@ -110,6 +111,7 @@ const useNoResourceResult = (
       image={<IconFont type={iconType} />}
       filters={_.omit(queryParams, ['sort_by'])}
       noFoundText={statusContent.noFoundText}
+      filterHint={defaultContent?.filterHint}
       title={title}
       subTitle={statusContent.subTitle}
       onClick={statusContent.onClick}

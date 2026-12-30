@@ -28,6 +28,9 @@ export default {
   'resourceDetail.instances': 'Instances',
   'resourceDetail.configuration': 'Configuration',
   'resourceDetail.hardware': 'Hardware information',
+  'resourceDetail.lastReported': 'Last reported',
+  'resourceDetail.lastReportedHint':
+    'Readings from workers that are not ready show their last report and may be out of date.',
   'resourceDetail.current': 'Current sample',
   'resourceDetail.relatedInstances': 'Related instances',
   'resourceDetail.instanceCount': '{count} instances',

@@ -158,6 +158,11 @@ const UserModels: React.FC = () => {
     });
   };
 
+  // The initial availability filter can hide every model before any search.
+  const readyOnly =
+    queryParams.state === MyModelsStatusValueMap.Ready &&
+    !queryParams.search &&
+    !queryParams.categories?.length;
   const { noResourceResult } = useNoResourceResult({
     loading: dataSource.loading || (!!canManageResources && clustersLoading),
     loadend: dataSource.loadend,
@@ -183,7 +188,14 @@ const UserModels: React.FC = () => {
       subTitle: canManageResources
         ? intl.formatMessage({ id: 'noresult.deployments.subTitle' })
         : intl.formatMessage({ id: 'noresult.mymodels.subTitle' }),
-      noFoundText: intl.formatMessage({ id: 'noresult.mymodels.nofound' }),
+      noFoundText: intl.formatMessage({
+        id: readyOnly
+          ? 'noresult.mymodels.noReady'
+          : 'noresult.mymodels.nofound'
+      }),
+      filterHint: readyOnly
+        ? intl.formatMessage({ id: 'noresult.mymodels.readyHint' })
+        : undefined,
       buttonText: canManageResources
         ? intl.formatMessage({ id: 'models.table.button.deploy' })
         : '',

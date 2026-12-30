@@ -7,6 +7,9 @@ export default {
   'noresult.button.add': 'Add Now',
   'noresult.mymodels.title': 'No Accessible Models',
   'noresult.mymodels.subTitle': 'Please contact the administrator for access.',
+  'noresult.mymodels.noReady': 'No models are ready',
+  'noresult.mymodels.readyHint':
+    'Only ready models are shown. Clear the filter to see models in all states.',
   'noresult.mymodels.nofound': 'No matching models found',
   'noresult.deployments.title': 'No Deployed Models',
   'noresult.deployments.subTitle':

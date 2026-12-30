@@ -28,6 +28,9 @@ export default {
   'resourceDetail.instances': 'Экземпляры',
   'resourceDetail.configuration': 'Конфигурация',
   'resourceDetail.hardware': 'Сведения об оборудовании',
+  'resourceDetail.lastReported': 'Последние данные',
+  'resourceDetail.lastReportedHint':
+    'Если узел не готов, отображаются последние полученные данные. Они могут быть устаревшими.',
   'resourceDetail.current': 'Текущий замер',
   'resourceDetail.relatedInstances': 'Связанные экземпляры',
   'resourceDetail.instanceCount': 'Экземпляров: {count}',

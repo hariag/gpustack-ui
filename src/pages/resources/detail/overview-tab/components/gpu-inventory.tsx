@@ -14,7 +14,10 @@ import {
 import { Empty, Flex, Typography } from 'antd';
 import styles from '../../components/detail.module.less';
 import { useResource } from '../../config/context';
-import { useResourceIntl } from '../../hooks/use-resource-intl';
+import {
+  resourceSampleCopy,
+  useResourceIntl
+} from '../../hooks/use-resource-intl';
 import { deviceHardware } from '../../utils/device-hardware';
 import { resourceHref } from '../../utils/navigation';
 
@@ -22,6 +25,7 @@ export default function GPUInventory() {
   const { detail, scope } = useResource();
   const t = useResourceIntl();
   const data = detail.data!;
+  const sample = resourceSampleCopy(data.worker.state, t);
   const gpuHref = (device: ResourceDevice, tab?: 'instances' | 'monitoring') =>
     resourceHref(
       { kind: 'gpu', id: String(data.worker.id), deviceId: device.id },
@@ -39,9 +43,9 @@ export default function GPUInventory() {
       <Flex align="center" justify="space-between" gap={12}>
         <Flex align="center" gap={4}>
           <SectionTitle>{t('gpuResources')}</SectionTitle>
-          <HelpTooltip label={t('gpuResources')} content={t('inventoryHelp')} />
+          <HelpTooltip label={t('gpuResources')} content={sample.help} />
         </Flex>
-        <Typography.Text type="secondary">{t('current')}</Typography.Text>
+        <Typography.Text type="secondary">{sample.label}</Typography.Text>
       </Flex>
       <SealTable
         loading={detail.loading}

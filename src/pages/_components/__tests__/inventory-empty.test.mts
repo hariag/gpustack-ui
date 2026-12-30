@@ -71,6 +71,27 @@ test('filters never offer deployment and the reset callback receives no click ev
   }
 });
 
+test('the initial ready-only filter can explain how to reveal other states without suggesting a keyword', () => {
+  const onReset = mock.fn();
+  const props = {
+    filters: { state: 'ready' },
+    noFoundText: 'No models are ready',
+    filterHint: 'Clear the filter to see all states',
+    onReset
+  };
+  const text = render(props);
+  assert.match(text, /No models are ready/);
+  assert.match(text, /Clear the filter to see all states/);
+  assert.doesNotMatch(text, /noresult.filter.hint|Deploy/);
+  assert.equal(latest.filterHint, undefined);
+  latest.onClick();
+  assert.equal(onReset.mock.callCount(), 1);
+  assert.doesNotMatch(
+    render({ ...props, loadError: 'failed' }),
+    /see all states/
+  );
+});
+
 test('an empty unfiltered list retains its original creation action', () => {
   const onClick = mock.fn();
   const text = render({

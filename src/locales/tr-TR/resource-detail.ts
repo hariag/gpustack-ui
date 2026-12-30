@@ -27,6 +27,9 @@ export default {
   'resourceDetail.instances': 'Örnekler',
   'resourceDetail.configuration': 'Yapılandırma',
   'resourceDetail.hardware': 'Donanım bilgileri',
+  'resourceDetail.lastReported': 'Son bildirilen değerler',
+  'resourceDetail.lastReportedHint':
+    'Hazır olmayan çalışanların son bildirdiği kaynak verileri güncel olmayabilir.',
   'resourceDetail.current': 'Mevcut örnek',
   'resourceDetail.relatedInstances': 'İlgili örnekler',
   'resourceDetail.instanceCount': '{count} örnek',

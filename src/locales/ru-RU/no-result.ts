@@ -8,6 +8,9 @@ export default {
   'noresult.mymodels.title': 'Нет доступных моделей',
   'noresult.mymodels.subTitle':
     'Обратитесь к администратору для получения доступа.',
+  'noresult.mymodels.noReady': 'Нет готовых моделей',
+  'noresult.mymodels.readyHint':
+    'Показаны только готовые модели. Сбросьте фильтр, чтобы увидеть модели во всех состояниях.',
   'noresult.mymodels.nofound': 'Подходящие модели не найдены',
   'noresult.deployments.title': 'Нет развернутых моделей',
   'noresult.deployments.subTitle':

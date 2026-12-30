@@ -7,6 +7,9 @@ export default {
   'noresult.button.add': '立即添加',
   'noresult.mymodels.title': '暂无可访问的模型',
   'noresult.mymodels.subTitle': '请联系管理员获取访问权限。',
+  'noresult.mymodels.noReady': '暂无可用模型',
+  'noresult.mymodels.readyHint':
+    '当前只显示可用模型。清除筛选后，可查看所有状态的模型。',
   'noresult.mymodels.nofound': '未找到匹配的模型',
   'noresult.deployments.title': '尚未部署模型',
   'noresult.deployments.subTitle':
