@@ -1,7 +1,7 @@
 import ModelMark from '../components/model-mark';
 // columns.ts
 import { systemConfigAtom } from '@/atoms/system';
-import { OPENAI_COMPATIBLE, tableSorter } from '@/config/settings';
+import { tableSorter } from '@/config/settings';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
 import {
   HistoryOutlined,
@@ -15,6 +15,7 @@ import {
   IconFont,
   icons,
   StatusDot,
+  StatusTag,
   type TableColumnProps
 } from '@gpustack/core-ui';
 import { Link, useIntl } from '@umijs/max';
@@ -34,7 +35,8 @@ import {
   isPDModel,
   modelCategoriesMap,
   modelReplicaCounts,
-  modelSourceMap
+  modelSourceMap,
+  modelSourceValueMap
 } from '../config';
 import { generateSource } from '../config/button-actions';
 import { ListItem, RoleSpec } from '../config/types';
@@ -59,9 +61,31 @@ interface ActionItem {
 }
 
 const useStyles = createStyles(({ css }) => ({
+  cellText: css`
+    display: -webkit-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.5;
+  `,
+  sourcePath: css`
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 13px;
+    color: var(--ant-color-text-secondary);
+    line-height: 1.55;
+  `,
   modelDetailLink: css`
     color: var(--ant-color-text);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--ant-font-weight-strong);
 
     &:hover {
       color: var(--ant-color-link-hover);
@@ -310,7 +334,7 @@ const useModelsColumns = ({
         hideable: false,
         sorter: tableSorter(1),
         span: 5,
-        minWidth: 220,
+        minWidth: 275,
         render: (text: string, record: ListItem) => (
           <Flex align="center" gap={12} style={{ maxWidth: '100%' }}>
             <ModelMark
@@ -319,21 +343,13 @@ const useModelsColumns = ({
               categories={record.categories}
             />
             <Flex vertical gap={4} style={{ minWidth: 0 }}>
-              <AutoTooltip
-                ghost
-                title={
-                  <span style={{ color: 'var(--ant-color-text-light-solid)' }}>
-                    {text}
-                  </span>
-                }
+              <Link
+                className={`${styles.cellText} ${styles.modelDetailLink}`}
+                title={text}
+                to={`/models/deployments/detail?id=${record.id}`}
               >
-                <Link
-                  className={styles.modelDetailLink}
-                  to={`/models/deployments/detail?id=${record.id}`}
-                >
-                  {text}
-                </Link>
-              </AutoTooltip>
+                {text}
+              </Link>
               <Flex
                 align="center"
                 gap={4}
@@ -344,7 +360,11 @@ const useModelsColumns = ({
               >
                 <ModelTag categoryKey={record.categories?.[0] || ''} />
                 {record.source && (
-                  <AutoTooltip ghost>{record.source}</AutoTooltip>
+                  <AutoTooltip ghost>
+                    {record.source === modelSourceMap.local_path_value
+                      ? intl.formatMessage({ id: 'models.form.localPath' })
+                      : modelSourceValueMap[record.source] || record.source}
+                  </AutoTooltip>
                 )}
               </Flex>
             </Flex>
@@ -357,6 +377,22 @@ const useModelsColumns = ({
           </Flex>
         )
       },
+      {
+        title: intl.formatMessage({ id: 'common.table.status' }),
+        dataIndex: 'state',
+        key: 'state',
+        minWidth: 115,
+        span: 2,
+        render: (_: string, record: ListItem) => {
+          const { status, text, message } = getDeploymentStatus(record, intl);
+          return (
+            <StatusTag
+              statusValue={{ status, text, message }}
+              maxTooltipWidth={400}
+            />
+          );
+        }
+      },
       ...pluginRendered,
       {
         title: intl.formatMessage({ id: 'clusters.title' }),
@@ -364,16 +400,34 @@ const useModelsColumns = ({
         key: 'cluster_id',
         sorter: tableSorter(2),
         span: 3,
-        minWidth: 140,
+        minWidth: 166,
         render: (text: string, record: ListItem) => (
-          <span className="flex flex-column" style={{ width: '100%' }}>
-            <AutoTooltip ghost>
-              {
-                clusterList.find((item) => item.value === record.cluster_id)
-                  ?.label
-              }
-            </AutoTooltip>
+          <span className={styles.cellText}>
+            {clusterList.find((item) => item.value === record.cluster_id)
+              ?.label || '—'}
           </span>
+        )
+      },
+      {
+        title: intl.formatMessage({ id: 'models.table.backend' }),
+        dataIndex: 'backend',
+        key: 'backend',
+        minWidth: 145,
+        span: 3,
+        render: (_: string, record: ListItem) => (
+          <Flex vertical gap={3} style={{ width: '100%', minWidth: 0 }}>
+            <AutoTooltip ghost>{record.backend || '—'}</AutoTooltip>
+            {record.backend_version && (
+              <span
+                style={{
+                  fontSize: 12,
+                  color: 'var(--ant-color-text-secondary)'
+                }}
+              >
+                <AutoTooltip ghost>{record.backend_version}</AutoTooltip>
+              </span>
+            )}
+          </Flex>
         )
       },
       {
@@ -382,23 +436,29 @@ const useModelsColumns = ({
         key: 'source',
         sorter: tableSorter(3),
         span: spans.source,
-        minWidth: 200,
-        render: (text: string, record: ListItem) => (
-          <span className="flex flex-column" style={{ width: '100%' }}>
-            <AutoTooltip ghost>{generateSource(record)}</AutoTooltip>
-          </span>
-        )
+        minWidth: 201,
+        render: (_text: string, record: ListItem) => {
+          const full = generateSource(record);
+          if (!full || full === 'undefined' || full === 'null') return '—';
+          return (
+            <Tooltip title={full} trigger={['hover', 'focus']}>
+              <span className={styles.sourcePath} tabIndex={0}>
+                {full}
+              </span>
+            </Tooltip>
+          );
+        }
       },
       {
         title: (
           <Tooltip
-            title={intl.formatMessage(
-              { id: 'models.form.replicas.tips' },
-              { api: `${window.location.origin}/${OPENAI_COMPATIBLE}` }
-            )}
+            trigger={['hover', 'focus']}
+            title={intl.formatMessage({ id: 'models.table.replicas.hint' })}
           >
-            <span>{intl.formatMessage({ id: 'models.form.replicas' })}</span>
-            <QuestionCircleOutlined className="m-l-5" />
+            <span tabIndex={0}>
+              {intl.formatMessage({ id: 'models.form.replicas' })}
+              <QuestionCircleOutlined className="m-l-5" />
+            </span>
           </Tooltip>
         ),
         dataIndex: 'replicas',
@@ -540,12 +600,28 @@ const useModelsColumns = ({
         dataIndex: 'created_at',
         key: 'created_at',
         sorter: tableSorter(5),
-        width: 180,
-        render: (text: number) => (
-          <AutoTooltip ghost>
-            {dayjs(text).format('YYYY-MM-DD HH:mm:ss')}
-          </AutoTooltip>
-        )
+        width: 133,
+        render: (text: number) => {
+          const time = dayjs(text);
+          if (!text || !time.isValid()) return '—';
+          return (
+            <Flex
+              vertical
+              gap={3}
+              style={{ fontVariantNumeric: 'tabular-nums' }}
+            >
+              <span>{time.format('YYYY-MM-DD')}</span>
+              <span
+                style={{
+                  color: 'var(--ant-color-text-secondary)',
+                  fontSize: 13
+                }}
+              >
+                {time.format('HH:mm:ss')}
+              </span>
+            </Flex>
+          );
+        }
       },
       {
         title: intl.formatMessage({ id: 'common.table.operation' }),
@@ -553,7 +629,7 @@ const useModelsColumns = ({
         dataIndex: 'operation',
         hideable: false,
         resizable: false,
-        width: 150,
+        width: 126,
         render: (_text: any, record: ListItem) =>
           record.deleted_at ? null : (
             <DropdownButtons

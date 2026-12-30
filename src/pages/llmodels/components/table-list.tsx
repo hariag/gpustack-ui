@@ -11,6 +11,7 @@ import {
   DeleteModal,
   DropdownActions,
   DropdownButtons,
+  HeaderRight,
   PageTools,
   Table as SealTable,
   TableOrder,
@@ -73,6 +74,7 @@ import Instances from './instance/instances';
 import useSaveAsRecipe from './recipe-management/use-save-as-recipe';
 import ViewLogsModal from './view-logs-modal';
 interface ModelsProps {
+  active?: boolean;
   // Whether deployments can be saved as deployment recipes: an admin's.
   canSaveRecipe?: boolean;
   handleSearch: (params?: any) => void;
@@ -127,6 +129,7 @@ const getFormattedData = (record: any, extraData = {}) => ({
 });
 
 const Models: React.FC<ModelsProps> = ({
+  active,
   canSaveRecipe,
   handleNameChange,
   handleSearch,
@@ -798,7 +801,7 @@ const Models: React.FC<ModelsProps> = ({
         alignItems: 'flex-start'
       }}
     >
-      <div style={{ flex: 1, minWidth: 0, padding: '24px' }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
         <PageTools
           marginTop={0}
           marginBottom={16}
@@ -816,22 +819,29 @@ const Models: React.FC<ModelsProps> = ({
           }
           right={
             <Space size={12}>
-              {ActionButton()}
-              <DropdownActions
-                menu={{
-                  items: sourceOptions,
-                  onClick: handleClickDropdown
-                }}
-                placement="bottomRight"
-              >
-                <Button
-                  icon={<DownOutlined></DownOutlined>}
-                  type="primary"
-                  iconPlacement="end"
-                >
-                  {intl?.formatMessage?.({ id: 'models.button.deploy' })}
-                </Button>
-              </DropdownActions>
+              {active && (
+                <HeaderRight>
+                  <Space size={12}>
+                    {ActionButton()}
+                    <DropdownActions
+                      trigger={['click']}
+                      menu={{
+                        items: sourceOptions,
+                        onClick: handleClickDropdown
+                      }}
+                      placement="bottomRight"
+                    >
+                      <Button
+                        icon={<DownOutlined></DownOutlined>}
+                        type="primary"
+                        iconPlacement="end"
+                      >
+                        {intl?.formatMessage?.({ id: 'models.button.deploy' })}
+                      </Button>
+                    </DropdownActions>
+                  </Space>
+                </HeaderRight>
+              )}
               <DropdownButtons
                 items={ButtonList}
                 extra={

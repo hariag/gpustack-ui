@@ -18,6 +18,8 @@ mock.module('@gpustack/core-ui', {
     GrafanaIcon: passChildren,
     IconFont: passChildren,
     icons: {},
+    StatusTag: ({ statusValue }: any) =>
+      createElement('span', null, statusValue.text),
     StatusDot: ({ statusValue }: any) =>
       createElement('span', null, statusValue.text)
   }
@@ -101,7 +103,12 @@ mock.module(new URL('../../config/index.ts', import.meta.url).href, {
     isPDModel: (record: any) => !!record.roles?.length,
     isRestartInFlight: () => false,
     modelCategoriesMap: {},
-    modelReplicaCounts: (record: any) => ({ ready: 1, total: record.replicas }),
+    modelSourceMap: { local_path_value: 'local_path' },
+    modelSourceValueMap: { model_scope: 'ModelScope' },
+    modelReplicaCounts: (record: any) => ({
+      ready: record.ready_replicas ?? 1,
+      total: record.replicas
+    }),
     ModelStateLabelMap: {},
     ModelStateMap: {},
     ModelStateValueMap: {
@@ -109,7 +116,7 @@ mock.module(new URL('../../config/index.ts', import.meta.url).href, {
       Pending: 'pending',
       Error: 'error'
     },
-    MyModelsStatusLabelMap: {},
+    MyModelsStatusLabelMap: { stopped: 'models.mymodels.status.inactive' },
     MyModelsStatusValueMap: { Stopped: 'stopped' }
   }
 });
@@ -222,7 +229,7 @@ test('deleting rows hide the inline replica editor pencil and render pending del
   }
 });
 
-const NameCell = ({ record }: any) => {
+const NameCell = ({ record, field = 'name' }: any) => {
   const columns = useModelsColumns({
     handleSelect() {},
     clusterList: [],
@@ -231,7 +238,7 @@ const NameCell = ({ record }: any) => {
     async onUpdateRoles() {}
   });
   return columns
-    .find((column) => column.dataIndex === 'name')!
+    .find((column) => column.dataIndex === field)!
     .render(record.name, record);
 };
 test('deployment name opens the native detail without replacing the expand control', () => {
@@ -243,6 +250,26 @@ test('deployment name opens the native detail without replacing the expand contr
   const link = new JSDOM(markup).window.document.querySelector('a');
   assert.ok(link, 'model name should be a real keyboard-accessible link');
   assert.equal(link.getAttribute('href'), '/models/deployments/detail?id=42');
+});
+
+test('deployment rows show the effective state even with configured disaggregated roles', () => {
+  const item = {
+    id: 8,
+    name: 'Serving',
+    source: 'local_path',
+    backend: 'Dynamo',
+    backend_version: '1.7.1',
+    roles: [{ name: 'prefill' }],
+    state: 'pending',
+    replicas: 0,
+    ready_replicas: 0
+  };
+  const value = (field: string, record = item) =>
+    renderToStaticMarkup(createElement(NameCell, { field, record }));
+  assert.match(value('state'), /models\.mymodels\.status\.inactive/);
+  assert.match(value('name'), /models\.form\.localPath/);
+  assert.match(value('backend'), /Dynamo.*1\.7\.1/);
+  assert.doesNotMatch(value('state', { ...item, replicas: 1 }), /inactive/);
 });
 
 test('replicas column stays compact without PD models and widens when PD models are present', () => {

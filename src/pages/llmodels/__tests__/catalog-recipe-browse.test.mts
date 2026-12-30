@@ -27,7 +27,11 @@ mock.module(
 mock.module(
   new URL('../components/catalog/categories.tsx', import.meta.url).href,
   {
-    defaultExport: () => null
+    namedExports: {
+      __esModule: true,
+      default: () => null,
+      CatalogView: () => null
+    }
   }
 );
 mock.module(
@@ -101,7 +105,8 @@ moduleMock('../../_components/page-box.tsx', {
   namedExports: {
     __esModule: true,
     default: passChildren,
-    HeaderLeft: passChildren
+    HeaderLeft: passChildren,
+    HeaderRight: passChildren
   }
 });
 moduleMock('../../_components/source-config/index.tsx', {

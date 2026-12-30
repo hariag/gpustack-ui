@@ -242,7 +242,7 @@ const InstanceView = forwardRef<unknown, { active?: boolean }>(
     });
 
     return (
-      <div style={{ padding: 24 }}>
+      <div style={{ minWidth: 0 }}>
         <PageBox>
           <FilterBar
             showSelect={false}

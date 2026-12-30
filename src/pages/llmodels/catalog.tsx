@@ -15,14 +15,14 @@ import { Button, Segmented, Space, message } from 'antd';
 import { useAtom } from 'jotai';
 import _ from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
-import PageBox, { HeaderLeft } from '../_components/page-box';
+import PageBox, { HeaderLeft, HeaderRight } from '../_components/page-box';
 import { useSourceConfigVisible } from '../_components/source-config';
 import { createModel, queryCatalogItemSpec, queryCatalogList } from './apis';
 import { queryRecipe } from './apis/recipes';
 import CatalogItem from './components/catalog/catalog-item';
 import CatalogList from './components/catalog/catalog-list';
 import CatalogSourceEntry from './components/catalog/catalog-source-entry';
-import Categories from './components/catalog/categories';
+import Categories, { CatalogView } from './components/catalog/categories';
 import DelopyBuiltInModal from './components/deployment/deploy-builtin-modal';
 import RecipesView from './components/recipe-management/recipes-view';
 import RecipePicker from './components/recipe/recipe-picker';
@@ -263,37 +263,34 @@ const Catalog: React.FC = () => {
         />
       ) : (
         <>
+          <HeaderRight>
+            <Space size={12}>
+              {showSourceEntry && <CatalogSourceEntry onSaved={handleSearch} />}
+              <Button
+                icon={<SearchOutlined />}
+                type="primary"
+                onClick={handleDeployFromOtherHubs}
+              >
+                {intl.formatMessage({ id: 'models.catalog.button.explore' })}
+              </Button>
+            </Space>
+          </HeaderRight>
           <FilterBar
             showSelect={false}
             handleSearch={handleSearch}
             handleInputChange={handleNameChange}
             widths={{ input: 300, select: 200 }}
-            // Replaces the default right side wholesale, so the props that would
-            // have built it (`buttonText` / `buttonIcon` / `handleClickPrimary`)
-            // have no effect and are not passed.
             right={
-              <Space size={12}>
-                {showSourceEntry && (
-                  <CatalogSourceEntry
-                    onSaved={handleSearch}
-                  ></CatalogSourceEntry>
-                )}
-                <Button
-                  icon={<SearchOutlined />}
-                  type="primary"
-                  onClick={handleDeployFromOtherHubs}
-                >
-                  {intl.formatMessage({ id: 'models.catalog.button.explore' })}
-                </Button>
-              </Space>
+              <CatalogView
+                total={dataSource.loadend ? dataSource.total : undefined}
+                compact={compact}
+                onCompact={setCompact}
+              />
             }
-          ></FilterBar>
+          />
           <Categories
             value={queryParams.categories}
-            total={dataSource.loadend ? dataSource.total : undefined}
-            compact={compact}
             onChange={handleCategoryChange}
-            onCompact={setCompact}
           />
           <InfiniteScrollerProvider
             value={{

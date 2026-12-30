@@ -16,7 +16,7 @@ import PageBox from '../_components/page-box';
 import { MY_MODELS_API, queryMyModels } from './apis';
 import APIAccessInfoModal from './components/api-access-info';
 import CatalogList from './components/catalog/catalog-list';
-import Categories from './components/catalog/categories';
+import Categories, { CatalogView } from './components/catalog/categories';
 import ModelItem from './components/model-item';
 import { MyModelsStatusMap, MyModelsStatusValueMap } from './config';
 import useFormInitialValues from './hooks/use-form-initial-values';
@@ -191,6 +191,13 @@ const UserModels: React.FC = () => {
     <>
       <PageBox>
         <PageTools
+          right={
+            <CatalogView
+              total={dataSource.loadend ? dataSource.total : undefined}
+              compact={compact}
+              onCompact={setCompact}
+            />
+          }
           marginTop={0}
           marginBottom={16}
           left={
@@ -239,10 +246,7 @@ const UserModels: React.FC = () => {
         ></PageTools>
         <Categories
           value={queryParams.categories}
-          total={dataSource.loadend ? dataSource.total : undefined}
-          compact={compact}
           onChange={handleCategoryChange}
-          onCompact={setCompact}
         />
         <PluginExtraFields
           name="ModelBillingProvider"

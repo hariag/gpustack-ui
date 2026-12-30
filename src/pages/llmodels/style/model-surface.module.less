@@ -60,7 +60,7 @@
 
 .tile:global(.template-card-wrapper) {
   padding: var(--ant-padding) var(--ant-padding-lg);
-  border-radius: var(--ant-border-radius-lg);
+  border-radius: 16px;
   border-color: var(--ant-color-border-secondary);
   background:
     linear-gradient(
@@ -71,7 +71,10 @@
     var(--ant-color-bg-container);
   box-shadow: 0 4px 16px
     color-mix(in srgb, var(--ant-color-primary) 4%, transparent);
-  min-height: 222px;
+  min-height: 226px;
+  :global(.template-card-footer) {
+    margin-block-start: auto;
+  }
 
   &:hover,
   &:focus-visible {
@@ -110,7 +113,8 @@
 
 .subTitle {
   min-width: 0;
-  font-size: var(--font-size-small);
+  font-size: 13px;
+  line-height: 18px;
   color: var(--ant-color-text-secondary);
   font-weight: 400;
 }
@@ -129,6 +133,23 @@
 
 .metadata {
   min-width: 0;
+  :global(.ant-tag) {
+    padding-inline: 7px;
+    border: 0;
+    line-height: 22px;
+    border-radius: 5px;
+    background-color: var(--ais-soft);
+    color: var(--ant-color-text-secondary);
+    margin-inline-end: 0;
+  }
+  :global(.ant-tag-purple) {
+    background-color: color-mix(
+      in srgb,
+      var(--ant-color-primary) 7%,
+      var(--ant-color-bg-container)
+    );
+    color: var(--ant-color-primary-text);
+  }
   margin-top: auto;
 }
 
@@ -141,6 +162,10 @@
 }
 
 .cta {
+  background: var(--ant-color-primary-bg);
+  padding: 4px 10px;
+  border-radius: 7px;
+  line-height: 22px;
   color: var(--ant-color-primary-text);
   font-size: var(--ant-font-size);
   font-weight: var(--font-weight-bold);

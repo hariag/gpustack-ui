@@ -31,7 +31,7 @@ import { useDeploymentsContext } from './config/deploments-context';
 import { ListItem } from './config/types';
 import { shouldRefreshPDListStatus } from './utils/deployment-lifecycle';
 
-const Models = forwardRef((props, ref) => {
+const Models = forwardRef((props: { active?: boolean }, ref) => {
   const canSaveRecipe = !!useAccess().canSeeOrgAdmin;
   const { deploymentResourcesStatus, refreshDeploymentResources } =
     useDeploymentsContext();
@@ -522,6 +522,7 @@ const Models = forwardRef((props, ref) => {
       }}
     >
       <TableList
+        active={props.active}
         canSaveRecipe={canSaveRecipe}
         dataSource={dataSource.dataList}
         onStatusChange={handleOnStatusChange}

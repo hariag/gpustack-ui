@@ -33,10 +33,20 @@ interface ModelTagProps {
   size?: number;
 }
 
+const categoryAccent: Record<string, string> = {
+  embedding: 'var(--ant-purple-6)',
+  reranker: 'var(--ant-cyan-6)',
+  image: 'var(--ant-color-success)',
+  video: 'var(--ant-color-success)',
+  text_to_speech: 'var(--ant-orange-6)',
+  speech_to_text: 'var(--ant-orange-6)',
+  decision: 'var(--ant-geekblue-6)'
+};
 const ModelTag: React.FC<ModelTagProps> = ({ categoryKey, size }) => {
   const config = categoryConfig[categoryKey];
 
   if (!config) return null;
+  const accent = categoryAccent[categoryKey] || 'var(--ant-color-primary-text)';
 
   return (
     <ThemeTag
@@ -48,8 +58,12 @@ const ModelTag: React.FC<ModelTagProps> = ({ categoryKey, size }) => {
         margin: 0,
         paddingInline: 8,
         borderRadius: 12,
-        transform: 'scale(0.9)',
-        backgroundColor: 'transparent'
+        fontSize: 12,
+        lineHeight: '20px',
+        fontWeight: 500,
+        color: `color-mix(in srgb, ${accent} 64%, var(--ant-color-text))`,
+        borderColor: 'transparent',
+        backgroundColor: `color-mix(in srgb, ${accent} 9%, var(--ant-color-bg-container))`
       }}
       color={config.color}
     >

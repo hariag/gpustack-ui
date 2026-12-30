@@ -19,9 +19,38 @@ interface CatalogItemProps {
   compact?: boolean;
 }
 
+const capabilityKeys: Record<string, string> = {
+  'sync audio': 'models.catalog.syncAudio',
+  vision: 'models.catalog.vision',
+  tools: 'models.catalog.tools',
+  reasoning: 'models.catalog.reasoning',
+  thinking: 'models.catalog.reasoning'
+};
+
+function capabilityLabel(
+  value: string,
+  t: ReturnType<typeof useIntl>['formatMessage']
+) {
+  const label = value.split('/').reverse().join(' ').replace(/_/g, ' ');
+  if (capabilityKeys[label]) return t({ id: capabilityKeys[label] });
+  const dimensions = label.match(/^(\d+) dimensions$/);
+  if (dimensions)
+    return t({ id: 'models.catalog.dimensions' }, { size: dimensions[1] });
+  const tokens = label.match(/^([\d.]+[kKmM]?) max tokens$/);
+  if (tokens) return t({ id: 'models.catalog.maxTokens' }, { size: tokens[1] });
+  const context = label.match(/^([\d.]+[kKmM]?) context$/);
+  return context
+    ? t({ id: 'models.catalog.context' }, { size: context[1] })
+    : label;
+}
+
 const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
   const intl = useIntl();
-  const source = data.source_name || data.source_type;
+  const origin = data.source_name || data.source_type;
+  const source =
+    origin === 'builtin'
+      ? intl.formatMessage({ id: 'models.catalog.builtin' })
+      : origin;
   const licenses = data.licenses?.join(' · ');
   const size =
     data.size > 0
@@ -44,9 +73,9 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
           <Flex vertical gap={4} className={styles.title}>
             <AutoTooltip ghost>{data.name}</AutoTooltip>
             {source && (
-              <AutoTooltip ghost className={styles.subTitle}>
-                {source}
-              </AutoTooltip>
+              <div className={styles.subTitle}>
+                <AutoTooltip ghost>{source}</AutoTooltip>
+              </div>
             )}
           </Flex>
           {data.experimental && (
@@ -115,10 +144,14 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
               <ThemeTag key={key}>{key}</ThemeTag>
             )
           )}
-          {size && <ThemeTag>{size}</ThemeTag>}
+          {size && (
+            <ThemeTag style={{ color: 'var(--ant-color-text-secondary)' }}>
+              {size}
+            </ThemeTag>
+          )}
           {data.capabilities?.map((item) => (
             <ThemeTag key={item} color="purple" opacity={1}>
-              {item.split('/').reverse().join(' ').replace(/_/g, ' ')}
+              {capabilityLabel(item, intl.formatMessage)}
             </ThemeTag>
           ))}
         </Flex>

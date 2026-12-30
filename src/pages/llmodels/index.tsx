@@ -157,7 +157,12 @@ const LLModels: React.FC = () => {
             {
               key: TabsValueMap.ModelView,
               label: intl.formatMessage({ id: 'models.table.modelView' }),
-              children: <ModelView ref={modelViewRef}></ModelView>
+              children: (
+                <ModelView
+                  active={activeKey === TabsValueMap.ModelView}
+                  ref={modelViewRef}
+                />
+              )
             },
             {
               key: TabsValueMap.InstanceView,

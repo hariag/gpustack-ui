@@ -6,23 +6,24 @@ import styles from '../../style/model-surface.module.less';
 
 interface CategoriesProps {
   value?: string;
+  onChange: (value?: string) => void;
+}
+interface CatalogViewProps {
   total?: number;
   compact: boolean;
-  onChange: (value?: string) => void;
   onCompact: (compact: boolean) => void;
 }
-
-const Categories = ({
-  value,
-  total,
-  compact,
-  onChange,
-  onCompact
-}: CategoriesProps) => {
+const Categories = ({ value, onChange }: CategoriesProps) => {
   const intl = useIntl();
   const choices = [
     { value: '', label: intl.formatMessage({ id: 'common.options.all' }) },
-    ...categoryOptions
+    ...categoryOptions.map((option) => ({
+      ...option,
+      label: intl.formatMessage({
+        id: 'models.category.' + option.value,
+        defaultMessage: option.label
+      })
+    }))
   ];
   return (
     <Flex align="center" wrap gap={12} className={styles.categoryRow}>
@@ -45,6 +46,19 @@ const Categories = ({
           );
         })}
       </Flex>
+    </Flex>
+  );
+};
+export const CatalogView = ({
+  total,
+  compact,
+  onCompact
+}: CatalogViewProps) => {
+  const intl = useIntl();
+  const grid = intl.formatMessage({ id: 'models.view.grid' });
+  const list = intl.formatMessage({ id: 'models.view.list' });
+  return (
+    <Flex align="center" gap={14}>
       {total !== undefined && (
         <span className={styles.total}>
           {intl.formatMessage({ id: 'common.table.total' }, { total })}
@@ -55,23 +69,13 @@ const Categories = ({
         options={[
           {
             value: 'grid',
-            label: (
-              <AppstoreOutlined
-                aria-label={intl.formatMessage({
-                  id: 'models.catalog.view.models'
-                })}
-              />
-            )
+            title: grid,
+            label: <AppstoreOutlined aria-label={grid} />
           },
           {
             value: 'list',
-            label: (
-              <UnorderedListOutlined
-                aria-label={intl.formatMessage({
-                  id: 'models.table.modelView'
-                })}
-              />
-            )
+            title: list,
+            label: <UnorderedListOutlined aria-label={list} />
           }
         ]}
         value={compact ? 'list' : 'grid'}

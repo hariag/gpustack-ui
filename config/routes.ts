@@ -217,7 +217,8 @@ const baseRoutes = [
         selectedIcon: 'icon-rocket-launch-fill',
         defaultIcon: 'icon-rocket-launch1',
         access: 'canSeeOrgAdmin',
-        component: './llmodels/index'
+        component: './llmodels/index',
+        subMenu: ['/models/deployments/detail']
       },
       {
         name: 'deploymentDetail',
@@ -244,7 +245,8 @@ const baseRoutes = [
         selectedIcon: 'icon-speed-filled',
         defaultIcon: 'icon-speed',
         access: 'canSeeOrgAdmin',
-        component: './benchmark/index'
+        component: './benchmark/index',
+        subMenu: ['/models/benchmark/detail']
       },
       {
         name: 'benchmarkDetail',
@@ -275,7 +277,8 @@ const baseRoutes = [
         selectedIcon: 'icon-kvcache-filled',
         defaultIcon: 'icon-kvcache-outlined',
         access: 'canSeeOrgAdmin',
-        component: './kv-cache/index'
+        component: './kv-cache/index',
+        subMenu: ['/models/kv-cache/detail']
       },
       {
         name: 'kvCacheDetail',
