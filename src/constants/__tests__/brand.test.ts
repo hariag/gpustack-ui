@@ -69,5 +69,5 @@ test('the Chinese sign-in headline and product description match the approved wo
     zh['users.login.headline'].replace(/<\/?accent>/g, ''),
     '一瞬千言'
   );
-  assert.equal(zh['users.login.positioning'], '高性能模型推理平台');
+  assert.equal(zh['users.login.positioning'], '高性能词元工厂');
 });

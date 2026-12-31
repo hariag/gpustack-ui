@@ -40,8 +40,7 @@ export default {
   'users.password.confirm.empty': 'Подтвердите новый пароль',
   'users.password.confirm.error': 'Пароли не совпадают',
   'users.login.headline': 'Тысяча слов <accent>за миг</accent>',
-  'users.login.positioning':
-    'Платформа высокопроизводительного инференса моделей',
+  'users.login.positioning': 'Высокопроизводительная фабрика токенов',
   'users.login.title': 'Вход в',
   'users.version.islatest': 'TokenFlash {version} — последняя версия',
   'users.version.update': 'Доступно обновление TokenFlash {version}',

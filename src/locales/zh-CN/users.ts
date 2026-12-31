@@ -37,7 +37,7 @@ export default {
   'users.password.confirm.empty': '请确认新密码',
   'users.password.confirm.error': '两次输入的密码不一致',
   'users.login.headline': '一瞬<accent>千言</accent>',
-  'users.login.positioning': '高性能模型推理平台',
+  'users.login.positioning': '高性能词元工厂',
   'users.login.title': '登录',
   'users.version.islatest': 'TokenFlash {version} 已是最新版本',
   'users.version.update': 'TokenFlash {version} 版本可供更新',
