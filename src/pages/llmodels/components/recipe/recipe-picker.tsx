@@ -1,3 +1,4 @@
+import { productLink } from '@/constants/brand';
 import {
   DownOutlined,
   ExportOutlined,
@@ -267,8 +268,8 @@ const repoUrl = (variant: RecipeVariant) =>
   variant.source === 'local_path' || !variant.repo_id
     ? undefined
     : variant.source === 'model_scope'
-      ? `https://modelscope.cn/models/${variant.repo_id}`
-      : `https://huggingface.co/${variant.repo_id}`;
+      ? productLink(`https://modelscope.cn/models/${variant.repo_id}`)
+      : productLink(`https://huggingface.co/${variant.repo_id}`);
 
 type Scope = {
   recipeId?: string;

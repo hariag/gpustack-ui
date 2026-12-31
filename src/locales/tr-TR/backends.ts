@@ -62,13 +62,13 @@ export default {
   'backend.source.title': 'Altyapı Kaynağı',
   'backend.source.builtin.title': 'Yerleşik Altyapı',
   'backend.source.builtin.official':
-    "GPUStack'in yerleşik altyapılar (vLLM, SGLang, MindIE, VoxBox) için yayınladığı imaj sürümlerini izler.",
+    "TokenFlash'in yerleşik altyapılar (vLLM, SGLang, MindIE, VoxBox) için yayınladığı imaj sürümlerini izler.",
   'backend.source.community.title': 'Topluluk Altyapısı',
   'backend.source.community.official':
-    "Bu sürümle paketlenenin yanı sıra GPUStack'in yayınladığı topluluk altyapı listesini izler.",
+    "Bu sürümle paketlenenin yanı sıra TokenFlash'in yayınladığı topluluk altyapı listesini izler.",
   'backend.source.router.title': 'Yerleşik Router',
   'backend.source.router.official':
-    "GPUStack'in PD dağıtımları için yayınladığı resmi vLLM Router, SGLang Router ve MindIE-Motor imaj sürümlerini izler. Özel URL'yi yalnızca router sürüm kataloğunun kendisini özelleştirirken yapılandırın; yalnızca özel bir imaj kayıt defteri yansısı kullanırken gerekli değildir.",
+    "TokenFlash'in PD dağıtımları için yayınladığı resmi vLLM Router, SGLang Router ve MindIE-Motor imaj sürümlerini izler. Özel URL'yi yalnızca router sürüm kataloğunun kendisini özelleştirirken yapılandırın; yalnızca özel bir imaj kayıt defteri yansısı kullanırken gerekli değildir.",
   'backend.source.router.empty.hint':
     'Kendi URL adresiniz resmi router sürüm kataloğunu tamamen değiştirir. Yalnızca özel bir kayıt defteri yansısından imaj çekmek için bunun yerine kayıt defteri veya ad alanı geçersiz kılmalarını kullanın.',
   'backend.source.router.siblingHint':

@@ -184,7 +184,7 @@ test('the source filter requests the five groups shown in the list', async (t) =
       sourceFilter.options.map(({ value, label }: any) => [value, label])
     ),
     {
-      gpustack: 'GPUStack',
+      gpustack: 'TokenFlash',
       vllm: 'vLLM Recipes',
       sglang: 'SGLang Cookbook',
       community: 'models.recipe.manage.community',
@@ -295,7 +295,7 @@ for (const width of [1200, 1400, 1800]) {
   });
 }
 
-test('the toolbar opens a guide and a blank issue template without requesting a preview', async (t) => {
+test('the toolbar opens a guide and the company website without requesting a preview', async (t) => {
   t.after(await mount());
   const count = requests.length;
   const button = Array.from(document.querySelectorAll('button')).find(
@@ -307,10 +307,7 @@ test('the toolbar opens a guide and a blank issue template without requesting a 
   assert.equal(guide.querySelectorAll('li').length, 3);
   assert.match(guide.textContent!, /models.recipe.contribute.review/);
   const link = guide.querySelector('a')!;
-  assert.equal(
-    link.href,
-    'https://github.com/gpustack/gpustack/issues/new?template=6_recipe.yml'
-  );
+  assert.equal(link.href, 'https://www.fanttec.com/');
   assert.equal(link.target, '_blank');
   assert.match(link.rel, /noreferrer/);
   await act(async () => guide.querySelector('button')!.click());

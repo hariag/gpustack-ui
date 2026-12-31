@@ -1,11 +1,9 @@
 // @ts-nocheck
 import avatarImg from '@/assets/images/avatar.png';
+import { COMPANY_WEBSITE } from '@/constants/brand';
 import { documentationPaths } from '@/constants/documentation';
-import externalLinks from '@/constants/external-links';
 import { getDocumentationUrl } from '@/utils/documentation';
 import {
-  DiscordOutlined,
-  GithubOutlined,
   HomeOutlined,
   InfoCircleOutlined,
   LogoutOutlined,
@@ -84,26 +82,14 @@ export const getRightRenderContent = (opts: {
     {
       key: 'site',
       icon: <HomeOutlined />,
-      label: 'GPUStack',
-      url: externalLinks.site
-    },
-    {
-      key: 'github',
-      icon: <GithubOutlined />,
-      label: intl.formatMessage({ id: 'common.issue.report' }),
-      url: externalLinks.reportIssue
+      label: intl.formatMessage({ id: 'settings.company' }),
+      url: COMPANY_WEBSITE
     },
     {
       key: 'faq',
       icon: <IconFont type="icon-fankuifaqs"></IconFont>,
       label: intl.formatMessage({ id: 'common.button.faq' }),
       url: getDocumentationUrl(documentationPaths.faq, intl.locale)
-    },
-    {
-      key: 'Discord',
-      icon: <DiscordOutlined />,
-      label: 'Discord',
-      url: externalLinks.discord
     },
     {
       key: 'docs',

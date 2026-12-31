@@ -191,7 +191,7 @@ export default {
   'assistant.benchmark.impact':
     'The benchmark sends test requests to the target model and may affect inference performance.',
   'assistant.action.resumeImpact':
-    'GPUStack saves any configuration changes first, then sets the target replica count. Startup is observed separately.',
+    'TokenFlash saves any configuration changes first, then sets the target replica count. Startup is observed separately.',
   'assistant.action.saveAndResume': 'Save and resume',
   'assistant.action.resume': 'Resume deployment',
   'assistant.action.resumeAccepted':
@@ -216,7 +216,7 @@ export default {
   'assistant.settings.contextMessagesHint':
     'Keep 1–100 messages in the next request, including the current message, assistant replies and operation receipts. This counts messages, regardless of turns or tokens. The chat stays open.',
   'assistant.settings.saveContextMessages': 'Save limit',
-  'assistant.readingData': 'Reading GPUStack data…',
+  'assistant.readingData': 'Reading TokenFlash data…',
   'assistant.checkingDeployment': 'Evaluating deployment…',
   'assistant.action.saveOnly': 'Save only',
   'assistant.action.saveAndRestart': 'Save and restart',
@@ -224,8 +224,8 @@ export default {
   'assistant.action.restartFailedAfterSave':
     'Configuration saved. Restart failed.',
   'assistant.historicalLog': 'User-attached log',
-  'menu.assistant': 'GPUStack Assistant',
-  'assistant.title': 'GPUStack Assistant',
+  'menu.assistant': 'TokenFlash Assistant',
+  'assistant.title': 'TokenFlash Assistant',
   'assistant.onboarding.title': 'No models available',
   'assistant.onboarding.manage':
     'Deploy a local model or add a model provider to start using the Assistant.',
@@ -274,7 +274,7 @@ export default {
     'Analyze the latency of this request. Request ID or trace link:',
   'assistant.welcome.docs.title': 'Ask about the docs',
   'assistant.welcome.docs.example':
-    'What are the requirements for PD disaggregation in GPUStack?',
+    'What are the requirements for PD disaggregation in TokenFlash?',
   'assistant.welcome.platform.title': 'Diagnose the platform',
   'assistant.welcome.platform.example':
     'Check platform health and use recent errors if logs are available.',
@@ -323,7 +323,7 @@ export default {
   'assistant.questions.readOnly': 'Questions closed',
   'assistant.tools.enable_capabilities': 'Prepare tools',
   'assistant.tools.get_model_metrics': 'Read model metrics',
-  'assistant.tools.inspect_gpustack_source': 'Inspect GPUStack source',
+  'assistant.tools.inspect_gpustack_source': 'Inspect TokenFlash source',
   'assistant.tools.inspect_model_diagnostics': 'Diagnose deployment',
   'assistant.tools.inspect_request_trace': 'Inspect request trace',
   'assistant.tools.inspect_system_health': 'Check system health',

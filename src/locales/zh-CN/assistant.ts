@@ -182,15 +182,15 @@ export default {
   'assistant.settings.contextMessagesHint':
     '下一次请求带上 1–100 条消息，包含当前消息、助手回复和操作回执。按消息计数，与对话轮数和 token 无关。保存后保留当前对话。',
   'assistant.settings.saveContextMessages': '保存条数',
-  'assistant.readingData': '正在读取 GPUStack 数据…',
+  'assistant.readingData': '正在读取 TokenFlash 数据…',
   'assistant.checkingDeployment': '正在评估部署…',
   'assistant.action.saveOnly': '仅保存',
   'assistant.action.saveAndRestart': '保存并重启',
   'assistant.action.savedConfiguration': '配置已保存。',
   'assistant.action.restartFailedAfterSave': '配置已保存，重启失败。',
   'assistant.historicalLog': '用户附带的日志',
-  'menu.assistant': 'GPUStack Assistant',
-  'assistant.title': 'GPUStack Assistant',
+  'menu.assistant': 'TokenFlash 助手',
+  'assistant.title': 'TokenFlash 助手',
   'assistant.onboarding.title': '暂无可用模型',
   'assistant.onboarding.manage': '部署本地模型或添加模型服务商，即可使用助手。',
   'assistant.onboarding.contactAdmin':
@@ -231,7 +231,7 @@ export default {
   'assistant.welcome.trace.example':
     '帮我分析这次请求的延迟。请求 ID 或追踪链接为：',
   'assistant.welcome.docs.title': '文档问答',
-  'assistant.welcome.docs.example': 'GPUStack 的 PD 分离部署需要哪些条件？',
+  'assistant.welcome.docs.example': 'TokenFlash 的 PD 分离部署需要哪些条件？',
   'assistant.welcome.platform.title': '平台诊断',
   'assistant.welcome.platform.example':
     '检查平台服务的健康状态。如有可查询的日志，结合近期错误分析。',

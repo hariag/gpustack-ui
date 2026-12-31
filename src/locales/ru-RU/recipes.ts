@@ -1,15 +1,15 @@
 export default {
   'models.recipe.contribute.action': 'Предложить рецепт',
-  'models.recipe.contribute.title': 'Предложить рецепт сообществу GPUStack',
+  'models.recipe.contribute.title': 'Поделиться рецептом TokenFlash',
   'models.recipe.contribute.export':
     'Выберите конфигурации и нажмите «Экспорт YAML».',
   'models.recipe.contribute.review':
     'Проверьте файл и удалите учётные данные, имена закрытых моделей, локальные пути и внутренние адреса.',
   'models.recipe.contribute.paste':
-    'Вставьте весь YAML в форму GitHub Issue. При желании укажите оборудование и результаты тестов.',
+    'Укажите оборудование, версии ПО и результаты тестов. Свяжитесь с 范特科技 через сайт.',
   'models.recipe.contribute.notice':
-    'Issue будет общедоступным. После проверки автоматически создаётся черновик PR для рассмотрения сопровождающими проекта.',
-  'models.recipe.contribute.create': 'Создать GitHub Issue',
+    'При переходе на сайт файлы и настройки не отправляются.',
+  'models.recipe.contribute.create': 'Перейти на сайт 范特科技',
   'models.recipe.title': 'Рецепт',
   'models.recipe.identifying': 'Определение рецепта...',
   'models.recipe.waiting.model': 'Выберите модель, чтобы найти рецепт',
@@ -30,7 +30,7 @@ export default {
   'models.recipe.verification.upstream-verified': 'Проверено в апстриме',
   'models.recipe.verification.upstream-supported': 'Поддерживается в апстриме',
   'models.recipe.verification.upstream-provided': 'Предоставлено апстримом',
-  'models.recipe.verification.gpustack-verified': 'Проверено GPUStack',
+  'models.recipe.verification.gpustack-verified': 'Проверено TokenFlash',
   'models.recipe.verification.upstream-verified.by': 'Проверено {upstream}',
   'models.recipe.verification.upstream-supported.by':
     'Поддерживается {upstream}',
@@ -66,7 +66,7 @@ export default {
   'models.recipe.advanced.modelLen':
     'Автоматически подобрать длину контекста под объём KV-кэша',
   'models.recipe.preview.empty': 'Без дополнительных параметров',
-  'models.recipe.preview.router': 'управляется GPUStack',
+  'models.recipe.preview.router': 'управляется TokenFlash',
   'models.recipe.orientation.latency': 'Ориентация на задержку',
   'models.recipe.orientation.throughput':
     'Ориентация на пропускную способность',
@@ -158,7 +158,7 @@ export default {
   'models.recipe.manage.filter.all': 'Все источники',
   'models.recipe.manage.community': 'Сообщество',
   'models.recipe.manage.source.custom': 'Пользовательский',
-  'models.recipe.manage.source.gpustack-catalog': 'Каталог GPUStack',
+  'models.recipe.manage.source.gpustack-catalog': 'Каталог TokenFlash',
   'models.recipe.manage.source.custom-catalog': 'Пользовательский каталог',
   'models.recipe.manage.noCard':
     'Модели этого рецепта нет в каталоге, поэтому развернуть её отсюда нельзя.',

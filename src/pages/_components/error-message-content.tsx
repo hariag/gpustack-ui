@@ -1,3 +1,4 @@
+import { productNotice } from '@/constants/brand';
 import { Typography } from 'antd';
 import styled from 'styled-components';
 
@@ -18,12 +19,13 @@ const Content = styled.div`
 `;
 
 const ErrorMessageContent: React.FC<{ errMsg: string }> = ({ errMsg }) => {
+  const notice = productNotice(errMsg);
   return (
     <Content>
       <Typography.Text className="cp-btn">
-        <span className="msg">{errMsg}</span>
+        <span className="msg">{notice}</span>
       </Typography.Text>
-      {errMsg}
+      {notice}
     </Content>
   );
 };

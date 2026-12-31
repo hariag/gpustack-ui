@@ -206,7 +206,7 @@ export default {
   'assistant.settings.contextMessagesHint':
     '次のリクエストに現在のメッセージ、応答、操作結果を含めて 1～100 件を送信します。ターンやトークンの数とは別に数えます。現在の会話は保持されます。',
   'assistant.settings.saveContextMessages': '上限を保存',
-  'assistant.readingData': 'GPUStack のデータを取得中…',
+  'assistant.readingData': 'TokenFlash のデータを取得中…',
   'assistant.checkingDeployment': 'デプロイを評価中…',
   'assistant.action.saveOnly': '保存のみ',
   'assistant.action.saveAndRestart': '保存して再起動',
@@ -214,8 +214,8 @@ export default {
   'assistant.action.restartFailedAfterSave':
     '設定を保存しました。再起動に失敗しました。',
   'assistant.historicalLog': 'ユーザーが添付したログ',
-  'menu.assistant': 'GPUStack Assistant',
-  'assistant.title': 'GPUStack Assistant',
+  'menu.assistant': 'TokenFlash Assistant',
+  'assistant.title': 'TokenFlash Assistant',
   'assistant.onboarding.title': '利用できるモデルがありません',
   'assistant.onboarding.manage':
     'アシスタントを使うには、ローカルモデルをデプロイするか、モデルプロバイダーを追加してください。',
@@ -265,7 +265,7 @@ export default {
     'このリクエストのレイテンシーを分析してください。リクエスト ID またはトレースのリンク：',
   'assistant.welcome.docs.title': 'ドキュメントに質問',
   'assistant.welcome.docs.example':
-    'GPUStack で PD 分離デプロイを行うための要件は何ですか？',
+    'TokenFlash で PD 分離デプロイを行うための要件は何ですか？',
   'assistant.welcome.platform.title': 'プラットフォームを診断',
   'assistant.welcome.platform.example':
     'プラットフォームの稼働状態を確認し、ログが利用できる場合は最近のエラーも調べてください。',

@@ -810,7 +810,7 @@ test.describe('a verification mark names who gave it', () => {
       'GPUStack as the provider of a maintained configuration',
       'upstream-provided',
       'gpustack-recipes',
-      'models.recipe.verification.upstream-provided.by:GPUStack'
+      'models.recipe.verification.upstream-provided.by:TokenFlash'
     ],
     [
       'GPUStack for its own',

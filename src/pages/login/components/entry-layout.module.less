@@ -37,14 +37,18 @@
   position: absolute;
   top: 5.6%;
   left: 7.3%;
+  font:
+    610 clamp(13px, 0.87vw, 17px)/1.4 'Manrope',
+    sans-serif;
+  color: #305384;
+  text-align: center;
   img {
-    width: clamp(44px, 3.125vw, 60px);
+    display: block;
+    width: 16.4em;
+    margin-bottom: 0.25em;
   }
-  strong {
-    font:
-      790 clamp(28px, 1.93vw, 37px)/1.15 'Manrope',
-      var(--ant-font-family);
-    letter-spacing: -1.6px;
+  span {
+    letter-spacing: 0.012em;
   }
 }
 
@@ -106,9 +110,7 @@
       linear-gradient(160deg, #0d1a32, #152c62 50%, #162b7c 84%, #112457);
     color: #f3faff;
   }
-  .brand img {
-    filter: brightness(0) invert(1);
-  }
+  .brand,
   .features {
     color: #b9d7ff;
   }

@@ -645,7 +645,7 @@ export default {
   'benchmark.button.import': 'Import Config',
   'benchmark.import.select': 'Choose a configuration',
   'benchmark.import.invalid':
-    'Select a benchmark configuration JSON file exported by GPUStack.',
+    'Select a benchmark configuration JSON file exported by TokenFlash.',
   'benchmark.import.review':
     'Confirming the import creates one benchmark and queues it to run. Review the workload and environment variables and choose a target on this server.',
   'benchmark.table.export.results': 'Export Results',
@@ -820,13 +820,13 @@ export default {
   'benchmark.monitoring.segmentLegendReadout':
     'Legend: last valid sample · {measurement}',
   'benchmark.monitoring.directRouterObservation':
-    'This run connects directly to the PD Router and bypasses the GPUStack gateway. Independent ingress TTFT and request latency are not provided; client results and Router/P/D observations remain available.',
+    'This run connects directly to the PD Router and bypasses the TokenFlash gateway. Independent ingress TTFT and request latency are not provided; client results and Router/P/D observations remain available.',
   'benchmark.monitoring.directInstanceObservation':
-    'This run connects directly to an instance and bypasses the GPUStack gateway. Client results and instance observations remain available.',
+    'This run connects directly to an instance and bypasses the TokenFlash gateway. Client results and instance observations remain available.',
   'benchmark.form.env.error.invalidKey':
     'Invalid environment variable name "{key}". Use letters, digits, and underscores, and do not start with a digit.',
   'benchmark.form.env.error.reservedKey':
-    'Environment variable "{key}" is reserved by GPUStack and cannot be set on benchmarks.',
+    'Environment variable "{key}" is reserved by TokenFlash and cannot be set on benchmarks.',
   'benchmark.form.env.error.nulValue':
     'Environment variable "{key}" value must not contain NUL bytes.'
 };

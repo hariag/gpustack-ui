@@ -25,7 +25,7 @@ test('the list and builder link the username to the reviewed contribution withou
   const issue = 'https://github.com/gpustack/gpustack/issues/1234';
   const report = 'https://example.org/run#metrics';
   for (const [url, expected] of [
-    [issue, issue],
+    [issue, 'https://www.fanttec.com/'],
     [report, report],
     [undefined, profile],
     ['javascript:void(0)', profile],
@@ -60,8 +60,8 @@ test('uncredited community profiles show only Community in both views', () => {
 
 test('the list groups providers while builder links identify the original source', () => {
   for (const [source, label] of [
-    ['gpustack-recipes', 'GPUStack'],
-    ['gpustack-catalog', 'GPUStack'],
+    ['gpustack-recipes', 'TokenFlash'],
+    ['gpustack-catalog', 'TokenFlash'],
     ['vllm-recipes', 'vLLM Recipes'],
     ['vllm-omni', 'vLLM Recipes'],
     ['sgl-cookbook', 'SGLang Cookbook'],
@@ -81,7 +81,10 @@ test('local, unattributed and upstream configurations retain their own sources',
     render({ source: 'custom', contributor: 'someone' }),
     /manage.source.custom/
   );
-  assert.equal(render({ source: 'gpustack-recipes' }), '<span>GPUStack</span>');
+  assert.equal(
+    render({ source: 'gpustack-recipes' }),
+    '<span>TokenFlash</span>'
+  );
   assert.equal(
     render({ source: 'gpustack-recipes', contributor: 'org/repo' }, true),
     ''

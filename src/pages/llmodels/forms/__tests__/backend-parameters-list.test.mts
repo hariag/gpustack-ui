@@ -11,7 +11,7 @@ let locale = 'en-US';
 const externalBackendLinks: Record<string, string> = {
   vLLM: 'https://docs.vllm.ai/en/stable/cli/serve.html',
   SGLang: 'https://docs.sglang.io/docs/advanced_features/server_arguments',
-  'llama-box': 'https://github.com/gpustack/llama-box?tab=readme-ov-file#usage',
+  'llama-box': 'https://www.fanttec.com/',
   operator:
     'https://docs.gpustack.ai/gpustack-operator/main/docs/operate/migration/'
 };

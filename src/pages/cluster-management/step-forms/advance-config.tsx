@@ -1,5 +1,6 @@
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
+import { COMPANY_WEBSITE } from '@/constants/brand';
 import useUserSettings from '@/hooks/use-user-settings';
 import useYamlMappingEditor from '@/hooks/use-yaml-mapping-editor';
 import { json2Yaml } from '@/pages/backends/config';
@@ -265,29 +266,14 @@ const ClusterAdvanceConfig: React.FC<{
                     size="small"
                     type="link"
                     target="_blank"
-                    href="https://github.com/gpustack/gpustack/blob/main/charts/gpustack-chart/values.yaml"
+                    rel="noopener noreferrer"
+                    href={COMPANY_WEBSITE}
                   >
-                    {intl.formatMessage({
-                      id: 'clusters.chartValues.doc.chart'
-                    })}{' '}
+                    {intl.formatMessage({ id: 'settings.company' })}{' '}
                     <IconFont
                       type="icon-external-link"
                       className="font-size-14"
-                    ></IconFont>
-                  </Button>
-                  <Button
-                    size="small"
-                    type="link"
-                    target="_blank"
-                    href="https://github.com/gpustack/gpustack-operator"
-                  >
-                    {intl.formatMessage({
-                      id: 'clusters.chartValues.doc.operator'
-                    })}{' '}
-                    <IconFont
-                      type="icon-external-link"
-                      className="font-size-14"
-                    ></IconFont>
+                    />
                   </Button>
                 </span>
               }

@@ -1,9 +1,9 @@
-import LogoIcon from '@/assets/aistack/fantec.png';
 import { initialPasswordAtom, userAtom } from '@/atoms/user';
 import { resetStorageUserSettings } from '@/atoms/utils';
 import { getCoreUIProviderProps } from '@/components/core-ui-provider-props';
 import DarkMask from '@/components/dark-mask';
 import { PasswordReg } from '@/config';
+import { brandArtwork } from '@/constants/brand';
 import { documentationPaths } from '@/constants/documentation';
 import useUserSettings from '@/hooks/use-user-settings';
 import useUserSettingsStorage from '@/hooks/use-user-settings-storage';
@@ -115,7 +115,7 @@ const Login = () => {
         documentationPaths.resetPassword,
         intl.locale
       ),
-      formLogoUrl: LogoIcon
+      formLogoUrl: brandArtwork(isDarkTheme).mark
     }),
     [
       userInfo,
@@ -124,6 +124,7 @@ const Login = () => {
       initialPassword,
       setInitialPassword,
       onPasswordChanged,
+      isDarkTheme,
       intl.locale
     ]
   );

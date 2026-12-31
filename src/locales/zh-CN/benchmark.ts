@@ -614,7 +614,8 @@ export default {
   'benchmark.table.export.config': '导出配置',
   'benchmark.button.import': '导入配置',
   'benchmark.import.select': '选择配置',
-  'benchmark.import.invalid': '请选择 GPUStack 导出的基准测试配置 JSON 文件。',
+  'benchmark.import.invalid':
+    '请选择 TokenFlash 导出的基准测试配置 JSON 文件。',
   'benchmark.import.review':
     '确认导入会创建一项基准测试，并加入运行队列。请先检查负载设置和环境变量，再选择当前服务器上的测试目标。',
   'benchmark.table.export.results': '导出结果',
@@ -783,12 +784,12 @@ export default {
   'benchmark.monitoring.segmentLegendReadout':
     '图例：{measurement}末次有效采样',
   'benchmark.monitoring.directRouterObservation':
-    '本次直连 PD Router，未经过 GPUStack 网关。当前未提供独立入口 TTFT／请求耗时指标；仍可查看客户端结果及 Router、P/D 观测。',
+    '本次直连 PD Router，未经过 TokenFlash 网关。当前未提供独立入口 TTFT／请求耗时指标；仍可查看客户端结果及 Router、P/D 观测。',
   'benchmark.monitoring.directInstanceObservation':
-    '本次直连实例，未经过 GPUStack 网关；仍可查看客户端结果及实例观测。',
+    '本次直连实例，未经过 TokenFlash 网关；仍可查看客户端结果及实例观测。',
   'benchmark.form.env.error.invalidKey':
     '环境变量名 "{key}" 无效，仅允许字母、数字和下划线，且不能以数字开头。',
   'benchmark.form.env.error.reservedKey':
-    '环境变量 "{key}" 为 GPUStack 保留变量，不能在基准测试中配置。',
+    '环境变量 "{key}" 为 TokenFlash 保留变量，不能在基准测试中配置。',
   'benchmark.form.env.error.nulValue': '环境变量 "{key}" 的值不能包含空字节。'
 };

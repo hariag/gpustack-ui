@@ -569,7 +569,7 @@ test('PD deployment adopts the same omission policy and navigation as Benchmark 
   const content = renderToStaticMarkup(notes.content);
   assert.doesNotMatch(
     content,
-    /benchmark.monitoring.direct|bypasses the GPUStack gateway/
+    /benchmark.monitoring.direct|bypasses the TokenFlash gateway/
   );
   assert.match(content, /modelMonitoring.pd.ingressUnavailable/);
   const chart = pdProps.renderChart({

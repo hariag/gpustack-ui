@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@/constants/brand';
 import useUserSettings from '@/hooks/use-user-settings';
 import { ExtraContent } from '@/layouts/extraRender';
 import {
@@ -82,7 +83,9 @@ function CommandBar({
           }
         />
         <Divider orientation="vertical" />
-        <span>{section ? intl.formatMessage({ id: section }) : 'AIStack'}</span>
+        <span>
+          {section ? intl.formatMessage({ id: section }) : PRODUCT_NAME}
+        </span>
         {title && (
           <>
             <RightOutlined style={{ fontSize: 10 }} />

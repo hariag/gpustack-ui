@@ -2,15 +2,13 @@ import { GPUStackVersionAtom, UpdateCheckAtom } from '@/atoms/user';
 import PluginExtraField from '@/components/plugin-extra-fields';
 import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
 import VersionInfo, { modalConfig } from '@/components/version-info';
+import { COMPANY_WEBSITE } from '@/constants/brand';
 import { documentationPaths } from '@/constants/documentation';
-import externalLinks from '@/constants/external-links';
 import { logout } from '@/pages/login/apis';
 import { getGPUStackPlugin } from '@/plugins';
 import { getDocumentationUrl } from '@/utils/documentation';
 import { useModel } from '@@/plugin-model';
 import {
-  DiscordOutlined,
-  GithubOutlined,
   InfoCircleOutlined,
   LogoutOutlined,
   UpOutlined,
@@ -74,7 +72,7 @@ const IconWrapper = styled.button`
 
 // 12, not 24: the icon triggers now carry their own 28px hover box, so the gap
 // no longer has to stand in for one. Not 8, because this row is not a uniform
-// icon cluster — it also holds an org switcher, the GitHub star widget and the
+// icon cluster — it also holds an org switcher, the
 // version string, and those have no internal padding to borrow from.
 const Wrapper = styled.div`
   display: flex;
@@ -227,34 +225,16 @@ export const ExtraContent = ({
 
   const helpList = [
     {
-      key: 'repository',
-      icon: <GithubOutlined />,
-      label: 'GitHub',
-      url: externalLinks.github
-    },
-    {
       key: 'site',
       icon: <IconFont type="icon-home"></IconFont>,
-      label: 'GPUStack',
-      url: externalLinks.site
-    },
-    {
-      key: 'github',
-      icon: <GithubOutlined />,
-      label: intl.formatMessage({ id: 'common.issue.report' }),
-      url: externalLinks.reportIssue
+      label: intl.formatMessage({ id: 'settings.company' }),
+      url: COMPANY_WEBSITE
     },
     {
       key: 'faq',
       icon: <IconFont type="icon-fankuifaqs"></IconFont>,
       label: intl.formatMessage({ id: 'common.button.faq' }),
       url: getDocumentationUrl(documentationPaths.faq, intl.locale)
-    },
-    {
-      key: 'Discord',
-      icon: <DiscordOutlined />,
-      label: 'Discord',
-      url: externalLinks.discord
     },
     {
       key: 'docs',

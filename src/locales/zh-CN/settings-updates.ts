@@ -1,6 +1,6 @@
 export default {
   'settings.updates.title': '版本与更新源',
-  'settings.updates.version': '当前版本：GPUStack {version}',
+  'settings.updates.version': '当前版本：TokenFlash {version}',
   'settings.updates.check': '检查更新',
   'settings.updates.current': '已是最新版本。',
   'settings.updates.disabled': '服务器已禁用版本检查。',
@@ -8,7 +8,7 @@ export default {
   'settings.updates.unavailable': '暂时无法检查更新，请稍后重试。',
   'settings.updates.unconfirmed': '服务器返回版本 {version}，未提供检查状态。',
   'settings.updates.sources': '内容更新源',
-  'settings.updates.sourcesHint': '每类内容都能单独更新，无需升级 GPUStack。',
+  'settings.updates.sourcesHint': '每类内容都能单独更新，无需升级 TokenFlash。',
   'settings.updates.packaged': '版本自带',
   'settings.updates.customUrl': '自定义 URL',
   'settings.updates.official': '官方源',

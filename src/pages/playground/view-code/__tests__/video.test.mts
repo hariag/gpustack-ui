@@ -96,7 +96,7 @@ test('multipart code examples support distinct image and audio uploads', async (
     },
     {
       env: {
-        YOUR_GPUSTACK_API_KEY: 'test-key',
+        YOUR_TOKENFLASH_API_KEY: 'test-key',
         MEDIA_0_PATH: '/tmp/image.png',
         MEDIA_1_PATH: '/tmp/audio.wav'
       }
@@ -160,7 +160,7 @@ ${code}
           ...process.env,
           NODE_BINARY: process.execPath,
           CURL_ARGS_FILE: join(directory, 'arguments'),
-          YOUR_GPUSTACK_API_KEY: 'test-key'
+          YOUR_TOKENFLASH_API_KEY: 'test-key'
         }
       }
     );
@@ -295,7 +295,7 @@ ${curlCode}
           ...process.env,
           NODE_BINARY: process.execPath,
           INPUT_REFERENCE_PATH: referencePath,
-          YOUR_GPUSTACK_API_KEY: 'test-key'
+          YOUR_TOKENFLASH_API_KEY: 'test-key'
         }
       }
     );
@@ -354,7 +354,7 @@ test('the video Node.js example creates, polls and downloads through the video e
       return { writeFile: async (...args: unknown[]) => writes.push(args) };
     },
     fetchMock,
-    { env: { YOUR_GPUSTACK_API_KEY: 'test-key' } },
+    { env: { YOUR_TOKENFLASH_API_KEY: 'test-key' } },
     { log() {}, error: (...args: unknown[]) => errors.push(args) }
   );
   await new Promise<void>((resolve) => setImmediate(resolve));
@@ -460,7 +460,7 @@ test('MiniMax H3 code examples emit native engine fields and inline base64 uploa
     },
     {
       env: {
-        YOUR_GPUSTACK_API_KEY: 'test-key',
+        YOUR_TOKENFLASH_API_KEY: 'test-key',
         MEDIA_0_PATH: '/tmp/first.png'
       }
     },

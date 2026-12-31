@@ -71,7 +71,7 @@ export default {
   'clusters.addworker.hygonNotes-02':
     'If device detection fails, try removing <span class="bold-text">--env ROCM_SMI_LIB_PATH=/opt/hyhal/lib</span>.',
   'clusters.addworker.ascendNotes':
-    'If using Ascend A5 (Ascend 950), add <span class="bold-text">--volume /:/host:ro</span> to mount the host root directory <span class="bold-text">/</span> read-only so GPUStack can inspect host configuration files such as <span class="bold-text">/etc/hccl_rootinfo.json</span>, <span class="bold-text">/lib/route.conf</span>, and <span class="bold-text">/etc/hixlep</span> (when present on the host). If using Host RoCE with a runtime that does not mount this directory automatically (including 0.2.10), keep the explicit read-only mount <span class="bold-text">--volume /etc/hixlep:/etc/hixlep:ro</span>.',
+    'If using Ascend A5 (Ascend 950), add <span class="bold-text">--volume /:/host:ro</span> to mount the host root directory <span class="bold-text">/</span> read-only so TokenFlash can inspect host configuration files such as <span class="bold-text">/etc/hccl_rootinfo.json</span>, <span class="bold-text">/lib/route.conf</span>, and <span class="bold-text">/etc/hixlep</span> (when present on the host). If using Host RoCE with a runtime that does not mount this directory automatically (including 0.2.10), keep the explicit read-only mount <span class="bold-text">--volume /etc/hixlep:/etc/hixlep:ro</span>.',
   'clusters.addworker.selectCluster': 'Select Cluster',
   'clusters.addworker.selectCluster.tips':
     'For <span class="bold-text">non-Docker</span> clusters, please register clusters or manage worker pools from the Clusters page.',
@@ -97,7 +97,7 @@ export default {
   'clusters.addworker.detectWorkerAddress.tips':
     'Defaults to Worker IP if not specified.',
   'clusters.addworker.externalIP.tips':
-    'If running in a VPC or private network, please specify the Worker external address reachable by the GPUStack Server.',
+    'If running in a VPC or private network, please specify the Worker external address reachable by the TokenFlash Server.',
   'clusters.addworker.enterWorkerIP': 'Enter worker IP',
   'clusters.addworker.enterWorkerIP.error': 'Please enter the worker IP.',
   'clusters.addworker.enterWorkerAddress': 'Enter worker external address',
@@ -129,11 +129,11 @@ export default {
     '{count} new worker has been added to the cluster.',
   'clusters.addworker.message.success_multiple':
     '{count} new workers have been added to the cluster.',
-  'clusters.create.serverUrl': 'GPUStack Server URL',
+  'clusters.create.serverUrl': 'TokenFlash Server URL',
   'clusters.create.workerConfig': 'Worker Configuration',
   'clusters.chartValues.title': 'Chart Values (YAML)',
   'clusters.chartValues.tip':
-    'Values for the GPUStack Helm chart, keyed exactly as the chart keys them and merged over the values the server derives. Use it to reach anything the chart and its subcharts offer that has no field above — for example turning off a component the cluster already provides. Lists replace rather than append, as in Helm itself.',
+    'Values for the TokenFlash Helm chart, keyed exactly as the chart keys them and merged over the values the server derives. Use it to reach anything the chart and its subcharts offer that has no field above — for example turning off a component the cluster already provides. Lists replace rather than append, as in Helm itself.',
   'clusters.chartValues.reapply.tip':
     'Saving the cluster changes nothing in Kubernetes. Re-run Register Cluster to get the manifest and apply it again — the in-cluster Job compares what the manifest asks for against what the release has installed, and upgrades only on a difference.',
   'clusters.chartValues.doc.chart': 'Chart values',
@@ -150,13 +150,13 @@ export default {
   'clusters.addworker.containerName': 'Worker Container Name',
   'clusters.addworker.containerName.tips':
     'Specify a name for the worker container.',
-  'clusters.addworker.dataVolume': 'GPUStack Data Volume',
+  'clusters.addworker.dataVolume': 'TokenFlash Data Volume',
   'clusters.addworker.dataVolume.tips':
-    'Specify a data storage path for GPUStack.',
+    'Specify a data storage path for TokenFlash.',
   'clusters.table.ip.internal': 'Internal',
   'clusters.table.ip.external': 'External',
   'clusters.form.serverUrl.tips':
-    'Specify an externally accessible GPUStack service URL if the worker cannot access GPUStack Server directly. For example: {example}',
+    'Specify an externally accessible TokenFlash service URL if the worker cannot access TokenFlash Server directly. For example: {example}',
   'clusters.form.setDefault': 'Set as Default',
   'clusters.form.setDefault.tips': 'Default for deployment.',
   'clusters.addworker.noClusters': 'No available Docker clusters found',
@@ -178,7 +178,7 @@ export default {
   'clusters.addworker.denglinNotes':
     'Denglin GPU requires the <span class="bold-text">dlrt</span> container runtime. Register it with Docker before adding the worker; DLRT injects DLML and device nodes into the worker container.',
   'clusters.addworker.nvidiaNotes':
-    'The built-in inference backends in GPUStack require <span class="bold-text">CUDA 12.8+</span>. Please ensure your NVIDIA driver version is <span class="bold-text">570</span> or newer.',
+    'The built-in inference backends in TokenFlash require <span class="bold-text">CUDA 12.8+</span>. Please ensure your NVIDIA driver version is <span class="bold-text">570</span> or newer.',
   'clusters.volume.title': 'Volume Mounts',
   'clusters.volume.name': 'Volume Name',
   'clusters.volume.mountPath': 'Container Path',
@@ -205,7 +205,7 @@ export default {
   'clusters.volume.add': 'Add Volume Mount',
   'clusters.systemDefaultContainerRegistry.title': 'Default Container Registry',
   'clusters.systemDefaultContainerRegistry.tip':
-    'Default registry used to resolve GPUStack images for this cluster. Falls back to the server default when unset.',
+    'Default registry used to resolve TokenFlash images for this cluster. Falls back to the server default when unset.',
   'clusters.systemDefaultContainerRegistry.dockerHubUnreachable':
     '{provider} instances cannot reach Docker Hub. Use a mirror or a private registry.',
   'clusters.k8sOptions.title': 'Kubernetes Deployment Options',
@@ -219,7 +219,7 @@ export default {
     'Pod nodeSelector applied to every worker DaemonSet — only nodes whose labels match are eligible to run the worker.',
   'clusters.operatorImage.title': 'Operator Image',
   'clusters.operatorImage.tip':
-    'Override for the GPUStack Operator container image. Leave empty to use the server default.',
+    'Override for the TokenFlash Operator container image. Leave empty to use the server default.',
   'clusters.namespace.title': 'Namespace',
   'clusters.namespace.tip':
     'Kubernetes namespace the cluster’s manifests render into. Leave empty to use gpustack-system.',
@@ -382,7 +382,7 @@ export default {
   'clusters.topology.layer.name': 'Name',
   'clusters.topology.advanced.hostKeys': 'Built in, by worker name',
   'clusters.topology.advanced.locked':
-    'GPUStack’s own key: hand-filled values are written here. Cannot be removed or moved.',
+    'TokenFlash’s own key: hand-filled values are written here. Cannot be removed or moved.',
   'clusters.topology.advanced.suggestions': 'Discovered label keys',
   'clusters.topology.advanced.suggestion':
     '{workers} workers · {values} values · looks like {field}',

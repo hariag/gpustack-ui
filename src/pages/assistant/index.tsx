@@ -1,4 +1,4 @@
-import crystal from '@/assets/aistack/crystal.svg';
+import crystal from '@/assets/tokenflash/crystal.svg';
 import Assistant from '@/components/assistant';
 import chat from '@/components/assistant/index.module.less';
 import welcome from '@/components/assistant/welcome.module.less';

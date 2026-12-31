@@ -6,6 +6,7 @@ import React, { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchPath } from 'react-router-dom';
 import ts from 'typescript';
+import * as brand from '../../constants/brand';
 import { hideEmptyMenuGroups } from '../hide-empty-menu-groups';
 
 // Render the real host layout, isolating Umi's generated runtime and UI libraries.
@@ -88,6 +89,7 @@ function renderLayout(
     },
     '@/components/dark-mask': { default: mark('dark-mask') },
     '@/components/plugin-extra-fields': { default: mark('banner') },
+    '@/constants/brand': brand,
     '@/config/route-cachekey': { default: {} },
     '@/config/settings': { DEFAULT_ENTER_PAGE: { login: '/login' } },
     '@/config/theme': {},

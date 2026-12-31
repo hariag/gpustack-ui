@@ -86,7 +86,7 @@ function Control(props: FormProps) {
       {input(fields[0], {
         placeholder:
           fields[0] === 'server_external_url'
-            ? 'https://gpustack.example.com'
+            ? 'https://tokenflash.example.com'
             : 'registry.example.com:5000/project'
       })}
       <Typography.Text type="secondary">

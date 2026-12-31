@@ -1,6 +1,6 @@
-import DefaultLogo from '@/assets/images/gpustack-logo.png';
 import LangSelect from '@/components/lang-select';
 import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
+import { PRODUCT_NAME, brandArtwork } from '@/constants/brand';
 import useUserSettings from '@/hooks/use-user-settings';
 import Background from '@/pages/login/components/background';
 import { IconFont } from '@gpustack/core-ui';
@@ -123,8 +123,8 @@ export default function AccessLayout({
         >
           <Flex justify="center" style={{ marginBottom: 32 }}>
             <img
-              src={logoUrl || DefaultLogo}
-              alt="GPUStack"
+              src={logoUrl || brandArtwork(isDarkTheme).wordmark}
+              alt={logoUrl ? 'Logo' : PRODUCT_NAME}
               style={{ height: 36, maxWidth: '100%', objectFit: 'contain' }}
             />
           </Flex>

@@ -220,7 +220,7 @@ export default {
   'playgorund.audio.voice.error':
     '音声が利用できません。モデルが初期化中の可能性があります。少し待ってからリフレッシュしてください。',
   'playground.params.size.description':
-    '生成される画像の最大サイズは、モデルのデプロイパラメータによって制御されます。<a href="https://github.com/gpustack/llama-box" target="_blank">このリンクを参照してください</a>',
+    '生成画像の最大サイズはモデルのデプロイパラメーターによって決まります。 <a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 公式サイト</a>',
   'playground.documents.verify.embedding':
     '少なくとも2つのドキュメントを追加してください。',
   'playground.documents.verify.rerank': 'ドキュメントは空にできません。',

@@ -1,15 +1,15 @@
 export default {
   'models.recipe.contribute.action': 'Tarif öner',
-  'models.recipe.contribute.title': 'GPUStack topluluğuna tarif öner',
+  'models.recipe.contribute.title': 'TokenFlash tarifi paylaşın',
   'models.recipe.contribute.export':
     'Paylaşmak istediğiniz yapılandırmaları seçin ve YAML Dışa Aktar düğmesine tıklayın.',
   'models.recipe.contribute.review':
     'Dosyayı kontrol edin. Kimlik bilgilerini, özel model adlarını, yerel yolları ve dahili adresleri kaldırın.',
   'models.recipe.contribute.paste':
-    'YAML içeriğinin tamamını GitHub Issue formuna yapıştırın. Varsa donanım bilgilerini ve test sonuçlarını ekleyin.',
+    'Donanımı, yazılım sürümlerini ve test sonuçlarını ekleyin. Web sitesi üzerinden 范特科技 ile iletişime geçin.',
   'models.recipe.contribute.notice':
-    'Issue herkese açık olacaktır. Doğrulamadan sonra proje yöneticilerinin incelemesi için otomatik olarak bir taslak PR açılır.',
-  'models.recipe.contribute.create': 'GitHub Issue oluştur',
+    'Web sitesini açtığınızda dosyalarınız ve ayarlarınız yüklenmez.',
+  'models.recipe.contribute.create': '范特科技 web sitesini aç',
   'models.recipe.title': 'Tarif',
   'models.recipe.identifying': 'Tarif belirleniyor...',
   'models.recipe.waiting.model': 'Tarifini bulmak için bir model seçin',
@@ -32,7 +32,7 @@ export default {
   'models.recipe.verification.upstream-provided':
     'Üst kaynak tarafından sağlandı',
   'models.recipe.verification.gpustack-verified':
-    'GPUStack tarafından doğrulandı',
+    'TokenFlash tarafından doğrulandı',
   'models.recipe.verification.upstream-verified.by':
     '{upstream} tarafından doğrulandı',
   'models.recipe.verification.upstream-supported.by':
@@ -69,7 +69,7 @@ export default {
   'models.recipe.advanced.modelLen':
     'Bağlam uzunluğunu KV önbelleğinin sığdırabildiğine göre otomatik ayarlar',
   'models.recipe.preview.empty': 'Ek parametre yok',
-  'models.recipe.preview.router': 'GPUStack tarafından yönetilir',
+  'models.recipe.preview.router': 'TokenFlash tarafından yönetilir',
   'models.recipe.orientation.latency': 'Gecikme odaklı',
   'models.recipe.orientation.throughput': 'Verim odaklı',
   'models.recipe.orientation.balanced': 'Dengeli',
@@ -161,7 +161,7 @@ export default {
   'models.recipe.manage.filter.all': 'Tüm kaynaklar',
   'models.recipe.manage.community': 'Topluluk',
   'models.recipe.manage.source.custom': 'Özel',
-  'models.recipe.manage.source.gpustack-catalog': 'GPUStack Kataloğu',
+  'models.recipe.manage.source.gpustack-catalog': 'TokenFlash Kataloğu',
   'models.recipe.manage.source.custom-catalog': 'Özel Katalog',
   'models.recipe.manage.noCard':
     'Bu tarifin modeli katalogda yok, bu yüzden buradan dağıtılamaz.',

@@ -73,7 +73,7 @@ test('the image generation Node.js example posts JSON parameters', () => {
   assert.deepEqual(request.data, parameters);
   assert.deepEqual(request.config.headers, {
     'Content-type': 'application/json',
-    Authorization: 'Bearer ${YOUR_GPUSTACK_API_KEY}'
+    Authorization: 'Bearer ${YOUR_TOKENFLASH_API_KEY}'
   });
   assert.deepEqual(files, []);
 });
@@ -94,7 +94,7 @@ test('the image edit Node.js example uploads an image to the supplied API', () =
     image: { filename: 'image.png' }
   });
   assert.deepEqual(request.config.headers, {
-    Authorization: 'Bearer ${YOUR_GPUSTACK_API_KEY}'
+    Authorization: 'Bearer ${YOUR_TOKENFLASH_API_KEY}'
   });
   assert.deepEqual(files, ['image.png']);
 });

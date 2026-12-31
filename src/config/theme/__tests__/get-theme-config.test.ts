@@ -38,7 +38,7 @@ test('light and dark palettes have stable, separate component variable keys', ()
   assert.deepEqual(getThemeConfig({ theme: 'light' }).cssVar, light);
 });
 
-test('keeps the default AIStack link and primary colors when overrides are empty', () => {
+test('keeps the default TokenFlash link and primary colors when overrides are empty', () => {
   const config = getThemeConfig({
     theme: 'light',
     colorPrimary: '',

@@ -1,10 +1,8 @@
-import { GithubOutlined } from '@ant-design/icons';
+import { COMPANY_WEBSITE } from '@/constants/brand';
+import { ExportOutlined } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
 import { Button, Modal, Typography } from 'antd';
 import { useState } from 'react';
-
-const issueTemplate =
-  'https://github.com/gpustack/gpustack/issues/new?template=6_recipe.yml';
 
 export default function ContributeRecipe() {
   const intl = useIntl();
@@ -23,8 +21,8 @@ export default function ContributeRecipe() {
         onOk={close}
         okText={t('create')}
         okButtonProps={{
-          icon: <GithubOutlined />,
-          href: issueTemplate,
+          icon: <ExportOutlined />,
+          href: COMPANY_WEBSITE,
           target: '_blank',
           rel: 'noopener noreferrer'
         }}

@@ -84,7 +84,7 @@ export default {
   'modelMonitoring.state.no_gateway_samples':
     'Seçilen aralıkta ağ geçidi istek örneği yok.',
   'modelMonitoring.state.gateway_bypassed':
-    'Bu istek yolu GPUStack ağ geçidini atlar.',
+    'Bu istek yolu TokenFlash ağ geçidini atlar.',
   'modelMonitoring.observationNotes': 'Gözlem açıklamaları',
   'modelMonitoring.observationUnsupported': 'Desteklenmiyor',
   'modelMonitoring.observationNotApplicable': 'Uygulanamaz',

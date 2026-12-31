@@ -63,13 +63,13 @@ export default {
   'backend.source.title': 'Backend Source',
   'backend.source.builtin.title': 'Built-in Backend',
   'backend.source.builtin.official':
-    'Follows the image versions GPUStack publishes for the built-in backends (vLLM, SGLang, MindIE, VoxBox).',
+    'Follows the image versions TokenFlash publishes for the built-in backends (vLLM, SGLang, MindIE, VoxBox).',
   'backend.source.community.title': 'Community Backend',
   'backend.source.community.official':
-    'Follows the community backend list GPUStack publishes, on top of the one packaged with this release.',
+    'Follows the community backend list TokenFlash publishes, on top of the one packaged with this release.',
   'backend.source.router.title': 'Built-in Router',
   'backend.source.router.official':
-    'Follows the official vLLM Router, SGLang Router, and MindIE-Motor image versions GPUStack publishes for PD deployments. Only configure a custom URL when customizing the router version catalog itself—not when merely using a private image registry mirror.',
+    'Follows the official vLLM Router, SGLang Router, and MindIE-Motor image versions TokenFlash publishes for PD deployments. Only configure a custom URL when customizing the router version catalog itself—not when merely using a private image registry mirror.',
   'backend.source.router.empty.hint':
     'Your own URL replaces the official router version catalog entirely. To pull images from a private registry mirror only, use registry or namespace overrides instead.',
   'backend.source.router.siblingHint':

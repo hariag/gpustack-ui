@@ -1452,9 +1452,9 @@ for (const targetMode of ['model_instance', 'route']) {
     const text = renderToStaticMarkup(notes.content);
     assert.match(text, /Router upstream member state/);
     if (targetMode === 'model_instance')
-      assert.match(text, /bypasses the GPUStack gateway/);
+      assert.match(text, /bypasses the TokenFlash gateway/);
     else {
-      assert.doesNotMatch(text, /bypasses the GPUStack gateway/);
+      assert.doesNotMatch(text, /bypasses the TokenFlash gateway/);
       assert.match(text, /Not collected at the service ingress/);
     }
   });

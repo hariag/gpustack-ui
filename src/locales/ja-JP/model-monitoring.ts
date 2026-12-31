@@ -86,7 +86,7 @@ export default {
   'modelMonitoring.state.no_gateway_samples':
     '選択期間にゲートウェイのリクエストサンプルがありません。',
   'modelMonitoring.state.gateway_bypassed':
-    'このリクエスト経路は GPUStack ゲートウェイを経由しません。',
+    'このリクエスト経路は TokenFlash ゲートウェイを経由しません。',
   'modelMonitoring.observationNotes': '観測の説明',
   'modelMonitoring.observationUnsupported': '未対応',
   'modelMonitoring.observationNotApplicable': '対象外',

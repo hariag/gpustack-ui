@@ -1,6 +1,6 @@
 export default {
   'settings.updates.title': 'Версия и источники обновлений',
-  'settings.updates.version': 'Текущая версия: GPUStack {version}',
+  'settings.updates.version': 'Текущая версия: TokenFlash {version}',
   'settings.updates.check': 'Проверить обновления',
   'settings.updates.current': 'Установлена последняя версия.',
   'settings.updates.disabled': 'Проверка обновлений отключена на сервере.',
@@ -12,7 +12,7 @@ export default {
     'Сервер сообщил версию {version} без статуса проверки.',
   'settings.updates.sources': 'Источники данных',
   'settings.updates.sourcesHint':
-    'Каждый каталог можно обновить отдельно, без обновления GPUStack.',
+    'Каждый каталог можно обновить отдельно, без обновления TokenFlash.',
   'settings.updates.packaged': 'В поставке',
   'settings.updates.customUrl': 'Свой URL',
   'settings.updates.official': 'Официальный',

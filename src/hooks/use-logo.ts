@@ -1,5 +1,4 @@
-import GpustackLogo from '@/assets/images/gpustack-logo.png';
-import SmallLogo from '@/assets/images/small-logo-200x200.png';
+import { brandArtwork } from '@/constants/brand';
 import useUserSettings from '@/hooks/use-user-settings';
 import { getGPUStackPlugin } from '@/plugins';
 
@@ -10,9 +9,11 @@ const useLogo = () => {
   const resolved =
     enterprisePlugin?.branding?.resolveLogos?.(userSettings, isDarkTheme) ?? {};
 
+  const artwork = brandArtwork(isDarkTheme);
   return {
-    sidebarLogo: resolved.sidebarLogo || GpustackLogo,
-    miniLogo: resolved.miniLogo || SmallLogo
+    sidebarLogo: resolved.sidebarLogo || artwork.wordmark,
+    miniLogo: resolved.miniLogo || artwork.mark,
+    customWordmark: Boolean(resolved.sidebarLogo)
   };
 };
 

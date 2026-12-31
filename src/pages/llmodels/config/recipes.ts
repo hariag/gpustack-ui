@@ -294,13 +294,13 @@ export const RecipeFitRank: Record<RecipeFit, number> = {
 };
 
 const RecipeSourceLabels: Record<string, string> = {
-  gpustack: 'GPUStack',
+  gpustack: 'TokenFlash',
   vllm: 'vLLM Recipes',
   sglang: 'SGLang Cookbook',
   'vllm-recipes': 'vLLM Recipes',
   'vllm-omni': 'vLLM-Omni Recipes',
   'sgl-cookbook': 'SGLang Cookbook',
-  'gpustack-recipes': 'GPUStack'
+  'gpustack-recipes': 'TokenFlash'
 };
 
 // The recipe of configurations for any model, as it is addressed and named.
@@ -793,7 +793,7 @@ const UPSTREAM_PROJECTS: Record<string, string> = {
   'vllm-recipes': 'vLLM',
   'vllm-omni': 'vLLM-Omni',
   'sgl-cookbook': 'SGLang',
-  'gpustack-recipes': 'GPUStack'
+  'gpustack-recipes': 'TokenFlash'
 };
 
 /**

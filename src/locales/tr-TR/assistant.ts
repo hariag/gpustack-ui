@@ -208,7 +208,7 @@ export default {
   'assistant.settings.contextMessagesHint':
     'Sonraki istek geçerli ileti, asistan yanıtları ve işlem sonuçları dahil 1–100 ileti içerir. İletiler tur ve belirteç sayısından bağımsız sayılır. Sohbet korunur.',
   'assistant.settings.saveContextMessages': 'Sınırı kaydet',
-  'assistant.readingData': 'GPUStack verileri okunuyor…',
+  'assistant.readingData': 'TokenFlash verileri okunuyor…',
   'assistant.checkingDeployment': 'Dağıtım değerlendiriliyor…',
   'assistant.action.saveOnly': 'Yalnızca kaydet',
   'assistant.action.saveAndRestart': 'Kaydet ve yeniden başlat',
@@ -216,8 +216,8 @@ export default {
   'assistant.action.restartFailedAfterSave':
     'Yapılandırma kaydedildi. Yeniden başlatma başarısız oldu.',
   'assistant.historicalLog': 'Kullanıcının eklediği günlük',
-  'menu.assistant': 'GPUStack Assistant',
-  'assistant.title': 'GPUStack Assistant',
+  'menu.assistant': 'TokenFlash Assistant',
+  'assistant.title': 'TokenFlash Assistant',
   'assistant.onboarding.title': 'Kullanılabilir model yok',
   'assistant.onboarding.manage':
     'Asistanı kullanmak için yerel bir model dağıtın veya bir model sağlayıcısı ekleyin.',
@@ -266,7 +266,7 @@ export default {
     'Bu isteğin gecikmesini analiz et. İstek kimliği veya izleme bağlantısı:',
   'assistant.welcome.docs.title': 'Belgelere sor',
   'assistant.welcome.docs.example':
-    'GPUStack’te PD ayrıştırması ile dağıtım için hangi koşullar gerekir?',
+    'TokenFlash’te PD ayrıştırması ile dağıtım için hangi koşullar gerekir?',
   'assistant.welcome.platform.title': 'Platformu tanıla',
   'assistant.welcome.platform.example':
     'Platform durumunu kontrol et ve günlükler varsa son hataları incele.',
@@ -316,7 +316,7 @@ export default {
   'assistant.questions.readOnly': 'Sorular kapatıldı',
   'assistant.tools.enable_capabilities': 'Araçları hazırla',
   'assistant.tools.get_model_metrics': 'Model metriklerini oku',
-  'assistant.tools.inspect_gpustack_source': 'GPUStack kaynak kodunu incele',
+  'assistant.tools.inspect_gpustack_source': 'TokenFlash kaynak kodunu incele',
   'assistant.tools.inspect_model_diagnostics': 'Dağıtımı tanıla',
   'assistant.tools.inspect_request_trace': 'İstek izini incele',
   'assistant.tools.inspect_system_health': 'Sistem sağlığını denetle',

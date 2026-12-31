@@ -1,3 +1,4 @@
+import { COMPANY_WEBSITE } from '@/constants/brand';
 import {
   ArrowRightOutlined,
   CheckOutlined,
@@ -60,11 +61,7 @@ export default function FeatureNotice({
           </Button>
         ))}
         {features && (
-          <Button
-            href="https://gpustack.ai/enterprise"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <Button href={COMPANY_WEBSITE} target="_blank" rel="noreferrer">
             {features.more} <ExportOutlined />
           </Button>
         )}

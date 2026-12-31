@@ -144,3 +144,14 @@ export const instanceBackendLabel = (
   }
   return `${label} (${launchImage})`;
 };
+
+/** Keep the registry reference available verbatim for inspection and copying. */
+export function runnerLabel(reference: string) {
+  const match =
+    /^(?:[\w.-]+(?::\d+)?\/)?gpustack\/runner(?::([^@]+))?(?:@sha256:([a-f0-9]{64}))?$/i.exec(
+      reference
+    );
+  if (!match) return null;
+  const version = match[1] || (match[2] && 'sha256:' + match[2].slice(0, 12));
+  return version ? 'TokenFlash Runner · ' + version : 'TokenFlash Runner';
+}

@@ -71,7 +71,7 @@ export default {
   'clusters.addworker.hygonNotes-02':
     'Cihaz algılama başarısız olursa, <span class="bold-text">--env ROCM_SMI_LIB_PATH=/opt/hyhal/lib</span> parametresini kaldırmayı deneyin.',
   'clusters.addworker.ascendNotes':
-    'Ascend A5 (Ascend 950) kullanıyorsanız, GPUStack\'in <span class="bold-text">/etc/hccl_rootinfo.json</span>, <span class="bold-text">/lib/route.conf</span> ve <span class="bold-text">/etc/hixlep</span> (ana makinede mevcutsa) gibi ana makine yapılandırma dosyalarını inceleyebilmesi için ana makine kök dizini <span class="bold-text">/</span> yolunu salt okunur bağlamak üzere <span class="bold-text">--volume /:/host:ro</span> ekleyin. Bu dizini otomatik bağlamayan bir çalışma zamanı (örneğin 0.2.10) ile Host RoCE kullanıyorsanız <span class="bold-text">--volume /etc/hixlep:/etc/hixlep:ro</span> ile açıkça belirtilen salt okunur bağlamayı koruyun.',
+    'Ascend A5 (Ascend 950) kullanıyorsanız, TokenFlash\'in <span class="bold-text">/etc/hccl_rootinfo.json</span>, <span class="bold-text">/lib/route.conf</span> ve <span class="bold-text">/etc/hixlep</span> (ana makinede mevcutsa) gibi ana makine yapılandırma dosyalarını inceleyebilmesi için ana makine kök dizini <span class="bold-text">/</span> yolunu salt okunur bağlamak üzere <span class="bold-text">--volume /:/host:ro</span> ekleyin. Bu dizini otomatik bağlamayan bir çalışma zamanı (örneğin 0.2.10) ile Host RoCE kullanıyorsanız <span class="bold-text">--volume /etc/hixlep:/etc/hixlep:ro</span> ile açıkça belirtilen salt okunur bağlamayı koruyun.',
   'clusters.addworker.selectCluster': 'Küme Seç',
   'clusters.addworker.selectCluster.tips':
     '<span class="bold-text">Docker dışı</span> kümeler için lütfen Kümeler sayfasından küme kaydı oluşturun veya işçi havuzlarını yönetin.',
@@ -97,7 +97,7 @@ export default {
   'clusters.addworker.detectWorkerAddress.tips':
     "Belirtilmezse İşçi Düğüm IP'si varsayılır.",
   'clusters.addworker.externalIP.tips':
-    'VPC veya özel ağda çalıştırılıyorsa, lütfen GPUStack Sunucusuna erişilebilir İşçi Düğüm harici adresini belirtin.',
+    'VPC veya özel ağda çalıştırılıyorsa, lütfen TokenFlash Sunucusuna erişilebilir İşçi Düğüm harici adresini belirtin.',
   'clusters.addworker.enterWorkerIP': "İşçi düğüm IP'sini girin",
   'clusters.addworker.enterWorkerIP.error': "Lütfen işçi düğüm IP'sini girin.",
   'clusters.addworker.enterWorkerAddress': 'İşçi düğüm harici adresini girin',
@@ -129,11 +129,11 @@ export default {
     '{count} yeni işçi düğüm kümeye eklendi.',
   'clusters.addworker.message.success_multiple':
     '{count} yeni işçi düğüm kümeye eklendi.',
-  'clusters.create.serverUrl': "GPUStack Sunucu URL'si",
+  'clusters.create.serverUrl': "TokenFlash Sunucu URL'si",
   'clusters.create.workerConfig': 'İşçi Düğüm Yapılandırması',
   'clusters.chartValues.title': 'Chart Değerleri (YAML)',
   'clusters.chartValues.tip':
-    'GPUStack Helm chart’ının değerleri; anahtarlar chart’ın kendi anahtarlarıyla aynıdır ve sunucunun türettiği değerlerin üzerine birleştirilir. Yukarıda karşılık gelen bir alan olmayan, chart ve alt chart’larının sunduğu her şey buradan ayarlanabilir — örneğin kümede hâlihazırda bulunan bir bileşeni kapatmak. Helm’de olduğu gibi listeler eklenmez, tümüyle değiştirilir.',
+    'TokenFlash Helm chart’ının değerleri; anahtarlar chart’ın kendi anahtarlarıyla aynıdır ve sunucunun türettiği değerlerin üzerine birleştirilir. Yukarıda karşılık gelen bir alan olmayan, chart ve alt chart’larının sunduğu her şey buradan ayarlanabilir — örneğin kümede hâlihazırda bulunan bir bileşeni kapatmak. Helm’de olduğu gibi listeler eklenmez, tümüyle değiştirilir.',
   'clusters.chartValues.reapply.tip':
     'Kümeyi kaydetmek Kubernetes tarafında hiçbir şeyi değiştirmez. Değişiklikten sonra «Kümeyi Kaydet» akışını yeniden çalıştırıp manifest’i alın ve tekrar uygulayın — küme içindeki Job, manifest’in istediği yapılandırmayı release’in kurulu yapılandırmasıyla karşılaştırır ve yalnızca fark varsa yükseltme yapar.',
   'clusters.chartValues.doc.chart': 'Chart değerleri',
@@ -150,13 +150,13 @@ export default {
   'clusters.addworker.containerName': 'İşçi Düğüm Konteyner Adı',
   'clusters.addworker.containerName.tips':
     'İşçi düğüm konteyneri için bir ad belirtin.',
-  'clusters.addworker.dataVolume': 'GPUStack Veri Birimi',
+  'clusters.addworker.dataVolume': 'TokenFlash Veri Birimi',
   'clusters.addworker.dataVolume.tips':
-    'GPUStack için veri depolama yolu belirtin.',
+    'TokenFlash için veri depolama yolu belirtin.',
   'clusters.table.ip.internal': 'Dahili',
   'clusters.table.ip.external': 'Harici',
   'clusters.form.serverUrl.tips':
-    "İşçi düğüm GPUStack Sunucusuna doğrudan erişemiyorsa, harici olarak erişilebilir bir GPUStack hizmet URL'si belirtin. Örneğin: {example}",
+    "İşçi düğüm TokenFlash Sunucusuna doğrudan erişemiyorsa, harici olarak erişilebilir bir TokenFlash hizmet URL'si belirtin. Örneğin: {example}",
   'clusters.form.setDefault': 'Varsayılan Olarak Ayarla',
   'clusters.form.setDefault.tips': 'Dağıtım için varsayılan.',
   'clusters.addworker.noClusters': 'Kullanılabilir Docker kümesi bulunamadı',
@@ -179,7 +179,7 @@ export default {
   'clusters.addworker.denglinNotes':
     'Denglin GPU, <span class="bold-text">dlrt</span> konteyner çalışma zamanını gerektirir. Çalışanı eklemeden önce Docker içinde kaydedin; DLRT, çalışan kapsayıcısına DLML ve aygıt düğümlerini enjekte eder.',
   'clusters.addworker.nvidiaNotes':
-    'GPUStack\'teki yerleşik çıkarım altyapıları <span class="bold-text">CUDA 12.8+</span> gerektirir. Lütfen NVIDIA sürücü sürümünüzün <span class="bold-text">570</span> veya daha yeni olduğundan emin olun.',
+    'TokenFlash\'teki yerleşik çıkarım altyapıları <span class="bold-text">CUDA 12.8+</span> gerektirir. Lütfen NVIDIA sürücü sürümünüzün <span class="bold-text">570</span> veya daha yeni olduğundan emin olun.',
   'clusters.volume.title': 'Birim Bağlamaları',
   'clusters.volume.name': 'Birim Adı',
   'clusters.volume.mountPath': 'Konteyner Yolu',
@@ -206,7 +206,7 @@ export default {
   'clusters.systemDefaultContainerRegistry.title':
     'Varsayılan Konteyner Kayıt Defteri',
   'clusters.systemDefaultContainerRegistry.tip':
-    'Bu küme için GPUStack imajlarının çözümlenmesinde kullanılan varsayılan kayıt defteri. Ayarlanmadığında sunucu varsayılanına döner.',
+    'Bu küme için TokenFlash imajlarının çözümlenmesinde kullanılan varsayılan kayıt defteri. Ayarlanmadığında sunucu varsayılanına döner.',
   'clusters.systemDefaultContainerRegistry.dockerHubUnreachable':
     '{provider} örnekleri Docker Hub’a erişemez. Bir ayna veya özel kayıt defteri kullanın.',
   'clusters.k8sOptions.title': 'Kubernetes Dağıtım Seçenekleri',
@@ -220,7 +220,7 @@ export default {
     "Her işçi düğüm DaemonSet'ine uygulanan pod nodeSelector değeri — yalnızca etiketleri eşleşen düğümler işçi düğümü çalıştırmaya uygundur.",
   'clusters.operatorImage.title': 'Operatör İmajı',
   'clusters.operatorImage.tip':
-    'GPUStack Operatör konteyner imajı için geçersiz kılma. Sunucu varsayılanını kullanmak için boş bırakın.',
+    'TokenFlash Operatör konteyner imajı için geçersiz kılma. Sunucu varsayılanını kullanmak için boş bırakın.',
   'clusters.namespace.title': 'Namespace',
   'clusters.namespace.tip':
     'Kümenin bildirimlerinin oluşturulacağı Kubernetes ad alanı. gpustack-system kullanmak için boş bırakın.',
@@ -389,7 +389,7 @@ export default {
   'clusters.topology.layer.name': 'Ad',
   'clusters.topology.advanced.hostKeys': 'Yerleşik, worker adına göre',
   'clusters.topology.advanced.locked':
-    'GPUStack’in kendi anahtarı: elle girilen değerler buraya yazılır. Silinemez veya taşınamaz.',
+    'TokenFlash’in kendi anahtarı: elle girilen değerler buraya yazılır. Silinemez veya taşınamaz.',
   'clusters.topology.advanced.suggestions': 'Keşfedilen etiket anahtarları',
   'clusters.topology.advanced.suggestion':
     '{workers} worker · {values} değer · {field} gibi görünüyor',

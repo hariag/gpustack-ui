@@ -216,7 +216,7 @@ export default {
   'models.form.pd.preview.reason.conductorBindingManagedFlag':
     'KV Conductor の {flag} には {expected} を指定する必要があります。',
   'models.form.pd.preview.reason.conductorBindingManagedPort':
-    'KV Conductor のポートは GPUStack が自動割り当てします。',
+    'KV Conductor のポートは TokenFlash が自動割り当てします。',
   'models.form.pd.preview.reason.conductorArgumentUnsupported':
     '組み込み KV Conductor は {flag} に対応していません。',
   'models.form.pd.preview.reason.conductorArgumentUnsupportedGeneric':
@@ -292,7 +292,7 @@ export default {
   'models.form.pd.preview.reason.conductorCpuOnly':
     'KV Conductor は CPU 専用のため、GPU やモデルエンジン設定は使用できません。',
   'models.form.pd.preview.reason.customCacheUnsupported':
-    'カスタム PD モードは GPUStack 管理の拡張 KV キャッシュと併用できません。',
+    'カスタム PD モードは TokenFlash 管理の拡張 KV キャッシュと併用できません。',
   'models.form.pd.preview.reason.igwGlobalPolicy':
     '--enable-igw を使用した vLLM Router はグローバルルーティングポリシーを使用します。{flags} を --policy に置き換えてください。',
   'models.form.pd.preview.reason.backendCannotDisaggregate':
@@ -328,7 +328,7 @@ export default {
   'models.form.roles.conductor.scheduletype':
     'この CPU ロールを実行できるワーカーを選択します。自動モードではワーカーラベルを使用できます。',
   'models.form.roles.conductor.description':
-    'GPUStack はこのサービスを CPU で実行し、MindIE-Motor 用に Prefill の KV キャッシュの場所を記録します。',
+    'TokenFlash はこのサービスを CPU で実行し、MindIE-Motor 用に Prefill の KV キャッシュの場所を記録します。',
   'models.form.roles.conductor.imageSource': 'イメージソース',
   'models.form.roles.conductor.imageAuto':
     'MindIE-Motor イメージを使用（自動）',
@@ -338,7 +338,7 @@ export default {
   'models.form.roles.conductor.runCommand.placeholder':
     "空欄の場合はデフォルトエントリーポイントを使用します。'{{'worker_ip'}}' と '{{'port'}}' は任意です（省略時は自動付与されます）",
   'models.form.roles.conductor.runCommand.tips':
-    "任意。空欄の場合は KV Conductor のデフォルト起動コマンドを使用します。'{{'worker_ip'}}' と '{{'port'}}' テンプレートは省略すると GPUStack が自動的に付与します。",
+    "任意。空欄の場合は KV Conductor のデフォルト起動コマンドを使用します。'{{'worker_ip'}}' と '{{'port'}}' テンプレートは省略すると TokenFlash が自動的に付与します。",
   'models.form.roles.router.type': 'Router タイプ',
   'models.form.roles.router.imageSource': 'イメージソース',
   'models.form.roles.router.imageAuto': '自動',
@@ -352,7 +352,7 @@ export default {
   'models.form.roles.router.command.motor.placeholder':
     '空欄の場合は python3 -m motor.coordinator.main を実行します',
   'models.form.roles.router.command.motor.tips':
-    '任意。空欄の場合は MindIE-Motor Coordinator のデフォルトエントリーポイントを使用します。coordinator.json は引き続き GPUStack が管理します。',
+    '任意。空欄の場合は MindIE-Motor Coordinator のデフォルトエントリーポイントを使用します。coordinator.json は引き続き TokenFlash が管理します。',
   'models.instance.workloads.state.pending': '待機中',
   'models.instance.workloads.state.running': '実行中',
   'models.instance.workloads.state.stopped': '停止済み',
@@ -465,7 +465,7 @@ export default {
   'models.form.tabs.advanced': '詳細設定',
   'models.form.s3address': 'S3アドレス',
   'models.form.partialoffload.tips':
-    'CPU オフロードを有効にすると、GPU リソースが不足している場合に GPUStack が CPU メモリを割り当てます。CPU と GPU の併用または CPU のみの推論を利用するには、推論バックエンドを正しく設定する必要があります。',
+    'CPU オフロードを有効にすると、GPU リソースが不足している場合に TokenFlash が CPU メモリを割り当てます。CPU と GPU の併用または CPU のみの推論を利用するには、推論バックエンドを正しく設定する必要があります。',
   'models.form.distribution.tips':
     'Workerのリソースが不足している場合、モデルの一部のレイヤーを単一または複数のリモートWorkerにオフロードすることができます。',
   'models.openinplayground': 'プレイグラウンドで開く',
@@ -476,7 +476,7 @@ export default {
   'model.deploy.sort': '並び替え',
   'model.deploy.search.placeholder': '<kbd>/</kbd>を入力してモデルを検索',
   'model.form.ollamatips':
-    'ヒント: 以下はGPUStackで事前設定されたOllamaモデルです。希望するモデルを選択するか、右側の【{name}】入力ボックスにデプロイしたいモデルを直接入力してください。',
+    'ヒント: 以下はTokenFlashで事前設定されたOllamaモデルです。希望するモデルを選択するか、右側の【{name}】入力ボックスにデプロイしたいモデルを直接入力してください。',
   'models.sort.name': '名前',
   'models.sort.size': 'サイズ',
   'models.sort.likes': 'いいね',
@@ -528,7 +528,7 @@ export default {
   'models.form.backend_parameters.sglang.parserReplacement':
     'SGLang 1.0 でこのツール呼び出しパーサー名は削除されました。{replacement} を使用してください。',
   'models.form.backend_parameters.priorityScheduling.tips':
-    'エンジンの優先度スケジューリングを有効にします。「リクエスト優先度を有効にする」がオンの場合、GPUStack が自らその状態でエンジンを起動します。ここにポリシーを書くと、代わりにそれで起動します。',
+    'エンジンの優先度スケジューリングを有効にします。「リクエスト優先度を有効にする」がオンの場合、TokenFlash が自らその状態でエンジンを起動します。ここにポリシーを書くと、代わりにそれで起動します。',
   'models.instance.params.configured': 'ユーザー設定',
   'models.instance.params.autoInjected': '自動注入パラメータ',
   'models.search.gguf.tips':
@@ -558,14 +558,14 @@ export default {
   'models.form.filePath': 'モデルパス',
   'models.form.backendVersion': 'バックエンドバージョン',
   'models.form.backendVersion.tips':
-    '希望する{backend}{version}バージョンを使用するには、システムがオンライン環境で対応するバージョンをインストールする仮想環境を自動的に作成します。GPUStackのアップグレード後もバックエンドバージョンは固定されます。{link}',
+    '希望する{backend}{version}バージョンを使用するには、システムがオンライン環境で対応するバージョンをインストールする仮想環境を自動的に作成します。TokenFlashのアップグレード後もバックエンドバージョンは固定されます。{link}',
   'models.form.customImage': 'カスタムイメージ',
   'models.form.customImage.entry': 'カスタムイメージを使用…',
   'models.form.customImage.backToVersion': 'バージョンの選択に戻る',
   'models.form.customImage.tips':
-    'カタログのバージョンの代わりに、独自の {backend} イメージを使用します。このイメージでは、GPUStack はランナーカタログの互換性チェックを行いません。使用するデバイスと分散構成に対応していることを確認してください。',
+    'カタログのバージョンの代わりに、独自の {backend} イメージを使用します。このイメージでは、TokenFlash はランナーカタログの互換性チェックを行いません。使用するデバイスと分散構成に対応していることを確認してください。',
   'models.form.customRunCommand.tips':
-    '内蔵バックエンドでは、実行ファイル名を含めずに起動引数を入力してください。GPUStack はホストとポートを追加し、必要に応じて分散実行の設定も追加します。',
+    '内蔵バックエンドでは、実行ファイル名を含めずに起動引数を入力してください。TokenFlash はホストとポートを追加し、必要に応じて分散実行の設定も追加します。',
   'models.form.gpuselector': 'GPUセレクター',
   'models.form.backend.llamabox':
     'GGUF形式のモデル用（Linux、macOS、Windowsをサポート）。',
@@ -676,9 +676,9 @@ export default {
   'models.ollama.deprecated.following':
     '<span class="bold-text">v0.7.0 への更新後も、</span>デプロイ済みのモデルはこれまでどおり動作します。',
   'models.ollama.deprecated.issue':
-    '関連する課題を参照してください：<a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">GitHub の #1979</a>。',
+    '<a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 公式サイト</a>',
   'models.ollama.deprecated.notice':
-    'Ollama のモデルソースは v0.6.1 から非推奨です。詳細は<a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">関連する GitHub の課題</a>を参照してください。',
+    'v0.6.1 以降、Ollama モデルソースは非推奨です。 <a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 公式サイト</a>',
   'models.backend.mindie.310p':
     'Ascend 310P は FP16 のみ対応しているため、--dtype=float16 を設定する必要があります。',
   'models.form.gpuCount': '各レプリカのGPU数',
@@ -868,7 +868,7 @@ export default {
   'models.form.generic_proxy.button': '汎用プロキシ',
   'models.accessControlModal.includeusers': 'ユーザーを含める',
   'models.table.genericProxy':
-    '以下のパスプレフィックスを使用し、<span class="bold-text">X-GPUStack-Model</span> リクエストヘッダーまたはリクエスト本文の model フィールドにモデル名を設定してください。このパスプレフィックス配下のすべてのリクエストは推論バックエンドに転送されます。',
+    '以下のパスプレフィックスを使用し、<span class="bold-text">X-TokenFlash-Model</span> リクエストヘッダーまたはリクエスト本文の model フィールドにモデル名を設定してください。このパスプレフィックス配下のすべてのリクエストは推論バックエンドに転送されます。',
   'models.form.backendVersion.deprecated': '非推奨',
   'models.accessSettings.public.desc': '認証なしで誰でもアクセスできます。',
   'models.accessSettings.authed.tips':
@@ -880,7 +880,7 @@ export default {
   'models.catalog.nogpus.tips':
     '選択したクラスターには、このモデルに対応する GPU がありません。',
   'models.form.modelfile.notfound':
-    '指定されたモデルファイルのパスは GPUStack Server に存在しません。GPUStack Server と GPUStack Worker の両方で、モデルファイルを同じパスに配置することを推奨します。これにより、GPUStack がより適切に判断できます。',
+    '指定されたモデルファイルのパスは TokenFlash Server に存在しません。TokenFlash Server と TokenFlash Worker の両方で、モデルファイルを同じパスに配置することを推奨します。これにより、TokenFlash がより適切に判断できます。',
   'models.form.readyWorkers': '準備完了の Worker',
   'models.form.maxContextLength': '最大コンテキスト長',
   'models.form.backend.helperText':
@@ -942,7 +942,7 @@ export default {
   'models.catalog.source.empty.hint':
     '独自の URL は公式モデルカタログを完全に置き換えます。ドキュメントに include_platform_entries: true を指定すると、公式の内容に追加されます。',
   'models.catalog.source.official':
-    'このリリースに同梱されたカタログに加え、GPUStack が公開するカタログを使用します。',
+    'このリリースに同梱されたカタログに加え、TokenFlash が公開するカタログを使用します。',
 
   // --- Prefill/decode disaggregation ---
   'models.form.pd.enable': '有効化',
@@ -1075,7 +1075,7 @@ export default {
   'models.form.pd.mode.custom.confirm.title':
     'カスタムモードに切り替えますか？',
   'models.form.pd.mode.custom.confirm.reason':
-    'カスタムモードでは GPUStack が管理する KV キャッシュを使用できません。',
+    'カスタムモードでは TokenFlash が管理する KV キャッシュを使用できません。',
   'models.form.pd.mode.custom.confirm.effects':
     '切り替えると、このモデルとすべてのロールに以下の変更が適用されます：',
   'models.form.pd.mode.custom.confirm.disable': 'KV キャッシュを無効にする',
@@ -1117,7 +1117,7 @@ export default {
   'models.pd.degraded.engineVersion':
     '固定されているエンジンバージョンが、選択した PD レシピが対応を宣言する範囲を下回っています。これは許容されます —— 自前でビルドしたイメージが独自のバージョン番号を持つことがあります —— が、レシピが前提とする動作が存在しない可能性があります。たとえば SGLang 0.5.7 未満では、縮退で外されたメンバーを登録解除できず、トラフィックを受け取り続けます。',
   'models.pd.degraded.pairingUnverified':
-    'GPUStack は、Prefill と Decode の一部の設定がペアリング要件を満たしているか確認できませんでした。よくあるのは、一方のロールでペアリングパラメーターの値を明示的に指定し、もう一方ではエンジンの既定値を使用する場合（--max-model-len、--block-size、--kv-cache-layout など）や、値の選択をエンジンに任せる場合（例として、一方で --dtype=auto、もう一方で --dtype=float16 を指定）です。\n\nデプロイは続行できます。上記の場合は、GPUStack が検証できるように、両方のロールで該当パラメーターに具体的な値を明示的に設定してください。',
+    'TokenFlash は、Prefill と Decode の一部の設定がペアリング要件を満たしているか確認できませんでした。よくあるのは、一方のロールでペアリングパラメーターの値を明示的に指定し、もう一方ではエンジンの既定値を使用する場合（--max-model-len、--block-size、--kv-cache-layout など）や、値の選択をエンジンに任せる場合（例として、一方で --dtype=auto、もう一方で --dtype=float16 を指定）です。\n\nデプロイは続行できます。上記の場合は、TokenFlash が検証できるように、両方のロールで該当パラメーターに具体的な値を明示的に設定してください。',
   'models.pd.degraded.pairingTP':
     'メンバーが実際に取得したカードから再計算した実効テンソル並列度が、この PD レシピの宣言する方向に反しています：NIXL は Decode が Prefill 以上、Ascend Mooncake は Prefill が Decode 以上である必要があります。カードを固定せず --tensor-parallel-size も書かないロールは配置されるまで検査できる数値を持たないため、受け入れ時には検出できません。両方のロールに --tensor-parallel-size を設定するか、レシピが許す枚数を割り当ててください。',
   'models.pd.admission.infeasible':
@@ -1210,15 +1210,15 @@ export default {
   'models.form.gather.infeasible.warning':
     '現在の容量ではこのグループは配置できません。保存すると空きが出るまで待機します。選択肢：「できるだけ近く」に変更（ホストをまたぎ、KV 転送が遅くなる）· レプリカ数またはレプリカあたりの GPU 数を減らす',
   'models.pd.membership.dynamic':
-    '動的スケーリングに対応しています。GPUStack は API でルーターのメンバーを更新するため、メンバー変更によるルーターの再構築は不要です。',
+    '動的スケーリングに対応しています。TokenFlash は API でルーターのメンバーを更新するため、メンバー変更によるルーターの再構築は不要です。',
   'models.pd.membership.restart':
-    '動的なメンバー更新には対応していません。スケーリングやメンバーの復旧・再起動後、GPUStack がルーターを再構築します。一時的にサービスが停止し、処理中のリクエストが失敗する場合があります。',
+    '動的なメンバー更新には対応していません。スケーリングやメンバーの復旧・再起動後、TokenFlash がルーターを再構築します。一時的にサービスが停止し、処理中のリクエストが失敗する場合があります。',
   'models.pd.membership.manual':
     'このルーターはユーザーが管理します。スケーリングやメンバー変更後は、接続先アドレスとブートストラップのメタデータを更新し、必要に応じてルーターを再起動してください。',
   'models.pd.instance.delete.restart':
-    'メンバー再作成後、GPUStack がルーターを再構築します。一時的にサービスが停止し、処理中のリクエストが失敗する場合があります。',
+    'メンバー再作成後、TokenFlash がルーターを再構築します。一時的にサービスが停止し、処理中のリクエストが失敗する場合があります。',
   'models.pd.instance.delete.manual':
-    'GPUStack がメンバーを再作成します。ルーターのメンバーアドレスとブートストラップのメタデータを更新し、必要に応じてルーターを再起動してください。',
+    'TokenFlash がメンバーを再作成します。ルーターのメンバーアドレスとブートストラップのメタデータを更新し、必要に応じてルーターを再起動してください。',
   'models.pd.membership.updating': 'ルーターのメンバーを読み込み中',
   'models.form.volumeMounts': 'ボリュームマウント',
   'models.form.volumeMounts.tips.k8s':

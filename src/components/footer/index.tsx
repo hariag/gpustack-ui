@@ -1,4 +1,5 @@
 import VersionInfo, { modalConfig } from '@/components/version-info';
+import { COMPANY_WEBSITE } from '@/constants/brand';
 import { documentationPaths } from '@/constants/documentation';
 import { getDocumentationUrl } from '@/utils/documentation';
 import { useIntl } from '@umijs/max';
@@ -26,7 +27,15 @@ const Footer: React.FC = () => {
         wrap
         style={{ minHeight: 48 }}
       >
-        <span>FANTEC AIStack</span>
+        <Button
+          size="small"
+          type="link"
+          href={COMPANY_WEBSITE}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {intl.formatMessage({ id: 'settings.company' })}
+        </Button>
         <Divider orientation="vertical" />
         <Button
           type="link"

@@ -39,14 +39,14 @@ export default {
   'users.password.confirm.empty': 'Please confirm the new password.',
   'users.password.confirm.error': 'The two passwords entered do not match.',
   'users.login.title': 'Log in to',
-  'users.version.islatest': 'GPUStack {version} is the latest version',
-  'users.version.update': 'GPUStack {version} is available',
+  'users.version.islatest': 'TokenFlash {version} is the latest version',
+  'users.version.update': 'TokenFlash {version} is available',
   'users.settings.title': 'User Settings',
   'users.status.activate': 'Activate Account',
   'users.status.deactivate': 'Deactivate Account',
   'users.status.inactiveAccount': 'Inactive Account',
   'users.login.getInitialPassword':
-    'Run the following command on your GPUStack Server to retrieve the initial admin password.',
+    'Run the following command on your TokenFlash Server to retrieve the initial admin password.',
   'users.login.dockerContainerHint':
     'For Quickstart, replace gpustack-server with gpustack. For a custom name, use the server container name or ID from docker ps.',
   'requestPriority.policy.decrease_only': 'Decrease only',

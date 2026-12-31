@@ -74,6 +74,7 @@ mock.module('antd', {
       return passthrough(props);
     },
     Flex: passthrough,
+    Tooltip: passthrough,
     Typography: { Text: passthrough, Paragraph: passthrough }
   }
 });

@@ -217,7 +217,7 @@ export default {
   'playgorund.audio.voice.error':
     'Sesler kullanılamıyor. Model hâlâ başlatılıyor olabilir. Lütfen kısa bir süre bekledikten sonra yenileyin.',
   'playground.params.size.description':
-    'Üretilen görselin maksimum boyutu modelin dağıtım parametreleri tarafından kontrol edilir. <a href="https://github.com/gpustack/llama-box" target="_blank">Bu bağlantıya bakın</a>',
+    'Maksimum görüntü boyutu model dağıtım parametreleriyle belirlenir. <a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 web sitesi</a>',
   'playground.documents.verify.embedding': 'En az iki doküman ekleyin.',
   'playground.documents.verify.rerank': 'Dokümanlar boş olamaz.',
   'playground.image.guidance.tip':

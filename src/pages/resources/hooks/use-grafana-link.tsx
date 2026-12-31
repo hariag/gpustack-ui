@@ -112,18 +112,18 @@ const useGranfanaLink = (options: {
   // all endpoints of grafana
   const modelEntry = () => {
     const modelURL = systemConfig?.grafana_model_dashboard_uid;
-    window.open(`${grafanaUrl}/d/${modelURL}/gpustack-model`, '_blank');
+    window.open(`${grafanaUrl}/d/${modelURL}/tokenflash-model`, '_blank');
   };
 
   const workerEntry = () => {
     const workerURL = systemConfig?.grafana_worker_dashboard_uid;
-    window.open(`${grafanaUrl}/d/${workerURL}/gpustack-worker`, '_blank');
+    window.open(`${grafanaUrl}/d/${workerURL}/tokenflash-worker`, '_blank');
   };
 
   const cacheServiceEntry = () => {
     const dashboardUid = systemConfig?.grafana_cache_service_dashboard_uid;
     window.open(
-      `${grafanaUrl}/d/${dashboardUid}/gpustack-cache-service`,
+      `${grafanaUrl}/d/${dashboardUid}/tokenflash-cache-service`,
       '_blank'
     );
   };

@@ -40,14 +40,14 @@ export default {
   'users.password.confirm.empty': 'Подтвердите новый пароль',
   'users.password.confirm.error': 'Пароли не совпадают',
   'users.login.title': 'Вход в',
-  'users.version.islatest': 'GPUStack {version} — последняя версия',
-  'users.version.update': 'Доступно обновление GPUStack {version}',
+  'users.version.islatest': 'TokenFlash {version} — последняя версия',
+  'users.version.update': 'Доступно обновление TokenFlash {version}',
   'users.settings.title': 'Настройки пользователя',
   'users.status.activate': 'Активировать аккаунт',
   'users.status.deactivate': 'Деактивировать аккаунт',
   'users.status.inactiveAccount': 'Неактивный аккаунт',
   'users.login.getInitialPassword':
-    'Выполните следующую команду на вашем GPUStack Server, чтобы получить начальный пароль администратора.',
+    'Выполните следующую команду на вашем TokenFlash Server, чтобы получить начальный пароль администратора.',
   'users.login.dockerContainerHint':
     'Для быстрого старта замените gpustack-server на gpustack. Если вы задали другое имя, укажите имя или ID контейнера сервера из вывода docker ps.',
   'requestPriority.policy.decrease_only': 'Только понижение',

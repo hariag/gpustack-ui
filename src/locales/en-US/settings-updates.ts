@@ -1,8 +1,8 @@
 export default {
   'settings.updates.title': 'Version and update sources',
-  'settings.updates.version': 'Current version: GPUStack {version}',
+  'settings.updates.version': 'Current version: TokenFlash {version}',
   'settings.updates.check': 'Check for updates',
-  'settings.updates.current': 'GPUStack is up to date.',
+  'settings.updates.current': 'TokenFlash is up to date.',
   'settings.updates.disabled': 'Update checks are disabled on the server.',
   'settings.updates.development':
     'Update checks are unavailable for development builds.',
@@ -12,7 +12,7 @@ export default {
     'The server reported version {version} without a check status.',
   'settings.updates.sources': 'Content sources',
   'settings.updates.sourcesHint':
-    'Update each catalog independently of GPUStack releases.',
+    'Update each catalog independently of TokenFlash releases.',
   'settings.updates.packaged': 'Bundled',
   'settings.updates.customUrl': 'Custom URL',
   'settings.updates.official': 'Official',

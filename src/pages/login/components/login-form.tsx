@@ -1,4 +1,5 @@
 import { userAtom } from '@/atoms/user';
+import { PRODUCT_NAME } from '@/constants/brand';
 import { history, useIntl, useModel } from '@umijs/max';
 import { Alert, Button, Flex, Form, Spin, message } from 'antd';
 import { createStyles } from 'antd-style';
@@ -38,7 +39,9 @@ const LoginForm = () => {
   const [loading, setLoading] = useState(false);
 
   const title = (
-    <h2>{intl.formatMessage({ id: 'users.login.title' })} AIStack</h2>
+    <h2>
+      {intl.formatMessage({ id: 'users.login.title' })} {PRODUCT_NAME}
+    </h2>
   );
 
   const gotoDefaultPage = async (userInfo: any) => {

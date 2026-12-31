@@ -1,15 +1,15 @@
 export default {
   'models.recipe.contribute.action': 'Contribute Recipe',
-  'models.recipe.contribute.title': 'Contribute a recipe to GPUStack',
+  'models.recipe.contribute.title': 'Share a TokenFlash recipe',
   'models.recipe.contribute.export':
     'Select the configurations you want to share and click Export YAML.',
   'models.recipe.contribute.review':
     'Check the file and remove credentials, private model names, local paths and internal addresses.',
   'models.recipe.contribute.paste':
-    'Paste the full YAML into the GitHub issue form. Include your hardware and test results if available.',
+    'Include the hardware, software versions and test results. Contact 范特科技 via its website.',
   'models.recipe.contribute.notice':
-    'The issue is public. After validation, a draft pull request opens automatically for maintainers to review.',
-  'models.recipe.contribute.create': 'Create GitHub Issue',
+    'Opening the website does not upload files or settings.',
+  'models.recipe.contribute.create': 'Visit the 范特科技 website',
   'models.recipe.title': 'Recipe',
   'models.recipe.identifying': 'Identifying the recipe...',
   'models.recipe.waiting.model': 'Select a model to find its recipe',
@@ -30,7 +30,7 @@ export default {
   'models.recipe.verification.upstream-verified': 'Verified upstream',
   'models.recipe.verification.upstream-supported': 'Supported upstream',
   'models.recipe.verification.upstream-provided': 'Provided upstream',
-  'models.recipe.verification.gpustack-verified': 'GPUStack verified',
+  'models.recipe.verification.gpustack-verified': 'TokenFlash verified',
   'models.recipe.verification.upstream-verified.by': '{upstream} verified',
   'models.recipe.verification.upstream-supported.by': '{upstream} supported',
   'models.recipe.verification.upstream-provided.by': '{upstream} provided',
@@ -64,7 +64,7 @@ export default {
   'models.recipe.advanced.modelLen':
     'Auto-size the context window to what the KV cache can hold',
   'models.recipe.preview.empty': 'No extra parameters',
-  'models.recipe.preview.router': 'managed by GPUStack',
+  'models.recipe.preview.router': 'managed by TokenFlash',
   'models.recipe.orientation.latency': 'Latency-oriented',
   'models.recipe.orientation.throughput': 'Throughput-oriented',
   'models.recipe.orientation.balanced': 'Balanced',
@@ -156,7 +156,7 @@ export default {
   'models.recipe.manage.filter.all': 'All sources',
   'models.recipe.manage.community': 'Community',
   'models.recipe.manage.source.custom': 'Custom',
-  'models.recipe.manage.source.gpustack-catalog': 'GPUStack Catalog',
+  'models.recipe.manage.source.gpustack-catalog': 'TokenFlash Catalog',
   'models.recipe.manage.source.custom-catalog': 'Custom Catalog',
   'models.recipe.manage.noCard':
     "This recipe's model is not in the catalog, so it cannot be deployed from here.",

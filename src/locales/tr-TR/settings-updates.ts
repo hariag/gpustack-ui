@@ -1,8 +1,8 @@
 export default {
   'settings.updates.title': 'Sürüm ve güncelleme kaynakları',
-  'settings.updates.version': 'Mevcut sürüm: GPUStack {version}',
+  'settings.updates.version': 'Mevcut sürüm: TokenFlash {version}',
   'settings.updates.check': 'Güncellemeleri denetle',
-  'settings.updates.current': 'GPUStack güncel.',
+  'settings.updates.current': 'TokenFlash güncel.',
   'settings.updates.disabled': 'Sunucuda güncelleme denetimi devre dışı.',
   'settings.updates.development':
     'Geliştirme sürümlerinde güncellemeler denetlenemez.',
@@ -12,7 +12,7 @@ export default {
     'Sunucu {version} sürümünü bildirdi ancak denetim durumunu belirtmedi.',
   'settings.updates.sources': 'İçerik kaynakları',
   'settings.updates.sourcesHint':
-    'Her kataloğu GPUStack sürümünü yükseltmeden ayrı ayrı güncelleyebilirsiniz.',
+    'Her kataloğu TokenFlash sürümünü yükseltmeden ayrı ayrı güncelleyebilirsiniz.',
   'settings.updates.packaged': 'Sürüme dahil',
   'settings.updates.customUrl': 'Özel URL',
   'settings.updates.official': 'Resmî',

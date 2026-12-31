@@ -1,8 +1,8 @@
-import crystal from '@/assets/aistack/crystal.svg';
-import logo from '@/assets/aistack/fantec.png';
+import crystal from '@/assets/tokenflash/crystal.svg';
 import Footer from '@/components/footer';
 import LangSelect from '@/components/lang-select';
 import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
+import { PRODUCT_NAME, PRODUCT_TAGLINE, brandArtwork } from '@/constants/brand';
 import langConfigMap from '@/locales/lang-config-map';
 import { DownOutlined } from '@ant-design/icons';
 import { IconFont } from '@gpustack/core-ui';
@@ -116,10 +116,10 @@ export function EntryLayout({
   return (
     <Row wrap={false} className={styles.page} data-dark={dark} lang={locale}>
       <Col flex="0 0 54%" className={styles.art}>
-        <Flex className={styles.brand} align="center" gap={16}>
-          <img src={logo} alt={locale === 'zh-CN' ? '范特科技' : 'FANTEC'} />
-          <strong>AIStack</strong>
-        </Flex>
+        <div className={styles.brand}>
+          <img src={brandArtwork(dark).wordmark} alt={PRODUCT_NAME} />
+          <span lang="en">{PRODUCT_TAGLINE}</span>
+        </div>
         <div className={styles.copy}>
           <h1>{title}</h1>
           <Flex

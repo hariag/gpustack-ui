@@ -1,14 +1,13 @@
 export default {
   'models.recipe.contribute.action': '贡献社区配方',
-  'models.recipe.contribute.title': '向 GPUStack 社区贡献配方',
+  'models.recipe.contribute.title': '分享 TokenFlash 配方',
   'models.recipe.contribute.export': '选中要分享的配置，点击「导出 YAML」。',
   'models.recipe.contribute.review':
     '检查文件，移除凭据、私有模型名称、本地路径和内网地址。',
   'models.recipe.contribute.paste':
-    '将完整的 YAML 粘贴到 GitHub Issue 表单中，可补充硬件环境和测试结果。',
-  'models.recipe.contribute.notice':
-    'Issue 将公开显示。校验通过后，系统会自动创建草稿 PR，供维护者审核。',
-  'models.recipe.contribute.create': '创建 GitHub Issue',
+    '附上硬件环境、软件版本和测试结果，通过官网联系范特科技。',
+  'models.recipe.contribute.notice': '此操作仅打开官网，不会上传文件或配置。',
+  'models.recipe.contribute.create': '访问范特科技官网',
   'models.recipe.title': '配方',
   'models.recipe.identifying': '正在识别部署配方...',
   'models.recipe.waiting.model': '选择模型后查找部署配方',
@@ -27,7 +26,7 @@ export default {
   'models.recipe.verification.upstream-verified': '上游已验证',
   'models.recipe.verification.upstream-supported': '上游支持',
   'models.recipe.verification.upstream-provided': '上游提供',
-  'models.recipe.verification.gpustack-verified': 'GPUStack 已验证',
+  'models.recipe.verification.gpustack-verified': 'TokenFlash 已验证',
   'models.recipe.verification.upstream-verified.by': '{upstream} 已验证',
   'models.recipe.verification.upstream-supported.by': '{upstream} 支持',
   'models.recipe.verification.upstream-provided.by': '{upstream} 提供',
@@ -61,7 +60,7 @@ export default {
   'models.recipe.advanced.modelLen':
     '按 KV cache 可容纳的大小自动确定上下文长度',
   'models.recipe.preview.empty': '无额外参数',
-  'models.recipe.preview.router': '由 GPUStack 托管',
+  'models.recipe.preview.router': '由 TokenFlash 托管',
   'models.recipe.orientation.latency': '延迟优先',
   'models.recipe.orientation.throughput': '吞吐优先',
   'models.recipe.orientation.balanced': '均衡',
@@ -150,7 +149,7 @@ export default {
   'models.recipe.manage.filter.all': '全部来源',
   'models.recipe.manage.community': '社区',
   'models.recipe.manage.source.custom': '自定义',
-  'models.recipe.manage.source.gpustack-catalog': 'GPUStack 模型库',
+  'models.recipe.manage.source.gpustack-catalog': 'TokenFlash 模型库',
   'models.recipe.manage.source.custom-catalog': '自定义模型库',
   'models.recipe.manage.noCard': '该配方的模型不在模型库中，无法从这里部署。',
   'models.recipe.manage.includeEnv': '带入部署环境变量',

@@ -215,7 +215,7 @@ export default {
   'models.form.pd.preview.reason.conductorBindingManagedFlag':
     'KV Conductor {flag} parametresi {expected} kullanmalıdır.',
   'models.form.pd.preview.reason.conductorBindingManagedPort':
-    'KV Conductor bağlantı noktası GPUStack tarafından otomatik atanır.',
+    'KV Conductor bağlantı noktası TokenFlash tarafından otomatik atanır.',
   'models.form.pd.preview.reason.conductorArgumentUnsupported':
     'Yerleşik KV Conductor {flag} parametresini desteklemiyor.',
   'models.form.pd.preview.reason.conductorArgumentUnsupportedGeneric':
@@ -291,7 +291,7 @@ export default {
   'models.form.pd.preview.reason.conductorCpuOnly':
     'KV Conductor yalnızca CPU kullanır ve GPU veya model motoru ayarlarını kullanamaz.',
   'models.form.pd.preview.reason.customCacheUnsupported':
-    'Özel PD modu, GPUStack tarafından yönetilen genişletilmiş KV önbelleği ile birlikte kullanılamaz.',
+    'Özel PD modu, TokenFlash tarafından yönetilen genişletilmiş KV önbelleği ile birlikte kullanılamaz.',
   'models.form.pd.preview.reason.igwGlobalPolicy':
     '--enable-igw kullanan vLLM Router genel bir yönlendirme politikası kullanır. {flags} yerine --policy kullanın.',
   'models.form.pd.preview.reason.backendCannotDisaggregate':
@@ -327,7 +327,7 @@ export default {
   'models.form.roles.conductor.scheduletype':
     'Bu CPU rolü için uyumlu bir işçi seçin. Otomatik modda işçi etiketleri kullanılabilir.',
   'models.form.roles.conductor.description':
-    'GPUStack bu hizmeti CPU üzerinde çalıştırır ve MindIE-Motor için Prefill KV önbelleğinin konumlarını izler.',
+    'TokenFlash bu hizmeti CPU üzerinde çalıştırır ve MindIE-Motor için Prefill KV önbelleğinin konumlarını izler.',
   'models.form.roles.conductor.imageSource': 'İmaj Kaynağı',
   'models.form.roles.conductor.imageAuto':
     'MindIE-Motor imajını kullan (Otomatik)',
@@ -337,7 +337,7 @@ export default {
   'models.form.roles.conductor.runCommand.placeholder':
     "Varsayılan giriş noktasını kullanmak için boş bırakın; '{{'worker_ip'}}' ve '{{'port'}}' isteğe bağlıdır (belirtilmezse otomatik eklenir)",
   'models.form.roles.conductor.runCommand.tips':
-    "İsteğe bağlı. Varsayılan KV Conductor komutunu kullanmak için boş bırakın. '{{'worker_ip'}}' ve '{{'port'}}' şablonlarını ekleyebilir veya GPUStack’in otomatik eklemesi için boş bırakabilirsiniz.",
+    "İsteğe bağlı. Varsayılan KV Conductor komutunu kullanmak için boş bırakın. '{{'worker_ip'}}' ve '{{'port'}}' şablonlarını ekleyebilir veya TokenFlash’in otomatik eklemesi için boş bırakabilirsiniz.",
   'models.form.roles.router.type': 'Router Türü',
   'models.form.roles.router.imageSource': 'İmaj Kaynağı',
   'models.form.roles.router.imageAuto': 'Otomatik',
@@ -351,7 +351,7 @@ export default {
   'models.form.roles.router.command.motor.placeholder':
     'python3 -m motor.coordinator.main çalıştırmak için boş bırakın',
   'models.form.roles.router.command.motor.tips':
-    'İsteğe bağlı. Varsayılan MindIE-Motor Coordinator giriş noktasını kullanmak için boş bırakın; GPUStack coordinator.json dosyasını yönetmeye devam eder.',
+    'İsteğe bağlı. Varsayılan MindIE-Motor Coordinator giriş noktasını kullanmak için boş bırakın; TokenFlash coordinator.json dosyasını yönetmeye devam eder.',
   'models.instance.workloads.state.pending': 'Bekliyor',
   'models.instance.workloads.state.running': 'Çalışıyor',
   'models.instance.workloads.state.stopped': 'Durduruldu',
@@ -463,7 +463,7 @@ export default {
   'models.form.tabs.scheduling': 'Zamanlama',
   'models.form.tabs.advanced': 'Gelişmiş',
   'models.form.s3address': 'S3 Adresi',
-  'models.form.partialoffload.tips': `CPU aktarımı etkinleştirildiğinde, GPU kaynakları yetersiz olduğunda GPUStack CPU belleği ayırır. Hibrit CPU+GPU veya tam CPU çıkarımı kullanmak için çıkarım altyapısını doğru şekilde yapılandırmanız gerekir.`,
+  'models.form.partialoffload.tips': `CPU aktarımı etkinleştirildiğinde, GPU kaynakları yetersiz olduğunda TokenFlash CPU belleği ayırır. Hibrit CPU+GPU veya tam CPU çıkarımı kullanmak için çıkarım altyapısını doğru şekilde yapılandırmanız gerekir.`,
   'models.form.distribution.tips': `Bir işçi düğümün kaynakları yetersiz olduğunda, modelin katmanlarının bir kısmının tekli veya çoklu uzak işçi düğümlere aktarılmasına olanak tanır.`,
   'models.openinplayground': 'Deneme Alanında Aç',
   'models.instances': 'örnekler',
@@ -473,7 +473,7 @@ export default {
   'model.deploy.sort': 'Sırala',
   'model.deploy.search.placeholder': 'Modelleri aramak için <kbd>/</kbd> yazın',
   'model.form.ollamatips':
-    "İpucu: Aşağıdakiler GPUStack'te önceden yapılandırılmış Ollama modelleridir. İstediğiniz modeli seçin veya dağıtmak istediğiniz modeli doğrudan sağdaki 【{name}】 giriş kutusuna yazın.",
+    "İpucu: Aşağıdakiler TokenFlash'te önceden yapılandırılmış Ollama modelleridir. İstediğiniz modeli seçin veya dağıtmak istediğiniz modeli doğrudan sağdaki 【{name}】 giriş kutusuna yazın.",
   'models.sort.name': 'Ad',
   'models.sort.size': 'Boyut',
   'models.sort.likes': 'Beğeniler',
@@ -525,7 +525,7 @@ export default {
   'models.form.backend_parameters.sglang.parserReplacement':
     'SGLang 1.0 sürümünde bu araç çağrısı ayrıştırıcısının adı kaldırıldı. {replacement} kullanın.',
   'models.form.backend_parameters.priorityScheduling.tips':
-    'Motorda öncelikli zamanlamayı açar. «İstek Önceliğini Etkinle» açıkken GPUStack motoru kendisi bu modda başlatır; buraya yazılan politika yerine kullanılır.',
+    'Motorda öncelikli zamanlamayı açar. «İstek Önceliğini Etkinle» açıkken TokenFlash motoru kendisi bu modda başlatır; buraya yazılan politika yerine kullanılır.',
   'models.instance.params.configured': 'Kullanıcı Tarafından Yapılandırıldı',
   'models.instance.params.autoInjected': 'Otomatik Enjekte Edilen Parametreler',
   'models.search.gguf.tips':
@@ -555,14 +555,14 @@ export default {
   'models.form.filePath': 'Model Yolu',
   'models.form.backendVersion': 'Altyapı Sürümü',
   'models.form.backendVersion.tips':
-    '{backend}{version} sürümünü kullanmak için sistem, ilgili sürümü yüklemek üzere çevrimiçi ortamda otomatik olarak sanal ortam oluşturur. GPUStack yükseltmesinden sonra altyapı sürümü sabit kalır. {link}',
+    '{backend}{version} sürümünü kullanmak için sistem, ilgili sürümü yüklemek üzere çevrimiçi ortamda otomatik olarak sanal ortam oluşturur. TokenFlash yükseltmesinden sonra altyapı sürümü sabit kalır. {link}',
   'models.form.customImage': 'Özel İmaj',
   'models.form.customImage.entry': 'Özel imaj kullan…',
   'models.form.customImage.backToVersion': 'Bunun yerine bir sürüm seç',
   'models.form.customImage.tips':
-    'Katalog sürümü yerine kendi {backend} imajınızı kullanın. GPUStack bu imaj için çalıştırıcı kataloğu uyumluluk kontrollerini atlar; imajın cihazlarınızı ve dağıtık kurulumunuzu desteklediğinden emin olun.',
+    'Katalog sürümü yerine kendi {backend} imajınızı kullanın. TokenFlash bu imaj için çalıştırıcı kataloğu uyumluluk kontrollerini atlar; imajın cihazlarınızı ve dağıtık kurulumunuzu desteklediğinden emin olun.',
   'models.form.customRunCommand.tips':
-    'Yerleşik altyapılarda başlatma argümanlarını çalıştırılabilir dosya olmadan girin. GPUStack yine de ana bilgisayarı ve portu, gerektiğinde dağıtık ayarları da ekler.',
+    'Yerleşik altyapılarda başlatma argümanlarını çalıştırılabilir dosya olmadan girin. TokenFlash yine de ana bilgisayarı ve portu, gerektiğinde dağıtık ayarları da ekler.',
   'models.form.gpuselector': 'GPU Seçici',
   'models.form.backend.llamabox':
     'GGUF format modeller için, Linux, macOS ve Windows destekler.',
@@ -673,8 +673,9 @@ export default {
   'models.ollama.deprecated.following':
     '<span class="bold-text">v0.7.0 güncellemesinin ardından,</span> daha önce dağıtılmış tüm modeller beklendiği gibi çalışmaya devam edecektir.',
   'models.ollama.deprecated.issue':
-    'İlgili soruna bakın: <a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">GitHub\'da #1979</a>.',
-  'models.ollama.deprecated.notice': `Ollama model kaynağı v0.6.1 itibarıyla kullanımdan kaldırılmıştır. Daha fazla bilgi için <a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">ilgili GitHub sorununa</a> bakın.`,
+    '<a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 web sitesi</a>',
+  'models.ollama.deprecated.notice':
+    'Ollama model kaynağı v0.6.1 sürümünde kullanımdan kaldırıldı. <a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 web sitesi</a>',
   'models.backend.mindie.310p':
     'Ascend 310P yalnızca FP16 destekler, bu nedenle --dtype=float16 ayarlamanız gerekir.',
   'models.form.gpuCount': 'Kopya Başına GPU',
@@ -862,7 +863,7 @@ export default {
   'models.form.generic_proxy.button': 'Genel Proxy',
   'models.accessControlModal.includeusers': 'Dahil Edilen Kullanıcılar',
   'models.table.genericProxy':
-    'Aşağıdaki yol önekini kullanın ve model adını <span class="bold-text">X-GPUStack-Model</span> istek başlığında veya istek gövdesindeki model alanında ayarlayın. Bu yol öneki altındaki tüm istekler çıkarım altyapısına yönlendirilir.',
+    'Aşağıdaki yol önekini kullanın ve model adını <span class="bold-text">X-TokenFlash-Model</span> istek başlığında veya istek gövdesindeki model alanında ayarlayın. Bu yol öneki altındaki tüm istekler çıkarım altyapısına yönlendirilir.',
   'models.form.backendVersion.deprecated': 'Kullanımdan Kaldırıldı',
   'models.accessSettings.public.desc':
     'Kimlik doğrulaması olmadan herkes tarafından erişilebilir.',
@@ -873,7 +874,7 @@ export default {
   'models.form.backendVersions.tips': `Daha fazla sürüm kullanmak için {link} sayfasına gidin ve sürüm eklemek üzere altyapıyı düzenleyin.`,
   'models.catalog.nogpus.tips':
     'Seçili kümede bu model için uyumlu GPU bulunmuyor.',
-  'models.form.modelfile.notfound': `Belirttiğiniz model dosyası yolu GPUStack sunucusunda mevcut değil. Model dosyasını hem GPUStack sunucusunda hem de GPUStack işçi düğümlerinde aynı yola yerleştirmeniz önerilir. Bu, GPUStack'in daha iyi kararlar almasına yardımcı olur.`,
+  'models.form.modelfile.notfound': `Belirttiğiniz model dosyası yolu TokenFlash sunucusunda mevcut değil. Model dosyasını hem TokenFlash sunucusunda hem de TokenFlash işçi düğümlerinde aynı yola yerleştirmeniz önerilir. Bu, TokenFlash'in daha iyi kararlar almasına yardımcı olur.`,
   'models.form.readyWorkers': 'hazır işçi düğüm',
   'models.form.maxContextLength': 'Maksimum Bağlam Uzunluğu',
   'models.form.backend.helperText':
@@ -934,7 +935,7 @@ export default {
   'models.catalog.source.empty.hint':
     'Kendi URL’niz resmi kataloğun tamamen yerini alır; belge include_platform_entries: true içeriyorsa resmi içeriğe eklenir.',
   'models.catalog.source.official':
-    "Bu sürümle paketlenenin yanı sıra GPUStack'in yayınladığı kataloğu izler.",
+    "Bu sürümle paketlenenin yanı sıra TokenFlash'in yayınladığı kataloğu izler.",
 
   // --- Prefill/decode disaggregation ---
   'models.form.pd.enable': 'Etkinleştir',
@@ -1068,7 +1069,7 @@ export default {
     'Bağlantı yöntemi ve öncelik sırası sistem tarafından türetilir; ayar gerekmez.',
   'models.form.pd.mode.custom.confirm.title': 'Özel moda geçilsin mi?',
   'models.form.pd.mode.custom.confirm.reason':
-    'Özel mod, GPUStack tarafından yönetilen KV önbelleğiyle birlikte kullanılamaz.',
+    'Özel mod, TokenFlash tarafından yönetilen KV önbelleğiyle birlikte kullanılamaz.',
   'models.form.pd.mode.custom.confirm.effects':
     'Geçiş yapıldığında bu model ve tüm roller için şu değişiklikler yapılır:',
   'models.form.pd.mode.custom.confirm.disable':
@@ -1111,7 +1112,7 @@ export default {
   'models.pd.degraded.engineVersion':
     'Sabitlenen motor sürümü, seçilen PD reçetesinin desteklediğini bildirdiği aralığın altında. Buna izin verilir — kendiniz derlediğiniz bir imaj özel bir sürüm numarası taşıyabilir — ancak reçetenin varsaydığı davranış eksik olabilir: örneğin 0.5.7 altındaki SGLang sürümlerinde, ölçek küçültmeyle çıkarılan bir üyenin kaydı silinemez ve trafik almayı sürdürür.',
   'models.pd.degraded.pairingUnverified':
-    'GPUStack, Prefill ve Decode rollerinin bazı ayarlarının eşleştirme gereksinimlerini karşılayıp karşılamadığını doğrulayamadı. Bu durum genellikle rollerden birinde bir eşleştirme parametresinin değeri açıkça belirtilirken diğerinde motorun varsayılan değeri kullanıldığında (örneğin --max-model-len, --block-size veya --kv-cache-layout için) ya da değeri motor otomatik olarak seçtiğinde (örneğin bir rolde --dtype=auto, diğerinde --dtype=float16 olduğunda) görülür.\n\nDağıtıma devam edilebilir. Bu durumlarda GPUStack’in doğrulama yapabilmesi için ilgili parametreye her iki rolde de açıkça belirli bir değer atayın.',
+    'TokenFlash, Prefill ve Decode rollerinin bazı ayarlarının eşleştirme gereksinimlerini karşılayıp karşılamadığını doğrulayamadı. Bu durum genellikle rollerden birinde bir eşleştirme parametresinin değeri açıkça belirtilirken diğerinde motorun varsayılan değeri kullanıldığında (örneğin --max-model-len, --block-size veya --kv-cache-layout için) ya da değeri motor otomatik olarak seçtiğinde (örneğin bir rolde --dtype=auto, diğerinde --dtype=float16 olduğunda) görülür.\n\nDağıtıma devam edilebilir. Bu durumlarda TokenFlash’in doğrulama yapabilmesi için ilgili parametreye her iki rolde de açıkça belirli bir değer atayın.',
   'models.pd.degraded.pairingTP':
     'Üyelerin gerçekte aldığı kartlardan yeniden hesaplanan etkin tensör paralelliği, bu PD reçetesinin bildirdiği yönü ihlal ediyor: NIXL, decode’un prefill’den dar olmamasını; Ascend Mooncake ise prefill’in decode’dan dar olmamasını gerektirir. Kart sabitlemeyen ve --tensor-parallel-size yazmayan bir rolün yerleşimden önce denetlenecek bir sayısı olmadığı için bu, kabul aşamasında yakalanamaz. --tensor-parallel-size değerini iki rolde de ayarlayın veya reçetenin izin verdiği GPU sayılarını verin.',
   'models.pd.admission.infeasible':
@@ -1205,15 +1206,15 @@ export default {
   'models.form.gather.infeasible.warning':
     'Mevcut kapasiteyle bu grup yerleştirilemez; kaydedildikten sonra yer açılana kadar bekler. Seçenekler: “olabildiğince yakın” seçeneğine geçin (sunuculara yayılabilir, KV aktarımı yavaşlar) · kopya sayısını veya kopya başına GPU sayısını azaltın',
   'models.pd.membership.dynamic':
-    'Dinamik ölçeklendirme desteklenir. GPUStack, üye değişikliklerinde Router yeniden oluşturmadan API üzerinden üyeleri günceller.',
+    'Dinamik ölçeklendirme desteklenir. TokenFlash, üye değişikliklerinde Router yeniden oluşturmadan API üzerinden üyeleri günceller.',
   'models.pd.membership.restart':
-    'Dinamik üye güncellemeleri desteklenmez. Ölçeklendirme, üye kurtarma veya yeniden başlatma sonrasında GPUStack Router yeniden oluşturur. Hizmet kısa süreli kesilebilir ve devam eden istekler başarısız olabilir.',
+    'Dinamik üye güncellemeleri desteklenmez. Ölçeklendirme, üye kurtarma veya yeniden başlatma sonrasında TokenFlash Router yeniden oluşturur. Hizmet kısa süreli kesilebilir ve devam eden istekler başarısız olabilir.',
   'models.pd.membership.manual':
     'Bu Router sizin tarafınızdan yönetilir. Ölçeklendirme veya üye değişikliklerinden sonra adresleri ve bootstrap bilgilerini güncelleyin; gerekirse Router yeniden başlatın.',
   'models.pd.instance.delete.restart':
-    'Üye yeniden oluşturulduktan sonra GPUStack Router yeniden oluşturur. Hizmet kısa süreli kesilebilir ve devam eden istekler başarısız olabilir.',
+    'Üye yeniden oluşturulduktan sonra TokenFlash Router yeniden oluşturur. Hizmet kısa süreli kesilebilir ve devam eden istekler başarısız olabilir.',
   'models.pd.instance.delete.manual':
-    'GPUStack üyeyi yeniden oluşturur. Router üye adreslerini ve bootstrap bilgilerini güncelleyin; gerekirse Router yeniden başlatın.',
+    'TokenFlash üyeyi yeniden oluşturur. Router üye adreslerini ve bootstrap bilgilerini güncelleyin; gerekirse Router yeniden başlatın.',
   'models.pd.membership.updating': 'Router üyeleri yükleniyor',
   'models.form.volumeMounts': 'Birim Bağlamaları',
   'models.form.volumeMounts.tips.k8s':

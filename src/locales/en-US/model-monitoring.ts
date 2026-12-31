@@ -85,7 +85,7 @@ export default {
   'modelMonitoring.state.no_gateway_samples':
     'No gateway request samples in the selected interval.',
   'modelMonitoring.state.gateway_bypassed':
-    'This request path bypasses the GPUStack gateway.',
+    'This request path bypasses the TokenFlash gateway.',
   'modelMonitoring.observationNotes': 'Observation notes',
   'modelMonitoring.observationUnsupported': 'Not supported',
   'modelMonitoring.observationNotApplicable': 'Not applicable',

@@ -209,7 +209,7 @@ export default {
   'assistant.settings.contextMessagesHint':
     'В следующий запрос включается от 1 до 100 сообщений, включая текущее сообщение, ответы и результаты операций. Подсчитываются сообщения независимо от числа ходов и токенов. Чат сохраняется.',
   'assistant.settings.saveContextMessages': 'Сохранить лимит',
-  'assistant.readingData': 'Чтение данных GPUStack…',
+  'assistant.readingData': 'Чтение данных TokenFlash…',
   'assistant.checkingDeployment': 'Оценка развёртывания…',
   'assistant.action.saveOnly': 'Только сохранить',
   'assistant.action.saveAndRestart': 'Сохранить и перезапустить',
@@ -217,8 +217,8 @@ export default {
   'assistant.action.restartFailedAfterSave':
     'Конфигурация сохранена. Не удалось перезапустить.',
   'assistant.historicalLog': 'Журнал, приложенный пользователем',
-  'menu.assistant': 'GPUStack Assistant',
-  'assistant.title': 'GPUStack Assistant',
+  'menu.assistant': 'TokenFlash Assistant',
+  'assistant.title': 'TokenFlash Assistant',
   'assistant.onboarding.title': 'Нет доступных моделей',
   'assistant.onboarding.manage':
     'Разверните локальную модель или добавьте поставщика моделей, чтобы воспользоваться помощником.',
@@ -268,7 +268,7 @@ export default {
     'Проанализируй задержку этого запроса. ID запроса или ссылка на трассировку:',
   'assistant.welcome.docs.title': 'Найти ответ в документации',
   'assistant.welcome.docs.example':
-    'Что нужно для развёртывания с разделением PD в GPUStack?',
+    'Что нужно для развёртывания с разделением PD в TokenFlash?',
   'assistant.welcome.platform.title': 'Диагностика платформы',
   'assistant.welcome.platform.example':
     'Проверь состояние платформы и изучи недавние ошибки, если журналы доступны.',
@@ -319,7 +319,7 @@ export default {
   'assistant.questions.readOnly': 'Вопросы закрыты',
   'assistant.tools.enable_capabilities': 'Подготовить инструменты',
   'assistant.tools.get_model_metrics': 'Получить метрики модели',
-  'assistant.tools.inspect_gpustack_source': 'Изучить исходный код GPUStack',
+  'assistant.tools.inspect_gpustack_source': 'Изучить исходный код TokenFlash',
   'assistant.tools.inspect_model_diagnostics': 'Диагностика развёртывания',
   'assistant.tools.inspect_request_trace': 'Изучить трассировку запроса',
   'assistant.tools.inspect_system_health': 'Проверить состояние системы',

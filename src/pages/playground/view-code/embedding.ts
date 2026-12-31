@@ -21,7 +21,7 @@ export const generateEmbeddingCurlCode = ({
   const curlCode = `
 curl ${host}${api} \\
 -H "Content-Type: application/json" \\
--H "Authorization: Bearer \${YOUR_GPUSTACK_API_KEY}" \\
+-H "Authorization: Bearer \${YOUR_TOKENFLASH_API_KEY}" \\
 ${formatCurlArgs(sanitizedParams, false)}`.trim();
 
   return curlCode;
@@ -51,7 +51,7 @@ import requests
 url = "${host}${url}"
 headers = {
   "Content-Type": "application/json",
-  "Authorization": "Bearer \${YOUR_GPUSTACK_API_KEY}"
+  "Authorization": "Bearer \${YOUR_TOKENFLASH_API_KEY}"
 }
 data = ${formatPyObject(sanitizedParams)}
 
@@ -61,7 +61,7 @@ print(response.json()["data"][0]["embedding"])`.trim()
 from openai import OpenAI\n
 client = OpenAI(
   base_url="${host}/${OPENAI_COMPATIBLE}", 
-  api_key="YOUR_GPUSTACK_API_KEY"
+  api_key="YOUR_TOKENFLASH_API_KEY"
 )
 
 response = client.embeddings.create(\n${formatPyParams({ ...sanitizedParams })})\n
@@ -79,7 +79,7 @@ const axios = require("axios");
 const url = "${host}${url}";
 const headers = {
   "Content-Type": "application/json",
-  "Authorization": "Bearer \${YOUR_GPUSTACK_API_KEY}"
+  "Authorization": "Bearer \${YOUR_TOKENFLASH_API_KEY}"
 };
 const data = ${JSON.stringify(sanitizedParams, null, 2)};
 
@@ -90,7 +90,7 @@ axios.post(url, data, { headers }).then((response) => {
 const OpenAI = require("openai");
 
 const openai = new OpenAI({
-  "apiKey": "YOUR_GPUSTACK_API_KEY",
+  "apiKey": "YOUR_TOKENFLASH_API_KEY",
   "baseURL": "${host}/${OPENAI_COMPATIBLE}"
 });
 

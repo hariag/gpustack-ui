@@ -65,13 +65,13 @@ export default {
   'backend.source.title': 'バックエンドのソース',
   'backend.source.builtin.title': '内蔵バックエンド',
   'backend.source.builtin.official':
-    '内蔵バックエンド（vLLM、SGLang、MindIE、VoxBox）向けに GPUStack が公開するイメージのバージョンを使用します。',
+    '内蔵バックエンド（vLLM、SGLang、MindIE、VoxBox）向けに TokenFlash が公開するイメージのバージョンを使用します。',
   'backend.source.community.title': 'コミュニティバックエンド',
   'backend.source.community.official':
-    'このリリースに同梱された一覧に加え、GPUStack が公開するコミュニティバックエンドの一覧を使用します。',
+    'このリリースに同梱された一覧に加え、TokenFlash が公開するコミュニティバックエンドの一覧を使用します。',
   'backend.source.router.title': '内蔵 Router',
   'backend.source.router.official':
-    'PD デプロイ向けに GPUStack が公開する公式の vLLM Router、SGLang Router、MindIE-Motor イメージバージョンを使用します。カスタム URL はルーターバージョンカタログ自体をカスタマイズする場合にのみ設定してください（プライベートイメージレジストリミラーの利用のみの場合は不要です）。',
+    'PD デプロイ向けに TokenFlash が公開する公式の vLLM Router、SGLang Router、MindIE-Motor イメージバージョンを使用します。カスタム URL はルーターバージョンカタログ自体をカスタマイズする場合にのみ設定してください（プライベートイメージレジストリミラーの利用のみの場合は不要です）。',
   'backend.source.router.empty.hint':
     '独自の URL を指定すると公式のルーターバージョンカタログが完全に置き換わります。プライベートレジストリミラーから取得するだけの場合は、レジストリまたは名前空間の上書きを使用してください。',
   'backend.source.router.siblingHint':

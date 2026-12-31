@@ -90,7 +90,7 @@ export default defineConfig({
           monacoPluginConfig(config);
         }
       }),
-  favicons: ['/static/fantec.png'],
+  favicons: ['/static/tokenflash/mark.svg'],
   jsMinifier: 'esbuild',
   cssMinifier: 'esbuild',
   // Scope minifier helpers to each chunk so they cannot collide at runtime.
@@ -100,7 +100,7 @@ export default defineConfig({
   antd: {
     style: 'less'
   },
-  title: 'FANTEC AIStack',
+  title: 'TokenFlash',
   hash: true,
   access: {},
   model: {},

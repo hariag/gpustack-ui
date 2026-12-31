@@ -1,4 +1,3 @@
-import GPUStackLogo from '@/assets/images/small-logo-200x200.png';
 import ai360 from '@/assets/providers-logo/ai360.svg';
 import azure from '@/assets/providers-logo/azureai.svg';
 import baichuan from '@/assets/providers-logo/baichuan.svg';
@@ -33,6 +32,7 @@ import togetherai from '@/assets/providers-logo/together.svg';
 import typesafeAI from '@/assets/providers-logo/typesafe-ai.png';
 import yi from '@/assets/providers-logo/yi.svg';
 import zhipuai from '@/assets/providers-logo/zhipu.svg';
+import { brandArtwork } from '@/constants/brand';
 import { createStyles } from 'antd-style';
 import { ProviderEnum } from '../config/providers';
 
@@ -71,7 +71,7 @@ const ProviderLogoMap: Record<string, string> = {
   [ProviderEnum.GITHUB]: github,
   [ProviderEnum.TRITON]: triton,
   [ProviderEnum.TYPESAFE]: typesafeAI,
-  ['deployments']: GPUStackLogo
+  ['deployments']: brandArtwork().mark
 };
 
 // Whether a logo exists for this provider type. Callers that name a type

@@ -76,7 +76,7 @@ export const generateCode = ({
   }
   const createCommand = [
     `curl --fail "${url}"`,
-    '  -H "Authorization: Bearer ${YOUR_GPUSTACK_API_KEY}"',
+    '  -H "Authorization: Bearer ${YOUR_TOKENFLASH_API_KEY}"',
     ...fields
   ].join(' \\\n');
 
@@ -91,11 +91,11 @@ while [ "$job_status" != "completed" ]; do
     *) printf '%s\\n' "$job" >&2; exit 1 ;;
   esac
   job=$(curl --fail "${url}/$video_id" \\
-    -H "Authorization: Bearer \${YOUR_GPUSTACK_API_KEY}")
+    -H "Authorization: Bearer \${YOUR_TOKENFLASH_API_KEY}")
   job_status=$(printf '%s' "$job" | jq -r '.status')
 done
 curl --fail -L "${url}/$video_id/content" \\
-  -H "Authorization: Bearer \${YOUR_GPUSTACK_API_KEY}" \\
+  -H "Authorization: Bearer \${YOUR_TOKENFLASH_API_KEY}" \\
   --output output.mp4`.trim();
 
   const pythonInlineMedia = inlineMedia
@@ -122,7 +122,7 @@ from pathlib import Path
 import requests
 
 params = ${formatPyObject(Object.fromEntries(formEntries))}
-${pythonInlineMedia}headers = {"Authorization": "Bearer " + os.environ["YOUR_GPUSTACK_API_KEY"]}
+${pythonInlineMedia}headers = {"Authorization": "Bearer " + os.environ["YOUR_TOKENFLASH_API_KEY"]}
 files = {key: (None, value) for key, value in params.items()}
 ${pythonUpload}response = requests.post(
     "${url}",
@@ -176,7 +176,7 @@ ${nodeInlineMedia}  const form = new FormData();
 ${nodeInlineReplace}    form.append(key, value);
   }
 ${nodeUpload}
-  const headers = { Authorization: "Bearer " + process.env.YOUR_GPUSTACK_API_KEY };
+  const headers = { Authorization: "Bearer " + process.env.YOUR_TOKENFLASH_API_KEY };
   let response = await fetch("${url}", {
     method: "POST",
     headers,

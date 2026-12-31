@@ -1,4 +1,5 @@
 import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { productLink } from '@/constants/brand';
 import {
   DownOutlined,
   FileMarkdownOutlined,
@@ -239,7 +240,7 @@ const ModelCard: React.FC<{
             size="small"
             type="link"
             target="_blank"
-            href={`https://huggingface.co/${modelData?.id}`}
+            href={productLink(`https://huggingface.co/${modelData?.id}`)}
           >
             <IconFont
               type="icon-external-link"
@@ -257,7 +258,9 @@ const ModelCard: React.FC<{
             size="small"
             type="link"
             target="_blank"
-            href={`https://modelscope.cn/models/${modelData?.name}`}
+            href={productLink(
+              `https://modelscope.cn/models/${modelData?.name}`
+            )}
           >
             <IconFont
               type="icon-external-link"

@@ -8,6 +8,7 @@ import '@/components/iconfont/iconfont.js';
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import routeCachekey from '@/config/route-cachekey';
 import { DEFAULT_ENTER_PAGE } from '@/config/settings';
+import { PRODUCT_NAME } from '@/constants/brand';
 import useCurrentUser from '@/hooks/use-current-user';
 import useTableFetch from '@/hooks/use-table-fetch';
 import useUserSettings from '@/hooks/use-user-settings';
@@ -74,7 +75,7 @@ const GPU_SERVICE_MENU_PATH = '/gpu-service';
 const MODAL_CONFIG = { mask: { blur: false } };
 const DRAWER_CONFIG = { mask: { blur: false } };
 const PRO_LAYOUT_CONTENT_STYLE = { paddingBlock: 0, paddingInline: 0 };
-const USER_CONFIG = { title: '', locale: true };
+const USER_CONFIG = { title: PRODUCT_NAME, locale: true };
 const NOT_FOUND_FALLBACK = <span>404 not found</span>;
 
 interface MainContentShellProps {
@@ -452,9 +453,13 @@ export default (props: any) => {
     return userSettings.collapsed || false;
   }, [userSettings.collapsed]);
 
-  const renderMenuHeader = (logo: React.ReactNode, title: React.ReactNode) => {
-    return <>{logo}</>;
-  };
+  const homePath = access?.canSeeAdmin
+    ? DEFAULT_ENTER_PAGE.adminForNormal
+    : DEFAULT_ENTER_PAGE.user;
+
+  const renderMenuHeader = (logo: React.ReactNode) => (
+    <a href={'#' + homePath}>{logo}</a>
+  );
 
   const menuContentRender = (menuProps: any, defaultDom: React.ReactNode) => {
     const menuData = filterMenuData(
@@ -512,11 +517,7 @@ export default (props: any) => {
   const onMenuHeaderClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    const pagepath = access?.canSeeAdmin
-      ? DEFAULT_ENTER_PAGE.adminForNormal
-      : DEFAULT_ENTER_PAGE.user;
-
-    navigate(pagepath);
+    navigate(homePath);
   };
 
   const onCollapse = (value: boolean) => {
@@ -587,6 +588,7 @@ export default (props: any) => {
               siderWidth={252}
               menuFooterRender={() => <AccountMenu collapsed={collapsed} />}
               onCollapse={onCollapse}
+              menuHeaderRender={renderMenuHeader}
               onMenuHeaderClick={onMenuHeaderClick}
               collapsed={userSettings.collapsed}
               onPageChange={onPageChange}

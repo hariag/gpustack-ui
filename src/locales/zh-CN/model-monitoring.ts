@@ -78,7 +78,7 @@ export default {
 
   'modelMonitoring.state.no_gateway_samples': '所选时段暂无网关请求样本。',
   'modelMonitoring.state.gateway_bypassed':
-    '本次直连实例或 PD Router，未经过 GPUStack 网关。',
+    '本次直连实例或 PD Router，未经过 TokenFlash 网关。',
   'modelMonitoring.observationNotes': '观测说明',
   'modelMonitoring.observationUnsupported': '未支持',
   'modelMonitoring.observationNotApplicable': '不适用',

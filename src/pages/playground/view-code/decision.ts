@@ -24,7 +24,7 @@ export const generateDecisionCurlCode = ({
   const curlCode = `
 curl ${host}${apiUrl} \\
 -H "Content-Type: application/json" \\
--H "Authorization: Bearer $\{YOUR_GPUSTACK_API_KEY}" \\
+-H "Authorization: Bearer $\{YOUR_TOKENFLASH_API_KEY}" \\
 ${extraHeaderLines ? `${extraHeaderLines}\n` : ''}${formatCurlArgs(parameters, false)}`.trim();
 
   return curlCode;
@@ -41,7 +41,7 @@ export const generateDecisionCode = ({
   const curlCode = generateDecisionCurlCode({ api, parameters, headers });
   const headerEntries = [
     ['Content-type', 'application/json'],
-    ['Authorization', 'Bearer $\{YOUR_GPUSTACK_API_KEY}'],
+    ['Authorization', 'Bearer $\{YOUR_TOKENFLASH_API_KEY}'],
     ...headers
   ];
 

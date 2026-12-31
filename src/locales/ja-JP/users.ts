@@ -40,14 +40,14 @@ export default {
   'users.password.confirm.empty': '新しいパスワードを確認してください。',
   'users.password.confirm.error': '入力された2つのパスワードが一致しません。',
   'users.login.title': 'ログイン',
-  'users.version.islatest': 'GPUStack {version} は最新バージョンです',
-  'users.version.update': 'GPUStack {version} が利用可能です',
+  'users.version.islatest': 'TokenFlash {version} は最新バージョンです',
+  'users.version.update': 'TokenFlash {version} が利用可能です',
   'users.settings.title': 'ユーザー設定',
   'users.status.activate': 'アカウントを有効化',
   'users.status.deactivate': 'アカウントを無効化',
   'users.status.inactiveAccount': '無効なアカウント',
   'users.login.getInitialPassword':
-    'GPUStack Server で次のコマンドを実行し、管理者の初期パスワードを取得してください。',
+    'TokenFlash Server で次のコマンドを実行し、管理者の初期パスワードを取得してください。',
   'users.login.dockerContainerHint':
     'クイックスタートの場合は gpustack-server を gpustack に置き換えてください。別の名前を指定した場合は、docker ps でサーバーのコンテナ名または ID を確認してください。',
   'requestPriority.policy.decrease_only': '引き下げのみ',

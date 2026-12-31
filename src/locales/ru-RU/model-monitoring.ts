@@ -86,7 +86,7 @@ export default {
   'modelMonitoring.state.no_gateway_samples':
     'За выбранный интервал нет образцов запросов шлюза.',
   'modelMonitoring.state.gateway_bypassed':
-    'Этот путь запроса обходит шлюз GPUStack.',
+    'Этот путь запроса обходит шлюз TokenFlash.',
   'modelMonitoring.observationNotes': 'Сведения о наблюдениях',
   'modelMonitoring.observationUnsupported': 'Не поддерживается',
   'modelMonitoring.observationNotApplicable': 'Не применимо',

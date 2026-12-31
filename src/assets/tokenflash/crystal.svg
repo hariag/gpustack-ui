@@ -70,9 +70,9 @@
    <use xlink:href="#edge" transform="translate(0 0) scale(.896)" stroke="url(#beam)" stroke-width="2.2"/>
    <use xlink:href="#edge" transform="translate(0 -4) scale(.896)" stroke="#CDFCFF" stroke-width=".8"/>
   </g>
-  <g id="emblem" transform="translate(-62 -30)">
-   <path d="M6 57 46 6H66L26 57ZM65 44 89 13H96L92 18H99L103 13H110L75 57ZM100 8H107L103 13H96ZM111 2H118L113.5 8H106.5Z" fill="currentColor"/>
-   <path d="M46 6H66L76 19 66 32ZM55 31 75 57H55L45 44Z" fill="url(#ice)"/>
+  <g id="emblem" transform="translate(-31 -32)">
+   <path d="M7.2 4 H62 Q64 4 62.8 5.55 L52.5 18.2 Q51.85 19 50.9 19 H38 L20 41 H9 L19 19 H2 Q0 19 .85 17.2 L6 5 Q6.4 4 7.2 4Z" fill="currentColor"/>
+   <path d="M40 24 H59 Q60.4 24 59.5 25.2 L48.6 38.5 Q48 39 47.2 39 H38 L7 63 L22 45.5 H16 Z" fill="url(#ice)"/>
   </g>
   <g id="cube" stroke-linejoin="round" stroke-width=".8">
    <path d="M0 3-11-2v12L0 15Z" fill="url(#sideL)" stroke="#C7FDFF"/>
@@ -103,8 +103,8 @@
   <use xlink:href="#outline" transform="scale(.94)" fill="url(#cover)" stroke="#9CEBFF" stroke-width=".7"/>
   <path d="M-94 0Q-94-1-88-4L-7-43Q0-46 7-43L44-25 -60 18-88 4Q-94 1-94 0Z" fill="url(#gloss)"/>
   <path d="m-13 39 94-45 10 5-95 45Z" fill="#C8E6FF" opacity=".13"/>
-  <g transform="matrix(.87 -.339 .695 .387 0 0)">
-   <path transform="translate(4 4)" d="M-56 27-16-24H4L-36 27ZM3 14 27-17H48L13 27ZM-7 1 13 27H-7L-17 14Z" fill="#132FB2" opacity=".5" filter="url(#blur)"/>
+  <g transform="matrix(1.27 -.36 .58 .64 5 1)">
+   <use xlink:href="#emblem" x="2" y="4" color="#142D96" opacity=".45" filter="url(#blur)"/>
    <use xlink:href="#emblem" color="#E7FEFF" filter="url(#blur)" opacity=".7"/>
    <use xlink:href="#emblem" color="#FFF" stroke="#EAFFFF" stroke-width=".5"/>
   </g>

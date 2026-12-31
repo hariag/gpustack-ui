@@ -1,6 +1,6 @@
 export default {
   'settings.updates.title': 'バージョンと更新元',
-  'settings.updates.version': '現在のバージョン：GPUStack {version}',
+  'settings.updates.version': '現在のバージョン：TokenFlash {version}',
   'settings.updates.check': '更新を確認',
   'settings.updates.current': '最新バージョンです。',
   'settings.updates.disabled': 'サーバーで更新の確認が無効になっています。',
@@ -11,7 +11,7 @@ export default {
     'サーバーはバージョン {version} を返しましたが、確認状況は不明です。',
   'settings.updates.sources': 'コンテンツの更新元',
   'settings.updates.sourcesHint':
-    'GPUStack をアップグレードせずに、各項目を個別に更新できます。',
+    'TokenFlash をアップグレードせずに、各項目を個別に更新できます。',
   'settings.updates.packaged': '同梱版',
   'settings.updates.customUrl': 'カスタム URL',
   'settings.updates.official': '公式',

@@ -7,7 +7,7 @@ import {
   StatusTag
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Button, Flex, Typography } from 'antd';
+import { Button, Flex, Tooltip, Typography } from 'antd';
 import useGrafanaLink from '../../../resources/hooks/use-grafana-link';
 import EngineValidationWarning from '../../components/instance-cells/engine-validation-warning';
 import ViewLogsModal from '../../components/view-logs-modal';
@@ -25,7 +25,7 @@ import ScopeToolbar from '../components/scope-toolbar';
 import { useDetail } from '../config/context';
 import { monitoringRoleName } from '../utils/monitoring-roles';
 import { gpuDeviceLabel, instanceGPUState } from '../utils/resources';
-import { instanceBackendDisplay } from './backend-label';
+import { instanceBackendDisplay, runnerLabel } from './backend-label';
 const InstancesTab = () => {
   const intl = useIntl();
   const { model, instances, resources, scope, inspectDevice } = useDetail();
@@ -206,6 +206,7 @@ const InstancesTab = () => {
           instance,
           model.data
         );
+        const displayImage = launchImage && runnerLabel(launchImage);
         return launchImage ? (
           <Flex vertical gap={2} style={{ minWidth: 0, width: '100%' }}>
             <span style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
@@ -214,29 +215,45 @@ const InstancesTab = () => {
             <Typography.Text type="secondary">
               {t('launchImage')}
             </Typography.Text>
-            <Typography.Paragraph
-              type="secondary"
-              ellipsis={{
-                rows: 2,
-                tooltip: launchImage,
-                expandable: 'collapsible',
-                symbol: (expanded) =>
-                  intl.formatMessage({
-                    id: expanded
-                      ? 'common.button.collapse'
-                      : 'common.button.expand'
-                  })
-              }}
-              style={{
-                margin: 0,
-                fontSize: 13,
-                whiteSpace: 'normal',
-                wordBreak: 'break-all',
-                lineHeight: '19px'
-              }}
-            >
-              {launchImage}
-            </Typography.Paragraph>
+            {displayImage ? (
+              <Typography.Text
+                type="secondary"
+                style={{
+                  fontSize: 13,
+                  lineHeight: '19px',
+                  overflowWrap: 'anywhere'
+                }}
+                copyable={{ text: launchImage }}
+              >
+                <Tooltip trigger={['hover', 'focus']} title={launchImage}>
+                  <span tabIndex={0}>{displayImage}</span>
+                </Tooltip>
+              </Typography.Text>
+            ) : (
+              <Typography.Paragraph
+                type="secondary"
+                ellipsis={{
+                  rows: 2,
+                  tooltip: launchImage,
+                  expandable: 'collapsible',
+                  symbol: (expanded) =>
+                    intl.formatMessage({
+                      id: expanded
+                        ? 'common.button.collapse'
+                        : 'common.button.expand'
+                    })
+                }}
+                style={{
+                  margin: 0,
+                  fontSize: 13,
+                  whiteSpace: 'normal',
+                  wordBreak: 'break-all',
+                  lineHeight: '19px'
+                }}
+              >
+                {launchImage}
+              </Typography.Paragraph>
+            )}
           </Flex>
         ) : (
           <span style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>

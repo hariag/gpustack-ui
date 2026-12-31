@@ -215,7 +215,7 @@ export default {
   'models.form.pd.preview.reason.conductorBindingManagedFlag':
     'Параметр {flag} для KV Conductor должен использовать {expected}.',
   'models.form.pd.preview.reason.conductorBindingManagedPort':
-    'Порт KV Conductor назначается GPUStack автоматически.',
+    'Порт KV Conductor назначается TokenFlash автоматически.',
   'models.form.pd.preview.reason.conductorArgumentUnsupported':
     'Встроенный KV Conductor не поддерживает параметр {flag}.',
   'models.form.pd.preview.reason.conductorArgumentUnsupportedGeneric':
@@ -291,7 +291,7 @@ export default {
   'models.form.pd.preview.reason.conductorCpuOnly':
     'KV Conductor использует только CPU и не поддерживает параметры GPU или движка модели.',
   'models.form.pd.preview.reason.customCacheUnsupported':
-    'Пользовательский режим PD нельзя использовать вместе с управляемым GPUStack расширенным KV-кэшем.',
+    'Пользовательский режим PD нельзя использовать вместе с управляемым TokenFlash расширенным KV-кэшем.',
   'models.form.pd.preview.reason.igwGlobalPolicy':
     'vLLM Router с --enable-igw использует глобальную политику маршрутизации. Замените {flags} на --policy.',
   'models.form.pd.preview.reason.backendCannotDisaggregate':
@@ -327,7 +327,7 @@ export default {
   'models.form.roles.conductor.scheduletype':
     'Выберите совместимого воркера для этой роли. В автоматическом режиме можно задать метки воркеров.',
   'models.form.roles.conductor.description':
-    'GPUStack запускает этот сервис на CPU. Он отслеживает расположение KV-кэша Prefill для MindIE-Motor.',
+    'TokenFlash запускает этот сервис на CPU. Он отслеживает расположение KV-кэша Prefill для MindIE-Motor.',
   'models.form.roles.conductor.imageSource': 'Источник образа',
   'models.form.roles.conductor.imageAuto':
     'Использовать образ MindIE-Motor (Авто)',
@@ -337,7 +337,7 @@ export default {
   'models.form.roles.conductor.runCommand.placeholder':
     "Оставьте пустым для точки входа по умолчанию; '{{'worker_ip'}}' и '{{'port'}}' необязательны (добавляются автоматически, если не указаны)",
   'models.form.roles.conductor.runCommand.tips':
-    "Необязательно. Оставьте пустым для команды запуска KV Conductor по умолчанию. Шаблоны '{{'worker_ip'}}' и '{{'port'}}' можно указать явно или опустить — GPUStack добавит их автоматически.",
+    "Необязательно. Оставьте пустым для команды запуска KV Conductor по умолчанию. Шаблоны '{{'worker_ip'}}' и '{{'port'}}' можно указать явно или опустить — TokenFlash добавит их автоматически.",
   'models.form.roles.router.type': 'Тип Router',
   'models.form.roles.router.imageSource': 'Источник образа',
   'models.form.roles.router.imageAuto': 'Авто',
@@ -351,7 +351,7 @@ export default {
   'models.form.roles.router.command.motor.placeholder':
     'Оставьте пустым для запуска python3 -m motor.coordinator.main',
   'models.form.roles.router.command.motor.tips':
-    'Необязательно. Оставьте пустым для точки входа MindIE-Motor Coordinator по умолчанию; GPUStack по-прежнему управляет coordinator.json.',
+    'Необязательно. Оставьте пустым для точки входа MindIE-Motor Coordinator по умолчанию; TokenFlash по-прежнему управляет coordinator.json.',
   'models.instance.workloads.state.pending': 'В ожидании',
   'models.instance.workloads.state.running': 'Выполняется',
   'models.instance.workloads.state.stopped': 'Остановлено',
@@ -465,7 +465,7 @@ export default {
   'models.form.tabs.advanced': 'Дополн.',
   'models.form.s3address': 'S3-адрес',
   'models.form.partialoffload.tips':
-    'При включении CPU оффлоудинга GPUStack будет выделять оперативную память, если ресурсов GPU недостаточно. Вы должны правильно настроить бэкенд вывода для использования гибридного CPU+GPU или полного CPU вывода.',
+    'При включении CPU оффлоудинга TokenFlash будет выделять оперативную память, если ресурсов GPU недостаточно. Вы должны правильно настроить бэкенд вывода для использования гибридного CPU+GPU или полного CPU вывода.',
   'models.form.distribution.tips':
     'Позволяет переносить часть слоёв модели на один или несколько удалённых Worker, когда ресурсов текущего Worker недостаточно.',
   'models.openinplayground': 'Открыть в Песочнице',
@@ -476,7 +476,7 @@ export default {
   'model.deploy.sort': 'Сортировка',
   'model.deploy.search.placeholder': 'Введите <kbd>/</kbd> для поиска моделей',
   'model.form.ollamatips':
-    'Подсказка: ниже представлены предустановленные модели Ollama в GPUStack. Выберите нужную или введите модель для развертывания в поле 【{name}】 справа.',
+    'Подсказка: ниже представлены предустановленные модели Ollama в TokenFlash. Выберите нужную или введите модель для развертывания в поле 【{name}】 справа.',
   'models.sort.name': 'По имени',
   'models.sort.size': 'По размеру',
   'models.sort.likes': 'По лайкам',
@@ -528,7 +528,7 @@ export default {
   'models.form.backend_parameters.sglang.parserReplacement':
     'В SGLang 1.0 это имя парсера вызовов инструментов удалено. Используйте {replacement}.',
   'models.form.backend_parameters.priorityScheduling.tips':
-    'Включает планирование по приоритету в движке. При включённом «Включить приоритет запросов» GPUStack сам запускает движок с ним; политика, заданная здесь, используется вместо этого.',
+    'Включает планирование по приоритету в движке. При включённом «Включить приоритет запросов» TokenFlash сам запускает движок с ним; политика, заданная здесь, используется вместо этого.',
   'models.instance.params.configured': 'Задано пользователем',
   'models.instance.params.autoInjected': 'Автовнедрённые параметры',
   'models.search.gguf.tips':
@@ -558,14 +558,14 @@ export default {
   'models.form.filePath': 'Путь к модели',
   'models.form.backendVersion': 'Версия бэкенда',
   'models.form.backendVersion.tips':
-    'Чтобы использовать желаемую версию {backend} {version}, система автоматически создаст виртуальную среду в онлайн-окружении для установки соответствующей версии. После обновления GPUStack версия бэкенда останется зафиксированной. {link}',
+    'Чтобы использовать желаемую версию {backend} {version}, система автоматически создаст виртуальную среду в онлайн-окружении для установки соответствующей версии. После обновления TokenFlash версия бэкенда останется зафиксированной. {link}',
   'models.form.customImage': 'Пользовательский образ',
   'models.form.customImage.entry': 'Использовать свой образ…',
   'models.form.customImage.backToVersion': 'Выбрать версию вместо образа',
   'models.form.customImage.tips':
-    'Используйте собственный образ {backend} вместо версии из каталога. GPUStack не проверяет совместимость этого образа по каталогу сред запуска; убедитесь, что он поддерживает ваши устройства и распределённую конфигурацию.',
+    'Используйте собственный образ {backend} вместо версии из каталога. TokenFlash не проверяет совместимость этого образа по каталогу сред запуска; убедитесь, что он поддерживает ваши устройства и распределённую конфигурацию.',
   'models.form.customRunCommand.tips':
-    'Для встроенных бэкендов укажите аргументы запуска без имени исполняемого файла. GPUStack добавит хост, порт и, при необходимости, параметры распределённого запуска.',
+    'Для встроенных бэкендов укажите аргументы запуска без имени исполняемого файла. TokenFlash добавит хост, порт и, при необходимости, параметры распределённого запуска.',
   'models.form.gpuselector': 'Селектор GPU',
   'models.form.backend.llamabox':
     'Для моделей формата GGUF. Поддержка Linux, macOS и Windows.',
@@ -678,9 +678,9 @@ export default {
   'models.ollama.deprecated.following':
     '<span class="bold-text">После обновления до версии (v0.7.0),</span> все ранее развёрнутые модели продолжат работать в обычном режиме.',
   'models.ollama.deprecated.issue':
-    'См. связанную проблему: <a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">#1979 на GitHub</a>.',
+    '<a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">Сайт 范特科技</a>',
   'models.ollama.deprecated.notice':
-    'Источник моделей Ollama объявлен устаревшим начиная с версии v0.6.1. Подробности см. в <a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">соответствующей проблеме на GitHub</a>.',
+    'С версии v0.6.1 источник моделей Ollama считается устаревшим. <a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">Сайт 范特科技</a>',
   'models.backend.mindie.310p':
     'Ascend 310P поддерживает только FP16, поэтому необходимо установить --dtype=float16.',
   'models.form.gpuCount': 'GPU на реплику',
@@ -869,7 +869,7 @@ export default {
   'models.form.generic_proxy.button': 'Универсальный прокси',
   'models.accessControlModal.includeusers': 'Включить пользователей',
   'models.table.genericProxy':
-    'Используйте следующий префикс пути и укажите имя модели либо в заголовке запроса <span class="bold-text">X-GPUStack-Model</span>, либо в поле model в теле запроса. Все запросы с этим префиксом пути будут перенаправлены в бэкенд вывода.',
+    'Используйте следующий префикс пути и укажите имя модели либо в заголовке запроса <span class="bold-text">X-TokenFlash-Model</span>, либо в поле model в теле запроса. Все запросы с этим префиксом пути будут перенаправлены в бэкенд вывода.',
   'models.form.backendVersion.deprecated': 'Устаревший',
   'models.accessSettings.public.desc': 'Доступно всем без аутентификации.',
   'models.accessSettings.authed.tips':
@@ -880,7 +880,7 @@ export default {
   'models.catalog.nogpus.tips':
     'В выбранном кластере нет доступных GPU, совместимых с этой моделью.',
   'models.form.modelfile.notfound':
-    'Указанный путь к файлу модели не существует на GPUStack Server. Рекомендуется размещать файл модели по одному и тому же пути как на GPUStack Server, так и на Worker GPUStack. Это поможет системе принимать лучшие решения по распределению ресурсов.',
+    'Указанный путь к файлу модели не существует на TokenFlash Server. Рекомендуется размещать файл модели по одному и тому же пути как на TokenFlash Server, так и на Worker TokenFlash. Это поможет системе принимать лучшие решения по распределению ресурсов.',
   'models.form.readyWorkers': 'Worker готово',
   'models.form.maxContextLength': 'Максимальная длина контекста',
   'models.form.backend.helperText':
@@ -942,7 +942,7 @@ export default {
   'models.catalog.source.empty.hint':
     'Ваш URL полностью заменяет официальный каталог; если в документе указано include_platform_entries: true, он добавляется к официальному содержимому.',
   'models.catalog.source.official':
-    'Использует каталог, публикуемый GPUStack, в дополнение к каталогу из этого выпуска.',
+    'Использует каталог, публикуемый TokenFlash, в дополнение к каталогу из этого выпуска.',
 
   // --- Prefill/decode disaggregation ---
   'models.form.pd.enable': 'Включить',
@@ -1077,7 +1077,7 @@ export default {
   'models.form.pd.mode.custom.confirm.title':
     'Переключить в пользовательский режим?',
   'models.form.pd.mode.custom.confirm.reason':
-    'Пользовательский режим нельзя использовать с KV-кэшем под управлением GPUStack.',
+    'Пользовательский режим нельзя использовать с KV-кэшем под управлением TokenFlash.',
   'models.form.pd.mode.custom.confirm.effects':
     'При переключении для этой модели и всех ролей будут внесены следующие изменения:',
   'models.form.pd.mode.custom.confirm.disable': 'Отключение KV-кэша',
@@ -1119,7 +1119,7 @@ export default {
   'models.pd.degraded.engineVersion':
     'Закреплённая версия движка ниже диапазона, поддержку которого объявляет выбранный PD-рецепт. Это допустимо — у самостоятельно собранного образа может быть собственный номер версии, — но поведения, на которое рассчитывает рецепт, может не оказаться: например, на SGLang ниже 0.5.7 участника, выведенного при уменьшении числа реплик, нельзя снять с регистрации, и он продолжает принимать трафик.',
   'models.pd.degraded.pairingUnverified':
-    'GPUStack не удалось подтвердить, что некоторые настройки Prefill и Decode соответствуют требованиям к связыванию ролей. Часто это происходит, когда для одной роли значение параметра связывания задано явно, а для другой движок использует значение по умолчанию (например, для --max-model-len, --block-size или --kv-cache-layout) либо выбирает значение автоматически (например, если для одной роли задано --dtype=auto, а для другой — --dtype=float16).\n\nРазвёртывание можно продолжить. В этих случаях явно задайте конкретное значение параметра для обеих ролей, чтобы GPUStack мог проверить настройки.',
+    'TokenFlash не удалось подтвердить, что некоторые настройки Prefill и Decode соответствуют требованиям к связыванию ролей. Часто это происходит, когда для одной роли значение параметра связывания задано явно, а для другой движок использует значение по умолчанию (например, для --max-model-len, --block-size или --kv-cache-layout) либо выбирает значение автоматически (например, если для одной роли задано --dtype=auto, а для другой — --dtype=float16).\n\nРазвёртывание можно продолжить. В этих случаях явно задайте конкретное значение параметра для обеих ролей, чтобы TokenFlash мог проверить настройки.',
   'models.pd.degraded.pairingTP':
     'Эффективная тензорная параллельность, пересчитанная по картам, которые участники действительно получили, нарушает направление, объявленное этим PD-рецептом: NIXL требует, чтобы Decode был не уже Prefill, Ascend Mooncake — чтобы Prefill был не уже Decode. На приёме это не поймать: у роли, которая не закрепляет карты и не задаёт --tensor-parallel-size, до размещения нет числа для проверки. Задайте --tensor-parallel-size в обеих ролях или выделите им количество GPU, допустимое рецептом.',
   'models.pd.admission.infeasible':
@@ -1214,15 +1214,15 @@ export default {
   'models.form.gather.infeasible.warning':
     'При текущей ёмкости эту группу разместить нельзя; после сохранения она будет ждать освобождения места. Варианты: переключиться на «как можно ближе» (может занять несколько хостов, KV-передача медленнее) · уменьшить число реплик или GPU на реплику',
   'models.pd.membership.dynamic':
-    'Поддерживается динамическое масштабирование. GPUStack обновляет участников маршрутизатора через API без пересоздания маршрутизатора при изменении состава.',
+    'Поддерживается динамическое масштабирование. TokenFlash обновляет участников маршрутизатора через API без пересоздания маршрутизатора при изменении состава.',
   'models.pd.membership.restart':
-    'Динамическое обновление участников недоступно. После масштабирования, восстановления или перезапуска участников GPUStack пересоздаёт маршрутизатор. Возможны кратковременная недоступность сервиса и сбои выполняемых запросов.',
+    'Динамическое обновление участников недоступно. После масштабирования, восстановления или перезапуска участников TokenFlash пересоздаёт маршрутизатор. Возможны кратковременная недоступность сервиса и сбои выполняемых запросов.',
   'models.pd.membership.manual':
     'Вы управляете этим маршрутизатором. После масштабирования или изменения состава обновите адреса участников и метаданные начальной загрузки, при необходимости перезапустите маршрутизатор.',
   'models.pd.instance.delete.restart':
-    'После пересоздания участника GPUStack пересоздаёт маршрутизатор. Возможны кратковременная недоступность сервиса и сбои выполняемых запросов.',
+    'После пересоздания участника TokenFlash пересоздаёт маршрутизатор. Возможны кратковременная недоступность сервиса и сбои выполняемых запросов.',
   'models.pd.instance.delete.manual':
-    'GPUStack пересоздаёт участника. Обновите адреса участников и метаданные начальной загрузки своего маршрутизатора, при необходимости перезапустите его.',
+    'TokenFlash пересоздаёт участника. Обновите адреса участников и метаданные начальной загрузки своего маршрутизатора, при необходимости перезапустите его.',
   'models.pd.membership.updating': 'Загрузка участников маршрутизатора',
   'models.form.volumeMounts': 'Монтирование томов',
   'models.form.volumeMounts.tips.k8s':

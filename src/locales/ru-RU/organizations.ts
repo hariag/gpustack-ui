@@ -1,8 +1,8 @@
 export default {
   'organizations.upsell.title':
-    'Управление организациями доступно в GPUStack Enterprise',
+    'Управление организациями доступно в TokenFlash Enterprise',
   'organizations.upsell.subtitle':
-    'Мультитенантность позволяет изолировать пользователей, ресурсы и квоты команд. Перейдите на GPUStack Enterprise, чтобы управлять организациями.',
+    'Мультитенантность позволяет изолировать пользователей, ресурсы и квоты команд. Перейдите на TokenFlash Enterprise, чтобы управлять организациями.',
   'organizations.upsell.featuresTitle': 'Возможности Enterprise',
   'organizations.upsell.feature.orgs':
     'Создание организаций для группировки пользователей и изоляции рабочих нагрузок',

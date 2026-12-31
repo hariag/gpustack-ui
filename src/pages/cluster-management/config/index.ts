@@ -138,7 +138,7 @@ export const isCloudProvider = (provider?: ProviderType | string | null) =>
  */
 export const getServerUrlExample = (provider?: ProviderType | string | null) =>
   provider === ProviderValueMap.Kubernetes
-    ? 'http://gpustack-server-cluster-ip.gpustack-system.svc:30080'
+    ? 'http://tokenflash-server.tokenflash-system.svc:30080'
     : 'http://192.168.1.100:80';
 
 // Labels for the keys a provider may report in an instance type's `specInfo`

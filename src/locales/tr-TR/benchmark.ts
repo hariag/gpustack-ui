@@ -648,7 +648,7 @@ export default {
   'benchmark.button.import': 'Yapılandırmayı İçe Aktar',
   'benchmark.import.select': 'Yapılandırma seçin',
   'benchmark.import.invalid':
-    'GPUStack üzerinden dışa aktarılan karşılaştırma yapılandırmasının JSON dosyasını seçin.',
+    'TokenFlash üzerinden dışa aktarılan karşılaştırma yapılandırmasının JSON dosyasını seçin.',
   'benchmark.import.review':
     'İçe aktarmayı onayladığınızda bir karşılaştırma testi oluşturulur ve çalıştırma kuyruğuna alınır. Yük ayarlarını ve ortam değişkenlerini inceleyip bu sunucudan bir hedef seçin.',
   'benchmark.table.export.results': 'Sonuçları Dışa Aktar',
@@ -822,13 +822,13 @@ export default {
   'benchmark.monitoring.segmentLegendReadout':
     'Gösterge: son geçerli örnek · {measurement}',
   'benchmark.monitoring.directRouterObservation':
-    'Bu çalışma GPUStack ağ geçidini atlayarak doğrudan PD Router bileşenine bağlanır. Bağımsız giriş TTFT ve istek süresi sunulmaz; istemci sonuçları ve Router/P/D gözlemleri kullanılabilir.',
+    'Bu çalışma TokenFlash ağ geçidini atlayarak doğrudan PD Router bileşenine bağlanır. Bağımsız giriş TTFT ve istek süresi sunulmaz; istemci sonuçları ve Router/P/D gözlemleri kullanılabilir.',
   'benchmark.monitoring.directInstanceObservation':
-    'Bu çalışma GPUStack ağ geçidini atlayarak doğrudan örneğe bağlanır. İstemci sonuçları ve örnek gözlemleri kullanılabilir.',
+    'Bu çalışma TokenFlash ağ geçidini atlayarak doğrudan örneğe bağlanır. İstemci sonuçları ve örnek gözlemleri kullanılabilir.',
   'benchmark.form.env.error.invalidKey':
     'Geçersiz ortam değişkeni adı "{key}". Yalnızca harf, rakam ve alt çizgi kullanın ve rakamla başlamayın.',
   'benchmark.form.env.error.reservedKey':
-    '"{key}" ortam değişkeni GPUStack tarafından ayrılmıştır ve kıyaslamalarda ayarlanamaz.',
+    '"{key}" ortam değişkeni TokenFlash tarafından ayrılmıştır ve kıyaslamalarda ayarlanamaz.',
   'benchmark.form.env.error.nulValue':
     '"{key}" ortam değişkeni değeri NUL baytı içeremez.'
 };

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { instanceBackendDisplay, instanceBackendLabel } from '../backend-label';
+import {
+  instanceBackendDisplay,
+  instanceBackendLabel,
+  runnerLabel
+} from '../backend-label';
 
 test('inheriting router shows Router with effective backend and version', () => {
   const model = {
@@ -464,4 +468,15 @@ test('kv-conductor never inherits parent model backend, version, or image', () =
     ),
     'repo/conductor:run'
   );
+});
+
+test('only the built-in runner receives a display name, preserving the actual image and tag', () => {
+  const image_name = 'quay.io/gpustack/runner:cuda13.0-vllm0.33.0';
+  assert.equal(
+    runnerLabel(image_name),
+    'TokenFlash Runner · cuda13.0-vllm0.33.0'
+  );
+  assert.equal(instanceBackendDisplay({ image_name }).launchImage, image_name);
+  assert.equal(runnerLabel('registry.org/team/runner:custom'), null);
+  assert.equal(runnerLabel('quay.io/gpustack/runner-addon:test'), null);
 });

@@ -636,7 +636,7 @@ export default {
   'benchmark.button.import': '設定をインポート',
   'benchmark.import.select': '設定を選択',
   'benchmark.import.invalid':
-    'GPUStack からエクスポートしたベンチマーク設定の JSON ファイルを選択してください。',
+    'TokenFlash からエクスポートしたベンチマーク設定の JSON ファイルを選択してください。',
   'benchmark.import.review':
     'インポートを確定すると、ベンチマークが1件作成され、実行キューに追加されます。負荷設定と環境変数を確認し、このサーバーで対象を選択してください。',
   'benchmark.table.export.results': '結果をエクスポート',
@@ -809,13 +809,13 @@ export default {
   'benchmark.monitoring.segmentLegendReadout':
     '凡例：{measurement}の最後の有効サンプル',
   'benchmark.monitoring.directRouterObservation':
-    'この実行は PD Router に直接接続し、GPUStack ゲートウェイを経由しません。独立した入口 TTFT とリクエスト時間は未提供です。クライアント結果と Router・P/D の観測は引き続き確認できます。',
+    'この実行は PD Router に直接接続し、TokenFlash ゲートウェイを経由しません。独立した入口 TTFT とリクエスト時間は未提供です。クライアント結果と Router・P/D の観測は引き続き確認できます。',
   'benchmark.monitoring.directInstanceObservation':
-    'この実行はインスタンスに直接接続し、GPUStack ゲートウェイを経由しません。クライアント結果とインスタンスの観測は確認できます。',
+    'この実行はインスタンスに直接接続し、TokenFlash ゲートウェイを経由しません。クライアント結果とインスタンスの観測は確認できます。',
   'benchmark.form.env.error.invalidKey':
     '環境変数名 "{key}" が無効です。英数字とアンダースコアのみを使用し、数字で始めないでください。',
   'benchmark.form.env.error.reservedKey':
-    '環境変数 "{key}" は GPUStack の予約変数のため、ベンチマークでは設定できません。',
+    '環境変数 "{key}" は TokenFlash の予約変数のため、ベンチマークでは設定できません。',
   'benchmark.form.env.error.nulValue':
     '環境変数 "{key}" の値に NUL バイトを含めることはできません。'
 };

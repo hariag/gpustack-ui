@@ -1,15 +1,15 @@
 export default {
   'models.recipe.contribute.action': 'レシピを提供',
-  'models.recipe.contribute.title': 'GPUStack コミュニティにレシピを提供',
+  'models.recipe.contribute.title': 'TokenFlash のレシピを共有',
   'models.recipe.contribute.export':
     '共有する構成を選び、「YAML をエクスポート」をクリックします。',
   'models.recipe.contribute.review':
     'ファイルを確認し、認証情報、非公開モデル名、ローカルパス、内部アドレスを削除します。',
   'models.recipe.contribute.paste':
-    'GitHub Issue フォームに YAML 全文を貼り付けます。ハードウェア環境やテスト結果も記載できます。',
+    'ハードウェア構成、ソフトウェアのバージョンとテスト結果を添えて、公式サイトから范特科技にご連絡ください。',
   'models.recipe.contribute.notice':
-    'Issue は公開されます。検証に合格すると、メンテナーがレビューするためのドラフト PR が自動作成されます。',
-  'models.recipe.contribute.create': 'GitHub Issue を作成',
+    'サイトを開いても、ファイルや設定は送信されません。',
+  'models.recipe.contribute.create': '范特科技 公式サイトへ',
   'models.recipe.title': 'レシピ',
   'models.recipe.identifying': 'レシピを識別しています...',
   'models.recipe.waiting.model': 'モデルを選択するとレシピを検索します',
@@ -31,7 +31,7 @@ export default {
   'models.recipe.verification.upstream-verified': 'アップストリームで検証済み',
   'models.recipe.verification.upstream-supported': 'アップストリームでサポート',
   'models.recipe.verification.upstream-provided': 'アップストリーム提供',
-  'models.recipe.verification.gpustack-verified': 'GPUStack で検証済み',
+  'models.recipe.verification.gpustack-verified': 'TokenFlash で検証済み',
   'models.recipe.verification.upstream-verified.by': '{upstream} で検証済み',
   'models.recipe.verification.upstream-supported.by': '{upstream} でサポート',
   'models.recipe.verification.upstream-provided.by': '{upstream} 提供',
@@ -65,7 +65,7 @@ export default {
   'models.recipe.advanced.modelLen':
     'KV キャッシュに収まるサイズでコンテキスト長を自動設定',
   'models.recipe.preview.empty': '追加パラメーターなし',
-  'models.recipe.preview.router': 'GPUStack が管理',
+  'models.recipe.preview.router': 'TokenFlash が管理',
   'models.recipe.orientation.latency': 'レイテンシ重視',
   'models.recipe.orientation.throughput': 'スループット重視',
   'models.recipe.orientation.balanced': 'バランス',
@@ -159,7 +159,7 @@ export default {
   'models.recipe.manage.filter.all': 'すべてのソース',
   'models.recipe.manage.community': 'コミュニティ',
   'models.recipe.manage.source.custom': 'カスタム',
-  'models.recipe.manage.source.gpustack-catalog': 'GPUStack カタログ',
+  'models.recipe.manage.source.gpustack-catalog': 'TokenFlash カタログ',
   'models.recipe.manage.source.custom-catalog': 'カスタムカタログ',
   'models.recipe.manage.noCard':
     'このレシピのモデルはカタログにないため、ここからはデプロイできません。',

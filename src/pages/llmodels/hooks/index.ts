@@ -3,6 +3,7 @@ import {
   effectiveSchedulerValidation,
   schedulerValidationAtom
 } from '@/atoms/system';
+import { productNotice } from '@/constants/brand';
 import { queryModelFilesList } from '@/pages/resources/apis';
 import { ListItem as WorkerListItem } from '@/pages/resources/config/types';
 import { convertFileSize } from '@/utils';
@@ -524,7 +525,7 @@ export const useCheckCompatibility = () => {
       `The model file path you specified does not exist on the GPUStack server. It's recommended`
     )
       ? intl.formatMessage({ id: 'models.form.modelfile.notfound' })
-      : compatibilityMessage;
+      : productNotice(compatibilityMessage);
 
     /**
      * What the group asked for, above the scheduler's account of why it could

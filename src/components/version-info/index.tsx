@@ -1,9 +1,11 @@
-import Logo from '@/assets/aistack/fantec.png';
 import { GPUStackVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
-import externalLinks from '@/constants/external-links';
+import {
+  COMPANY_WEBSITE,
+  PRODUCT_NAME,
+  PRODUCT_TAGLINE
+} from '@/constants/brand';
 import { useLogo } from '@/hooks/use-logo';
-import { getGPUStackPlugin } from '@/plugins';
-import { Button, Flex, Typography } from 'antd';
+import { Typography } from 'antd';
 import { useAtom } from 'jotai';
 import React from 'react';
 import './index.less';
@@ -20,7 +22,7 @@ const VersionInfo: React.FC<{ intl: any }> = ({ intl }) => {
     isProd,
     isDev
   } = gpuStackVersionAtom;
-  const { sidebarLogo } = useLogo();
+  const { sidebarLogo, customWordmark } = useLogo();
   // user info
   const { is_admin } = userDataAtom || {};
 
@@ -33,17 +35,13 @@ const VersionInfo: React.FC<{ intl: any }> = ({ intl }) => {
       ? currentVersion
       : undefined;
   const serverBuild = releaseVersion || git_commit || '—';
-  const plugin = getGPUStackPlugin();
 
   return (
     <div className="version-box">
-      <Flex className="img" align="center" gap={12}>
-        <img
-          src={plugin ? sidebarLogo || Logo : Logo}
-          alt={plugin ? '' : 'FANTEC'}
-        />
-        {!plugin && <strong>AIStack</strong>}
-      </Flex>
+      <div className="img">
+        <img src={sidebarLogo} alt={customWordmark ? 'Logo' : PRODUCT_NAME} />
+        {!customWordmark && <span lang="en">{PRODUCT_TAGLINE}</span>}
+      </div>
       <div className="ver">
         <span className="val dev">
           <span className="item">
@@ -53,13 +51,13 @@ const VersionInfo: React.FC<{ intl: any }> = ({ intl }) => {
             <span className="build">{uiVersion || '—'}</span>
           </span>
           <span className="item">
-            <span className="tl">GPUStack</span>
+            <span className="tl">{PRODUCT_NAME}</span>
             <span className="build">{serverBuild}</span>
           </span>
         </span>
       </div>
       <Typography.Link
-        href={externalLinks.site}
+        href={COMPANY_WEBSITE}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -79,14 +77,6 @@ const VersionInfo: React.FC<{ intl: any }> = ({ intl }) => {
                   { version: currentVersion }
                 )}
           </span>
-          <Button
-            type="link"
-            href={externalLinks.release}
-            target="_blank"
-            style={{ paddingInline: 0 }}
-          >
-            {intl.formatMessage({ id: 'common.text.changelog' })}
-          </Button>
         </div>
       )}
     </div>

@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import {
+  brandArtwork,
+  COMPANY_WEBSITE,
+  PRODUCT_NAME,
+  PRODUCT_TAGLINE,
+  productLink,
+  productNotice
+} from '../brand';
+
+test('both themes include the same TokenFlash mark and a readable wordmark', () => {
+  for (const dark of [false, true]) {
+    for (const asset of Object.values(brandArtwork(dark))) {
+      assert.ok(existsSync('public' + asset));
+      const svg = readFileSync('public' + asset, 'utf8');
+      assert.ok(svg.includes('<title>' + PRODUCT_NAME + '</title>'));
+      assert.match(svg, /<path /);
+      assert.doesNotMatch(svg, /<text|<image|<script/i);
+    }
+  }
+  assert.equal(PRODUCT_NAME, 'TokenFlash');
+  assert.equal(PRODUCT_TAGLINE, 'Fast Inference. Tokens at Scale.');
+});
+
+test('outbound legacy project links go to the company and other destinations stay intact', () => {
+  for (const href of [
+    'https://GPUStack.ai/enterprise',
+    'https://docs.gpustack.ai/zh/latest/',
+    'https://github.com/gpustack/gpustack/issues/1?source=site',
+    'https://huggingface.co/gpustack/model',
+    'https://modelscope.cn/models/gpustack/repo',
+    'https://hub.docker.com/r/gpustack/gpustack',
+    'https://pypi.org/project/gpustack/',
+    'https://quay.io/repository/gpustack/worker'
+  ])
+    assert.equal(productLink(href), 'https://www.fanttec.com/');
+  for (const href of [
+    COMPANY_WEBSITE,
+    '/help/zh/faq/',
+    'https://example.org/?q=gpustack.ai',
+    'https://github.com/gpustack-user/project',
+    'https://modelscope.cn/models/other/gpustack',
+    'https://docs.vllm.ai/en/',
+    'https://mygpustack.ai/'
+  ])
+    assert.equal(productLink(href), href);
+});
+
+test('product notices keep technical commands usable', () => {
+  assert.equal(
+    productNotice('GPUStack Server · 数澈软件'),
+    'TokenFlash Server · 范特科技'
+  );
+  assert.equal(
+    productNotice('See https://docs.gpustack.ai/guides/'),
+    'See ' + COMPANY_WEBSITE
+  );
+  const cmd = 'GPUSTACK_TIMEZONE /var/lib/gpustack/cache gpustack-server';
+  assert.equal(productNotice(cmd), cmd);
+  const protocol = 'worker.gpustack.ai/v1 X-GPUStack-Source';
+  assert.equal(productNotice(protocol), protocol);
+});

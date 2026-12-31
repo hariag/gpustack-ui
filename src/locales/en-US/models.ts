@@ -212,7 +212,7 @@ export default {
   'models.form.pd.preview.reason.conductorBindingManagedFlag':
     'KV Conductor {flag} must use {expected}.',
   'models.form.pd.preview.reason.conductorBindingManagedPort':
-    'KV Conductor port is assigned automatically by GPUStack.',
+    'KV Conductor port is assigned automatically by TokenFlash.',
   'models.form.pd.preview.reason.conductorArgumentUnsupported':
     'The built-in KV Conductor does not support {flag}.',
   'models.form.pd.preview.reason.conductorArgumentUnsupportedGeneric':
@@ -288,7 +288,7 @@ export default {
   'models.form.pd.preview.reason.conductorCpuOnly':
     'KV Conductor is CPU-only and cannot use GPU or model engine settings.',
   'models.form.pd.preview.reason.customCacheUnsupported':
-    'Custom PD mode cannot be used with GPUStack-managed extended KV cache.',
+    'Custom PD mode cannot be used with TokenFlash-managed extended KV cache.',
   'models.form.pd.preview.reason.igwGlobalPolicy':
     'vLLM Router with --enable-igw uses a global routing policy. Replace {flags} with --policy.',
   'models.form.pd.preview.reason.backendCannotDisaggregate':
@@ -323,7 +323,7 @@ export default {
   'models.form.roles.conductor.scheduletype':
     'Choose a matching worker for this CPU role. Auto can use worker labels.',
   'models.form.roles.conductor.description':
-    'GPUStack runs this service on the CPU to track Prefill KV cache locations for MindIE-Motor.',
+    'TokenFlash runs this service on the CPU to track Prefill KV cache locations for MindIE-Motor.',
   'models.form.roles.conductor.imageSource': 'Image Source',
   'models.form.roles.conductor.imageAuto': 'Use MindIE-Motor image (Auto)',
   'models.form.roles.conductor.imageAutoHint':
@@ -332,7 +332,7 @@ export default {
   'models.form.roles.conductor.runCommand.placeholder':
     "Leave empty to use default entrypoint; '{{'worker_ip'}}' and '{{'port'}}' are optional (appended automatically if omitted)",
   'models.form.roles.conductor.runCommand.tips':
-    "Optional. Leave empty to use the default KV Conductor command. You may include '{{'worker_ip'}}' and '{{'port'}}' templates, or omit them to have GPUStack append them automatically.",
+    "Optional. Leave empty to use the default KV Conductor command. You may include '{{'worker_ip'}}' and '{{'port'}}' templates, or omit them to have TokenFlash append them automatically.",
   'models.form.roles.router.type': 'Router Type',
   'models.form.roles.router.imageSource': 'Image Source',
   'models.form.roles.router.imageAuto': 'Auto',
@@ -346,7 +346,7 @@ export default {
   'models.form.roles.router.command.motor.placeholder':
     'Leave empty to run python3 -m motor.coordinator.main',
   'models.form.roles.router.command.motor.tips':
-    'Optional. Leave empty to use the default MindIE-Motor Coordinator entrypoint; GPUStack still manages coordinator.json.',
+    'Optional. Leave empty to use the default MindIE-Motor Coordinator entrypoint; TokenFlash still manages coordinator.json.',
   'models.instance.workloads.state.pending': 'Pending',
   'models.instance.workloads.state.running': 'Running',
   'models.instance.workloads.state.stopped': 'Stopped',
@@ -456,7 +456,7 @@ export default {
   'models.form.tabs.scheduling': 'Scheduling',
   'models.form.tabs.advanced': 'Advanced',
   'models.form.s3address': 'S3 Address',
-  'models.form.partialoffload.tips': `When CPU offloading is enabled, GPUStack will allocate CPU memory if GPU resources are insufficient. You must correctly configure the inference backend to use hybrid CPU+GPU or full CPU inference.`,
+  'models.form.partialoffload.tips': `When CPU offloading is enabled, TokenFlash will allocate CPU memory if GPU resources are insufficient. You must correctly configure the inference backend to use hybrid CPU+GPU or full CPU inference.`,
   'models.form.distribution.tips': `Allows for offloading part of the model's layers to single or multiple remote workers when the resources of a worker are insufficient.`,
   'models.openinplayground': 'Open in Playground',
   'models.instances': 'instances',
@@ -466,7 +466,7 @@ export default {
   'model.deploy.sort': 'Sort',
   'model.deploy.search.placeholder': 'Type <kbd>/</kbd> to search models',
   'model.form.ollamatips':
-    'Tip: The following are the preconfigured Ollama models in GPUStack. Please select the model you want, or directly enter the model you wish to deploy in the 【{name}】 input box on the right.',
+    'Tip: The following are the preconfigured Ollama models in TokenFlash. Please select the model you want, or directly enter the model you wish to deploy in the 【{name}】 input box on the right.',
   'models.sort.name': 'Name',
   'models.sort.size': 'Size',
   'models.sort.likes': 'Likes',
@@ -518,7 +518,7 @@ export default {
   'models.form.backend_parameters.sglang.parserReplacement':
     'SGLang 1.0 removed this tool call parser name. Use {replacement}.',
   'models.form.backend_parameters.priorityScheduling.tips':
-    'Turns priority scheduling on in the engine. With Enable Request Priority on, GPUStack starts the engine on it itself; a policy written here is the one the engine is started on instead.',
+    'Turns priority scheduling on in the engine. With Enable Request Priority on, TokenFlash starts the engine on it itself; a policy written here is the one the engine is started on instead.',
   'models.instance.params.configured': 'User Configured',
   'models.instance.params.autoInjected': 'Auto-injected Parameters',
   'models.search.gguf.tips':
@@ -548,14 +548,14 @@ export default {
   'models.form.filePath': 'Model Path',
   'models.form.backendVersion': 'Backend Version',
   'models.form.backendVersion.tips':
-    'To use the desired version of {backend}{version}, the system will automatically create a virtual environment in the online environment to install the corresponding version. After a GPUStack upgrade, the backend version will remain fixed. {link}',
+    'To use the desired version of {backend}{version}, the system will automatically create a virtual environment in the online environment to install the corresponding version. After a TokenFlash upgrade, the backend version will remain fixed. {link}',
   'models.form.customImage': 'Custom Image',
   'models.form.customImage.entry': 'Use a custom image…',
   'models.form.customImage.backToVersion': 'Select a version instead',
   'models.form.customImage.tips':
-    'Use your own {backend} image instead of a catalog version. GPUStack skips runner catalog compatibility checks for this image; confirm it supports your devices and distributed setup.',
+    'Use your own {backend} image instead of a catalog version. TokenFlash skips runner catalog compatibility checks for this image; confirm it supports your devices and distributed setup.',
   'models.form.customRunCommand.tips':
-    'For built-in backends, enter startup arguments without the executable. GPUStack still appends host and port, plus distributed settings where applicable.',
+    'For built-in backends, enter startup arguments without the executable. TokenFlash still appends host and port, plus distributed settings where applicable.',
   'models.form.gpuselector': 'GPU Selector',
   'models.form.backend.llamabox':
     'For GGUF format models, supports Linux, macOS, and Windows.',
@@ -667,8 +667,9 @@ export default {
   'models.ollama.deprecated.following':
     '<span class="bold-text">Following the v0.7.0 update,</span> all previously deployed models will continue to work as expected.',
   'models.ollama.deprecated.issue':
-    'See the related issue: <a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">#1979 on GitHub</a>.',
-  'models.ollama.deprecated.notice': `The Ollama model source has been deprecated as of v0.6.1. For more information, see the <a href="https://github.com/gpustack/gpustack/issues/1979" target="_blank">related GitHub issue</a>.`,
+    '<a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 website</a>',
+  'models.ollama.deprecated.notice':
+    'The Ollama model source was deprecated in v0.6.1. <a href="https://www.fanttec.com/" target="_blank" rel="noopener noreferrer">范特科技 website</a>',
   'models.backend.mindie.310p':
     'Ascend 310P only supports FP16, so you need to set --dtype=float16.',
   'models.form.gpuCount': 'GPUs per Replica',
@@ -855,7 +856,7 @@ export default {
   'models.form.generic_proxy.button': 'Generic Proxy',
   'models.accessControlModal.includeusers': 'Include Users',
   'models.table.genericProxy':
-    'Use the following path prefix, and set the model name in either the <span class="bold-text">X-GPUStack-Model</span> request header or the model field in the request body. All requests under this path prefix will be forwarded to the inference backend.',
+    'Use the following path prefix, and set the model name in either the <span class="bold-text">X-TokenFlash-Model</span> request header or the model field in the request body. All requests under this path prefix will be forwarded to the inference backend.',
   'models.form.backendVersion.deprecated': 'Deprecated',
   'models.accessSettings.public.desc':
     'Accessible to anyone without authentication.',
@@ -866,7 +867,7 @@ export default {
   'models.form.backendVersions.tips': `To use more versions, go to the {link} page and edit the backend to add versions.`,
   'models.catalog.nogpus.tips':
     'No compatible GPUs are available in the selected cluster for this model.',
-  'models.form.modelfile.notfound': `The model file path you specified does not exist on the GPUStack server. It's recommended to place the model file at the same path on both the GPUStack server and GPUStack workers. This helps GPUStack make better decisions.`,
+  'models.form.modelfile.notfound': `The model file path you specified does not exist on the TokenFlash server. It's recommended to place the model file at the same path on both the TokenFlash server and TokenFlash workers. This helps TokenFlash make better decisions.`,
   'models.form.readyWorkers': 'workers ready',
   'models.form.maxContextLength': 'Maximum Context Length',
   'models.form.backend.helperText':
@@ -924,7 +925,7 @@ export default {
   'models.catalog.source.empty.hint':
     'Your own URL replaces the official catalog entirely, unless the document sets include_platform_entries: true, which adds it to the official content instead.',
   'models.catalog.source.official':
-    'Follows the catalog GPUStack publishes, on top of the one packaged with this release.',
+    'Follows the catalog TokenFlash publishes, on top of the one packaged with this release.',
 
   // --- Prefill/decode disaggregation ---
   'models.form.pd.enable': 'Enable',
@@ -1058,7 +1059,7 @@ export default {
     'The connection method and priority order are derived by the system; no configuration needed.',
   'models.form.pd.mode.custom.confirm.title': 'Switch to Custom?',
   'models.form.pd.mode.custom.confirm.reason':
-    'Custom mode cannot be used with GPUStack-managed KV cache.',
+    'Custom mode cannot be used with TokenFlash-managed KV cache.',
   'models.form.pd.mode.custom.confirm.effects':
     'Switching will make these changes to this model and all roles:',
   'models.form.pd.mode.custom.confirm.disable': 'Disable KV cache',
@@ -1100,7 +1101,7 @@ export default {
   'models.pd.degraded.engineVersion':
     'The pinned engine version is below the range the selected PD recipe declares support for. This is allowed — a self-built image may carry a private version number — but the behaviour the recipe assumes may be missing: on SGLang below 0.5.7, for example, a scaled-down member cannot be deregistered and keeps taking traffic.',
   'models.pd.degraded.pairingUnverified':
-    'GPUStack could not confirm that certain Prefill and Decode settings meet the pairing requirements. This commonly occurs when one role explicitly sets a pairing parameter and the other uses the engine default (for a parameter such as --max-model-len, --block-size, or --kv-cache-layout) or lets the engine choose the value automatically (for example, --dtype=auto on one role and --dtype=float16 on the other).\n\nDeployment can proceed. In these cases, explicitly set a concrete value for the parameter on both roles so GPUStack can validate the configuration.',
+    'TokenFlash could not confirm that certain Prefill and Decode settings meet the pairing requirements. This commonly occurs when one role explicitly sets a pairing parameter and the other uses the engine default (for a parameter such as --max-model-len, --block-size, or --kv-cache-layout) or lets the engine choose the value automatically (for example, --dtype=auto on one role and --dtype=float16 on the other).\n\nDeployment can proceed. In these cases, explicitly set a concrete value for the parameter on both roles so TokenFlash can validate the configuration.',
   'models.pd.degraded.pairingTP':
     'The effective tensor parallelism — recomputed from the cards the members actually got — breaks the direction this PD recipe declares: NIXL needs decode at least as wide as prefill, Ascend Mooncake needs prefill at least as wide as decode. Admission could not catch this, because a role that pins no cards and writes no --tensor-parallel-size has no number to check until it is placed. Set --tensor-parallel-size on both roles, or give them GPU counts the recipe allows.',
   'models.pd.admission.infeasible':
@@ -1198,15 +1199,15 @@ export default {
   'models.form.gather.infeasible.warning':
     'At current capacity this group cannot be placed; once saved it will wait until room frees up. Options: switch to “as close as possible” (may span hosts, slower KV transfer) · reduce replicas or GPUs per replica',
   'models.pd.membership.dynamic':
-    'Supports dynamic scaling. GPUStack updates router members through the API without rebuilding the router for membership changes.',
+    'Supports dynamic scaling. TokenFlash updates router members through the API without rebuilding the router for membership changes.',
   'models.pd.membership.restart':
-    'Dynamic member updates are unavailable. GPUStack automatically rebuilds the router after scaling or member recovery/restarts. Service may be briefly unavailable and in-flight requests may fail.',
+    'Dynamic member updates are unavailable. TokenFlash automatically rebuilds the router after scaling or member recovery/restarts. Service may be briefly unavailable and in-flight requests may fail.',
   'models.pd.membership.manual':
     'You manage this router. After scaling or member changes, update peer addresses and bootstrap metadata and restart the router when needed.',
   'models.pd.instance.delete.restart':
-    'After recreating the member, GPUStack rebuilds the router. Service may be briefly unavailable and in-flight requests may fail.',
+    'After recreating the member, TokenFlash rebuilds the router. Service may be briefly unavailable and in-flight requests may fail.',
   'models.pd.instance.delete.manual':
-    'GPUStack recreates the member. Update your router peer addresses and bootstrap metadata, and restart the router when needed.',
+    'TokenFlash recreates the member. Update your router peer addresses and bootstrap metadata, and restart the router when needed.',
   'models.pd.membership.updating': 'Loading router members',
   'models.form.volumeMounts': 'Volume Mounts',
   'models.form.volumeMounts.tips.k8s':

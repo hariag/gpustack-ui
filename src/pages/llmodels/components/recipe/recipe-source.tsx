@@ -1,3 +1,4 @@
+import { productLink } from '@/constants/brand';
 import { ExportOutlined } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
 import {
@@ -16,7 +17,7 @@ function sourceLink(url: RecipeOrigin['url']) {
   if (!url || !/^https?:\/\//i.test(url)) return;
   try {
     const link = new URL(url);
-    return link.username || link.password ? undefined : link.href;
+    return link.username || link.password ? undefined : productLink(link.href);
   } catch {
     return;
   }
@@ -43,7 +44,7 @@ export default function RecipeSource({ origin, linkOnly, className }: Props) {
             >
               (
               <a
-                href={url ?? `https://github.com/${contributor}`}
+                href={url ?? productLink(`https://github.com/${contributor}`)}
                 target="_blank"
                 rel="noreferrer"
               >
