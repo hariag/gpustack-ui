@@ -445,21 +445,21 @@
   a {
     color: var(--ant-color-link);
   }
-  :global(.ant-tag.ant-tag-success) {
+  :global(.ant-tag.ant-tag-filled.ant-tag-success:not(.ant-tag-disabled)) {
     color: color-mix(
       in srgb,
       var(--ant-color-success-text) 47%,
       var(--ant-color-text)
     );
   }
-  :global(.ant-tag.ant-tag-warning) {
+  :global(.ant-tag.ant-tag-filled.ant-tag-warning:not(.ant-tag-disabled)) {
     color: color-mix(
       in srgb,
       var(--ant-color-warning-text) 46%,
       var(--ant-color-text)
     );
   }
-  :global(.ant-tag.ant-tag-error) {
+  :global(.ant-tag.ant-tag-filled.ant-tag-error:not(.ant-tag-disabled)) {
     color: color-mix(
       in srgb,
       var(--ant-color-error-text) 55%,
