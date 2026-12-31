@@ -1,6 +1,13 @@
 // columns.ts
 import { systemConfigAtom } from '@/atoms/system';
+import PluginExtraFields from '@/components/plugin-extra-fields';
 import { OPENAI_COMPATIBLE, tableSorter } from '@/config/settings';
+import {
+  canOpenDeploymentInPlayground,
+  getDeploymentsPlugin,
+  hasPluginComponent,
+  withPluginActions
+} from '@/plugins/deployments';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
 import {
   HistoryOutlined,
@@ -17,13 +24,12 @@ import {
   type TableColumnProps
 } from '@gpustack/core-ui';
 import { Link, useIntl } from '@umijs/max';
-import { useMemoizedFn } from 'ahooks';
 import { Flex, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import _ from 'lodash';
-import { useMemo, type CSSProperties } from 'react';
+import { useCallback, useMemo, type CSSProperties } from 'react';
 import ModelTag from '../../_components/model-tag';
 import { MarkerReasons, markerTexts } from '../components/pd/pd-markers';
 import PDReplicasCell from '../components/pd/pd-replicas-cell';
@@ -41,6 +47,7 @@ import { backendOptionsMap } from '../constants/backend-parameters';
 import {
   canPauseDeployment,
   canResumeDeployment,
+  getStopLabel,
   isSchedulePaused,
   isWaitingForSchedule
 } from '../utils/deployment-lifecycle';
@@ -202,6 +209,8 @@ interface ModelsColumnsHookProps {
   canSaveRecipe?: boolean;
 }
 
+const useStaticRowActions = () => getDeploymentsPlugin().rowActions;
+
 const useModelsColumns = ({
   handleSelect,
   clusterList,
@@ -216,63 +225,83 @@ const useModelsColumns = ({
   const pluginCols = usePluginListColumns('llmodels');
   const { styles } = useStyles();
 
-  const setModelActionList = useMemoizedFn((record: any) => {
-    const filteredActions = _.filter(ActionList, (action: any) => {
-      if (action.key === 'chat') {
-        // `isModelServable` is the whole servability half of this gate: under
-        // PD a running-instance count no longer implies the model can answer
-        // (a 3P1D with its router down is four RUNNING instances and zero
-        // service), so the counter is not it. The route-target half stays —
-        // it is a different question, "is there a live route to send the
-        // playground at", and the playground is opened by route name.
-        return (
-          isModelServable(record) &&
-          Boolean(selectPrimaryActiveRouteTarget(targetList, record))
-        );
-      }
+  // The plugin is registered once before the deployments page mounts.
+  const useRowActions =
+    getDeploymentsPlugin().useRowActions ?? useStaticRowActions;
+  const rowActions = useRowActions();
+  const setModelActionList = useCallback(
+    (record: any) => {
+      const filteredActions = _.filter(ActionList, (action: any) => {
+        if (action.key === 'chat') {
+          // `isModelServable` is the whole servability half of this gate: under
+          // PD a running-instance count no longer implies the model can answer
+          // (a 3P1D with its router down is four RUNNING instances and zero
+          // service), so the counter is not it. A plugin may additionally mark
+          // an unservable deployment as wakeable in the Playground (e.g.
+          // autoscaled idle-zero / idle-sleep / waking). The route-target half
+          // stays — it is a different question, "is there a live route to send
+          // the playground at", and the playground is opened by route name.
+          return (
+            (isModelServable(record) ||
+              canOpenDeploymentInPlayground(record)) &&
+            Boolean(selectPrimaryActiveRouteTarget(targetList, record))
+          );
+        }
 
-      if (action.key === 'start') {
-        return canResumeDeployment(record);
-      }
+        if (action.key === 'start') {
+          return canResumeDeployment(record);
+        }
 
-      if (action.key === 'stop') {
-        return canPauseDeployment(record);
-      }
-      if (action.key === 'benchmark') {
-        // Same servability gate as the playground, for the same reason: a
-        // group whose router is down has RUNNING members and answers nothing,
-        // and a run pointed at it would measure a connection error. No route
-        // target needed though — the load goes straight at the deployment,
-        // not through the gateway.
-        return (
-          isModelServable(record) &&
-          record.categories?.includes(modelCategoriesMap.llm)
-        );
-      }
-      if (action.key === 'metrics') {
-        return systemConfig?.showMonitoring;
-      }
-      if (action.key === 'saveRecipe') {
-        return (
-          !!canSaveRecipe &&
-          record.backend !== backendOptionsMap.custom &&
-          record.disaggregation?.mode !== 'custom' &&
-          record.source !== modelSourceMap.ollama_library_value &&
-          canSaveRecipeRoles(record.backend, record.roles)
-        );
-      }
+        if (action.key === 'stop') {
+          return canPauseDeployment(record);
+        }
+        if (action.key === 'benchmark') {
+          // Same servability gate as the playground, for the same reason: a
+          // group whose router is down has RUNNING members and answers nothing,
+          // and a run pointed at it would measure a connection error. No route
+          // target needed though — the load goes straight at the deployment,
+          // not through the gateway.
+          return (
+            isModelServable(record) &&
+            record.categories?.includes(modelCategoriesMap.llm)
+          );
+        }
+        if (action.key === 'metrics') {
+          return systemConfig?.showMonitoring;
+        }
+        if (action.key === 'saveRecipe') {
+          return (
+            !!canSaveRecipe &&
+            record.backend !== backendOptionsMap.custom &&
+            record.disaggregation?.mode !== 'custom' &&
+            record.source !== modelSourceMap.ollama_library_value &&
+            canSaveRecipeRoles(record.backend, record.roles)
+          );
+        }
 
-      return true;
-    });
+        return true;
+      });
 
-    return filteredActions.map((action: ActionItem) =>
-      action.key === 'start' &&
-      isSchedulePaused(record) &&
-      record.scaling_schedule?.enabled
-        ? { ...action, label: 'models.scaling.resume' }
-        : action
-    );
-  });
+      const actions = filteredActions.map((action: ActionItem) => {
+        if (
+          action.key === 'start' &&
+          isSchedulePaused(record) &&
+          record.scaling_schedule?.enabled
+        ) {
+          return { ...action, label: 'models.scaling.resume' };
+        }
+        if (action.key === 'stop') {
+          return { ...action, label: getStopLabel([record]) };
+        }
+        return action;
+      });
+      return withPluginActions(
+        actions,
+        (rowActions ?? []).filter((action) => action.show?.(record) ?? true)
+      );
+    },
+    [rowActions, canSaveRecipe, targetList, systemConfig?.showMonitoring]
+  );
 
   return useMemo(() => {
     // Two prebuilt span maps for the 24-unit SealTable grid: one for
@@ -297,7 +326,7 @@ const useModelsColumns = ({
       dataIndex: c.key,
       key: c.key,
       span: c.span ?? 4,
-      minWidth: 160,
+      minWidth: 112,
       render: (_text: any, record: ListItem) => c.render(record)
     }));
     return [
@@ -308,7 +337,7 @@ const useModelsColumns = ({
         hideable: false,
         sorter: tableSorter(1),
         span: 5,
-        minWidth: 220,
+        minWidth: 206,
         render: (text: string, record: ListItem) => (
           <Flex align="center" gap={4} style={{ maxWidth: '100%' }}>
             <AutoTooltip
@@ -343,7 +372,7 @@ const useModelsColumns = ({
         key: 'cluster_id',
         sorter: tableSorter(2),
         span: 3,
-        minWidth: 140,
+        minWidth: 122,
         render: (text: string, record: ListItem) => (
           <span className="flex flex-column" style={{ width: '100%' }}>
             <AutoTooltip ghost>
@@ -361,7 +390,7 @@ const useModelsColumns = ({
         key: 'source',
         sorter: tableSorter(3),
         span: spans.source,
-        minWidth: 200,
+        minWidth: 132,
         render: (text: string, record: ListItem) => (
           <span className="flex flex-column" style={{ width: '100%' }}>
             <AutoTooltip ghost>{generateSource(record)}</AutoTooltip>
@@ -384,12 +413,12 @@ const useModelsColumns = ({
         key: 'replicas',
         align: 'left',
         sorter: tableSorter(4),
-        span: hasPDModels ? spans.replicas : 2,
+        span: hasPDModels ? spans.replicas : 3,
         // Keep the PD replica editor's inputs and save controls on one line
-        // when PD models are present; plain deployments only need room for
-        // `0 / 1` and the 80px inline number editor, freeing width for Name
-        // and Source.
-        minWidth: hasPDModels ? 280 : 140,
+        // when PD models are present. Plain deployments need room for the 80px
+        // inline number editor, and for the state that is written beside or
+        // below the counts.
+        minWidth: hasPDModels ? 280 : 186,
         editable: {
           valueType: 'number',
           title: intl.formatMessage({ id: 'models.table.replicas.edit' })
@@ -416,6 +445,25 @@ const useModelsColumns = ({
           // `replicas` for a model without roles, leaving that cell's numbers
           // unchanged.
           const { ready, total } = modelReplicaCounts(record);
+          const isManaged =
+            !!getDeploymentsPlugin().isReplicaCountManaged?.(record);
+          const withBadge = (content: React.ReactElement) =>
+            isManaged || hasPluginComponent('DeploymentReplicaBadge') ? (
+              <Flex
+                vertical
+                align="flex-start"
+                gap={4}
+                className={isManaged ? styles.hideInlineEditor : undefined}
+              >
+                {content}
+                <PluginExtraFields
+                  name="DeploymentReplicaBadge"
+                  context={{ record }}
+                />
+              </Flex>
+            ) : (
+              content
+            );
           const isPD = isPDModel(record);
           const markers = markerTexts(
             intl,
@@ -432,16 +480,24 @@ const useModelsColumns = ({
           // status nobody can read the reason of is the silent-failure mode
           // this feature exists to beat.
           const dotStatus = getDeploymentStatus(record, intl, { ready });
+          const isScheduleWait =
+            isSchedulePaused(record) || isWaitingForSchedule(record);
           const statusLine = (
             <StatusDot
               statusValue={{
                 status: dotStatus.status,
-                text:
-                  isSchedulePaused(record) || isWaitingForSchedule(record)
-                    ? `${ready} / ${total} · ${dotStatus.text}`
-                    : `${ready} / ${total}`
+                text: isScheduleWait
+                  ? `${ready} / ${total} · ${dotStatus.text}`
+                  : `${ready} / ${total}`
               }}
-              style={REPLICA_LINE}
+              style={
+                isScheduleWait
+                  ? { ...REPLICA_LINE, flexShrink: 1 }
+                  : REPLICA_LINE
+              }
+              styles={
+                isScheduleWait ? { text: { whiteSpace: 'normal' } } : undefined
+              }
             />
           );
           // `StatusDot` is a plain function component, so the tooltip gets an
@@ -484,12 +540,14 @@ const useModelsColumns = ({
           );
           if (!isPD) {
             // A plain model with a marker still owes the reader its reason.
-            return markers.length ? (
-              <Tooltip title={<MarkerReasons texts={markers} />}>
-                {cell}
-              </Tooltip>
-            ) : (
-              cell
+            return withBadge(
+              markers.length ? (
+                <Tooltip title={<MarkerReasons texts={markers} />}>
+                  {cell}
+                </Tooltip>
+              ) : (
+                cell
+              )
             );
           }
           // A group's roles fail independently, so the cell prints them
@@ -499,17 +557,20 @@ const useModelsColumns = ({
           // rather than a count of the expanded row's children.
           return (
             <Flex vertical gap={4} className={styles.hideInlineEditor}>
-              {(isSchedulePaused(record) || isWaitingForSchedule(record)) && (
-                <span>{dotStatus.text}</span>
-              )}
+              {isScheduleWait && <span>{dotStatus.text}</span>}
               <PDReplicasCell
                 record={record}
                 markers={markers}
                 mode={record.disaggregation?.mode}
                 status={dotStatus.status}
                 statusMessage={dotStatus.message}
+                readOnly={isManaged}
                 onSave={(roles) => onUpdateRoles(record, roles)}
               ></PDReplicasCell>
+              <PluginExtraFields
+                name="DeploymentReplicaBadge"
+                context={{ record }}
+              />
             </Flex>
           );
         }
@@ -519,7 +580,7 @@ const useModelsColumns = ({
         dataIndex: 'created_at',
         key: 'created_at',
         sorter: tableSorter(5),
-        width: 180,
+        width: 176,
         render: (text: number) => (
           <AutoTooltip ghost>
             {dayjs(text).format('YYYY-MM-DD HH:mm:ss')}
@@ -532,7 +593,7 @@ const useModelsColumns = ({
         dataIndex: 'operation',
         hideable: false,
         resizable: false,
-        width: 150,
+        width: 130,
         render: (_text: any, record: ListItem) =>
           record.deleted_at ? null : (
             <DropdownButtons

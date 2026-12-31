@@ -208,7 +208,7 @@ const { createDefaultRoles, rolesForTopology, rolesSpecToForm } =
   await import('../roles/transform.ts');
 let formContext: any;
 mock.module(new URL('../basic.tsx', import.meta.url).href, {
-  defaultExport: () => {
+  defaultExport: function Basic() {
     formContext = useContext(FormContext);
     return [
       'backend',
@@ -759,6 +759,33 @@ const assertSpecBPayload = (
   assert.equal(payload.roles, null);
   assert.equal(payload.disaggregation, null);
 };
+
+// A catalog spec lists every field of a deployment, those of a plugin's
+// sections as null. Written into the form, they wiped what the plugin set up.
+test('a catalog spec leaves the fields of a plugin alone', async () => {
+  const { GPUStackPluginManager } = await import('../../../../plugins/manager');
+  const kept = { enabled: false, window: 30 };
+  GPUStackPluginManager.register('enterprise', {
+    llmodels: {
+      form: {
+        fields: ['plugin_settings'],
+        toFormValues: (values: Record<string, any>) => ({
+          ...values,
+          plugin_settings: kept
+        })
+      }
+    }
+  });
+  const form = await renderForm(false, true);
+  try {
+    await form.applyCatalogSpec({ ...catalogSpec('A'), plugin_settings: null });
+    assert.deepEqual(form.values().plugin_settings, kept);
+    assert.equal(form.values().name, 'model-A');
+  } finally {
+    await form.unmount();
+    GPUStackPluginManager.register('enterprise', {});
+  }
+});
 
 test('a catalog spec carries its declared env through enabling PD', async () => {
   const form = await renderForm(false, true);

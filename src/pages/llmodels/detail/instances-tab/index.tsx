@@ -12,14 +12,14 @@ import { Button, Flex, Typography } from 'antd';
 import useGrafanaLink from '../../../resources/hooks/use-grafana-link';
 import EngineValidationWarning from '../../components/instance-cells/engine-validation-warning';
 import ViewLogsModal from '../../components/view-logs-modal';
-import {
-  InstanceStatusMap,
-  InstanceStatusMapValue,
-  status as instanceStatus
-} from '../../config';
+import { InstanceStatusMap, status as instanceStatus } from '../../config';
 import type { ModelInstanceListItem } from '../../config/types';
 import useDownloadInstanceLogs from '../../hooks/use-download-instance-logs';
 import useViewInstanceLogs from '../../hooks/use-view-instance-logs';
+import {
+  getInstanceStatusMessage,
+  getInstanceStatusText
+} from '../../utils/instance-status';
 import { RequestNotice } from '../components/metric-state';
 import ScopeToolbar from '../components/scope-toolbar';
 import { useDetail } from '../config/context';
@@ -82,10 +82,8 @@ const InstancesTab = () => {
                     instanceStatus[
                       downloadCompleted ? InstanceStatusMap.Running : value
                     ] || instanceStatus[InstanceStatusMap.Unknown],
-                  text:
-                    InstanceStatusMapValue[value] ||
-                    InstanceStatusMapValue[InstanceStatusMap.Unknown],
-                  message: downloadCompleted ? '' : instance.state_message
+                  text: getInstanceStatusText(value) || value,
+                  message: getInstanceStatusMessage(instance, intl)
                 }}
               />
               <EngineValidationWarning record={instance} />
@@ -209,6 +207,7 @@ const InstancesTab = () => {
         const canDownload = [
           InstanceStatusMap.Initializing,
           InstanceStatusMap.Running,
+          InstanceStatusMap.Sleeping,
           InstanceStatusMap.Error,
           InstanceStatusMap.Starting,
           InstanceStatusMap.Downloading

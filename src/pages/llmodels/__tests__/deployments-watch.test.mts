@@ -49,10 +49,12 @@ type Subscription = {
 const subscriptions: Subscription[] = [];
 let latestTableListProps: any = null;
 let latestTableProviderValue: any = null;
+let childrenSnapshot: any[] = [];
 const queryModelsList = mock.fn<(...args: any[]) => Promise<any>>();
 const queryModelsInstances = mock.fn<(...args: any[]) => Promise<any>>();
-const resumeTargetsWatch = mock.fn(async () => {});
-const cancelTargetsWatch = mock.fn();
+const queryRouteTargets = mock.fn<(...args: any[]) => Promise<any>>(
+  async () => ({ items: [] })
+);
 
 function useLatestCallback(fn: (...args: any[]) => any) {
   const latest = useRef(fn);
@@ -66,7 +68,16 @@ function useLatestCallback(fn: (...args: any[]) => any) {
 }
 
 mock.module('@/config', {
-  namedExports: { WatchEventType: EventType }
+  namedExports: {
+    WatchEventType: EventType,
+    StatusMaps: {
+      success: 'success',
+      inactive: 'inactive',
+      transitioning: 'transitioning',
+      error: 'error',
+      warning: 'warning'
+    }
+  }
 });
 mock.module('@/config/settings', {
   namedExports: { PaginationKey: { Deployments: 'deployments' } }
@@ -80,7 +91,10 @@ mock.module('@/hooks/use-pagination-status', {
   }
 });
 mock.module('@/pages/model-routes/apis', {
-  namedExports: { MODEL_ROUTE_TARGETS: '/model-route-targets' }
+  namedExports: {
+    MODEL_ROUTE_TARGETS: '/model-route-targets',
+    queryRouteTargets
+  }
 });
 mock.module('ahooks', {
   namedExports: {
@@ -97,6 +111,7 @@ mock.module('@gpustack/core-ui', {
   namedExports: {
     TableProvider: ({ children, value }: any) => {
       latestTableProviderValue = value;
+      childrenSnapshot = value.allChildren;
       return createElement('div', null, children);
     },
     useChunkRequest: () => {
@@ -122,18 +137,16 @@ mock.module('@gpustack/core-ui', {
           );
       }
     }),
-    useUpdateChunkedList,
-    useWatchList: () => ({
-      watchDataList: [],
-      resumeRequestsOnPageActive: resumeTargetsWatch,
-      cancelRequestsOnPageInactive: cancelTargetsWatch
-    })
+    useUpdateChunkedList
   }
 });
 mock.module('@umijs/max', {
   namedExports: {
     useAccess: () => ({ canSeeOrgAdmin: true })
   }
+});
+mockModule('../../../plugins/deployments.ts', {
+  namedExports: { opensWithoutReplicas: () => false }
 });
 mockModule('../apis/index.ts', {
   namedExports: {
@@ -309,8 +322,7 @@ test('Deployments restores watch streams on Retry after a transient filter or re
   latestTableListProps = null;
   queryModelsList.mock.resetCalls();
   queryModelsInstances.mock.resetCalls();
-  resumeTargetsWatch.mock.resetCalls();
-  cancelTargetsWatch.mock.resetCalls();
+  queryRouteTargets.mock.resetCalls();
 
   const m1 = makeModel(1);
   const m2 = makeModel(2);
@@ -380,24 +392,36 @@ test('Deployments restores watch streams on Retry after a transient filter or re
     [2, 1]
   );
 
-  // 2. Transient failure on resume skips streams until Retry recovers all streams.
+  // 2. Transient failure on resume skips streams until Retry recovers active streams.
+  await act(async () => {
+    latestTableListProps.onExpandedRowsChange(true);
+    await Promise.resolve();
+    await Promise.resolve();
+  });
   await act(async () => pageRef.current.cancelRequestsOnPageInactive());
   shouldFail = true;
   const instancesBeforeResume = queryModelsInstances.mock.callCount();
+  const instanceWatchesBeforeResume = subscriptions.filter(
+    (sub) => sub.url === '/model-instances'
+  ).length;
   const modelWatchesBeforeResume = subscriptions.filter((sub) =>
     sub.url.startsWith('/models')
   ).length;
-  const targetsResumeBefore = resumeTargetsWatch.mock.callCount();
+  const targetsBeforeResume = queryRouteTargets.mock.callCount();
   await act(async () => {
     await pageRef.current.resumeRequestsOnPageActive();
   });
   assert.equal(latestTableListProps.loadError, 'failed');
   assert.equal(queryModelsInstances.mock.callCount(), instancesBeforeResume);
   assert.equal(
+    subscriptions.filter((sub) => sub.url === '/model-instances').length,
+    instanceWatchesBeforeResume
+  );
+  assert.equal(
     subscriptions.filter((sub) => sub.url.startsWith('/models')).length,
     modelWatchesBeforeResume
   );
-  assert.equal(resumeTargetsWatch.mock.callCount(), targetsResumeBefore);
+  assert.equal(queryRouteTargets.mock.callCount(), targetsBeforeResume);
 
   shouldFail = false;
   await act(async () => {
@@ -408,10 +432,14 @@ test('Deployments restores watch streams on Retry after a transient filter or re
     instancesBeforeResume + 1
   );
   assert.equal(
+    subscriptions.filter((sub) => sub.url === '/model-instances').length,
+    instanceWatchesBeforeResume + 1
+  );
+  assert.equal(
     subscriptions.filter((sub) => sub.url.startsWith('/models')).length,
     modelWatchesBeforeResume + 1
   );
-  assert.equal(resumeTargetsWatch.mock.callCount(), targetsResumeBefore + 1);
+  assert.ok(queryRouteTargets.mock.callCount() > targetsBeforeResume);
 
   currentPage = makePage([m3, m2], 3, 1, 2);
   await emit(findModelWatch(), [{ type: EventType.CREATE, data: m3 }]);
@@ -553,7 +581,7 @@ test('Deployments refreshes Ready membership after status-only watch transitions
 });
 
 for (const initialFirst of [true, false]) {
-  test(`first filtered list supersedes initial REST and starts both watches (initial completes ${initialFirst ? 'first' : 'last'})`, async (t: TestContext) => {
+  test(`first filtered list supersedes initial REST and starts a model watch; expanded rows start the instance watch (initial completes ${initialFirst ? 'first' : 'last'})`, async (t: TestContext) => {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
     subscriptions.length = 0;
     latestTableListProps = null;
@@ -602,6 +630,13 @@ for (const initialFirst of [true, false]) {
       latestTableListProps.dataSource.map((row: any) => row.id),
       [2]
     );
+    assert.equal(
+      subscriptions.filter((sub) => sub.url === '/model-instances').length,
+      0
+    );
+    await act(async () => {
+      latestTableListProps.onExpandedRowsChange(true);
+    });
     const active = subscriptions.filter((sub) => !sub.cancel.mock.callCount());
     const modelWatches = active.filter((sub) => sub.url.startsWith('/models?'));
     const instanceWatches = active.filter(
@@ -622,3 +657,86 @@ for (const initialFirst of [true, false]) {
     );
   });
 }
+
+test('late instance snapshots cannot replace a newer generation or restart a hidden watch', async (t) => {
+  subscriptions.length = 0;
+  const pageRef = createRef<any>();
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  queryModelsList.mock.mockImplementation(async () => makePage([makeModel(1)]));
+  const stale = Promise.withResolvers<any>();
+  const hidden = Promise.withResolvers<any>();
+  const fresh = [{ id: 2, model_id: 1 }];
+  queryModelsInstances.mock.resetCalls();
+  queryModelsInstances.mock.mockImplementationOnce(() => stale.promise, 0);
+  queryModelsInstances.mock.mockImplementationOnce(
+    async () => ({ items: fresh }),
+    1
+  );
+  queryModelsInstances.mock.mockImplementationOnce(() => hidden.promise, 2);
+  await act(async () =>
+    root.render(createElement(Deployments, { ref: pageRef }))
+  );
+  const toggle = latestTableListProps.onExpandedRowsChange;
+  await act(async () => {
+    toggle(true);
+    toggle(false);
+    toggle(true);
+  });
+  const watches = () =>
+    subscriptions.filter(({ url }) => url === '/model-instances');
+  assert.deepEqual(childrenSnapshot, fresh);
+  assert.equal(watches().length, 1);
+  await act(async () => {
+    stale.resolve({ items: [] });
+  });
+  assert.deepEqual(childrenSnapshot, fresh);
+  assert.equal(watches().length, 1);
+  await act(async () => {
+    toggle(false);
+    toggle(true);
+    pageRef.current.cancelRequestsOnPageInactive();
+    hidden.resolve({ items: [] });
+  });
+  assert.deepEqual(childrenSnapshot, fresh);
+  assert.equal(watches().length, 1);
+});
+
+test('watch filters follow partial host and plugin edits and individual clears', async (t) => {
+  subscriptions.length = 0;
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  queryModelsList.mock.mockImplementation(async () => makePage([]));
+  await act(async () => root.render(createElement(Deployments)));
+  await act(async () => {
+    latestTableListProps.onFilterChange({ scaling_mode: 'autoscaling' });
+    latestTableListProps.onFilterChange({ run_mode: 'pool' });
+    await latestTableListProps.handleClusterChange(7);
+    await latestTableListProps.onStatusChange('running');
+  });
+  const filters = () =>
+    Object.fromEntries(
+      new URL(findModelWatch().url, 'https://example.org').searchParams
+    );
+  const host = { cluster_id: '7', state: 'running' };
+  assert.deepEqual(filters(), {
+    ...host,
+    scaling_mode: 'autoscaling',
+    run_mode: 'pool'
+  });
+  await act(async () => {
+    latestTableListProps.onFilterChange({ scaling_mode: undefined });
+  });
+  assert.deepEqual(filters(), { ...host, run_mode: 'pool' });
+  await act(async () => {
+    await latestTableListProps.onStatusChange(undefined);
+  });
+  assert.deepEqual(filters(), { cluster_id: '7', run_mode: 'pool' });
+  const params = queryModelsList.mock.calls.at(-1)!.arguments[0];
+  assert.equal(params.run_mode, 'pool');
+  assert.equal(params.scaling_mode, undefined);
+});

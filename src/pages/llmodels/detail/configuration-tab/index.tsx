@@ -1,3 +1,5 @@
+import PluginExtraFields from '@/components/plugin-extra-fields';
+import { hasPluginComponent } from '@/plugins/deployments';
 import {
   CardWrapper,
   CopyButton,
@@ -6,6 +8,7 @@ import {
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Descriptions, Flex, Row, Typography } from 'antd';
+import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import styled from 'styled-components';
 import PDPlanArtifacts from '../../components/pd/plan-artifacts';
@@ -38,6 +41,14 @@ import {
   formatRepository,
   formatSpeculativeSummary
 } from './utils/formatters';
+
+const useStyles = createStyles(({ css }) => ({
+  pluginColumn: css`
+    &:empty {
+      display: none;
+    }
+  `
+}));
 
 const VerticalDescriptionsWrap = styled.div`
   .ant-descriptions.ant-descriptions-small .ant-descriptions-row > th {
@@ -94,6 +105,7 @@ const ConfigurationTab = ({
   deploymentMetadata?: DeploymentMetadata | null;
 }) => {
   const intl = useIntl();
+  const { styles } = useStyles();
   const { model } = useDetail();
   const t = (key: string) =>
     intl.formatMessage({ id: `modelMonitoring.${key}` });
@@ -441,13 +453,19 @@ const ConfigurationTab = ({
                 key: 'gpuAllocation',
                 label: intl.formatMessage({ id: 'models.form.gpuallocation' }),
                 children: (
-                  <GPUAllocationValue
-                    gpuSelector={data.gpu_selector}
-                    gpuTypeSelector={data.gpu_type_selector}
-                    gpuTypeDisplayNames={
-                      deploymentMetadata?.gpuTypeDisplayNames
+                  <PluginExtraFields
+                    name="DeploymentGPUAllocation"
+                    context={{ record: data }}
+                    fallback={
+                      <GPUAllocationValue
+                        gpuSelector={data.gpu_selector}
+                        gpuTypeSelector={data.gpu_type_selector}
+                        gpuTypeDisplayNames={
+                          deploymentMetadata?.gpuTypeDisplayNames
+                        }
+                        align="flex-start"
+                      />
                     }
-                    align="flex-start"
                   />
                 )
               }
@@ -593,6 +611,14 @@ const ConfigurationTab = ({
                 )}
               </Flex>
             </CardWrapper>
+          </Col>
+        )}
+        {hasPluginComponent('DeploymentConfigurationSection') && (
+          <Col xs={24} className={styles.pluginColumn}>
+            <PluginExtraFields
+              name="DeploymentConfigurationSection"
+              context={{ record: data }}
+            />
           </Col>
         )}
         {groups.map((group) => {

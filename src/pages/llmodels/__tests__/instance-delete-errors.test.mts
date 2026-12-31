@@ -132,7 +132,7 @@ mock.module('@gpustack/core-ui', {
     }),
     useBodyScroll: () => ({}),
     useExpandedRowKeys: () => ({ expandedRowKeys: [] }),
-    useTableRowSelection: () => ({ selectedRowKeys: [] })
+    useTableRowSelection: () => ({ selectedRowKeys: [], selectedRows: [] })
   }
 });
 
@@ -159,10 +159,10 @@ moduleMock('../../../utils/index.ts', {
   namedExports: { handleBatchRequest: empty }
 });
 moduleMock('../../../hooks/use-table-fetch.ts', {
-  defaultExport: (options: any) => {
+  defaultExport: function useTableFetch(options: any) {
+    const [models, setModels] = useState<any[]>([]);
     if (options.API === 'models') {
       modelWatchOptions = options;
-      const [models, setModels] = useState<any[]>([]);
       updateModels = setModels;
       return {
         dataSource: { dataList: models },
@@ -194,7 +194,10 @@ moduleMock('../../_components/page-box.tsx', {
   }
 });
 moduleMock('../../model-routes/apis/index.ts', {
-  namedExports: { MODEL_ROUTE_TARGETS: 'model-route-targets' }
+  namedExports: {
+    MODEL_ROUTE_TARGETS: 'model-route-targets',
+    queryRouteTargets: async () => ({ items: [] })
+  }
 });
 moduleMock('../../cluster-management/apis/index.ts', {
   namedExports: { queryClusterList: queryClusters }

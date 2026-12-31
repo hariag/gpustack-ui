@@ -13,7 +13,8 @@ Object.defineProperties(globalThis, {
 after(() => dom.window.close());
 
 let modelData: any;
-let savedPlan: any = null;
+const savedPlan: any = null;
+let plugin: any;
 
 const passthrough = ({ children }: any) =>
   createElement(Fragment, null, children);
@@ -62,11 +63,18 @@ const Typography = Object.assign(passthrough, {
   Title: ({ children }: any) => createElement('h3', null, children)
 });
 
+mock.module('antd-style', {
+  namedExports: {
+    createStyles: () => () => ({ styles: { pluginColumn: 'plugin-column' } })
+  }
+});
+
 mock.module('antd', {
   namedExports: {
     Flex: ({ children, 'aria-label': ariaLabel }: any) =>
       createElement('div', { 'aria-label': ariaLabel }, children),
-    Col: passthrough,
+    Col: ({ children, xs, className }: any) =>
+      createElement('div', { 'data-xs': xs, className }, children),
     Popover: ({ children, content }: any) =>
       createElement(Fragment, null, children, content),
     Row: passthrough,
@@ -93,6 +101,9 @@ mock.module('antd', {
   }
 });
 
+mock.module(new URL('../../../../../plugins/index.ts', import.meta.url).href, {
+  namedExports: { getGPUStackPlugin: () => plugin }
+});
 mock.module(new URL('../../config/context.ts', import.meta.url).href, {
   namedExports: { useDetail: () => ({ model: { data: modelData } }) }
 });
@@ -198,6 +209,7 @@ test('renders all standard deployment fields, masks sensitive env with reveal to
       root.render(
         createElement(ConfigurationTab, {
           deploymentMetadata: {
+            routes: [],
             clusterName: 'Prod Cluster',
             target: null,
             cacheServices: {},
@@ -360,6 +372,7 @@ test('renders vGPU allocation display name and full PD per-role overrides withou
       root.render(
         createElement(ConfigurationTab, {
           deploymentMetadata: {
+            routes: [],
             clusterName: 'PD Cluster',
             target: null,
             cacheServices: {
@@ -499,6 +512,57 @@ test('explains staged DeepLink PD without changing other backend details', async
       assert.equal(availability(), null);
     }
   } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+test('a plugin can add a section and word the GPU allocation, which stays as it is without one', async () => {
+  modelData = {
+    id: 4,
+    name: 'slots',
+    source: 'huggingface',
+    huggingface_repo_id: 'Qwen/Qwen3-8B',
+    cluster_id: 1,
+    replicas: 1
+  };
+  const container = document.getElementById('root')!;
+  const root = createRoot(container);
+  const allocation = () =>
+    container.querySelector('[data-item="gpuAllocation"] dd')?.textContent;
+  const render = (components?: Record<string, any>) => {
+    plugin = components && { components };
+    return act(async () => root.render(createElement(ConfigurationTab)));
+  };
+  try {
+    await render();
+    const plain = container.innerHTML;
+    const automatic = allocation();
+    assert.ok(automatic);
+    assert.equal(container.querySelector('.plugin-column'), null);
+
+    // A plugin that knows neither place changes nothing.
+    await render({});
+    assert.equal(container.innerHTML, plain);
+
+    await render({
+      DeploymentConfigurationSection: ({ context }: any) =>
+        createElement('section', null, `section of ${context.record.name}`),
+      DeploymentGPUAllocation: ({ context, fallback }: any) =>
+        createElement(
+          Fragment,
+          null,
+          `allocation of ${context.record.name}, `,
+          fallback
+        )
+    });
+    assert.equal(
+      container.querySelector('.plugin-column[data-xs="24"] > section')
+        ?.textContent,
+      'section of slots'
+    );
+    assert.equal(allocation(), `allocation of slots, ${automatic}`);
+  } finally {
+    plugin = undefined;
     await act(async () => root.unmount());
   }
 });
