@@ -9,7 +9,7 @@ import {
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Empty, Flex, Form, Input, Typography } from 'antd';
 import _ from 'lodash';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isPDModel, RoleValueMap } from '../../config';
 import { useDetail } from '../config/context';
 import {
@@ -98,15 +98,20 @@ export default function RequestTracesTab({
   const showListSurface = listAvailable || capabilitiesPending;
   const showListSurfaceRef = useRef(showListSurface);
   showListSurfaceRef.current = showListSurface;
-  const modelInstances = instances.data ?? [];
+  const modelInstances = instances.data;
   const plainDeployment = model.data != null && !isPDModel(model.data);
-  const instanceOptions = modelInstances
-    .filter(({ role }) =>
-      role == null ? plainDeployment : role === RoleValueMap.Router
-    )
-    .map(({ id, name }) => ({ value: id, label: name }));
-  const instanceNames = new Map(
-    modelInstances.map((instance) => [instance.id, instance.name])
+  const instanceOptions = useMemo(
+    () =>
+      (modelInstances ?? [])
+        .filter(({ role }) =>
+          role == null ? plainDeployment : role === RoleValueMap.Router
+        )
+        .map(({ id, name }) => ({ value: id, label: name })),
+    [modelInstances, plainDeployment]
+  );
+  const instanceNames = useMemo(
+    () => new Map(modelInstances?.map(({ id, name }) => [id, name])),
+    [modelInstances]
   );
   const instanceName = (id: number | null, recordedName?: string | null) =>
     (id == null ? undefined : instanceNames.get(id)) ||
@@ -150,17 +155,18 @@ export default function RequestTracesTab({
   ) => {
     debouncedApply.cancel();
     const next = normalizeFilters(values);
-    if (!next) return;
     if ('q' in changed || 'min_duration_ms' in changed) {
-      debouncedApply(next);
+      if (next) debouncedApply(next);
       return;
     }
+    // Preserve the draft and reveal the blocking field instead of dropping a filter.
+    if (!next) return filtersForm.submit();
     apply(next);
   };
   const loadMore = () => {
     // An edit can still be waiting for the debounce when the user clicks.
     const next = normalizeFilters(filtersForm.getFieldsValue());
-    if (!next) return;
+    if (!next) return filtersForm.submit();
     if (!sameFilters(next, activeFilters.current)) return apply(next);
     debouncedApply.cancel();
     void trace.loadRows(activeFilters.current, true);
@@ -347,6 +353,7 @@ export default function RequestTracesTab({
               className={styles.filterForm}
               onFinish={(values) => handleFiltersChange({}, values)}
               onValuesChange={handleFiltersChange}
+              scrollToFirstError={{ focus: true }}
             >
               <Flex gap={8} align="start" wrap="wrap">
                 <Form.Item
@@ -429,7 +436,7 @@ export default function RequestTracesTab({
           </ToolbarConfigProvider>
           {(error == null || loading || rows.length > 0 || appendFailed) && (
             <TraceTable
-              key={trace.rows.key}
+              key={trace.searchVersion}
               columns={columns}
               loading={loading && !trace.appending}
               rows={rows}
@@ -453,7 +460,7 @@ export default function RequestTracesTab({
             </Typography.Text>
           )}
           {(rows.length > 0 || trace.rows.data?.next_query) && (
-            <Flex justify="center" align="center" gap={12}>
+            <Flex justify="center" align="center" gap={12} wrap="wrap">
               {appendFailed ? (
                 <Alert
                   type="error"
@@ -468,6 +475,7 @@ export default function RequestTracesTab({
               ) : (
                 trace.rows.data?.next_query && (
                   <Button
+                    size="middle"
                     loading={loading && trace.appending}
                     disabled={loading}
                     onClick={loadMore}
@@ -476,7 +484,7 @@ export default function RequestTracesTab({
                   </Button>
                 )
               )}
-              <Typography.Text type="secondary">
+              <Typography.Text type="secondary" className="tabular-nums">
                 {t('loaded', { count: rows.length })}
               </Typography.Text>
             </Flex>

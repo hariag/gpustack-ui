@@ -65,6 +65,8 @@ export interface TraceSamples {
   next_query?: {
     start: number;
     end: number;
+    // Legacy cursors before the server exposed the original search boundary
+    // can omit it. Preserve the server-provided boundary when present.
     original_end?: number;
     page_size: number;
   } | null;
