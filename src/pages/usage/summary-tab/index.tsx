@@ -1,29 +1,33 @@
 /**
  * Summary Tab — cross-resource overview, organized by domain.
  *
- * Token and time-based resources carry different detail, so the page is three
- * symmetric full-width domain sections instead of a flat KPI stack. Each
- * section is identical in shape: a headline stat line, then a breakdown donut
- * (left) and a fixed-metric trend (right). A single granularity control at the
- * top is shared by all three trends.
+ * Token, media, and time-based resources carry different units, so the page
+ * renders symmetric full-width domain sections instead of a flat KPI stack.
+ * Each section is identical in shape: a headline stat line, then a breakdown
+ * donut (left) and a daily trend (right).
  *
  *   ● Tokens   headline · Input/Output donut · Tokens-over-time
+ *   ● Media    headline · Model-Category donut · Media-requests-over-time (stacked)
  *   ● Compute  headline · instance-type donut · Usage-over-time
  *   ● Storage  headline · storage-type donut · GB-Days-over-time
  *
  * Data sources (all share date + scope):
- *   - /usage/summary             → token totals (Input/Output) + type donut
- *   - /usage/breakdown (tokens)  → Tokens trend (token series is daily-only)
- *   - /usage/resource/breakdown  → Compute trend + active instances
- *   - /usage/storage/breakdown   → Storage trend, volumes, type donut
+ *   - /usage/summary                 → token totals (Input/Output) + compute type donut
+ *   - /usage/breakdown (tokens)      → Tokens trend (daily)
+ *   - /usage/breakdown (media)       → Media headline, category donut & stacked trend
+ *   - /usage/resource/breakdown      → Compute trend + active instances
+ *   - /usage/storage/breakdown       → Storage trend, volumes, type donut
  *
  * Shows quantity metrics only (no cost). Donuts use each domain's natural unit
- * (tokens / Usage hours / GB-Days); a true cross-resource split needs a common
- * unit. Compute uses Usage rather than GPU-Hours because the latter is 0 on
- * every CPU-only shape, which dropped those slices out of the ring entirely.
+ * (tokens / requests / Usage hours / GB-Days); a true cross-resource split
+ * needs a common unit. Compute uses Usage rather than GPU-Hours because the
+ * latter is 0 on every CPU-only shape, which dropped those slices out of the
+ * ring entirely.
  */
+import { CHART_SERIES_COLORS } from '@/config/chart-colors';
 import { useCoolAccents } from '@/hooks/use-cool-colors';
-import BarChart from '@/pages/_components/bar-chart';
+import useUserSettings from '@/hooks/use-user-settings';
+import BarChart, { type BarSeriesItem } from '@/pages/_components/bar-chart';
 import PieChart from '@/pages/_components/pie-chart';
 import { getGPUStackPlugin } from '@/plugins';
 import { formatLargeNumber } from '@/utils';
@@ -31,13 +35,29 @@ import { CardWrapper } from '@gpustack/core-ui';
 import { useAccess, useIntl, useModel } from '@umijs/max';
 import { Col, Row } from 'antd';
 import dayjs from 'dayjs';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import ResourceFilterBar from '../components/resource-filter-bar';
 import UsageHint from '../components/usage-hint';
 import { FilterOptionType } from '../config/types';
 import useResourceMeta, { SelectOption } from '../hooks/use-resource-meta';
 import useQueryUsageMetaData from '../services/use-query-meta-data';
 import { formatUsageNumber } from '../utils/format-usage-number';
+import {
+  API_REQUESTS_METRIC,
+  formatAudioSeconds,
+  getMediaOperationLabel,
+  getMediaOperationsFromMeta,
+  hasMediaSupport,
+  MEDIA_OPERATION_COLORS,
+  orderMediaOperationKeys,
+  UNKNOWN_MEDIA_OP_KEY
+} from '../utils/media-usage';
 import {
   bucketKey,
   generateBucketRange,
@@ -112,6 +132,7 @@ const DomainSection: React.FC<{
   accent: string;
   headline: React.ReactNode;
   donutData: { name: string; value: number }[];
+  donutColors?: string[];
   donutTotalLabel: string;
   // Unit for the donut centre, when the section's quantity has one. Matches the
   // headline stat beside it — Compute prints "5.83 h" there, so a bare 5.83 in
@@ -119,7 +140,8 @@ const DomainSection: React.FC<{
   donutTotalUnit?: string;
   trendTitle: string;
   trendXAxis: string[];
-  trendData: number[];
+  trendData?: number[];
+  trendSeries?: BarSeriesItem[];
   trendColor: string;
   trendGran: Granularity;
   total?: number;
@@ -132,11 +154,13 @@ const DomainSection: React.FC<{
   accent,
   headline,
   donutData,
+  donutColors,
   donutTotalLabel,
   donutTotalUnit,
   trendTitle,
   trendXAxis,
-  trendData,
+  trendData = [],
+  trendSeries,
   trendColor,
   trendGran,
   total,
@@ -146,10 +170,12 @@ const DomainSection: React.FC<{
   const donutTotal = round2(donutData.reduce((s, d) => s + (d.value || 0), 0));
 
   const seriesData = useMemo(() => {
-    return [{ name: trendTitle, data: trendData, color: trendColor }].filter(
-      (s) => s.data.some((v) => !!v)
-    );
-  }, [trendData, trendColor, trendTitle]);
+    const raw = trendSeries ?? [
+      { name: trendTitle, data: trendData, color: trendColor }
+    ];
+    return raw.filter((s) => s.data.some((v) => Boolean(v)));
+  }, [trendSeries, trendTitle, trendData, trendColor]);
+
   const showPie = pieLoading || donutData.some((item) => item.value > 0);
   const showTrend = barLoading || seriesData.length > 0;
   const noPlots =
@@ -189,6 +215,7 @@ const DomainSection: React.FC<{
               <PieChart
                 loading={pieLoading}
                 data={donutData}
+                colors={donutColors}
                 height={190}
                 total={donutTotal}
                 totalLabel={donutTotalLabel}
@@ -228,7 +255,11 @@ const DomainSection: React.FC<{
   );
 };
 
-const SummaryTab: React.FC = () => {
+type UsageMetaData = ReturnType<typeof useQueryUsageMetaData>['detailData'];
+
+const SummaryTab: React.FC<{ usageMeta?: UsageMetaData }> = ({
+  usageMeta: sharedUsageMeta
+}) => {
   const access = useAccess();
   const intl = useIntl();
   const fmt = (n?: number, unit = '') =>
@@ -238,6 +269,13 @@ const SummaryTab: React.FC = () => {
   const t = (id: string) => intl.formatMessage({ id });
   // One vivid primary per summary card (Tokens / Compute / Storage).
   const coolColors = useCoolAccents()(3);
+  const { isDarkTheme } = useUserSettings();
+  const mediaPalette = isDarkTheme
+    ? MEDIA_OPERATION_COLORS.dark
+    : MEDIA_OPERATION_COLORS.light;
+  const fallbackMediaColors = isDarkTheme
+    ? CHART_SERIES_COLORS.dark
+    : CHART_SERIES_COLORS.light;
 
   // No All/My dropdown (matches the Tokens tab): managers see the org-wide
   // view and narrow it with the user filter, others only their own rows.
@@ -264,8 +302,20 @@ const SummaryTab: React.FC = () => {
   } = queryParams;
   const resourceMeta = useResourceMeta(scope);
   const { creators: resourceUsers } = resourceMeta;
-  const { detailData: tokenMeta, fetchData: fetchTokenMeta } =
+  const { detailData: localTokenMeta, fetchData: fetchTokenMeta } =
     useQueryUsageMetaData();
+  const tokenMeta = sharedUsageMeta ?? localTokenMeta;
+  const showMedia = useMemo(() => hasMediaSupport(tokenMeta), [tokenMeta]);
+  const mediaOperations = useMemo(
+    () => getMediaOperationsFromMeta(tokenMeta.operations),
+    [tokenMeta.operations]
+  );
+  const supportsOperationGroupBy = useMemo(
+    () =>
+      !tokenMeta?.group_bys?.length ||
+      tokenMeta.group_bys.some((item) => item.key === 'operation'),
+    [tokenMeta?.group_bys]
+  );
 
   // Plugins can combine the available domains for their filter options.
   const pluginFilterOptions =
@@ -338,6 +388,11 @@ const SummaryTab: React.FC = () => {
     fetchData: fetchTokenSeries
   } = useQueryTimeSeriesData();
   const {
+    detailData: mediaSeriesData,
+    loading: mediaSeriesLoading,
+    fetchData: fetchMediaSeries
+  } = useQueryTimeSeriesData({ key: 'mediaTimeSeries' });
+  const {
     detailData: computeByDate,
     loading: computeLoading,
     fetchData: fetchComputeBreakdown
@@ -352,6 +407,97 @@ const SummaryTab: React.FC = () => {
     loading: storageByTypeLoading,
     fetchData: fetchStorageByType
   } = useQueryStorageBreakdown({ key: 'storageByType' });
+
+  const buildSharedTokenFilters = useCallback(
+    (params: QueryParams) => {
+      const tokenUserFilter: { users?: FilterOptionType[] } = params
+        .selectedUsers.length
+        ? {
+            users: params.selectedUsers.map(
+              (id) =>
+                tokenUserById.get(id) ??
+                ({
+                  identity: { current: { user_id: id } }
+                } as unknown as FilterOptionType)
+            )
+          }
+        : {};
+      return {
+        ...tokenUserFilter,
+        ...getGPUStackPlugin()?.usage?.summaryTokenFilters?.({
+          selectedOrganizations: params.selectedOrganizations,
+          selectedUserGroups: params.selectedUserGroups
+        })
+      };
+    },
+    [tokenUserById]
+  );
+
+  const fetchMediaSeriesFor = useCallback(
+    (params: QueryParams) =>
+      fetchMediaSeries({
+        start_date: params.start,
+        end_date: params.end,
+        scope,
+        metric: API_REQUESTS_METRIC,
+        group_by: supportsOperationGroupBy ? ['date', 'operation'] : ['date'],
+        granularity,
+        page: -1,
+        filters: {
+          ...buildSharedTokenFilters(params),
+          operations: mediaOperations
+        }
+      }),
+    [
+      buildSharedTokenFilters,
+      fetchMediaSeries,
+      mediaOperations,
+      scope,
+      supportsOperationGroupBy
+    ]
+  );
+
+  // Both token totals and the trend must use the same domain exclusion.
+  const fetchTokenDomainFor = useCallback(
+    (params: QueryParams) =>
+      Promise.all([
+        fetchSummary({
+          start_date: params.start,
+          end_date: params.end,
+          scope,
+          creator_ids: params.selectedUsers.length
+            ? params.selectedUsers
+            : undefined,
+          organization_ids: params.selectedOrganizations.length
+            ? params.selectedOrganizations
+            : undefined,
+          user_group_ids: params.selectedUserGroups.length
+            ? params.selectedUserGroups
+            : undefined,
+          exclude_operations: mediaOperations
+        }),
+        fetchTokenSeries({
+          start_date: params.start,
+          end_date: params.end,
+          scope,
+          metric: 'total_tokens',
+          group_by: ['date'],
+          granularity,
+          page: -1,
+          filters: {
+            ...buildSharedTokenFilters(params),
+            exclude_operations: mediaOperations
+          }
+        })
+      ]),
+    [
+      buildSharedTokenFilters,
+      fetchSummary,
+      fetchTokenSeries,
+      mediaOperations,
+      scope
+    ]
+  );
 
   const fetchAll = async (params?: Partial<QueryParams>) => {
     const currentParams = {
@@ -393,60 +539,13 @@ const SummaryTab: React.FC = () => {
           }
         : undefined;
 
-    // The token series hits /usage/breakdown, which filters users by identity
-    // rather than the creator_ids the resource endpoints take — so the token
-    // trend honors the user filter like the totals do. Resolve each id to its
-    // token-meta identity, falling back to a minimal current.user_id object for
-    // users present only in the resource meta.
-    const tokenUserFilter: { users?: FilterOptionType[] } = currentParams
-      .selectedUsers.length
-      ? {
-          users: currentParams.selectedUsers.map(
-            (id) =>
-              tokenUserById.get(id) ??
-              ({
-                identity: { current: { user_id: id } }
-              } as unknown as FilterOptionType)
-          )
-        }
-      : {};
-
-    await Promise.all([
-      fetchSummary({
-        ...commonParams,
-        creator_ids: currentParams.selectedUsers.length
-          ? currentParams.selectedUsers
-          : undefined,
-        organization_ids: currentParams.selectedOrganizations.length
-          ? currentParams.selectedOrganizations
-          : undefined,
-        user_group_ids: currentParams.selectedUserGroups.length
-          ? currentParams.selectedUserGroups
-          : undefined
-      }),
+    const requests: Promise<unknown>[] = [
+      fetchTokenDomainFor(currentParams),
 
       fetchStorageByType({
         ...paginationParams,
         group_by: ['type'],
         filters: creatorFilter
-      }),
-
-      // Date-bucketed trends: fetch the whole series via the no-pagination
-      // sentinel (page: -1). A metric-desc page would drop low-traffic (often
-      // most recent) buckets and leave gaps in the chart.
-      fetchTokenSeries({
-        ...commonParams,
-        metric: 'total_tokens',
-        group_by: ['date'],
-        granularity,
-        page: -1,
-        filters: {
-          ...tokenUserFilter,
-          ...getGPUStackPlugin()?.usage?.summaryTokenFilters?.({
-            selectedOrganizations: currentParams.selectedOrganizations,
-            selectedUserGroups: currentParams.selectedUserGroups
-          })
-        }
       }),
 
       fetchComputeBreakdown({
@@ -464,7 +563,13 @@ const SummaryTab: React.FC = () => {
         granularity,
         filters: creatorFilter
       })
-    ]);
+    ];
+
+    if (showMedia) {
+      requests.push(fetchMediaSeriesFor(currentParams));
+    }
+
+    await Promise.all(requests);
   };
 
   // --- derived: donuts ---
@@ -494,6 +599,58 @@ const SummaryTab: React.FC = () => {
     [storageByType]
   );
 
+  const getMediaColorForOp = useCallback(
+    (op: string, extraIndex: number): string => {
+      if (op in mediaPalette) {
+        return mediaPalette[op as keyof typeof mediaPalette];
+      }
+      return fallbackMediaColors[extraIndex % fallbackMediaColors.length];
+    },
+    [fallbackMediaColors, mediaPalette]
+  );
+
+  const { mediaDonut, mediaDonutColors } = useMemo(() => {
+    const items = mediaSeriesData?.items ?? [];
+    const byOp = new Map<string, number>();
+    let hasNamedOp = false;
+    items.forEach((item) => {
+      const op = item.operation?.value;
+      if (op) hasNamedOp = true;
+      const key = op || UNKNOWN_MEDIA_OP_KEY;
+      byOp.set(key, (byOp.get(key) ?? 0) + Number(item.api_requests ?? 0));
+    });
+
+    if (!hasNamedOp) {
+      const total = Number(mediaSeriesData?.summary?.api_requests ?? 0);
+      return {
+        mediaDonut:
+          total > 0 ? [{ name: t('usage.tabs.media'), value: total }] : [],
+        mediaDonutColors: [mediaPalette.image_generation]
+      };
+    }
+
+    const orderedOps = orderMediaOperationKeys(byOp.keys());
+
+    const slices: { name: string; value: number }[] = [];
+    const colors: string[] = [];
+    let extraColorIdx = 0;
+    orderedOps.forEach((op) => {
+      const value = byOp.get(op) ?? 0;
+      if (value > 0) {
+        const isKnown = op in mediaPalette;
+        slices.push({
+          name:
+            op === UNKNOWN_MEDIA_OP_KEY
+              ? t('usage.common.unknown')
+              : getMediaOperationLabel(op),
+          value
+        });
+        colors.push(getMediaColorForOp(op, isKnown ? 0 : extraColorIdx++));
+      }
+    });
+    return { mediaDonut: slices, mediaDonutColors: colors };
+  }, [mediaSeriesData, mediaPalette, getMediaColorForOp, intl]);
+
   // --- derived: trends ---
   const tokenTrend = useMemo(
     () =>
@@ -508,6 +665,84 @@ const SummaryTab: React.FC = () => {
       ),
     [tokenSeriesData, granularity, start, end]
   );
+
+  const { mediaTrendXAxis, mediaTrendSeries } = useMemo(() => {
+    const xAxis = generateBucketRange(start, end, granularity);
+    const items = mediaSeriesData?.items ?? [];
+    const byOpDate = new Map<string, Map<string, number>>();
+    let hasOpDimension = false;
+
+    items.forEach((it) => {
+      const date = it?.date?.value;
+      if (!date) return;
+      const bucket = bucketKey(date, granularity);
+      const val = Number(it?.api_requests ?? 0);
+      const op = it?.operation?.value;
+      if (op) {
+        hasOpDimension = true;
+      }
+      const key = op || UNKNOWN_MEDIA_OP_KEY;
+      if (!byOpDate.has(key)) {
+        byOpDate.set(key, new Map());
+      }
+      const dateMap = byOpDate.get(key)!;
+      dateMap.set(bucket, (dateMap.get(bucket) ?? 0) + val);
+    });
+
+    if (!hasOpDimension) {
+      const fallback = buildTrend(
+        items.map((it) => ({
+          date: it?.date?.value,
+          value: Number(it?.api_requests ?? 0)
+        })),
+        granularity,
+        start,
+        end
+      );
+      return {
+        mediaTrendXAxis: fallback.xAxis,
+        mediaTrendSeries: [
+          {
+            name: t('usage.summary.mediaRequestsOverTime'),
+            data: fallback.data,
+            color: mediaPalette.image_generation
+          }
+        ] as BarSeriesItem[]
+      };
+    }
+
+    const orderedOps = orderMediaOperationKeys(byOpDate.keys());
+
+    const series: BarSeriesItem[] = [];
+    let extraColorIdx = 0;
+    orderedOps.forEach((op) => {
+      const dateMap = byOpDate.get(op);
+      if (!dateMap) return;
+      const data = xAxis.map((k) => dateMap.get(k) ?? 0);
+      if (data.some((v) => v > 0)) {
+        const isKnown = op in mediaPalette;
+        series.push({
+          name:
+            op === UNKNOWN_MEDIA_OP_KEY
+              ? t('usage.common.unknown')
+              : getMediaOperationLabel(op),
+          data,
+          color: getMediaColorForOp(op, isKnown ? 0 : extraColorIdx++),
+          stack: 'total'
+        });
+      }
+    });
+
+    return { mediaTrendXAxis: xAxis, mediaTrendSeries: series };
+  }, [
+    mediaSeriesData,
+    granularity,
+    start,
+    end,
+    mediaPalette,
+    getMediaColorForOp,
+    intl
+  ]);
 
   const computeTrend = useMemo(
     () =>
@@ -539,6 +774,7 @@ const SummaryTab: React.FC = () => {
     [storageByDate, granularity, start, end]
   );
 
+  const mediaSum = mediaSeriesData?.summary;
   const computeSum = computeByDate?.summary;
   const storageSum = storageByDate?.summary;
 
@@ -565,10 +801,52 @@ const SummaryTab: React.FC = () => {
     fetchAll();
   };
 
+  const mediaOperationKey = JSON.stringify(
+    [...new Set(mediaOperations)].sort()
+  );
+  const prevMediaMetaRef = useRef({
+    showMedia,
+    mediaOperationKey,
+    supportsOperationGroupBy
+  });
+
   useEffect(() => {
-    fetchTokenMeta();
+    if (!sharedUsageMeta) {
+      fetchTokenMeta();
+    }
     fetchAll();
   }, []);
+
+  useEffect(() => {
+    const previous = prevMediaMetaRef.current;
+    const operationsChanged = previous.mediaOperationKey !== mediaOperationKey;
+    const groupByChanged =
+      previous.supportsOperationGroupBy !== supportsOperationGroupBy;
+    prevMediaMetaRef.current = {
+      showMedia,
+      mediaOperationKey,
+      supportsOperationGroupBy
+    };
+
+    // Metadata can arrive after the mount request. Refresh only the affected
+    // token/media domains, using the current filters, not the mount snapshot.
+    if (operationsChanged) {
+      fetchTokenDomainFor(queryParams);
+    }
+    if (
+      showMedia &&
+      (!previous.showMedia || operationsChanged || groupByChanged)
+    ) {
+      fetchMediaSeriesFor(queryParams);
+    }
+  }, [
+    mediaOperationKey,
+    showMedia,
+    supportsOperationGroupBy,
+    queryParams,
+    fetchTokenDomainFor,
+    fetchMediaSeriesFor
+  ]);
 
   return (
     <div>
@@ -630,6 +908,52 @@ const SummaryTab: React.FC = () => {
             }
           />
         </Col>
+
+        {showMedia && (
+          <Col span={24}>
+            <DomainSection
+              title={t('usage.tabs.media')}
+              accent={mediaPalette.image_generation}
+              total={mediaSum?.api_requests}
+              pieReady={Array.isArray(mediaSeriesData?.items)}
+              barReady={Array.isArray(mediaSeriesData?.items)}
+              donutData={mediaDonut}
+              donutColors={mediaDonutColors}
+              donutTotalLabel={t('usage.summary.requests')}
+              trendTitle={t('usage.summary.mediaRequestsOverTime')}
+              trendXAxis={mediaTrendXAxis}
+              trendSeries={mediaTrendSeries}
+              pieLoading={mediaSeriesLoading}
+              barLoading={mediaSeriesLoading}
+              trendColor={mediaPalette.image_generation}
+              trendGran={granularity}
+              headline={
+                <>
+                  <Stat
+                    value={fmt(mediaSum?.api_requests)}
+                    label={t('usage.summary.requests')}
+                  />
+                  <Stat
+                    value={fmt(mediaSum?.image_count)}
+                    label={t('usage.summary.images')}
+                  />
+                  <Stat
+                    value={fmt(mediaSum?.video_count)}
+                    label={t('usage.summary.videos')}
+                  />
+                  <Stat
+                    value={fmt(mediaSum?.audio_characters)}
+                    label={t('usage.summary.ttsChars')}
+                  />
+                  <Stat
+                    value={formatAudioSeconds(mediaSum?.audio_seconds)}
+                    label={t('usage.summary.stt')}
+                  />
+                </>
+              }
+            />
+          </Col>
+        )}
 
         <Col span={24}>
           <DomainSection

@@ -30,6 +30,7 @@ type DateType = 'date' | 'week' | 'month' | 'quarter' | 'year';
 
 interface FilterBarProps {
   pageType?: 'page' | 'modal';
+  prefix?: React.ReactNode;
   scope: string;
   startDate: string;
   endDate: string;
@@ -75,6 +76,7 @@ interface FilterBarProps {
 const FilterBar: React.FC<FilterBarProps> = (props) => {
   const {
     pageType = 'page',
+    prefix,
     startDate,
     endDate,
     selectedRoutes,
@@ -268,6 +270,7 @@ const FilterBar: React.FC<FilterBarProps> = (props) => {
     <ToolbarConfigProvider>
       <div className={FilterBarCss.wrapper}>
         <div className={FilterBarCss.filters}>
+          {prefix}
           <DatePicker.RangePicker
             maxDate={dayjs()}
             value={rangePickerValue}
@@ -384,6 +387,8 @@ const FilterBar: React.FC<FilterBarProps> = (props) => {
               optionLabelRender: singleOptionRender
             }}
           />
+        </div>
+        <div className={FilterBarCss.optionsWrapper}>
           <Tooltip title={refreshLabel} trigger={['hover', 'focus']}>
             <Button
               type="text"
@@ -393,20 +398,20 @@ const FilterBar: React.FC<FilterBarProps> = (props) => {
               icon={<SyncOutlined />}
             />
           </Tooltip>
+          {pageType === 'page' && (
+            <Dropdown
+              menu={{ items: exportMenuItems }}
+              trigger={['hover', 'click']}
+            >
+              <Button
+                aria-haspopup="menu"
+                icon={<DownloadOutlined />}
+                loading={exportingTable}
+                aria-label={intl.formatMessage({ id: 'common.button.export' })}
+              />
+            </Dropdown>
+          )}
         </div>
-        {pageType === 'page' && (
-          <Dropdown
-            menu={{ items: exportMenuItems }}
-            trigger={['hover', 'click']}
-          >
-            <Button
-              icon={<DownloadOutlined />}
-              loading={exportingTable}
-              aria-label={intl.formatMessage({ id: 'common.button.export' })}
-              aria-haspopup="menu"
-            />
-          </Dropdown>
-        )}
       </div>
     </ToolbarConfigProvider>
   );

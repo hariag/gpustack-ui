@@ -43,6 +43,7 @@ export default {
   'benchmark.detail.image.topology': 'Топология развертывания',
   'benchmark.detail.image.unknownTopology': 'Неизвестна',
   'benchmark.detail.image.aggregateTopology': 'Совместное размещение',
+  'benchmark.storage.panel': 'Архивы бенчмарков',
   'benchmark.storage.title': 'Хранилище архивов',
   'benchmark.storage.used': 'Сохранённые данные мониторинга',
   'benchmark.storage.remaining': 'Доступная ёмкость',
@@ -54,7 +55,7 @@ export default {
   'benchmark.storage.belowUsage':
     'Лимит ниже текущего использования. Архивы доступны; новые записи ждут свободного места.',
   'benchmark.storage.policy':
-    'Лимит общий для всех Server. История не удаляется автоматически. После освобождения места запись повторяется автоматически.',
+    'Лимит хранилища архивов общий для всех организаций. Существующие архивы не удаляются автоматически. После освобождения места или увеличения лимита система автоматически повторит отложенное архивирование.',
   'benchmark.storage.scope':
     'Учитывается объём сжатых архивов мониторинга. Индексы, журналы и резервные копии базы данных учитываются отдельно.',
   'benchmark.storage.invalid':

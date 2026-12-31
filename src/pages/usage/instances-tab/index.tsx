@@ -111,8 +111,7 @@ const GpuInstancesTab: React.FC = () => {
     }
     return tabs;
   }, [intl, access.canSeeOrgAdmin]);
-  // ``useCoolColors`` returns a memoized factory; resolve a fixed 5-slot
-  // palette for the KPI cards, and keep the factory for the grouped trend
+  // ``useCoolColors`` returns a memoized factory for the grouped trend
   // (sized to the group count).
   const colorFactory = useCoolColors();
 

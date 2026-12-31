@@ -1,5 +1,6 @@
 import { useAccess, useIntl } from '@umijs/max';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import AuditLink from '../components/audit-link';
 import DailyUsage from '../components/daily-usage';
 import ExportData from '../components/export-data';
 import FilterBar from '../components/filter-bar';
@@ -7,7 +8,7 @@ import UsageMetrics from '../components/usage-metrics';
 import useExportTable from '../hooks/use-export-table';
 import { useUsageFilters } from '../hooks/use-usage-filters';
 import useQueryUsageMetaData from '../services/use-query-meta-data';
-import AuditLink from './components/audit-link';
+import { getMediaOperationsFromMeta } from '../utils/media-usage';
 import BreakdownTabs from './components/breakdown-tabs';
 
 type DateType = 'date' | 'week' | 'month' | 'quarter' | 'year';
@@ -70,18 +71,41 @@ const TokenTab: React.FC = () => {
   const { detailData: metaData, fetchData: fetchMetaData } =
     useQueryUsageMetaData();
 
+  const tokenBaseFilters = useMemo(
+    () => ({
+      exclude_operations: getMediaOperationsFromMeta(metaData.operations)
+    }),
+    [metaData.operations]
+  );
+
   const { filters, commonFilters, fetchData, timeSeriesData, filterBar } =
     useUsageFilters({
       initialScope: access.canSeeOrgAdmin ? 'all' : 'self',
       metaData,
       chartFilters,
-      summaryColumns
+      summaryColumns,
+      baseFilters: tokenBaseFilters
     });
 
+  const initialExcludeOpsKeyRef = useRef(
+    tokenBaseFilters.exclude_operations.join(',')
+  );
+
   useEffect(() => {
-    fetchMetaData();
-    fetchData(commonFilters, chartFilters);
+    fetchMetaData(tokenBaseFilters);
+    fetchData(commonFilters, chartFilters, tokenBaseFilters);
   }, []);
+
+  // Re-sync if `/usage/meta` advertises additional `domain === 'media'` operations
+  // beyond the built-in fallback used for the initial mount fetch.
+  useEffect(() => {
+    if (metaData.operations.length === 0) return;
+    const nextKey = tokenBaseFilters.exclude_operations.join(',');
+    if (nextKey !== initialExcludeOpsKeyRef.current) {
+      initialExcludeOpsKeyRef.current = nextKey;
+      fetchData(commonFilters, chartFilters, tokenBaseFilters);
+    }
+  }, [metaData.operations.length, tokenBaseFilters]);
 
   const handleChartFilterChange = (type: string, value: string) => {
     setChartFilters((prev) => ({ ...prev, [type]: value }));
@@ -204,6 +228,7 @@ const TokenTab: React.FC = () => {
         granularity={chartFilters.granularity}
         initialScope={commonFilters.scope}
         commonFilters={commonFilters}
+        baseFilters={tokenBaseFilters}
         open={openExportModal}
         handlePickerChange={handlePickerChange}
         onCancel={() => setOpenExportModal(false)}

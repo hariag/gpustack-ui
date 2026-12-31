@@ -71,8 +71,7 @@ interface ResourceBreakdownExtraTab {
 const StorageTab: React.FC = () => {
   const access = useAccess();
   const intl = useIntl();
-  // Factory kept for the grouped trend (sized to group count); 4-slot palette
-  // for the KPI cards.
+  // Factory kept for the grouped trend (sized to group count).
   const colorFactory = useCoolColors();
 
   const METRIC_OPTIONS: { value: Metric; label: string }[] = useMemo(

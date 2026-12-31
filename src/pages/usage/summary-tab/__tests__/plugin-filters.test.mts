@@ -27,12 +27,13 @@ const resourceMeta = {
   user_groups: [] as { value: number; label: string }[]
 };
 const userIdentity = { value: { user_name: 'alice' }, current: { user_id: 7 } };
-let tokenMeta = { users: [{ label: 'alice', identity: userIdentity }] };
+let tokenMeta: any = { users: [{ label: 'alice', identity: userIdentity }] };
 let filterBar: any;
 let data: Record<string, any> = {};
 let plugin: any;
 const summaryQuery = mock.fn(async (_params: any) => ({}));
 const tokenQuery = mock.fn(async (_params: any) => ({}));
+const mediaQuery = mock.fn(async (_params: any) => ({}));
 const resourceQuery = mock.fn(async (_params: any) => ({}));
 const storageQuery = mock.fn(async (_params: any) => ({}));
 
@@ -52,6 +53,12 @@ mock.module(
   new URL('../../../../hooks/use-cool-colors.ts', import.meta.url).href,
   {
     namedExports: { useCoolAccents: () => () => [] }
+  }
+);
+mock.module(
+  new URL('../../../../hooks/use-user-settings.ts', import.meta.url).href,
+  {
+    defaultExport: () => ({ isDarkTheme: false })
   }
 );
 mock.module(new URL('../../../../utils/index.ts', import.meta.url).href, {
@@ -83,9 +90,23 @@ mock.module(
     defaultExport: () => ({ detailData: tokenMeta, fetchData: empty })
   }
 );
+mock.module(
+  new URL('../services/use-query-timeseries-data.ts', import.meta.url).href,
+  {
+    defaultExport: (option?: { key?: string }) => ({
+      detailData:
+        data[
+          option?.key === 'mediaTimeSeries'
+            ? 'mediaTimeSeries'
+            : 'use-query-timeseries-data'
+        ] ?? {},
+      loading: false,
+      fetchData: option?.key === 'mediaTimeSeries' ? mediaQuery : tokenQuery
+    })
+  }
+);
 for (const [path, fetchData] of [
   ['use-query-usage-summary', summaryQuery],
-  ['use-query-timeseries-data', tokenQuery],
   ['use-query-resource-breakdown', resourceQuery],
   ['use-query-storage-breakdown', storageQuery]
 ] as const) {
@@ -108,9 +129,17 @@ afterEach(async () => {
   await act(async () => root?.unmount());
   plugin = undefined;
   data = {};
+
+  tokenMeta = { users: [{ label: 'alice', identity: userIdentity }] };
   resourceMeta.organizations = [];
   resourceMeta.user_groups = [];
-  for (const query of [summaryQuery, tokenQuery, resourceQuery, storageQuery]) {
+  for (const query of [
+    summaryQuery,
+    tokenQuery,
+    mediaQuery,
+    resourceQuery,
+    storageQuery
+  ]) {
     query.mock.resetCalls();
   }
 });
@@ -169,6 +198,14 @@ test('a nonzero summary without plotted detail is distinct from zero usage', asy
   assert.match(document.body.textContent || '', /usage\.hint\.noPlots/);
   assert.doesNotMatch(document.body.textContent || '', /usage\.hint\.noUsage/);
 });
+
+const DEFAULT_MEDIA_OPERATIONS = [
+  'image_generation',
+  'video_generation',
+  'audio_speech',
+  'audio_transcription'
+];
+
 test('summary forwards both metadata sources to the option extension', async () => {
   const options = [{ value: 4, label: 'testa' }];
   const resolveOptions = mock.fn(() => ({ organizations: options }));
@@ -207,11 +244,16 @@ test('summary composes plugin token filters with the selected user and clears th
   ]);
   assert.deepEqual(tokenQuery.mock.calls.at(-1)?.arguments[0].filters, {
     users: [{ identity: userIdentity }],
-    routes: [{ identity }]
+    routes: [{ identity }],
+    exclude_operations: DEFAULT_MEDIA_OPERATIONS
   });
   assert.deepEqual(
     summaryQuery.mock.calls.at(-1)?.arguments[0].organization_ids,
     [4]
+  );
+  assert.deepEqual(
+    summaryQuery.mock.calls.at(-1)?.arguments[0].exclude_operations,
+    DEFAULT_MEDIA_OPERATIONS
   );
   assert.deepEqual(resourceQuery.mock.calls.at(-1)?.arguments[0].filters, {
     creator_ids: [7],
@@ -221,17 +263,21 @@ test('summary composes plugin token filters with the selected user and clears th
   await act(async () => filterBar.onOrganizationsChange([]));
   await act(async () => filterBar.onUserGroupsChange([]));
   assert.deepEqual(tokenQuery.mock.calls.at(-1)?.arguments[0].filters, {
-    users: [{ identity: userIdentity }]
+    users: [{ identity: userIdentity }],
+    exclude_operations: DEFAULT_MEDIA_OPERATIONS
   });
 });
 
 test('summary works without filter extensions', async () => {
   await mount();
   assert.deepEqual(filterBar.organizationOptions, []);
-  assert.deepEqual(tokenQuery.mock.calls.at(-1)?.arguments[0].filters, {});
+  assert.deepEqual(tokenQuery.mock.calls.at(-1)?.arguments[0].filters, {
+    exclude_operations: DEFAULT_MEDIA_OPERATIONS
+  });
   await act(async () => filterBar.onUsersChange([7]));
   assert.deepEqual(tokenQuery.mock.calls.at(-1)?.arguments[0].filters, {
-    users: [{ identity: userIdentity }]
+    users: [{ identity: userIdentity }],
+    exclude_operations: DEFAULT_MEDIA_OPERATIONS
   });
 });
 
@@ -264,4 +310,157 @@ test('summary respects explicitly empty plugin option arrays', async () => {
   await mount();
   assert.deepEqual(filterBar.organizationOptions, []);
   assert.deepEqual(filterBar.userGroupOptions, []);
+});
+
+test('summary queries media breakdown by date and operation when backend supports media', async () => {
+  tokenMeta = {
+    users: [{ label: 'alice', identity: userIdentity }],
+    operations: [{ key: 'image_generation', label: 'Image Generation' }],
+    group_bys: [
+      { key: 'date', label: 'Date' },
+      { key: 'operation', label: 'Operation' }
+    ]
+  };
+  await mount();
+  assert.equal(mediaQuery.mock.calls.length, 1);
+  assert.deepEqual(mediaQuery.mock.calls[0]?.arguments[0].group_by, [
+    'date',
+    'operation'
+  ]);
+  assert.deepEqual(mediaQuery.mock.calls[0]?.arguments[0].filters.operations, [
+    'image_generation',
+    'video_generation',
+    'audio_speech',
+    'audio_transcription'
+  ]);
+});
+
+test('summary enables media section when shared usageMeta prop updates asynchronously', async () => {
+  const emptyMeta = {
+    users: [],
+    api_keys: [],
+    routes: [],
+    organizations: [],
+    user_groups: [],
+    metrics: [],
+    operations: [],
+    group_bys: []
+  };
+  root = createRoot(document.getElementById('root')!);
+  await act(async () =>
+    root.render(createElement(SummaryTab, { usageMeta: emptyMeta as any }))
+  );
+  assert.equal(mediaQuery.mock.calls.length, 0);
+
+  await act(async () =>
+    root.render(
+      createElement(SummaryTab, {
+        usageMeta: {
+          ...emptyMeta,
+          operations: [
+            {
+              key: 'image_generation',
+              label: 'Image Generation',
+              domain: 'media'
+            }
+          ]
+        } as any
+      })
+    )
+  );
+  assert.equal(mediaQuery.mock.calls.length, 1);
+});
+
+test('late media metadata refreshes both token totals and trend with current filters', async () => {
+  const emptyMeta = {
+    users: [{ label: 'alice', identity: userIdentity }],
+    operations: [],
+    group_bys: []
+  };
+  root = createRoot(document.getElementById('root')!);
+  await act(async () =>
+    root.render(createElement(SummaryTab, { usageMeta: emptyMeta as any }))
+  );
+  await act(async () => filterBar.onUsersChange([7]));
+  const before = summaryQuery.mock.calls.length;
+  const computeBefore = resourceQuery.mock.calls.length;
+  const mediaOps = [...DEFAULT_MEDIA_OPERATIONS, 'future_3d'];
+  const resolvedMeta = {
+    ...emptyMeta,
+    operations: mediaOps.map((key) => ({ key, label: key, domain: 'media' }))
+  };
+  await act(async () =>
+    root.render(createElement(SummaryTab, { usageMeta: resolvedMeta as any }))
+  );
+  assert.equal(summaryQuery.mock.calls.length, before + 1);
+  assert.deepEqual(
+    summaryQuery.mock.calls.at(-1)?.arguments[0].exclude_operations,
+    mediaOps
+  );
+  assert.deepEqual(
+    summaryQuery.mock.calls.at(-1)?.arguments[0].creator_ids,
+    [7]
+  );
+  assert.deepEqual(tokenQuery.mock.calls.at(-1)?.arguments[0].filters, {
+    users: [{ identity: userIdentity }],
+    exclude_operations: mediaOps
+  });
+  assert.deepEqual(
+    mediaQuery.mock.calls.at(-1)?.arguments[0].filters.operations,
+    mediaOps
+  );
+  assert.equal(resourceQuery.mock.calls.length, computeBefore);
+  await act(async () =>
+    root.render(
+      createElement(SummaryTab, {
+        usageMeta: {
+          ...resolvedMeta,
+          operations: [...resolvedMeta.operations].reverse()
+        } as any
+      })
+    )
+  );
+  assert.equal(summaryQuery.mock.calls.length, before + 1);
+});
+
+test('summary updates both domains on subsequent media capability change', async () => {
+  const meta = {
+    users: [],
+    operations: DEFAULT_MEDIA_OPERATIONS.map((key) => ({
+      key,
+      label: key,
+      domain: 'media'
+    })),
+    group_bys: [
+      { key: 'date', label: 'Date' },
+      { key: 'operation', label: 'Operation' }
+    ]
+  };
+  root = createRoot(document.getElementById('root')!);
+  await act(async () =>
+    root.render(createElement(SummaryTab, { usageMeta: meta as any }))
+  );
+  const ops = [
+    ...meta.operations,
+    { key: 'future_3d', label: '3D', domain: 'media' }
+  ];
+  await act(async () =>
+    root.render(
+      createElement(SummaryTab, {
+        usageMeta: { ...meta, operations: ops } as any
+      })
+    )
+  );
+  assert.equal(summaryQuery.mock.calls.length, 2);
+  assert.equal(mediaQuery.mock.calls.length, 2);
+  assert.equal(
+    tokenQuery.mock.calls
+      .at(-1)
+      ?.arguments[0].filters.exclude_operations.at(-1),
+    'future_3d'
+  );
+  assert.equal(
+    mediaQuery.mock.calls.at(-1)?.arguments[0].filters.operations.at(-1),
+    'future_3d'
+  );
 });

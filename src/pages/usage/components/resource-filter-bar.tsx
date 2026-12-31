@@ -254,30 +254,36 @@ const ResourceFilterBar: React.FC<ResourceFilterBarProps> = (props) => {
               optionLabelRender: userOptionRender
             }}
           />
-          {onRefresh && (
-            <Tooltip title={refreshLabel} trigger={['hover', 'focus']}>
-              <Button
-                type="text"
-                aria-label={refreshLabel}
-                style={{ color: 'var(--ant-color-text-secondary)' }}
-                onClick={onRefresh}
-                icon={<SyncOutlined />}
-              />
-            </Tooltip>
-          )}
         </div>
-        {(onExportChart || onExportTable) && (
-          <Dropdown
-            menu={{ items: exportMenuItems }}
-            trigger={['hover', 'click']}
-          >
-            <Button
-              icon={<DownloadOutlined />}
-              loading={exportingTable}
-              aria-label={intl.formatMessage({ id: 'common.button.export' })}
-              aria-haspopup="menu"
-            />
-          </Dropdown>
+        {(onRefresh || onExportChart || onExportTable) && (
+          <div className={FilterBarCss.optionsWrapper}>
+            {onRefresh && (
+              <Tooltip title={refreshLabel} trigger={['hover', 'focus']}>
+                <Button
+                  type="text"
+                  aria-label={refreshLabel}
+                  style={{ color: 'var(--ant-color-text-secondary)' }}
+                  onClick={onRefresh}
+                  icon={<SyncOutlined />}
+                />
+              </Tooltip>
+            )}
+            {(onExportChart || onExportTable) && (
+              <Dropdown
+                menu={{ items: exportMenuItems }}
+                trigger={['hover', 'click']}
+              >
+                <Button
+                  aria-haspopup="menu"
+                  icon={<DownloadOutlined />}
+                  loading={exportingTable}
+                  aria-label={intl.formatMessage({
+                    id: 'common.button.export'
+                  })}
+                />
+              </Dropdown>
+            )}
+          </div>
         )}
       </div>
     </ToolbarConfigProvider>

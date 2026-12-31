@@ -2,7 +2,7 @@ import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
 import { usePriorityClassQuery } from '@/hooks/use-request-priority-classes';
 import useTableFetch from '@/hooks/use-table-fetch';
-import { ReloadOutlined } from '@ant-design/icons';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import {
   DeleteModal,
   FilterBar,
@@ -13,12 +13,13 @@ import {
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
-import { Button, Flex, message, Typography } from 'antd';
+import { Button, Divider, Flex, message, Typography } from 'antd';
 import _ from 'lodash';
 import { useMemo } from 'react';
 import FeatureFigure from '../../_components/feature-figure';
 import InventoryEmpty from '../../_components/inventory-empty';
 import PageBox from '../../_components/page-box';
+import { EditorHeader, useEditorStyles } from '../components/editor-layout';
 import { deletePriorityClass, PRIORITY_CLASS_API } from './apis';
 import EditPriorityClassModal from './components/edit-priority-class-modal';
 import { FormData, ListItem } from './config/types';
@@ -32,6 +33,7 @@ import useUpdatePriorityClass from './services/use-update-priority-class';
 // platform administrator's; adding, editing and deleting stays a platform
 // admin's on the server too.
 const PriorityClasses: React.FC = () => {
+  const { styles } = useEditorStyles();
   const intl = useIntl();
   const access = useAccess() || {};
   const canManage = !!access.canSeeAdmin;
@@ -218,17 +220,28 @@ const PriorityClasses: React.FC = () => {
   return (
     <>
       <PageBox filterKey={filterKey}>
+        <EditorHeader
+          title={intl.formatMessage({ id: 'menu.settings.priorityClasses' })}
+          description={intl.formatMessage({
+            id: 'settings.priorityClasses.description'
+          })}
+        >
+          {canManage && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+              {intl.formatMessage({ id: 'gateway.priorityClasses.add' })}
+            </Button>
+          )}
+        </EditorHeader>
+        <Divider className={styles.priorityDivider} />
         <FilterBar
           key={filterKey}
           showSelect={false}
           inputHolder={intl.formatMessage({
             id: 'gateway.priorityClasses.filter.name'
           })}
-          buttonText={intl.formatMessage({ id: 'gateway.priorityClasses.add' })}
           handleSearch={handleSearch}
-          handleClickPrimary={handleAdd}
           handleInputChange={handleNameChange}
-          showPrimaryButton={canManage}
+          showPrimaryButton={false}
           widths={{ input: 300 }}
         />
         <SealTable

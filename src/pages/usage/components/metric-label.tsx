@@ -21,6 +21,7 @@ const MetricLabel: React.FC<{
     >
       <span
         role="img"
+        onClick={(event) => event.stopPropagation()}
         tabIndex={0}
         aria-label={typeof tooltip === 'string' ? tooltip : text}
         className={css.help}
