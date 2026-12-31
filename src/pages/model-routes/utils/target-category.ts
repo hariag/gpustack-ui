@@ -9,8 +9,9 @@ type SourceGroup = {
 type ProviderTarget = { provider_id?: number | null } | null | undefined;
 
 export const isDecisionOnlyRoute = (categories?: string[] | null): boolean =>
-  !!categories?.includes(modelCategoriesMap.decision) &&
-  !categories?.includes(modelCategoriesMap.llm);
+  Array.isArray(categories) &&
+  categories.length > 0 &&
+  categories.every((category) => category === modelCategoriesMap.decision);
 
 export type ProviderTargetCategoryIssue = 'incompatible' | 'unresolved';
 

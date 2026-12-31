@@ -89,3 +89,35 @@ test('fallback pointers and unresolved providers cannot bypass the compatibility
     undefined
   );
 });
+
+test('stored mixed categories cannot retain a decision service as a target or fallback', () => {
+  // A saved route can contain combinations not offered by the picker.
+  for (const categories of [
+    ['decision', 'embedding'],
+    ['video', 'decision'],
+    ['decision', 'unknown']
+  ]) {
+    assert.equal(isDecisionOnlyRoute(categories), false);
+    assert.equal(
+      providerTargetCategoryIssue(categories, sources, [decisionTarget]),
+      'incompatible'
+    );
+    assert.equal(
+      providerTargetCategoryIssue(
+        categories,
+        sources,
+        [ordinaryTarget],
+        decisionTarget
+      ),
+      'incompatible'
+    );
+    assert.equal(
+      providerTargetCategoryIssue(categories, [], [ordinaryTarget]),
+      'unresolved'
+    );
+    assert.equal(
+      providerTargetCategoryIssue(categories, sources, [ordinaryTarget]),
+      undefined
+    );
+  }
+});
