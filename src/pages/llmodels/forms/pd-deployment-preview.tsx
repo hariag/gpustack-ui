@@ -39,6 +39,7 @@ import type {
   RoleFormItem
 } from '../config/types';
 import { hasIncompleteCustomRuntime } from '../utils/model-evaluation';
+import { routerMatchesRecipe } from '../utils/pd-membership';
 import { getPDResolutionReasons } from '../utils/pd-resolution-reason';
 import {
   commitFromPDPreview,
@@ -380,6 +381,9 @@ interface Props {
   onEvaluationChange?: (state: PDEvaluationState | null) => void;
   expectedSavedRevision?: number;
   onPlanChange: (plan?: PDResolvedPlan) => void;
+  onMembershipUpdateChange?: (
+    policy?: 'dynamic' | 'restart' | 'manual' | null
+  ) => void;
   onRecipesChange?: (
     recipes?: Awaited<ReturnType<typeof queryPDRecipes>>['items']
   ) => void;
@@ -396,6 +400,7 @@ export default function PDDeploymentPreview({
   onEvaluationChange,
   expectedSavedRevision,
   onPlanChange,
+  onMembershipUpdateChange,
   onRecipesChange,
   onRouterFamiliesChange,
   onTopologyChange,
@@ -509,10 +514,16 @@ export default function PDDeploymentPreview({
     return () => {
       onEvaluationChangeRef.current?.(null);
       onPlanChange(undefined);
+      onMembershipUpdateChange?.(undefined);
       onRecipesChange?.(undefined);
       onRouterFamiliesChange(undefined);
     };
-  }, [onPlanChange, onRecipesChange, onRouterFamiliesChange]);
+  }, [
+    onPlanChange,
+    onMembershipUpdateChange,
+    onRecipesChange,
+    onRouterFamiliesChange
+  ]);
 
   useEffect(() => {
     onRouterFamiliesChange(
@@ -543,9 +554,17 @@ export default function PDDeploymentPreview({
     proposal?.recipeKey === recipeKey ? proposal : undefined;
   const rolePlan =
     result?.selection === selection ? result.resolution.plan : undefined;
+  const roleMembershipUpdate =
+    result?.selection === selection
+      ? result?.resolution?.membership_update
+      : undefined;
   useEffect(
     () => onPlanChange(rolePlan ?? undefined),
     [rolePlan, onPlanChange]
+  );
+  useEffect(
+    () => onMembershipUpdateChange?.(roleMembershipUpdate ?? undefined),
+    [roleMembershipUpdate, onMembershipUpdateChange]
   );
 
   const preview = (
@@ -1026,10 +1045,7 @@ export default function PDDeploymentPreview({
   const routerMatchedRecipes =
     routerBackend && routerBackend !== 'Custom'
       ? modeTopologyRecipes.filter((recipe) =>
-          routerBackend === 'SGLang Router'
-            ? recipe.router === 'sgl-router' ||
-              recipe.router === 'SGLang Model Gateway'
-            : recipe.router === routerBackend
+          routerMatchesRecipe(routerBackend, recipe.router)
         )
       : [];
   const scopedRecipes =
