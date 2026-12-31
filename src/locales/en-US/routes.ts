@@ -4,6 +4,10 @@ export default {
   'routes.table.routeTargets': 'Route Targets',
   'routes.table.traffic': 'Traffic Share',
   'routes.table.setAsFallback': 'Set as Fallback',
+  'routes.form.target.categoryIncompatible':
+    'Decision-service targets are only compatible with Decision-only routes. Replace or remove this target.',
+  'routes.form.target.providerUnavailable':
+    'The selected provider is unavailable in the current list. Refresh the list or replace this target.',
   'routes.form.target.title': 'Route Targets',
   'routes.form.target.add': 'Add Route Target',
   'routes.form.target.fallback': 'Fallback',
