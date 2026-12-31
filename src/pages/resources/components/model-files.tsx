@@ -31,7 +31,7 @@ import {
   useBodyScroll,
   type TableOrder
 } from '@gpustack/core-ui';
-import { useIntl, useNavigate } from '@umijs/max';
+import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { message } from 'antd';
 import { useAtom } from 'jotai';
@@ -62,6 +62,8 @@ const DEPLOY_ERROR_MESSAGE_MAP = {
 } as const;
 
 const ModelFiles = () => {
+  const [params] = useSearchParams();
+  const workerId = Number(params.get('worker_id'));
   const { identifyModelTask } = useRecognizeAudio();
   const { checkCurrentbackend } = useCheckBackend();
   const {
@@ -108,6 +110,10 @@ const ModelFiles = () => {
   } = useTableFetch<ListItem>({
     inlineErrors: true,
     key: PaginationKey.ModelFiles,
+    defaultQueryParams:
+      Number.isSafeInteger(workerId) && workerId > 0
+        ? { worker_id: workerId }
+        : {},
     events: ['UPDATE', 'DELETE', 'CREATE'],
     fetchAPI: queryModelFilesList,
     deleteAPI: deleteModelFileSafely,
@@ -487,6 +493,7 @@ const ModelFiles = () => {
             id: 'resources.modelfiles.download'
           })}
           handleSelectChange={handleWorkerChange}
+          selectProps={{ value: queryParams.worker_id }}
           handleDeleteByBatch={handleDeleteByBatch}
           handleClickPrimary={handleClickDropdown}
           handleSearch={handleRefresh}

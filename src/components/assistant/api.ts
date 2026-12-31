@@ -22,6 +22,7 @@ export type AssistantModel = DeploymentModel | ProviderModel;
 
 export type AssistantModels = {
   deployments: DeploymentModel[];
+  compact_ids?: number[];
   providers: { id: number; name: string; models: string[] }[];
 };
 

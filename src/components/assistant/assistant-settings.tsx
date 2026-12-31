@@ -89,6 +89,9 @@ export default function AssistantSettings({
   const currentKey = selection && assistantModelKey(selection);
   const options = candidates.flatMap((group) => group.options);
   const selected = options.find((option) => option.value === currentKey);
+  const compact =
+    selected?.model.source === 'deployment' &&
+    models?.compact_ids?.includes(selected.model.model_id);
   const unavailable = !!selection && !!models && !selected;
   const roundLimit = parseLimit(rounds, MAX_TOOL_ROUNDS);
   const messageLimit = parseLimit(messages, MAX_CONTEXT_MESSAGES);
@@ -181,14 +184,26 @@ export default function AssistantSettings({
             loading={test?.status === 'running'}
             onClick={() => void runTest()}
           >
-            {t('test')}
+            {compact
+              ? intl.formatMessage({ id: 'host.compactTest' })
+              : t('test')}
           </Button>
           <Typography.Text type="secondary" className={styles.settingsHint}>
-            {t('providerHint')}
+            {compact
+              ? intl.formatMessage({ id: 'host.compactHint' })
+              : t('providerHint')}
           </Typography.Text>
         </Flex>
         {test?.status === 'success' && (
-          <Alert type="success" showIcon title={t('testPassed')} />
+          <Alert
+            type="success"
+            showIcon
+            title={
+              compact
+                ? intl.formatMessage({ id: 'host.compactSuccess' })
+                : t('testPassed')
+            }
+          />
         )}
         {test?.status === 'error' && (
           <Alert type="error" showIcon title={test.error} />

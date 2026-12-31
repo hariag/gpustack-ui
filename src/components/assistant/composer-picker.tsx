@@ -111,6 +111,16 @@ export default function ComposerPicker({
         >
           {model.model}
         </Typography.Text>
+        {model.source === 'deployment' &&
+          models?.compact_ids?.includes(model.model_id) && (
+            <Typography.Text
+              type="secondary"
+              style={{ fontSize: 12, whiteSpace: 'nowrap' }}
+              title={intl.formatMessage({ id: 'host.compactHint' })}
+            >
+              {intl.formatMessage({ id: 'host.compact' })}
+            </Typography.Text>
+          )}
         {selected && <CheckOutlined className={styles.pickerCheckIcon} />}
       </Button>
     );

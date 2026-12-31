@@ -441,6 +441,36 @@ const baseRoutes = [
         subMenu: ['/resources/gpus/detail']
       },
       {
+        name: 'cpus',
+        path: '/resources/cpus',
+        key: 'cpus',
+        icon: 'icon-cpu',
+        selectedIcon: 'icon-cpu',
+        defaultIcon: 'icon-cpu',
+        access: 'canSeeOrgAdmin',
+        component: './resources/host/cpu'
+      },
+      {
+        name: 'networks',
+        path: '/resources/networks',
+        key: 'networks',
+        icon: 'icon-connection',
+        selectedIcon: 'icon-connection',
+        defaultIcon: 'icon-connection',
+        access: 'canSeeOrgAdmin',
+        component: './resources/host/network'
+      },
+      {
+        name: 'storage',
+        path: '/resources/storage',
+        key: 'storage',
+        icon: 'icon-storage-outlined',
+        selectedIcon: 'icon-storage-filled',
+        defaultIcon: 'icon-storage-outlined',
+        access: 'canSeeOrgAdmin',
+        component: './resources/host/storage'
+      },
+      {
         name: 'workerDetail',
         path: '/resources/workers/detail',
         key: 'workerDetail',
