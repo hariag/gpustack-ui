@@ -1,7 +1,8 @@
 import { WatchEventType } from '@/config';
 import { PaginationKey } from '@/config/settings';
 import { usePaginationStatus } from '@/hooks/use-pagination-status';
-import { MODEL_ROUTE_TARGETS } from '@/pages/model-routes/apis';
+import { queryRouteTargets } from '@/pages/model-routes/apis';
+import { opensWithoutReplicas } from '@/plugins/deployments';
 import {
   applyWatchChanges,
   createPaginatedWatchStream,
@@ -14,8 +15,7 @@ import {
   TableProvider,
   useChunkRequest,
   useTableMultiSort,
-  useUpdateChunkedList,
-  useWatchList
+  useUpdateChunkedList
 } from '@gpustack/core-ui';
 import { useAccess } from '@umijs/max';
 import { useDebounceFn, useMemoizedFn } from 'ahooks';
@@ -38,6 +38,7 @@ import TableList from './components/table-list';
 import { useDeploymentsContext } from './config/deploments-context';
 import { ListItem } from './config/types';
 import { shouldRefreshPDListStatus } from './utils/deployment-lifecycle';
+import { withStandIns } from './utils/rows-without-replicas';
 
 const MODEL_WATCH_EVENTS = ['UPDATE', 'DELETE', 'CREATE'] as const;
 
@@ -76,15 +77,7 @@ const Models = forwardRef((props, ref) => {
   const { sortOrder, handleMultiSortChange } = useTableMultiSort();
   const { setChunkRequest, createAxiosToken } = useChunkRequest();
   const { setChunkRequest: setModelInstanceChunkRequest } = useChunkRequest();
-  const {
-    watchDataList: targetList,
-    resumeRequestsOnPageActive: resumeTargetsWatch,
-    cancelRequestsOnPageInactive: cancelTargetsWatch
-  } = useWatchList(MODEL_ROUTE_TARGETS, {
-    // this page drives pause/resume from its own tab routing (see llmodels
-    // index): an extra listener here would revive the watch on an inactive tab
-    pauseOnHidden: false
-  });
+  const [targetList, setTargetList] = useState<any[]>([]);
   const [modelInstances, setModelInstances] = useState<any[]>([]);
   const [dataSource, setDataSource] = useState<{
     dataList: ListItem[];
@@ -114,6 +107,12 @@ const Models = forwardRef((props, ref) => {
   const pdStatusRefreshTimer = useRef<ReturnType<typeof setTimeout>>();
   const silentSearchTimer = useRef<ReturnType<typeof setTimeout>>();
   const instancesToken = useRef<any>();
+  const targetsToken = useRef<any>();
+  const hasExpandedRows = useRef(false);
+  const instanceWatchActive = useRef(false);
+  const instanceWatchGenRef = useRef(0);
+  const isCurrentInstanceWatch = (generation: number) =>
+    !isPageHidden.current && generation === instanceWatchGenRef.current;
   const modelRequest = useRef<ReturnType<typeof createAxiosToken>>();
   const [queryParams, setQueryParams] = useState({
     page: 1,
@@ -127,10 +126,6 @@ const Models = forwardRef((props, ref) => {
   });
   const queryParamsRef = useRef(queryParams);
 
-  useEffect(() => {
-    queryParamsRef.current = queryParams;
-  }, [queryParams]);
-
   const {
     updateChunkedList: updateInstanceChunkedList,
     cacheDataListRef: cacheInsDataListRef
@@ -142,16 +137,40 @@ const Models = forwardRef((props, ref) => {
 
   const [filterValues, setFilterValues] = useState<any>({});
 
+  const getAllRouteTargets = useMemoizedFn(async () => {
+    try {
+      targetsToken.current?.cancel?.();
+      const request = createAxiosToken();
+      targetsToken.current = request;
+      const res: any = await queryRouteTargets(
+        {},
+        { token: request.token, skipErrorHandler: true }
+      );
+      if (!isPageHidden.current && targetsToken.current === request) {
+        setTargetList(res?.items || []);
+      }
+    } catch (error) {
+      // ignore
+    }
+  });
+
   const getAllModelInstances = useMemoizedFn(async () => {
+    const generation = instanceWatchGenRef.current;
     try {
       instancesToken.current?.cancel?.();
-      instancesToken.current = createAxiosToken();
+      const request = createAxiosToken();
+      instancesToken.current = request;
       const params = {
         page: -1
       };
       const res: any = await queryModelsInstances(params, {
-        token: instancesToken.current.token
+        token: request.token
       });
+      if (
+        !isCurrentInstanceWatch(generation) ||
+        request !== instancesToken.current
+      )
+        return;
       cacheInsDataListRef.current = res.items || [];
       setModelInstances(res.items || []);
     } catch (error) {
@@ -231,8 +250,8 @@ const Models = forwardRef((props, ref) => {
             initialWatchTimer.current = setTimeout(() => {
               initialWatchTimer.current = undefined;
               if (isPageHidden.current || streamsSuspendedRef.current) return;
-              if (!chunkInstanceRequedtRef.current) {
-                void createModelsInstanceChunkRequest();
+              if (hasExpandedRows.current) {
+                void startModelsInstanceWatch();
               }
               if (
                 !modelsWatchActiveRef.current &&
@@ -397,62 +416,88 @@ const Models = forwardRef((props, ref) => {
     chunkRequedtRef.current?.current?.cancel?.();
   };
 
-  const createModelsChunkRequest = useMemoizedFn(
-    async (params?: {
-      search: string;
-      categories: any[];
-      cluster_id: number;
-      state?: string;
-    }) => {
-      cancelModelsChunkRequest();
-      const generation = watchGenerationRef.current;
-      const isCurrentWatch = () =>
-        !isPageHidden.current && generation === watchGenerationRef.current;
-      try {
-        const currentParams = params || queryParamsRef.current;
-        const query = {
-          search: currentParams.search,
-          categories: currentParams.categories
-        };
-        const stream = createPaginatedWatchStream(
-          (list: any[]) => {
-            if (isCurrentWatch()) updateHandler(list);
-          },
-          () => {
-            if (isCurrentWatch()) {
-              cancelDebouncedFetch();
-              void fetchData({ loadingVal: false });
-            }
+  const createModelsChunkRequest = useMemoizedFn(async () => {
+    cancelModelsChunkRequest();
+    const generation = watchGenerationRef.current;
+    const isCurrentWatch = () =>
+      !isPageHidden.current && generation === watchGenerationRef.current;
+    try {
+      // The watch follows the same merged host and plugin filters as the
+      // paged read, including explicit clears, but watches every page.
+      const query = _.omit(queryParamsRef.current, [
+        'page',
+        'perPage',
+        'sort_by'
+      ]);
+      const stream = createPaginatedWatchStream(
+        (list: any[]) => {
+          if (isCurrentWatch()) updateHandler(list);
+        },
+        () => {
+          if (isCurrentWatch()) {
+            cancelDebouncedFetch();
+            void fetchData({ loadingVal: false });
           }
-        );
-        chunkRequedtRef.current = setChunkRequest({
-          url: `${MODELS_API}?${qs.stringify(_.pickBy(query, (val: any) => !!val))}`,
-          ...stream
+        }
+      );
+      chunkRequedtRef.current = setChunkRequest({
+        url: `${MODELS_API}?${qs.stringify(_.pickBy(query, (val: any) => !!val))}`,
+        ...stream
+      });
+      modelsWatchActiveRef.current = true;
+    } catch (error) {
+      // ignore
+    }
+  });
+
+  const createModelsInstanceChunkRequest = useMemoizedFn(
+    (generation: number) => {
+      if (!isCurrentInstanceWatch(generation)) return;
+      chunkInstanceRequedtRef.current?.current?.cancel?.();
+      try {
+        chunkInstanceRequedtRef.current = setModelInstanceChunkRequest({
+          url: `${MODEL_INSTANCE_API}`,
+          params: {},
+          handler(list) {
+            if (isCurrentInstanceWatch(generation)) updateInstanceHandler(list);
+          },
+          beforeReconnect() {
+            // treat the reconnect snapshot as the new baseline, otherwise
+            // instances deleted while the stream was down linger in the cache
+            // (their DELETE events are never re-sent)
+            if (isCurrentInstanceWatch(generation))
+              cacheInsDataListRef.current = [];
+          }
         });
-        modelsWatchActiveRef.current = true;
       } catch (error) {
+        instanceWatchActive.current = false;
         // ignore
       }
     }
   );
 
-  const createModelsInstanceChunkRequest = useMemoizedFn(async () => {
+  const stopModelsInstanceWatch = useMemoizedFn(() => {
+    instanceWatchGenRef.current += 1;
+    instanceWatchActive.current = false;
     chunkInstanceRequedtRef.current?.current?.cancel?.();
-    cacheInsDataListRef.current = [];
-    try {
-      chunkInstanceRequedtRef.current = setModelInstanceChunkRequest({
-        url: `${MODEL_INSTANCE_API}`,
-        params: {},
-        handler: updateInstanceHandler,
-        beforeReconnect() {
-          // treat the reconnect snapshot as the new baseline, otherwise
-          // instances deleted while the stream was down linger in the cache
-          // (their DELETE events are never re-sent)
-          cacheInsDataListRef.current = [];
-        }
-      });
-    } catch (error) {
-      // ignore
+    instancesToken.current?.cancel?.();
+  });
+
+  const startModelsInstanceWatch = useMemoizedFn(async () => {
+    if (isPageHidden.current || instanceWatchActive.current) return;
+    // Mark active before awaiting so rapid expand clicks don't open two streams.
+    instanceWatchActive.current = true;
+    const generation = ++instanceWatchGenRef.current;
+    await getAllModelInstances();
+    createModelsInstanceChunkRequest(generation);
+  });
+
+  const handleExpandedRowsChange = useMemoizedFn((hasExpanded: boolean) => {
+    hasExpandedRows.current = hasExpanded;
+    if (hasExpanded) {
+      void startModelsInstanceWatch();
+    } else {
+      stopModelsInstanceWatch();
     }
   });
 
@@ -460,18 +505,13 @@ const Models = forwardRef((props, ref) => {
     const isCurrent = () =>
       !isPageHidden.current && generation === watchGenerationRef.current;
     if (!isCurrent()) return;
-    await getAllModelInstances();
-    if (!isCurrent()) return;
-    await createModelsInstanceChunkRequest();
-    if (!isCurrent()) return;
+    void getAllRouteTargets();
+    if (hasExpandedRows.current) {
+      await startModelsInstanceWatch();
+      if (!isCurrent()) return;
+    }
     await createModelsChunkRequest();
-    const restoredGeneration = watchGenerationRef.current;
-    await resumeTargetsWatch();
-    if (
-      !isPageHidden.current &&
-      restoredGeneration === watchGenerationRef.current &&
-      modelsWatchActiveRef.current
-    ) {
+    if (!isPageHidden.current && modelsWatchActiveRef.current) {
       streamsSuspendedRef.current = false;
     }
   });
@@ -483,7 +523,7 @@ const Models = forwardRef((props, ref) => {
     if (streamsSuspendedRef.current) {
       await restoreSuspendedStreams(generation);
     } else if (!modelsWatchActiveRef.current) {
-      await createModelsChunkRequest(queryParamsRef.current);
+      await createModelsChunkRequest();
     }
     if (!streamsSuspendedRef.current && modelsWatchActiveRef.current) {
       watchRestorePendingRef.current = false;
@@ -523,10 +563,11 @@ const Models = forwardRef((props, ref) => {
     cancelModelsChunkRequest();
     cacheDataListRef.current = [];
     cacheInsDataListRef.current = [];
-    chunkInstanceRequedtRef.current?.current?.cancel?.();
+    stopModelsInstanceWatch();
     chunkInstanceRequedtRef.current = undefined;
-    instancesToken.current?.cancel?.();
-    cancelTargetsWatch();
+    instancesToken.current = undefined;
+    targetsToken.current?.cancel?.();
+    targetsToken.current = undefined;
   });
 
   const resumeRequestsOnPageActive = useMemoizedFn(async () => {
@@ -549,9 +590,12 @@ const Models = forwardRef((props, ref) => {
       fetchData({
         loadingVal: false
       });
+      void getAllRouteTargets();
       // re-align the instance cache with the backend as a backstop, in case a
       // DELETE watch event for terminated instances was missed
-      getAllModelInstances();
+      if (hasExpandedRows.current) {
+        getAllModelInstances();
+      }
     }, 300);
   });
 
@@ -570,6 +614,7 @@ const Models = forwardRef((props, ref) => {
   const handleSearch = useMemoizedFn(async () => {
     await Promise.all([
       fetchData(),
+      getAllRouteTargets(),
       deploymentResourcesStatus === 'failed' ||
       deploymentResourcesStatus === 'forbidden'
         ? refreshDeploymentResources?.()
@@ -621,7 +666,10 @@ const Models = forwardRef((props, ref) => {
   };
 
   const handleOnFilterChange = (filters: any) => {
-    setFilterValues(filters);
+    setFilterValues((previous: Record<string, unknown>) => ({
+      ...previous,
+      ...filters
+    }));
     void handleFilterQueryChange({
       page: 1,
       ...filters
@@ -639,6 +687,7 @@ const Models = forwardRef((props, ref) => {
     isPageHidden.current = false;
     streamsSuspendedRef.current = false;
     initialReadSucceededRef.current = false;
+    void getAllRouteTargets();
     void fetchData();
     return cancelRequestsOnPageInactive;
   }, []);
@@ -649,7 +698,10 @@ const Models = forwardRef((props, ref) => {
   useEffect(() => {
     const timer = setInterval(() => {
       if (!isPageHidden.current) {
-        getAllModelInstances();
+        void getAllRouteTargets();
+        if (hasExpandedRows.current) {
+          getAllModelInstances();
+        }
         if (
           cacheDataListRef.current.some((model: ListItem) => model.deleted_at)
         ) {
@@ -663,7 +715,10 @@ const Models = forwardRef((props, ref) => {
   }, []);
 
   const setDisableExpand = useMemoizedFn((record: any) => {
-    return !!record?.deleted_at || !record?.replicas;
+    return (
+      !!record?.deleted_at ||
+      (!record?.replicas && !opensWithoutReplicas(record))
+    );
   });
 
   useImperativeHandle(ref, () => ({
@@ -674,7 +729,11 @@ const Models = forwardRef((props, ref) => {
   return (
     <TableProvider
       value={{
-        allChildren: modelInstances,
+        allChildren: withStandIns(
+          modelInstances,
+          dataSource.dataList,
+          opensWithoutReplicas
+        ),
         setDisableExpand: setDisableExpand
       }}
     >
@@ -688,7 +747,7 @@ const Models = forwardRef((props, ref) => {
         handleSearch={handleSearch}
         handlePageChange={handlePageChange}
         handleDeleteSuccess={fetchData}
-        handleOnToggleExpandAll={createModelsInstanceChunkRequest}
+        onExpandedRowsChange={handleExpandedRowsChange}
         onViewLogs={cancelRequestsOnPageInactive}
         onCancelViewLogs={handleOnCancelViewLogs}
         onStop={handleStop}
