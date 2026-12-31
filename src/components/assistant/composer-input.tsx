@@ -525,6 +525,8 @@ export default function Composer({
   showWelcome,
   modelRequired,
   hasSelection,
+  restricted,
+  tools,
   picker,
   onSend,
   onStop
@@ -537,6 +539,8 @@ export default function Composer({
   showWelcome: boolean;
   modelRequired?: 'settings.unavailable' | 'composer.required';
   hasSelection: boolean;
+  restricted?: boolean;
+  tools: ReactNode;
   picker: ReactNode;
   onSend: () => void;
   onStop: () => void;
@@ -603,6 +607,15 @@ export default function Composer({
             </Flex>
           }
         />
+      )}
+      {restricted && (
+        <Typography.Text
+          type="secondary"
+          role="status"
+          className={styles.composerHint}
+        >
+          {intl.formatMessage({ id: 'authorizedTools.restricted' })}
+        </Typography.Text>
       )}
       {readingFiles && (
         <Typography.Text
@@ -755,6 +768,7 @@ export default function Composer({
               />
             </Dropdown>
           </span>
+          {tools}
           <div ref={imageUpload} hidden>
             <UploadImg
               accept={imageAccept}

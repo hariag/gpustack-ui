@@ -360,7 +360,8 @@ export const sendAssistantChat = async (
   mode: AssistantMode = 'auto',
   locale?: string,
   mentions?: AssistantMention[],
-  conversationId?: string
+  conversationId?: string,
+  restrictTools = false
 ): Promise<AssistantReply> => {
   const response = await fetch(
     `/${GPUSTACK_API_BASE_URL}/assistant/chat/stream`,
@@ -373,6 +374,7 @@ export const sendAssistantChat = async (
       signal,
       body: JSON.stringify({
         conversation_id: conversationId,
+        ...(restrictTools && { restrict_tools: true }),
         messages,
         context,
         max_tool_rounds: rounds,

@@ -207,3 +207,70 @@ test('ToolCallsPanel blocks submitting empty parallel mock outputs, displays lar
     }
   });
 });
+
+test('a proposed docs search starts empty and needs a separate submission after approval', async () => {
+  await withDom(async (container) => {
+    const { createRoot } = await import('react-dom/client');
+    const { default: ToolCallsPanel } = await import('../tool-calls-panel');
+    const { SearchContext } = await import('../search-context');
+    const root = createRoot(container);
+    const calls: unknown[] = [];
+    const name = 'search_openai_docs';
+    const args = '{"query":"tools"}';
+    const result = '{"text":"Reference"}';
+    try {
+      await act(async () =>
+        root.render(
+          h(
+            SearchContext.Provider,
+            {
+              value: {
+                name,
+                render: (call, fill) =>
+                  h(
+                    'button',
+                    {
+                      id: 'approve',
+                      onClick: () => {
+                        assert.equal(call.function.arguments, args);
+                        fill(result);
+                      }
+                    },
+                    'approve'
+                  )
+              }
+            },
+            h(ToolCallsPanel, {
+              toolCalls: [
+                {
+                  id: 'call-1',
+                  type: 'function',
+                  function: { name, arguments: args }
+                }
+              ],
+              isPendingTurn: true,
+              onSubmitToolOutputs: (outputs) => calls.push(outputs)
+            })
+          )
+        )
+      );
+      const submit = [...container.querySelectorAll('button')].find(
+        (button) => button.textContent === 'playground.tools.submitOutput'
+      )!;
+      assert.equal(container.querySelector('textarea')!.value, '');
+      await act(async () => submit.click());
+      assert.equal(calls.length, 0);
+      await act(async () =>
+        container.querySelector<HTMLButtonElement>('#approve')!.click()
+      );
+      assert.equal(calls.length, 0);
+      assert.equal(container.querySelector('textarea')!.value, result);
+      await act(async () => submit.click());
+      assert.deepEqual(calls, [
+        [{ name, content: result, tool_call_id: 'call-1' }]
+      ]);
+    } finally {
+      await act(async () => root.unmount());
+    }
+  });
+});

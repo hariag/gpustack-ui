@@ -116,6 +116,7 @@ interface MessageInputProps {
   onInputChange?: (e: any) => void;
   title?: React.ReactNode;
   tools?: React.ReactNode;
+  renderTools?: (role: string) => React.ReactNode;
   loading: boolean;
   disabled: boolean;
   addDisabled?: boolean;
@@ -150,6 +151,7 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
       placeholer,
       defaultChecked = true,
       tools,
+      renderTools,
       style,
       checkLabel,
       defaultSize = { minRows: 3, maxRows: 8 },
@@ -474,6 +476,7 @@ const MessageInput: React.FC<MessageInputProps> = forwardRef(
             ></UploadAudio>
           )}
           {tools}
+          {renderTools?.(message.role)}
           {actions.includes('clear') && (
             <Tooltip title={intl.formatMessage({ id: 'common.button.clear' })}>
               <Button

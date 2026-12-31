@@ -1,0 +1,72 @@
+export default {
+  'tf.policy.input_limit': '输入长度限制',
+  'tf.policy.input_limit.hint':
+    '统计模型文本与检索参数的字符数。超过上限的请求在发送前被拒绝。',
+  'tf.policy.keyword_block': '禁用词拦截',
+  'tf.policy.keyword_block.hint':
+    '检查模型输入、工具参数和检索结果。命中任一禁用词时阻断。',
+  'tf.policy.pii_mask': '个人信息脱敏',
+  'tf.policy.pii_mask.hint':
+    '遮盖文本中的电子邮箱或中国大陆手机号。密钥和敏感检索参数仍由安全基线拦截。',
+  'tf.policy.output_limit': '生成长度上限',
+  'tf.policy.output_limit.hint':
+    '根据推理协议限制模型最大生成词元数。优先保留请求中更小的数值。',
+  'tf.policy.temperature': '采样温度上限',
+  'tf.policy.temperature.hint':
+    '仅在请求指定采样温度时生效，未传入时保留模型默认配置。',
+  'tf.policy.mcp_read_only': '仅允许只读工具',
+  'tf.policy.mcp_read_only.hint':
+    '仅允许平台核准的只读工具，保留独立只读约束。关闭此项不会解锁写操作。',
+  'tf.policy.mcp_tool_block': '禁用指定工具',
+  'tf.policy.mcp_tool_block.hint':
+    '从发现列表移除指定工具，并阻断客户端使用缓存名称直接调用。',
+  'tf.policy.mcp_result_limit': '工具响应大小',
+  'tf.policy.mcp_result_limit.hint':
+    '限制检索结果字节数，超限后返回错误。平台硬上限为 64 KiB。',
+  'tf.policy.tokens': '最大生成词元数',
+  'tf.policy.maximum': '采样温度上限',
+  'tf.policy.characters': '字符数',
+  'tf.policy.kilobytes': '响应大小（KiB）',
+  'tf.policy.words': '限制项',
+  'tf.policy.email': '电子邮箱',
+  'tf.policy.phone': '中国大陆手机号',
+  'tf.policy.mcp': 'MCP 工具',
+  'tf.policy.model': '模型推理',
+  'tf.policy.shared': '推理与 MCP',
+  'tf.policy.all': '全部策略',
+  'tf.policy.history': '版本记录',
+  'tf.policy.allow': '允许',
+  'tf.policy.denyTools': '隐藏工具',
+  'tf.policy.published': '已发布新版本',
+  'tf.policy.invalid': '请检查规则参数或刷新版本后重试。',
+  'tf.policy.enabled': '启用策略',
+  'tf.policy.cancel': '取消',
+  'tf.policy.preview': '预演差异',
+  'tf.policy.publish': '发布',
+  'tf.policy.confirm': '此变更将影响全平台适用请求，确认发布？',
+  'tf.policy.platform': '全平台',
+  'tf.policy.floor': '不改变平台默认的只读限制。',
+  'tf.policy.synthetic': '预演样本',
+  'tf.policy.safeSample': '请使用虚构数据。预演不会调用真实模型或外部服务。',
+  'tf.policy.before': '当前版本',
+  'tf.policy.after': '变更后',
+  'tf.policy.refresh': '刷新',
+  'tf.policy.failed': '无法加载插件策略，请稍后刷新。',
+  'tf.policy.guard': '安全基线始终生效',
+  'tf.policy.guardHint':
+    '工作区隔离、授权校验、出站限制与工具审计不受下方策略开关影响。',
+  'tf.policy.active': '已启用策略',
+  'tf.policy.version': '当前版本',
+  'tf.policy.noHistory': '尚未发布策略',
+  'tf.policy.actor': '发布人',
+  'tf.policy.restore': '回退至',
+  'tf.policy.confirmRestore': '确认以所选配置发布新版本？原有授权不会恢复。',
+  'tf.policy.current': '当前生效',
+  'tf.policy.reset': '恢复初始配置',
+  'tf.policy.on': '已启用',
+  'tf.policy.off': '未启用',
+  'tf.policy.template': '预置模板',
+  'tf.policy.configure': '配置',
+  'tf.policy.coverage':
+    '执行范围为原生后端文本推理接口与已授权 MCP 调用。独立代理直连、客户端自带工具和绕过平台的流量不在此范围内。'
+};

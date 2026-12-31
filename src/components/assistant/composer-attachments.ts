@@ -23,7 +23,7 @@ import { useAssistantPageContext, type PageContext } from './page-context';
 export type DraftReference = AttachmentMetadata & {
   index: number;
 } & (
-    | { kind: 'file'; filename: string; text: string }
+    | { kind: 'file'; filename: string; text: string; externalSearch?: true }
     | { kind: 'link'; url: string }
   );
 
@@ -575,6 +575,20 @@ export function useComposerDraft(
         setLogMeta({ key: contextKey, value });
       },
       readingFiles,
+      addSearchResult: (slug: string, text: string) => {
+        const error = updateReferences([
+          ...referencesRef.current,
+          {
+            kind: 'file',
+            filename: slug + '.txt',
+            text,
+            externalSearch: true,
+            index: nextReference.current
+          }
+        ]);
+        if (!error) nextReference.current += 1;
+        return error;
+      },
       addFiles,
       pasteImages,
       addImages,

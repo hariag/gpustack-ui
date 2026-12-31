@@ -1,0 +1,129 @@
+.overview,
+.card,
+.history,
+.sample {
+  background: var(--ant-color-bg-container);
+  border: 1px solid
+    var(--color-border-container, var(--ant-color-border-secondary));
+  border-radius: var(--ant-border-radius-lg);
+  padding: 20px 22px;
+}
+.overview,
+.row,
+.foot,
+.metric,
+.shield,
+.icon {
+  display: flex;
+  align-items: center;
+}
+.overview {
+  gap: 20px;
+  margin-bottom: 16px;
+  background: linear-gradient(
+    105deg,
+    var(--ant-color-primary-bg),
+    var(--ant-color-bg-container) 75%
+  );
+}
+.shield,
+.icon {
+  justify-content: center;
+  color: var(--ant-color-primary);
+  background: var(--ant-color-primary-bg);
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+.shield {
+  font-size: 28px;
+  background: var(--ant-color-bg-container);
+  width: 54px;
+  height: 54px;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+}
+.main strong,
+.metric strong {
+  font-size: 16px;
+  color: var(--ant-color-text);
+  font-weight: 600;
+}
+.main div,
+.metric div,
+.note,
+.foot,
+.sample > span {
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+}
+.metric {
+  flex-direction: column;
+  border-inline-start: 1px solid var(--ant-color-border-secondary);
+  padding-inline: 36px;
+  min-width: 140px;
+}
+.metric strong {
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 348px), 1fr));
+  gap: 16px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+.card p {
+  min-height: 50px;
+  color: var(--ant-color-text-secondary);
+  line-height: 1.7;
+  margin: 18px 0;
+  flex: 1;
+}
+.foot {
+  justify-content: space-between;
+  border-block-start: 1px solid var(--ant-color-border-secondary);
+  padding-top: 10px;
+}
+.foot button {
+  padding-inline: 0;
+}
+.note {
+  margin-top: 18px;
+  line-height: 1.75;
+}
+.row {
+  gap: 22px;
+  padding: 15px 0;
+  border-block-end: 1px solid var(--ant-color-border-secondary);
+  margin-bottom: 12px;
+}
+.row b {
+  flex: 1;
+}
+.sample {
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.sample :global(.ant-typography) {
+  margin: 12px 0;
+}
+@media (max-width: 920px) {
+  .metric {
+    display: none;
+  }
+  .overview,
+  .row {
+    flex-wrap: wrap;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

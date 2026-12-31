@@ -1,0 +1,112 @@
+.offline {
+  font-size: var(--ant-font-size-sm);
+  color: var(--ant-color-success-text);
+  background: var(--ant-color-success-bg);
+  padding: 2px 8px;
+  border-radius: var(--ant-border-radius-sm);
+}
+.banner,
+.card,
+.prereqs,
+.prompt {
+  padding: var(--ant-padding);
+  border-radius: var(--border-radius-container);
+  background-color: var(--ant-color-bg-container);
+  border: 1px solid var(--color-border-container);
+  overflow-wrap: anywhere;
+}
+.banner {
+  padding-inline: var(--ant-padding-lg);
+  background-image: linear-gradient(
+    112deg,
+    var(--ant-color-success-bg),
+    transparent 58%
+  );
+  strong {
+    font-size: var(--ant-font-size-lg);
+  }
+  img {
+    padding: var(--ant-padding-xs);
+    background: var(--ant-color-white);
+    border-radius: var(--ant-border-radius-lg);
+  }
+}
+.products:global(.ant-select) {
+  min-width: 232px;
+}
+.count {
+  margin-inline-start: auto;
+  color: var(--ant-color-text-secondary);
+}
+.card {
+  height: 100%;
+  padding-bottom: var(--ant-padding-sm);
+  &:hover,
+  &:focus-within {
+    border-color: var(--ant-color-primary-border-hover);
+  }
+}
+.muted,
+.source,
+.kind {
+  line-height: 1.65;
+  color: var(--ant-color-text-secondary);
+}
+.product {
+  color: var(--ant-color-success-text);
+}
+.kind,
+.source {
+  font-size: var(--ant-font-size-sm);
+}
+.source:hover,
+.source:focus {
+  color: var(--ant-color-link-hover);
+}
+.title,
+.heading {
+  color: var(--ant-color-text);
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.title {
+  font-size: var(--ant-font-size-lg);
+}
+.heading {
+  font-size: var(--ant-font-size-heading-4);
+}
+.foot {
+  margin-block-start: auto;
+  border-top: 1px solid var(--ant-color-border-secondary);
+  padding-block-start: var(--ant-padding-xs);
+  :global(.ant-btn-link) {
+    padding-inline-end: 0;
+  }
+}
+.prereqs,
+.prompt {
+  background: var(--ant-color-fill-quaternary);
+  line-height: 1.7;
+}
+.prereqs :global(.anticon) {
+  color: var(--ant-color-success-text);
+}
+.prompt {
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+.steps {
+  margin: 0;
+  padding-inline-start: var(--ant-padding-lg);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  li + li {
+    margin-block-start: var(--ant-margin-sm);
+  }
+  li::marker {
+    font-weight: 600;
+    color: var(--ant-color-primary-text);
+  }
+}

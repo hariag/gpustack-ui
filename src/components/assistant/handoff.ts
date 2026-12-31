@@ -30,6 +30,7 @@ export type ChatEntry = ChatMessage &
     inProgress?: boolean;
     stopped?: boolean;
     omitted?: boolean;
+    restrictTools?: true;
     questionSuperseded?: boolean;
     supersededActions?: number[];
     cards?: (CardState | undefined)[];

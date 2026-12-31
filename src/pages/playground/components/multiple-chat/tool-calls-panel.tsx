@@ -11,10 +11,11 @@ import { CopyButton, TextAttribute } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Input, Typography } from 'antd';
 import { createStyles } from 'antd-style';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { formatJsonDisplay } from '../../config/tools';
 import { MessageItem, ToolCallItem } from '../../config/types';
 import { ToolOutputSubmission } from '../../hooks/use-chat-completion';
+import { SearchContext } from './search-context';
 
 const DEFAULT_MOCK_OUTPUT = '{\n  "result": "ok"\n}';
 
@@ -133,6 +134,7 @@ const ToolCallsPanel: React.FC<ToolCallsPanelProps> = ({
 }) => {
   const intl = useIntl();
   const { styles, cx } = useStyles();
+  const search = useContext(SearchContext);
   const [collapsedMap, setCollapsedMap] = useState<Record<string, boolean>>({});
   const [mockDrafts, setMockDrafts] = useState<Record<string, string>>({});
   const [invalidCallIds, setInvalidCallIds] = useState<Record<string, boolean>>(
@@ -160,7 +162,12 @@ const ToolCallsPanel: React.FC<ToolCallsPanelProps> = ({
   const getDraftValue = (callId: string) => {
     return hasOwn(mockDrafts, callId)
       ? mockDrafts[callId]
-      : DEFAULT_MOCK_OUTPUT;
+      : search &&
+          pendingCalls.some(
+            (item) => item.id === callId && item.function.name === search.name
+          )
+        ? ''
+        : DEFAULT_MOCK_OUTPUT;
   };
 
   const isCallInvalid = (callId: string) =>
@@ -206,6 +213,8 @@ const ToolCallsPanel: React.FC<ToolCallsPanelProps> = ({
         const hasResult = Boolean(resultMsg);
         const isPending = Boolean(isPendingTurn && !loading && !hasResult);
         const isRunning = Boolean(loading && !hasResult);
+        const isSearch =
+          isPending && search?.name === call.function.name && !call.isBuiltin;
         const hasError = hasResult && isErrorResultContent(resultMsg?.content);
         const isCollapsed = isPending
           ? false
@@ -347,10 +356,23 @@ const ToolCallsPanel: React.FC<ToolCallsPanelProps> = ({
 
                 {isPending && onSubmitToolOutputs && (
                   <Flex vertical gap={6}>
+                    {isSearch &&
+                      search?.render(call, (value) => {
+                        setMockDrafts((prev) => ({
+                          ...prev,
+                          [call.id]: value
+                        }));
+                        setInvalidCallIds((prev) => ({
+                          ...prev,
+                          [call.id]: false
+                        }));
+                      })}
                     <Flex justify="space-between" align="center">
                       <span className={styles.sectionLabel}>
                         {intl.formatMessage({
-                          id: 'playground.tools.mockOutput'
+                          id: isSearch
+                            ? 'authorizedTools.output'
+                            : 'playground.tools.mockOutput'
                         })}
                       </span>
                       <Typography.Text
@@ -358,7 +380,9 @@ const ToolCallsPanel: React.FC<ToolCallsPanelProps> = ({
                         style={{ fontSize: 12 }}
                       >
                         {intl.formatMessage({
-                          id: 'playground.tools.mockOutput.hint'
+                          id: isSearch
+                            ? 'authorizedTools.outputHint'
+                            : 'playground.tools.mockOutput.hint'
                         })}
                       </Typography.Text>
                     </Flex>
@@ -378,7 +402,7 @@ const ToolCallsPanel: React.FC<ToolCallsPanelProps> = ({
                           [call.id]: !nextValue.trim()
                         }));
                       }}
-                      placeholder={DEFAULT_MOCK_OUTPUT}
+                      placeholder={isSearch ? '' : DEFAULT_MOCK_OUTPUT}
                     />
                     {isCallInvalid(call.id) && (
                       <Typography.Text type="danger" style={{ fontSize: 12 }}>

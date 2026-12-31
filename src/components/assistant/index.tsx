@@ -15,8 +15,11 @@ import {
   useState
 } from 'react';
 import { createPortal } from 'react-dom';
+import AuthorizedTools from '../authorized-tools';
+import { asReference } from '../authorized-tools/protocol';
 import {
   DEFAULT_CONTEXT_MESSAGES,
+  assistantModelKey,
   getAssistantModels,
   isAssistantModelAvailable,
   pickDefaultAssistantModel,
@@ -138,6 +141,7 @@ function AssistantWorkspace({
 
   const {
     draft,
+    restricted,
     messages,
     logIndex,
     sending,
@@ -423,6 +427,30 @@ function AssistantWorkspace({
               hasSelection={!!selection}
               onSend={() => void handleSend()}
               onStop={stop}
+              restricted={restricted}
+              tools={
+                visibleOpen && (
+                  <AuthorizedTools
+                    key={
+                      messages.conversationId +
+                      (selection ? assistantModelKey(selection) : '')
+                    }
+                    source="assistant"
+                    disabled={
+                      sending ||
+                      transferring ||
+                      editor.readingFiles ||
+                      !!editor.welcomeReplacement
+                    }
+                    onAttach={(result) =>
+                      editor.addSearchResult(
+                        result.grant.slug,
+                        asReference(result)
+                      )
+                    }
+                  />
+                )
+              }
               picker={
                 open && (
                   <ComposerPicker

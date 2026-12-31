@@ -123,9 +123,11 @@ function completeTurn(
     id,
     role: 'assistant',
     content: reply.message || '',
-    actions: reply.actions,
-    choices: reply.choices,
-    questions: reply.questions,
+    // Never render executable proposals in a restricted turn, even on a
+    // version-skewed server that incorrectly returns action cards.
+    actions: turn.entry.restrictTools ? undefined : reply.actions,
+    choices: turn.entry.restrictTools ? undefined : reply.choices,
+    questions: turn.entry.restrictTools ? undefined : reply.questions,
     sources: reply.sources,
     notice: reply.notice,
     timeline: completeTimeline(turn.partial?.timeline)
@@ -213,6 +215,13 @@ export function useConversation({
     pendingFileReads
   } = draft;
   const { input, mentions, references, images } = snapshot;
+  // Check the whole conversation, even if the request truncates its history.
+  // References move with entries on retries and cross-tab handoffs.
+  const hasExternalSearch = (items?: typeof references) =>
+    items?.some((item) => item.kind === 'file' && item.externalSearch);
+  const restricted = entries.some(
+    (item) => item.restrictTools || hasExternalSearch(item.references)
+  );
 
   useEffect(() => {
     if (!standalone) return;
@@ -423,9 +432,15 @@ export function useConversation({
   };
 
   const sendTurn = async (turn: ChatTurn, fromComposer = false) => {
-    const entry = turn.entry.omitted
-      ? { ...turn.entry, omitted: false }
-      : turn.entry;
+    const restrictTools =
+      restricted ||
+      turn.entry.restrictTools ||
+      hasExternalSearch(turn.entry.references);
+    const entry: ChatEntry = {
+      ...turn.entry,
+      ...(turn.entry.omitted && { omitted: false }),
+      ...(restrictTools && { restrictTools: true })
+    };
     turn = { ...turn, entry };
     if (
       !selection ||
@@ -486,6 +501,11 @@ export function useConversation({
         controller.signal,
         (event) => {
           if (controller.signal.aborted) return;
+          if (
+            restrictTools &&
+            (event.type === 'tool' || event.type === 'tool_result')
+          )
+            return;
           const old = turn.partial;
           const next: ChatEntry = {
             id: pending.id,
@@ -502,7 +522,8 @@ export function useConversation({
         turn.mode,
         intl.locale,
         entry.mentions,
-        conversationId
+        conversationId,
+        restrictTools
       );
       if (controller.signal.aborted) return;
       turn.clearExcerpt?.();
@@ -603,6 +624,7 @@ export function useConversation({
 
   return {
     draft,
+    restricted: restricted || hasExternalSearch(references),
     logIndex,
     sending,
     transferring,

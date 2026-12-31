@@ -1,4 +1,12 @@
-import { Spin } from 'antd';
+import { useAssistantScope } from '@/components/assistant/page-context';
+import AuthorizedTools from '@/components/authorized-tools';
+import {
+  asReference,
+  searchDefinition,
+  type Grant
+} from '@/components/authorized-tools/protocol';
+import { useIntl } from '@umijs/max';
+import { Flex, Spin, Tag } from 'antd';
 import React, {
   forwardRef,
   useEffect,
@@ -10,6 +18,7 @@ import React, {
 import { CHAT_API } from '../apis';
 import MessageInput from '../components/message-input';
 import MessageContent from '../components/multiple-chat/message-content';
+import { SearchContext } from '../components/multiple-chat/search-context';
 import SystemMessage from '../components/multiple-chat/system-message';
 import ReferenceParams from '../components/reference-params';
 import RightContainer from '../components/right-container';
@@ -46,6 +55,13 @@ interface MessageProps {
 
 const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
   const { modelList, active, refreshModels, loaded } = props;
+  const intl = useIntl();
+  const scope = useAssistantScope();
+  const [offer, setOffer] = useState<{
+    scope: string;
+    model: string;
+    grant: Grant;
+  }>();
   const composer = useRef<{ appendPrompt: (text: string) => void }>(null);
   const [systemMessage, setSystemMessage] = useState('');
   const [toolsState, setToolsState] = useState<{
@@ -119,12 +135,21 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
     };
   });
 
+  const grant =
+    offer && scope === offer.scope && parameters.model === offer.model
+      ? offer.grant
+      : undefined;
+  const toolParameters = useMemo(() => {
+    if (grant) return { tools: [searchDefinition(grant)] };
+    return buildRequestToolsParams(toolsState.tools, toolsState.toolsEnabled);
+  }, [toolsState, grant]);
+
   const requestParameters = useMemo(() => {
     return {
       ...parameters,
-      ...buildRequestToolsParams(toolsState.tools, toolsState.toolsEnabled)
+      ...toolParameters
     };
-  }, [parameters, toolsState]);
+  }, [parameters, toolParameters]);
 
   const viewCodeContent = useMemo(() => {
     const resultList = systemMessage
@@ -152,6 +177,7 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
       return;
     }
     invalidatePendingSubmit();
+    setOffer(undefined);
     handleOnModelChange(val);
     refreshModels?.();
   };
@@ -163,6 +189,7 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
 
   const handleClearMessages = () => {
     invalidatePendingSubmit();
+    setOffer(undefined);
     handleClear();
   };
 
@@ -176,7 +203,7 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
     const nextParameters = syncModelMeta(latestModels ?? undefined);
     return {
       ...nextParameters,
-      ...buildRequestToolsParams(toolsState.tools, toolsState.toolsEnabled)
+      ...toolParameters
     };
   };
 
@@ -204,10 +231,12 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
             : undefined,
           current: currentMessage,
           parameters: latestParameters,
-          builtinToolNames: getActiveBuiltinToolNames(
-            toolsState.tools,
-            toolsState.toolsEnabled
-          )
+          builtinToolNames: grant
+            ? new Set<string>()
+            : getActiveBuiltinToolNames(
+                toolsState.tools,
+                toolsState.toolsEnabled
+              )
         });
       } finally {
         if (activeSubmitEpochRef.current === epoch) {
@@ -242,10 +271,12 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
             ? { role: Roles.System, content: systemMessage }
             : undefined,
           parameters: latestParameters,
-          builtinToolNames: getActiveBuiltinToolNames(
-            toolsState.tools,
-            toolsState.toolsEnabled
-          )
+          builtinToolNames: grant
+            ? new Set<string>()
+            : getActiveBuiltinToolNames(
+                toolsState.tools,
+                toolsState.toolsEnabled
+              )
         });
       } finally {
         if (activeSubmitEpochRef.current === epoch) {
@@ -290,14 +321,40 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
                   onChoose={(text) => composer.current?.appendPrompt(text)}
                 />
               )}
-              <MessageContent
-                messageList={messageList}
-                setMessageList={setMessageList}
-                onSubmitToolOutputs={handleSubmitToolOutputs}
-                editable={true}
-                loading={loading || refreshing}
-                actions={['upload', 'delete', 'copy', 'edit']}
-              />
+              <SearchContext.Provider
+                value={
+                  grant && active
+                    ? {
+                        name: grant.tool,
+                        render: (call, fill) => (
+                          <AuthorizedTools
+                            key={JSON.stringify([
+                              scope,
+                              grant.tool,
+                              call.id,
+                              call.function.arguments
+                            ])}
+                            source="playground"
+                            pending={{ grant, args: call.function.arguments }}
+                            onAttach={(result) => {
+                              fill(asReference(result));
+                              return undefined;
+                            }}
+                          />
+                        )
+                      }
+                    : null
+                }
+              >
+                <MessageContent
+                  messageList={messageList}
+                  setMessageList={setMessageList}
+                  onSubmitToolOutputs={handleSubmitToolOutputs}
+                  editable={true}
+                  loading={loading || refreshing}
+                  actions={['upload', 'delete', 'copy', 'edit']}
+                />
+              </SearchContext.Provider>
               {loading && (
                 <Spin size="small">
                   <div style={{ height: '46px' }}></div>
@@ -314,6 +371,49 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
         <div className="ground-left-footer">
           <MessageInput
             ref={composer}
+            renderTools={(role) =>
+              active &&
+              scope && (
+                <Flex align="center" gap={4}>
+                  <AuthorizedTools
+                    key={JSON.stringify([scope, parameters.model])}
+                    source="playground"
+                    disabled={
+                      role !== Roles.User ||
+                      loading ||
+                      refreshing ||
+                      Boolean(pendingToolCalls)
+                    }
+                    onPropose={
+                      parameters.model && !grant && !toolsState.toolsEnabled
+                        ? (selected) =>
+                            setOffer({
+                              scope,
+                              model: parameters.model,
+                              grant: selected
+                            })
+                        : undefined
+                    }
+                    onAttach={(result) => {
+                      composer.current?.appendPrompt(asReference(result));
+                      return undefined;
+                    }}
+                  />
+                  {grant && (
+                    <Tag
+                      color="processing"
+                      closable={!pendingToolCalls && !loading && !refreshing}
+                      onClose={() => setOffer(undefined)}
+                    >
+                      {intl.formatMessage(
+                        { id: 'authorizedTools.offered' },
+                        { name: grant.name }
+                      )}
+                    </Tag>
+                  )}
+                </Flex>
+              )
+            }
             variant="card"
             defaultSize={{
               minRows: 2,
@@ -346,7 +446,13 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
             <ToolsConfig
               tools={toolsState.tools}
               toolsEnabled={toolsState.toolsEnabled}
-              onChange={setToolsState}
+              onChange={(next) => {
+                if (next.toolsEnabled && grant) {
+                  if (pendingToolCalls || loading || refreshing) return;
+                  setOffer(undefined);
+                }
+                setToolsState(next);
+              }}
             />
           }
         />

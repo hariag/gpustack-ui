@@ -572,6 +572,16 @@ const baseRoutes = [
         icon: 'icon-key',
         defaultIcon: 'icon-key',
         component: './api-keys'
+      },
+      {
+        name: 'myTools',
+        path: '/access-control/mcp',
+        key: 'myTools',
+        icon: 'icon-connection',
+        selectedIcon: 'icon-connection',
+        defaultIcon: 'icon-connection',
+        access: 'canSeeUser',
+        component: './gateway/mcp'
       }
     ]
   },
