@@ -54,32 +54,49 @@
 
 .copy {
   position: absolute;
-  inset: 22% 0 auto;
+  inset: 20.6% 0 auto;
   text-align: center;
+  padding-inline: 4%;
+  color: #102f55;
+
   h1 {
     margin: 0;
+    font-family: Manrope, var(--ant-font-family);
+    font-size: clamp(26px, 2.1vw, 42px);
     color: inherit;
-    font-size: clamp(32px, 2.8vw, 54px);
-    line-height: 1.4;
-    font-weight: 700;
-    letter-spacing: -1px;
-  }
-  &:lang(zh-CN) h1 {
-    letter-spacing: 2px;
-  }
-}
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.32;
+    text-wrap: balance;
 
-.features {
-  color: #2c5183;
-  font-size: clamp(14px, 0.94vw, 18px);
-  margin-top: 24px;
-  :global(.ant-divider-vertical) {
-    border-color: currentColor;
-    opacity: 0.24;
-    margin: 0 16px;
+    span {
+      color: #1557dc;
+      background: linear-gradient(112deg, #2554f3 10%, #0364da 95%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
   }
-  :global(.anticon) {
-    font-size: 1.17em;
+
+  p {
+    font-size: clamp(16px, 1.05vw, 20px);
+    line-height: 1.62;
+    margin: 14px 0 0;
+    font-weight: 500;
+    color: #284e78;
+    text-wrap: balance;
+  }
+
+  &:lang(zh-CN) {
+    h1 {
+      font-size: clamp(42px, 3.96vw, 76px);
+      letter-spacing: 0.079em;
+      padding-inline-start: 0.079em;
+    }
+    p {
+      font-size: clamp(16px, 1.2vw, 23px);
+      letter-spacing: 0.174em;
+      padding-inline-start: 0.174em;
+    }
   }
 }
 
@@ -110,8 +127,14 @@
       linear-gradient(160deg, #0d1a32, #152c62 50%, #162b7c 84%, #112457);
     color: #f3faff;
   }
+  .copy {
+    color: #f3faff;
+    h1 span {
+      background-image: linear-gradient(110deg, #9fbfff 0%, #60e3ff 100%);
+    }
+  }
   .brand,
-  .features {
+  .copy p {
     color: #b9d7ff;
   }
 }

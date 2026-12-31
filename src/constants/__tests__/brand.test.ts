@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import zh from '../../locales/zh-CN/users';
 import {
   brandArtwork,
   COMPANY_WEBSITE,
@@ -61,4 +62,12 @@ test('product notices keep technical commands usable', () => {
   assert.equal(productNotice(cmd), cmd);
   const protocol = 'worker.gpustack.ai/v1 X-GPUStack-Source';
   assert.equal(productNotice(protocol), protocol);
+});
+
+test('the Chinese sign-in headline and product description match the approved wording', () => {
+  assert.equal(
+    zh['users.login.headline'].replace(/<\/?accent>/g, ''),
+    '一瞬千言'
+  );
+  assert.equal(zh['users.login.positioning'], '高性能模型推理平台');
 });

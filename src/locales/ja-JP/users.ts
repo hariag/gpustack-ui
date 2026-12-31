@@ -39,6 +39,8 @@ export default {
   'users.password.confirm': '新しいパスワードを確認',
   'users.password.confirm.empty': '新しいパスワードを確認してください。',
   'users.password.confirm.error': '入力された2つのパスワードが一致しません。',
+  'users.login.headline': '一瞬で<accent>千の言葉を</accent>',
+  'users.login.positioning': '高性能なモデル推論基盤',
   'users.login.title': 'ログイン',
   'users.version.islatest': 'TokenFlash {version} は最新バージョンです',
   'users.version.update': 'TokenFlash {version} が利用可能です',

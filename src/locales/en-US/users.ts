@@ -38,6 +38,8 @@ export default {
   'users.password.confirm': 'Confirm New Password',
   'users.password.confirm.empty': 'Please confirm the new password.',
   'users.password.confirm.error': 'The two passwords entered do not match.',
+  'users.login.headline': 'A thousand words <accent>in a flash</accent>',
+  'users.login.positioning': 'High-performance model inference platform',
   'users.login.title': 'Log in to',
   'users.version.islatest': 'TokenFlash {version} is the latest version',
   'users.version.update': 'TokenFlash {version} is available',

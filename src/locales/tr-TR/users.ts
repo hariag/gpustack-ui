@@ -39,6 +39,8 @@ export default {
   'users.password.confirm': 'Yeni Şifreyi Onayla',
   'users.password.confirm.empty': 'Lütfen yeni şifreyi tekrar girin.',
   'users.password.confirm.error': 'Girilen iki şifre eşleşmiyor.',
+  'users.login.headline': 'Bir anda <accent>bin söz</accent>',
+  'users.login.positioning': 'Yüksek performanslı model çıkarım platformu',
   'users.login.title': 'Giriş yap:',
   'users.version.islatest': 'TokenFlash {version} en güncel sürümdür',
   'users.version.update': 'TokenFlash {version} kullanılabilir',

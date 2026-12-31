@@ -5,34 +5,10 @@ import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
 import { PRODUCT_NAME, PRODUCT_TAGLINE, brandArtwork } from '@/constants/brand';
 import langConfigMap from '@/locales/lang-config-map';
 import { DownOutlined } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Divider, Flex, Row } from 'antd';
 import { type ReactNode } from 'react';
 import styles from './entry-layout.module.less';
-
-const captions: Record<string, string[]> = {
-  'zh-CN': ['算力与模型服务平台', '算力调度', '模型部署', '推理服务'],
-  'en-US': [
-    'AI infrastructure platform',
-    'GPU scheduling',
-    'Model deployment',
-    'Inference'
-  ],
-  'ja-JP': ['AI インフラ基盤', 'GPU 管理', 'モデルのデプロイ', '推論サービス'],
-  'tr-TR': [
-    'Yapay zekâ altyapısı',
-    'GPU planlama',
-    'Model dağıtımı',
-    'Çıkarım'
-  ],
-  'ru-RU': [
-    'Инфраструктура ИИ',
-    'Ресурсы GPU',
-    'Развёртывание моделей',
-    'Инференс'
-  ]
-};
 
 // The traces follow the isometric edges of the product mark.
 const traces = (
@@ -110,9 +86,7 @@ export function EntryLayout({
   children: ReactNode;
   dark: boolean;
 }) {
-  const { locale } = useIntl();
-  const [title, compute, deploy, inference] =
-    captions[locale] || captions['en-US'];
+  const { locale, formatMessage } = useIntl();
   return (
     <Row wrap={false} className={styles.page} data-dark={dark} lang={locale}>
       <Col flex="0 0 54%" className={styles.art}>
@@ -121,22 +95,13 @@ export function EntryLayout({
           <span lang="en">{PRODUCT_TAGLINE}</span>
         </div>
         <div className={styles.copy}>
-          <h1>{title}</h1>
-          <Flex
-            align="center"
-            justify="center"
-            gap={8}
-            className={styles.features}
-          >
-            <IconFont type="icon-gpu1" />
-            {compute}
-            <Divider orientation="vertical" />
-            <IconFont type="icon-models" />
-            {deploy}
-            <Divider orientation="vertical" />
-            <IconFont type="icon-alt-route" />
-            {inference}
-          </Flex>
+          <h1>
+            {formatMessage(
+              { id: 'users.login.headline' },
+              { accent: (words: ReactNode[]) => <span>{words}</span> }
+            )}
+          </h1>
+          <p>{formatMessage({ id: 'users.login.positioning' })}</p>
         </div>
         {traces}
         <img className={styles.crystal} src={crystal} alt="" />
