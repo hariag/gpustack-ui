@@ -72,7 +72,8 @@ export const hasMatchingModelFile = (
 };
 
 const pickDefaultClusterId = (clusters: ClusterOption[]) =>
-  clusters.find((c) => c.is_default)?.value ??
+  clusters.find((c) => c.is_default && c.state === ClusterStatusValueMap.Ready)
+    ?.value ??
   clusters.find((c) => c.state === ClusterStatusValueMap.Ready)?.value;
 
 const TargetForm: React.FC<TargetFormProps> = forwardRef((props, ref) => {

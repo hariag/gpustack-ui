@@ -457,3 +457,47 @@ test('waits for clustersReady before seeding so stale cached clusters are not se
     await act(async () => root.unmount());
   }
 });
+
+test('skips an offline default when choosing the first Ready download target', async () => {
+  resetState();
+  queryWorkersList.mock.mockImplementation(async (params: any) => ({
+    items: [
+      { id: 99, name: 'worker', cluster_id: params.cluster_id, state: 'ready' }
+    ]
+  }));
+  queryModelFilesList.mock.mockImplementation(async () => ({ items: [] }));
+  const root = createRoot(document.getElementById('root')!);
+  const offline = {
+    label: 'provisioning',
+    value: 8,
+    state: 'provisioning',
+    is_default: true
+  };
+  const ready = {
+    label: 'active',
+    value: 9,
+    state: 'ready',
+    is_default: false
+  };
+  const render = (clusters: any[]) =>
+    root.render(
+      createElement(TargetForm, {
+        source: 'huggingface',
+        clusterList: clusters,
+        onOk: () => {}
+      })
+    );
+
+  try {
+    await act(async () => render([offline]));
+    assert.equal(formValues.cluster_id, undefined);
+    assert.equal(queryWorkersList.mock.callCount(), 0);
+    await act(async () => render([offline, ready]));
+    assert.equal(formValues.cluster_id, 9);
+    assert.equal(formValues.worker_id, 99);
+    assert.equal(queryWorkersList.mock.callCount(), 1);
+    assert.equal(queryWorkersList.mock.calls[0].arguments[0].cluster_id, 9);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
