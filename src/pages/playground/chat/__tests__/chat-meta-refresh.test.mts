@@ -29,6 +29,7 @@ mock.module('ahooks', {
 mock.module('@umijs/max', {
   namedExports: {
     useAccess: () => ({ canSeeOrgAdmin: true }),
+    useModel: () => ({ initialState: { currentUser: { id: 1 } } }),
     useIntl: () => ({
       locale: 'en-US',
       formatMessage: ({ id }: { id: string }) => id
