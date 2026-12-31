@@ -1,7 +1,8 @@
 """Create a branded overlay for an already bundled, trusted MkDocs help tree.
 
 Run on a release workstation with Python 3.10+ and lxml. Serve the output before
-the original /help/ files, leaving bundled scripts, images and styles in place.
+the original /help/ files. Include the image selector's assets/app.js with
+its HTML to brand its runtime translations. Other assets pass through unchanged.
 Never write the transformed pages back into the server's original help tree.
 """
 from __future__ import annotations
@@ -79,6 +80,30 @@ def website(href):
     )
 
 
+def selector_script(source: bytes) -> bytes:
+    """Brand only the image selector's dictionaries, never its command builder."""
+    def dictionary(match):
+        text = re.sub(
+            r"(?<![a-zA-Z0-9_./@-])(?:GPUStack|AIStack)(?![a-zA-Z0-9_./-])",
+            "TokenFlash",
+            match.group(),
+        )
+        # The header uses "subtitle", while "title" is the browser tab.
+        return re.sub(
+            r"""(?m)^([ \t]*["']title["']:\s*)(["'])([^"'\r\n]+)\2""",
+            lambda m: m[1] + m[2] + m[3].removesuffix(" - TokenFlash") + " - TokenFlash" + m[2],
+            text,
+        )
+
+    # English and Chinese ship in CONFIG, additional languages can be separate.
+    content = source.decode("utf-8")
+    return re.sub(
+        r"(?ms)^(?:[ \t]+i18n:\s*\{|CONFIG\.i18n\.[\w-]+\s*=\s*\{).*?^};",
+        dictionary,
+        content,
+    ).encode("utf-8")
+
+
 def page(source: bytes):
     tree = html.document_fromstring(source.decode("utf-8"))
     head = tree.find("head")
@@ -95,9 +120,16 @@ def page(source: bytes):
         node.append(html.fragment_fromstring(
             f'<a class="tf-company" href="{SITE}" target="_blank" rel="noopener noreferrer">范特科技</a>'
         ))
+    for script in tree.xpath('//script[@src="assets/app.js"]'):
+        if tree.xpath('//img[contains(@class, "logo-wide")]'):
+            script.set("src", "assets/app.js?brand=tokenflash")
     for img in tree.iter("img"):
         path = img.get("src", "").lower()
-        if path.endswith(("/logo.png", "/logo-white.png")) and "gps-logo" in img.get("class", ""):
+        classes = img.get("class", "").split()
+        if path.endswith("/logo-white.png") and "logo-wide" in classes:
+            img.set("src", ART + "wordmark-dark.svg")
+            img.set("alt", "TokenFlash")
+        elif path.endswith(("/logo.png", "/logo-white.png")) and "gps-logo" in classes:
             img.set("src", ART + ("mark-dark.svg" if "white" in path else "mark.svg"))
             img.set("alt", "TokenFlash")
         elif path.endswith("gpustack-logo.png"):
@@ -164,13 +196,18 @@ def main():
         (out / "sitemap.xml").write_bytes((root / "sitemap.xml").read_bytes())
     pages = sorted(root.rglob("*.html"))
     indexes = sorted(root.rglob("search_index.json"))
+    selectors = sorted(root.rglob("image-selector/assets/app.js"))
+    for f in selectors:
+        dst = out / f.relative_to(root)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(selector_script(f.read_bytes()))
     for i, f in enumerate(pages + indexes, 1):
         dst = out / f.relative_to(root)
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes((page if f.suffix == ".html" else search)(f.read_bytes()))
         if i % 100 == 0:
             print(i, flush=True)
-    print(f"TokenFlash · {len(pages)} pages · {len(indexes)} indexes")
+    print(f"TokenFlash · {len(pages)} pages · {len(indexes)} indexes · {len(selectors)} selectors")
 
 
 if __name__ == "__main__":
