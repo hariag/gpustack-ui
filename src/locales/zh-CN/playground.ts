@@ -29,7 +29,7 @@ export default {
   'playground.image.compare.applyFailed':
     '无法将参数应用到这些模型：{models}。',
   'playground.system.tips': '在这里输入系统消息',
-  'playground.title': '试验场',
+  'playground.title': '体验中心',
   'playground.system': '系统',
   'playground.systemMessage': '系统消息',
   'playground.user': '用户',
@@ -45,7 +45,7 @@ export default {
   'playground.timeToFirstToken': '输出首个 Token 时间',
   'playground.timePerOutputToken': '生成每个 Token 时间',
   'playground.tokenusage': 'Token 使用量',
-  'models.openinplayground': '打开试验场',
+  'models.openinplayground': '打开体验中心',
   'playground.tokenoutput': '输出',
   'playground.cachehitrate': '缓存命中率',
   'playground.cached': '命中缓存',

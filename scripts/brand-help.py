@@ -50,6 +50,7 @@ CSS = """
 def prose(value):
     if not value:
         return value
+    value = value.replace("试验场", "体验中心").replace("用量与计费", "计量计费")
     value = re.sub(r"(?:mailto:)?[\w.+-]+@gpustack\.ai\b", "范特科技", value, flags=re.I)
     value = WEBSITE.sub(SITE, value)
     return PROSE.sub(
