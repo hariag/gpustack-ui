@@ -8,6 +8,7 @@ import MediaBreakdownTable from './media-breakdown-table';
 
 const MediaBreakdownTabs: React.FC<{
   modality: MediaModality;
+  metrics: ReadonlySet<string>;
   dateRange: {
     start_date: string;
     end_date: string;
@@ -19,6 +20,7 @@ const MediaBreakdownTabs: React.FC<{
   extraContent?: React.ReactNode;
 }> = ({
   modality,
+  metrics,
   filters,
   dateRange,
   scope,
@@ -62,6 +64,7 @@ const MediaBreakdownTabs: React.FC<{
           <MediaBreakdownTable
             dimension="route"
             modality={modality}
+            metrics={metrics}
             filters={filters}
             dateRange={dateRange}
             scope={scope}
@@ -78,6 +81,7 @@ const MediaBreakdownTabs: React.FC<{
           <MediaBreakdownTable
             dimension="user"
             modality={modality}
+            metrics={metrics}
             filters={filters}
             dateRange={dateRange}
             scope={scope}
@@ -94,6 +98,7 @@ const MediaBreakdownTabs: React.FC<{
           <MediaBreakdownTable
             dimension="api_key"
             modality={modality}
+            metrics={metrics}
             filters={filters}
             dateRange={dateRange}
             scope={scope}
@@ -115,6 +120,7 @@ const MediaBreakdownTabs: React.FC<{
     filters,
     intl,
     modality,
+    metrics,
     pageResetKey,
     refreshKey,
     scope

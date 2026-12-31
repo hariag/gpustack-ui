@@ -20,6 +20,7 @@ import {
   hasVideoUsage,
   IMAGE_COUNT_METRIC,
   IMAGE_PIXELS_METRIC,
+  mediaMetricAvailable,
   VIDEO_COUNT_METRIC,
   VIDEO_SECONDS_METRIC
 } from '../media-usage';
@@ -149,4 +150,24 @@ test('formats pixels and durations cleanly', () => {
   );
   assert.equal(formatUsageMetricValue(VIDEO_SECONDS_METRIC, 80), '1m 20s');
   assert.equal(formatUsageMetricValue(AUDIO_SECONDS_METRIC, 90), '1m 30s');
+});
+
+test('does not request unsupported operations on servers without media domains', () => {
+  const ops = [
+    'chat_completion',
+    'image_generation',
+    'audio_speech',
+    'audio_transcription'
+  ].map((key) => ({ key, label: key }));
+  assert.deepEqual(getOperationsForModality('all', ops), [
+    'image_generation',
+    'audio_speech',
+    'audio_transcription'
+  ]);
+  const metrics = new Set(['image_count', 'image_pixels', 'api_requests']);
+  assert.equal(mediaMetricAvailable('audio_characters', metrics), false);
+  assert.equal(mediaMetricAvailable('video_seconds', metrics), false);
+  assert.equal(mediaMetricAvailable('image_count', metrics), true);
+  assert.equal(mediaMetricAvailable('models_called', metrics), true);
+  assert.equal(mediaMetricAvailable('video_seconds', new Set()), true);
 });

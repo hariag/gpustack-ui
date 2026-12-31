@@ -10,6 +10,7 @@ import useQueryBreakdownList from '../../services/use-query-breakdown-list';
 import getBreakdownRowKey from '../../utils/get-breakdown-row-key';
 import {
   getDefaultMediaSort,
+  mediaMetricAvailable,
   type MediaModality
 } from '../../utils/media-usage';
 import useMediaColumns, {
@@ -37,6 +38,7 @@ const resolveSortParam = (
 interface MediaBreakdownTableProps {
   dimension: MediaDimension;
   modality: MediaModality;
+  metrics: ReadonlySet<string>;
   filters: BreakdownFilters;
   dateRange: { start_date: string; end_date: string };
   scope: string;
@@ -47,6 +49,7 @@ interface MediaBreakdownTableProps {
 const MediaBreakdownTable: React.FC<MediaBreakdownTableProps> = ({
   dimension,
   modality,
+  metrics,
   filters,
   dateRange,
   scope,
@@ -54,7 +57,10 @@ const MediaBreakdownTable: React.FC<MediaBreakdownTableProps> = ({
   refreshKey = 0
 }) => {
   const intl = useIntl();
-  const defaultSort = getDefaultMediaSort(modality);
+  const preferredSort = getDefaultMediaSort(modality);
+  const defaultSort = mediaMetricAvailable(preferredSort.slice(1), metrics)
+    ? preferredSort
+    : '-api_requests';
 
   const { loading, dataSource, fetchData } = useQueryBreakdownList({
     key: `mediaTableData_${dimension}`
@@ -97,7 +103,9 @@ const MediaBreakdownTable: React.FC<MediaBreakdownTableProps> = ({
     }));
   };
 
-  const columns = useMediaColumns({ dimension, modality });
+  const columns = useMediaColumns({ dimension, modality }).filter((col) =>
+    mediaMetricAvailable(String(col.key), metrics)
+  );
 
   useEffect(() => {
     if (queryParams.page !== 1) {

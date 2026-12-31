@@ -312,7 +312,7 @@ test('summary respects explicitly empty plugin option arrays', async () => {
   assert.deepEqual(filterBar.userGroupOptions, []);
 });
 
-test('summary queries media breakdown by date and operation when backend supports media', async () => {
+test('summary groups by date and operation and only requests the media operations that the server advertises', async () => {
   tokenMeta = {
     users: [{ label: 'alice', identity: userIdentity }],
     operations: [{ key: 'image_generation', label: 'Image Generation' }],
@@ -328,10 +328,7 @@ test('summary queries media breakdown by date and operation when backend support
     'operation'
   ]);
   assert.deepEqual(mediaQuery.mock.calls[0]?.arguments[0].filters.operations, [
-    'image_generation',
-    'video_generation',
-    'audio_speech',
-    'audio_transcription'
+    'image_generation'
   ]);
 });
 

@@ -22,6 +22,7 @@ import {
   getDefaultMediaMetric,
   getMediaMetricOptions,
   getOperationsForModality,
+  mediaMetricAvailable,
   type MediaModality
 } from '../utils/media-usage';
 import MediaBreakdownTabs from './components/media-breakdown-tabs';
@@ -47,7 +48,9 @@ const resolveNextGroupBy = (
   return currentGroupBy;
 };
 
-const MediaTab: React.FC = () => {
+type UsageMetaData = ReturnType<typeof useQueryUsageMetaData>['detailData'];
+
+const MediaTab: React.FC<{ usageMeta?: UsageMetaData }> = ({ usageMeta }) => {
   const intl = useIntl();
   const access = useAccess();
   const { exportTable, exporting: exportingTable } = useExportTable();
@@ -62,12 +65,28 @@ const MediaTab: React.FC = () => {
     granularity: string;
   }>({
     metric: API_REQUESTS_METRIC,
-    group_by: 'operation',
+    group_by:
+      !usageMeta?.group_bys.length ||
+      usageMeta.group_bys.some((x) => x.key === 'operation')
+        ? 'operation'
+        : null,
     granularity: 'day'
   });
 
-  const { detailData: metaData, fetchData: fetchMetaData } =
+  const { detailData: scopedMeta, fetchData: fetchMetaData } =
     useQueryUsageMetaData();
+  // Use the overview's capability list for the first request. Scoped metadata
+  // subsequently refines the available users, routes and filters.
+  const metaData =
+    scopedMeta.operations.length || !usageMeta ? scopedMeta : usageMeta;
+  const metrics = useMemo(
+    () => new Set(metaData.metrics.map((item) => item.key)),
+    [metaData.metrics]
+  );
+  const supportedOperations = useMemo(
+    () => new Set(getOperationsForModality('all', metaData.operations)),
+    [metaData.operations]
+  );
 
   const supportsOperationGroupBy = useMemo(
     () =>
@@ -103,51 +122,52 @@ const MediaTab: React.FC = () => {
   );
 
   const summaryColumns = useMemo(
-    () => [
-      {
-        title: intl.formatMessage({ id: 'usage.filter.apiRequests' }),
-        dataIndex: 'api_requests',
-        key: 'api_requests'
-      },
-      {
-        title: intl.formatMessage({ id: 'usage.media.metric.imageCount' }),
-        dataIndex: 'image_count',
-        key: 'image_count'
-      },
-      {
-        title: intl.formatMessage({ id: 'usage.media.metric.imagePixels' }),
-        dataIndex: 'image_pixels',
-        key: 'image_pixels'
-      },
-      {
-        title: intl.formatMessage({ id: 'usage.media.metric.videoCount' }),
-        dataIndex: 'video_count',
-        key: 'video_count'
-      },
-      {
-        title: intl.formatMessage({ id: 'usage.media.metric.videoSeconds' }),
-        dataIndex: 'video_seconds',
-        key: 'video_seconds'
-      },
-      {
-        title: intl.formatMessage({
-          id: 'usage.media.metric.audioCharacters'
-        }),
-        dataIndex: 'audio_characters',
-        key: 'audio_characters'
-      },
-      {
-        title: intl.formatMessage({ id: 'usage.media.metric.audioSeconds' }),
-        dataIndex: 'audio_seconds',
-        key: 'audio_seconds'
-      },
-      {
-        title: intl.formatMessage({ id: 'usage.filter.modelsUsed' }),
-        dataIndex: 'models_called',
-        key: 'models_called'
-      }
-    ],
-    [intl]
+    () =>
+      [
+        {
+          title: intl.formatMessage({ id: 'usage.filter.apiRequests' }),
+          dataIndex: 'api_requests',
+          key: 'api_requests'
+        },
+        {
+          title: intl.formatMessage({ id: 'usage.media.metric.imageCount' }),
+          dataIndex: 'image_count',
+          key: 'image_count'
+        },
+        {
+          title: intl.formatMessage({ id: 'usage.media.metric.imagePixels' }),
+          dataIndex: 'image_pixels',
+          key: 'image_pixels'
+        },
+        {
+          title: intl.formatMessage({ id: 'usage.media.metric.videoCount' }),
+          dataIndex: 'video_count',
+          key: 'video_count'
+        },
+        {
+          title: intl.formatMessage({ id: 'usage.media.metric.videoSeconds' }),
+          dataIndex: 'video_seconds',
+          key: 'video_seconds'
+        },
+        {
+          title: intl.formatMessage({
+            id: 'usage.media.metric.audioCharacters'
+          }),
+          dataIndex: 'audio_characters',
+          key: 'audio_characters'
+        },
+        {
+          title: intl.formatMessage({ id: 'usage.media.metric.audioSeconds' }),
+          dataIndex: 'audio_seconds',
+          key: 'audio_seconds'
+        },
+        {
+          title: intl.formatMessage({ id: 'usage.filter.modelsUsed' }),
+          dataIndex: 'models_called',
+          key: 'models_called'
+        }
+      ].filter((item) => mediaMetricAvailable(item.key, metrics)),
+    [intl, metrics]
   );
 
   const { filters, commonFilters, fetchData, timeSeriesData, filterBar } =
@@ -563,29 +583,36 @@ const MediaTab: React.FC = () => {
   };
 
   const modalityOptions = useMemo(
-    () => [
-      {
-        label: intl.formatMessage({ id: 'usage.media.filter.all' }),
-        value: 'all'
-      },
-      {
-        label: intl.formatMessage({ id: 'usage.media.filter.image' }),
-        value: 'image'
-      },
-      {
-        label: intl.formatMessage({ id: 'usage.media.filter.video' }),
-        value: 'video'
-      },
-      {
-        label: intl.formatMessage({ id: 'usage.media.filter.textToSpeech' }),
-        value: 'audio_speech'
-      },
-      {
-        label: intl.formatMessage({ id: 'usage.media.filter.speechToText' }),
-        value: 'audio_transcription'
-      }
-    ],
-    [intl]
+    () =>
+      [
+        {
+          label: intl.formatMessage({ id: 'usage.media.filter.all' }),
+          value: 'all'
+        },
+        {
+          label: intl.formatMessage({ id: 'usage.media.filter.image' }),
+          value: 'image'
+        },
+        {
+          label: intl.formatMessage({ id: 'usage.media.filter.video' }),
+          value: 'video'
+        },
+        {
+          label: intl.formatMessage({ id: 'usage.media.filter.textToSpeech' }),
+          value: 'audio_speech'
+        },
+        {
+          label: intl.formatMessage({ id: 'usage.media.filter.speechToText' }),
+          value: 'audio_transcription'
+        }
+      ].filter(
+        (option) =>
+          option.value === 'all' ||
+          getOperationsForModality(option.value as MediaModality).some((key) =>
+            supportedOperations.has(key)
+          )
+      ),
+    [intl, supportedOperations]
   );
 
   return (
@@ -641,7 +668,11 @@ const MediaTab: React.FC = () => {
         onExportChart={() => setOpenExportModal(true)}
       />
       <div className="m-t-16 m-b-16">
-        <UsageKpiCards dataList={summaryCards} />
+        <UsageKpiCards
+          dataList={summaryCards.filter((item) =>
+            mediaMetricAvailable(String(item.key), metrics)
+          )}
+        />
       </div>
       <DailyUsage
         timeSeriesData={timeSeriesData}
@@ -666,6 +697,7 @@ const MediaTab: React.FC = () => {
         }
       />
       <MediaBreakdownTabs
+        metrics={metrics}
         modality={modality}
         filters={filters}
         dateRange={breakdownDateRange}

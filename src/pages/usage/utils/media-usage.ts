@@ -99,7 +99,13 @@ export const getMediaOperationsFromMeta = (
   const fromDomain = (operations || [])
     .filter((op) => op.domain === 'media')
     .map((op) => op.key);
-  return fromDomain.length > 0 ? fromDomain : [...ALL_MEDIA_OPERATIONS];
+  if (fromDomain.length) return fromDomain;
+  // Older servers enumerate valid operations without a domain. Sending even
+  // one unknown operation causes them to reject the entire report with 422.
+  const known = (operations || [])
+    .map((operation) => operation.key)
+    .filter((key) => MEDIA_OPERATION_SET.has(key));
+  return known.length ? known : [...ALL_MEDIA_OPERATIONS];
 };
 
 export const getOperationsForModality = (
@@ -119,6 +125,12 @@ export const getOperationsForModality = (
       return getMediaOperationsFromMeta(metaOperations);
   }
 };
+
+export const mediaMetricAvailable = (
+  key: string,
+  advertised: ReadonlySet<string>
+): boolean =>
+  !MEDIA_METRIC_SET.has(key) || !advertised.size || advertised.has(key);
 
 export const hasMediaSupport = (meta?: {
   operations?: UsageOption[];

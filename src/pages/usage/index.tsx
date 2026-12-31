@@ -79,7 +79,7 @@ const Usage: React.FC = () => {
             {
               key: 'media',
               label: intl.formatMessage({ id: 'usage.tabs.media' }),
-              children: <MediaTab />
+              children: <MediaTab usageMeta={usageMeta} />
             }
           ]
         : []),
