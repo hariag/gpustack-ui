@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { videoQuantitySource } from '../video-quantity-source';
+import {
+  approximateVideoQuantity,
+  videoQuantitySource
+} from '../video-quantity-source';
 
 const reported = {
   count_basis: 'upstream_reported',
@@ -46,4 +49,14 @@ test('incomplete legacy payload must not be displayed as reported', () => {
     duration_basis: undefined
   } as unknown as typeof reported;
   assert.equal(videoQuantitySource(malformed, true)?.summary, 'unrecorded');
+});
+
+test('large quantities never imply exact digits beyond browser precision', () => {
+  const approx = approximateVideoQuantity;
+  assert.equal(approx(2, 'count'), undefined);
+  assert.equal(approx(12.34, 'seconds'), undefined);
+  assert.equal(approx(null, 'seconds'), undefined);
+  assert.equal(approx(Number.MAX_SAFE_INTEGER, 'count'), undefined);
+  assert.equal(approx(2 ** 63, 'count'), '≈9.22e18');
+  assert.equal(approx(2 ** 63 / 1000, 'seconds'), '≈9.22e15');
 });

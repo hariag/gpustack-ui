@@ -23,7 +23,10 @@ import type {
   UsageDetailsItem
 } from '@/pages/usage/config/types';
 import { formatDurationSeconds } from '@/pages/usage/utils/media-usage';
-import { videoQuantitySource } from '@/pages/usage/utils/video-quantity-source';
+import {
+  approximateVideoQuantity,
+  videoQuantitySource
+} from '@/pages/usage/utils/video-quantity-source';
 import { ArrowRightOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import {
   AutoTooltip,
@@ -288,9 +291,12 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
     const unknownLabel = intl.formatMessage({
       id: 'usage.media.durationUnknown'
     });
+    const countApprox = approximateVideoQuantity(videoCount, 'count');
+    const secondsApprox = approximateVideoQuantity(videoSeconds, 'seconds');
+    const countTitle = countApprox ?? formatNumberExact(videoCount);
     const baseUnknownTitle = `${intl.formatMessage(
       { id: 'usage.media.unit.videos' },
-      { count: formatNumberExact(videoCount) }
+      { count: countTitle }
     )} / ${unknownLabel}`;
     const buildVideoTitle = () => {
       if (!hasKnownVideoDuration) {
@@ -302,8 +308,8 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
         return intl.formatMessage(
           { id: 'gateway.audit.col.videosWithSize.tip' },
           {
-            videos: formatNumberExact(videoCount),
-            seconds: formatNumberExact(videoSeconds!),
+            videos: countTitle,
+            seconds: secondsApprox ?? formatNumberExact(videoSeconds!),
             width: record.video_width!,
             height: record.video_height!
           }
@@ -312,8 +318,8 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
       return intl.formatMessage(
         { id: 'gateway.audit.col.videos.tip' },
         {
-          videos: formatNumberExact(videoCount),
-          seconds: formatNumberExact(videoSeconds!)
+          videos: countTitle,
+          seconds: secondsApprox ?? formatNumberExact(videoSeconds!)
         }
       );
     };
@@ -354,10 +360,16 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
     return renderMediaCell(
       title,
       <>
-        <span className={CellsCss.in}>{formatNumber(videoCount)}</span>
+        <span className={CellsCss.in}>
+          {countApprox ?? formatNumber(videoCount)}
+        </span>
         <span className={CellsCss.separator}>/</span>
         <span className={CellsCss.out}>
-          {hasKnownVideoDuration ? formatDurationSeconds(videoSeconds!) : '-'}
+          {secondsApprox
+            ? `${secondsApprox}s`
+            : hasKnownVideoDuration
+              ? formatDurationSeconds(videoSeconds!)
+              : '-'}
         </span>
       </>,
       sourceLabel

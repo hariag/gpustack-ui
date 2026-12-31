@@ -49,3 +49,21 @@ export function videoQuantitySource(
     ]
   };
 }
+
+// Counts are stored as integers and durations as integer milliseconds.
+// Beyond JS safe integer precision, a localized full decimal would claim
+// digits that were already lost when the browser parsed the response.
+export function approximateVideoQuantity(
+  value: number | null | undefined,
+  unit: 'count' | 'seconds'
+): string | undefined {
+  const scale = unit === 'seconds' ? 1000 : 1;
+  if (
+    value == null ||
+    !Number.isFinite(value) ||
+    value <= Number.MAX_SAFE_INTEGER / scale
+  ) {
+    return undefined;
+  }
+  return `≈${value.toExponential(2).replace('e+', 'e')}`;
+}
