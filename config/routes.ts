@@ -79,6 +79,16 @@ const baseRoutes = [
         component: './playground/images/index'
       },
       {
+        name: 'ocr',
+        title: 'OCR',
+        path: '/playground/ocr',
+        key: 'ocr',
+        icon: 'icon-files',
+        selectedIcon: 'icon-files-filled',
+        defaultIcon: 'icon-files',
+        component: './playground/ocr/index'
+      },
+      {
         name: 'speech',
         title: 'Speech',
         path: keepAliveRoutes.speech,

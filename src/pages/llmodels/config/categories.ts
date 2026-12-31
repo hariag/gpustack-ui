@@ -1,4 +1,5 @@
 export const modelCategoriesMap = {
+  ocr: 'ocr',
   image: 'image',
   video: 'video',
   text_to_speech: 'text_to_speech',
@@ -33,6 +34,12 @@ export const categoryOptions = [
     value: modelCategoriesMap.image,
     icon: 'picture',
     color: 'orange'
+  },
+  {
+    label: 'OCR',
+    value: modelCategoriesMap.ocr,
+    icon: 'files',
+    color: 'cyan'
   },
   {
     label: 'Video',

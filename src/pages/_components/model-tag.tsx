@@ -8,6 +8,7 @@ import { IconFont, ThemeTag } from '@gpustack/core-ui';
 import { categoryOptions } from '../llmodels/config/categories';
 
 const categoryIcons = {
+  files: <IconFont type="icon-files" />,
   rank: <IconFont type="icon-rank1" />,
   cube: <IconFont type="icon-cube" />,
   'sound-wave': <IconFont type="icon-sound-wave" />,

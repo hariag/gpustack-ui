@@ -456,7 +456,7 @@ export default function OverviewModels({ data }: { data: DashboardOverview }) {
                   width="100%"
                 />
               </div>
-              <div className={css.distributionList}>
+              <div className={`${css.distributionList} ais-scroll-region`}>
                 {rows.map((row, i) => {
                   const share = total
                     ? ((row.value / total) * 100).toFixed(1)

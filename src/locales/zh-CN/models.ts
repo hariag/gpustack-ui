@@ -1,4 +1,5 @@
 export default {
+  'models.category.ocr': '文本识别',
   'models.filter.workersLoadFailed': '节点加载失败。',
   'models.table.loadFailed': '无法加载部署列表。',
   'models.table.resourcesLoadFailed': '无法加载部分集群或节点信息。',

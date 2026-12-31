@@ -1,4 +1,5 @@
 export default {
+  'models.category.ocr': 'Распознавание текста',
   'models.filter.workersLoadFailed': 'Не удалось загрузить воркеры.',
   'models.table.loadFailed': 'Не удалось загрузить развертывания.',
   'models.table.resourcesLoadFailed':

@@ -53,7 +53,7 @@ export default function OverviewDeployments({
             {intl.locale?.startsWith('zh') ? '全部部署' : 'All deployments'} →
           </Button>
         </Flex>
-        <div className={css.deployments}>
+        <div className={`${css.deployments} ais-scroll-region`}>
           <SealTable
             emptyMinHeight={168}
             stickyPagination={false}

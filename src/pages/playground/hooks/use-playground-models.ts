@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { queryModelsList } from '../apis';
+import { getModelOCRProfile } from '../config/ocr';
 
 /** Keep in-progress inputs and a valid last selection on a transient refresh error. */
 export function usePlaygroundModels(category: string) {
@@ -12,7 +13,8 @@ export function usePlaygroundModels(category: string) {
     setLoading(true);
     try {
       const res = await queryModelsList({
-        categories: category,
+        // Some older OCR routes are published only as language models.
+        categories: category === 'ocr' ? undefined : category,
         with_meta: true
       });
       if (sequence.current !== id) return;
@@ -23,7 +25,13 @@ export function usePlaygroundModels(category: string) {
           meta: item.meta
         })
       );
-      setItems(list);
+      setItems(
+        category === 'ocr'
+          ? list.filter((item: Global.BaseOption<string>) =>
+              getModelOCRProfile(item)
+            )
+          : list
+      );
       setFailed(false);
     } catch {
       if (sequence.current === id) setFailed(true);

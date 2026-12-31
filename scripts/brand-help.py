@@ -51,6 +51,8 @@ def prose(value):
     if not value:
         return value
     value = value.replace("试验场", "体验中心").replace("用量与计费", "计量计费")
+    value = value.replace("算力资源", "资源纳管")
+    value = value.replace("AI 网关", "智能网关").replace("AI网关", "智能网关")
     value = re.sub(r"(?:mailto:)?[\w.+-]+@gpustack\.ai\b", "范特科技", value, flags=re.I)
     value = WEBSITE.sub(SITE, value)
     return PROSE.sub(

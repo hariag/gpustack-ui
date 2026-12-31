@@ -145,6 +145,7 @@ export const modelFileActions = [
 ];
 
 export const categoryToPathMap: Record<string, string> = {
+  [modelCategoriesMap.ocr]: '/playground/ocr',
   [modelCategoriesMap.llm]: '/playground/chat',
   [modelCategoriesMap.image]: '/playground/text-to-image',
   [modelCategoriesMap.video]: '/playground/video',

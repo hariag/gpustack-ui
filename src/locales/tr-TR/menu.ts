@@ -1,4 +1,5 @@
 export default {
+  'menu.playground.ocr': 'Metin tanıma',
   'menu.resources.workerDetail': 'Worker details',
   'menu.resources.gpuDetail': 'GPU details',
   'menu.models.deploymentDetail': 'Model ayrıntıları',

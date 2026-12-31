@@ -32,7 +32,12 @@ const Playground: React.FC = () => {
   const [searchParams] = useSearchParams();
   const modelType = searchParams.get('type') || '';
   const { size } = useWindowResize();
-  const [activeKey, setActiveKey] = useState(modelType || TabsValueMap.Tab1);
+  const initialTab =
+    modelType === TabsValueMap.Tab2 ? TabsValueMap.Tab2 : TabsValueMap.Tab1;
+  const [activeKey, setActiveKey] = useState(initialTab);
+  useEffect(() => {
+    setActiveKey(initialTab);
+  }, [initialTab, searchParams]);
   const groundTabRef1 = useRef<any>(null);
   const groundTabRef2 = useRef<any>(null);
   const speechOutput = usePlaygroundModels(modelCategoriesMap.text_to_speech);
@@ -109,17 +114,11 @@ const Playground: React.FC = () => {
         groundTabRef2.current?.setCollapse?.();
       }
     }
-  }, [size.width]);
+  }, [size.width, activeKey]);
 
-  useHotkeys(
-    HotKeys.RIGHT.join(','),
-    () => {
-      groundTabRef1.current?.setCollapse?.();
-    },
-    {
-      preventDefault: true
-    }
-  );
+  useHotkeys(HotKeys.RIGHT.join(','), handleToggleCollapse, {
+    preventDefault: true
+  });
 
   usePageContentStyle({ padding: 0 });
 

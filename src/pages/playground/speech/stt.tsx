@@ -1,467 +1,426 @@
 import { setRouteCache } from '@/atoms/route-cache';
 import routeCachekey from '@/config/route-cachekey';
 import { readAudioFile } from '@/utils/load-audio-file';
-import { SendOutlined } from '@ant-design/icons';
 import {
-  AlertInfo,
-  AudioAnimation,
-  AudioPlayer,
-  CopyButton,
-  IconFont,
-  UploadAudio,
-  useCancelToken,
-  useOverlayScroller
-} from '@gpustack/core-ui';
-import { useIntl } from '@umijs/max';
-import { Button, Spin, Tooltip } from 'antd';
-import _ from 'lodash';
+  AudioOutlined,
+  InboxOutlined,
+  PlayCircleOutlined,
+  StopOutlined
+} from '@ant-design/icons';
+import { AudioAnimation, AudioPlayer } from '@gpustack/core-ui';
+import { useIntl, useSearchParams } from '@umijs/max';
+import { Alert, Button, Input, Segmented, Upload } from 'antd';
 import React, {
   forwardRef,
   useCallback,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState
 } from 'react';
-import { AUDIO_SPEECH_TO_TEXT_API } from '../apis';
+import { sendMediaRequest } from '../apis/media';
 import AudioInput from '../components/audio-input';
 import RightContainer from '../components/right-container';
 import ViewCommonCode from '../components/view-common-code';
 import { SpeechToTextFormat } from '../config';
+import {
+  AUDIO_OPERATION_OPTIONS,
+  AUDIO_PUNCTUATION_EXAMPLE_TEXT,
+  audioFields,
+  getASRModelCapabilities,
+  getAudioOperationDefinition,
+  type AudioOperation
+} from '../config/audio-operations';
 import usePlaygroundAssistantContext from '../hooks/use-assistant-context';
-import '../style/ground-llm.less';
-import '../style/speech-to-text.less';
-import '../style/system-message-wrap.less';
-import { speechToTextCode } from '../view-code/audio';
+import { useMediaTask } from '../hooks/use-media-task';
+import '../style/media.less';
+import { mediaCode } from '../view-code/media';
 import STTForm from './forms/stt-form';
-import { useNonStreamSTT, useStreamSTT } from './hooks';
+import SpeechResult from './stt-result';
 
-interface MessageProps {
+interface Props {
   active: boolean;
   modelList: Global.BaseOption<string>[];
   ref?: any;
 }
+type Clip = { file: File; url: string; duration: number };
+const defaults = {
+  language: 'auto',
+  enhance: true,
+  enable_dedup: true,
+  return_diagnostics: false,
+  return_spk_embedding: false,
+  stream: false,
+  response_format: 'verbose_json'
+};
 
-const GroundSTT: React.FC<MessageProps> = forwardRef((props, ref) => {
+const GroundSTT: React.FC<Props> = forwardRef(({ modelList, active }, ref) => {
   const intl = useIntl();
-  const { modelList, active } = props;
-  const messageId = useRef<number>(0);
-  const [messageList, setMessageList] = useState<
-    { uid: number; content: string }[]
-  >([]);
-  const [parameters, setParams] = useState<any>({
-    model: '',
-    language: 'auto'
-  });
-  usePlaygroundAssistantContext('speech', 'stt', parameters.model, active);
-
+  const t = (key: string) =>
+    intl.formatMessage({ id: 'playground.audio.' + key });
+  const [search] = useSearchParams();
+  const requested = search.get('type') === 'stt' ? search.get('model') : null;
+  const [model, setModel] = useState(requested);
+  const [operation, setOperation] = useState<AudioOperation>('transcription');
+  const [settings, setSettings] = useState<Record<string, any>>(defaults);
+  const [text, setText] = useState('');
+  const [clip, setClip] = useState<Clip>();
+  const [preparing, setPreparing] = useState(false);
+  const uploadSequence = useRef(0);
   const [show, setShow] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [tokenResult, setTokenResult] = useState<any>(null);
   const [collapse, setCollapse] = useState(false);
-  const scroller = useRef<any>(null);
-  const [audioPermissionOn, setAudioPermissionOn] = useState(true);
-  const [audioData, setAudioData] = useState<any>(null);
-  const [audioChunks, setAudioChunks] = useState<any>({
-    data: [],
-    analyser: null
-  });
-  const [isRecording, setIsRecording] = useState(false);
-  const formRef = useRef<any>(null);
-  const { updateCancelToken, getCanceltToken, cancelRequest } =
-    useCancelToken();
-
-  const { initialize, updateScrollerPosition } = useOverlayScroller();
-
-  const nonStreamSTT = useNonStreamSTT({
-    onSuccess: (result) => {
-      setMessageList([
-        {
-          content: result.text,
-          uid: messageId.current
-        }
-      ]);
+  const canRecord =
+    window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
+  const [recording, setRecording] = useState(false);
+  const [permission, setPermission] = useState(true);
+  const [chunks, setChunks] = useState<any>();
+  const { result, loading, error, setError, stop, reset, run } =
+    useMediaTask<unknown>();
+  const enhanced = modelList.find(
+    (item) => getASRModelCapabilities(item).supportsEnhancement
+  );
+  const selected =
+    modelList.find((item) => item.value === model) ?? enhanced ?? modelList[0];
+  const name = selected?.value || '';
+  const caps = getASRModelCapabilities(selected);
+  const supported = operation === 'transcription' || caps.supportsEnhancement;
+  const definition = getAudioOperationDefinition(operation);
+  const { usage, endpoint } = definition;
+  const isText = definition.input === 'text';
+  const fields = audioFields(
+    operation,
+    name || '<model>',
+    text,
+    settings,
+    caps
+  );
+  const ready =
+    !!name &&
+    supported &&
+    !recording &&
+    !preparing &&
+    (isText ? !!text.trim() : !!clip);
+  usePlaygroundAssistantContext('speech', 'stt', name, active);
+  useImperativeHandle(ref, () => ({
+    viewCode: () => setShow(true),
+    setCollapse: () => setCollapse((v) => !v),
+    collapse
+  }));
+  useEffect(() => {
+    setModel(requested);
+  }, [requested]);
+  useEffect(() => {
+    setSettings({ ...defaults, language: selected?.meta?.language || 'auto' });
+    reset();
+  }, [name, selected?.meta?.language, reset]);
+  useEffect(
+    () => () => {
+      uploadSequence.current++;
     },
-    onError: (error) => {
-      setTokenResult({
-        error: true,
-        errorMessage: error
-      });
-    }
-  });
-
-  const streamSTT = useStreamSTT({
-    onChunk: (text) => {
-      setMessageList([
-        {
-          content: text,
-          uid: messageId.current
-        }
-      ]);
+    []
+  );
+  useEffect(
+    () => () => {
+      if (clip) URL.revokeObjectURL(clip.url);
     },
-    onComplete: () => {
-      console.log('Stream transcription completed');
-    },
-    onError: (error) => {
-      setTokenResult({
-        error: true,
-        errorMessage: error?.message || _.toString(error)
-      });
-    }
-  });
-
-  useImperativeHandle(ref, () => {
-    return {
-      viewCode() {
-        setShow(true);
-      },
-      setCollapse() {
-        setCollapse(!collapse);
-      },
-      collapse: collapse
+    [clip]
+  );
+  useEffect(() => {
+    if (!loading) return;
+    const key = routeCachekey['/playground/speech'];
+    setRouteCache(key, true);
+    return () => {
+      setRouteCache(key, false);
     };
-  });
-
-  const setMessageId = () => {
-    messageId.current = messageId.current + 1;
+  }, [loading]);
+  const changeOperation = (value: AudioOperation) => {
+    reset();
+    if (value !== 'transcription' && !caps.supportsEnhancement && enhanced)
+      setModel(enhanced.value);
+    setOperation(value);
   };
-
-  const viewCodeContent = useMemo(() => {
-    return speechToTextCode({
-      api: AUDIO_SPEECH_TO_TEXT_API,
-      parameters: {
-        ...parameters
-      }
-    });
-  }, [parameters]);
-
-  const handleStopConversation = () => {
-    cancelRequest();
-    streamSTT.abort();
-    setLoading(false);
-  };
-
-  const submitMessage = async () => {
+  const upload = async (file: File) => {
+    const id = ++uploadSequence.current;
+    reset();
+    setClip(undefined);
+    setPreparing(true);
     try {
-      await formRef.current?.form.validateFields();
-      if (!parameters.model) return;
-      setLoading(true);
-      setMessageId();
-      setTokenResult(null);
-      setMessageList([]);
-
-      updateCancelToken();
-
-      setRouteCache(routeCachekey['/playground/speech'], true);
-      const params = {
-        ...parameters,
-        file: new File([audioData.data], audioData.name, {
-          type: audioData.type
-        })
-      };
-
-      if (parameters.stream) {
-        await streamSTT.generate(params);
-      } else {
-        await nonStreamSTT.generate(params, getCanceltToken());
-      }
-    } catch (error: any) {
-      setTokenResult({
-        error: true,
-        errorMessage: error?.message || _.toString(error)
-      });
+      const { url, duration } = await readAudioFile(file);
+      if (id === uploadSequence.current) setClip({ file, url, duration });
+      else URL.revokeObjectURL(url);
+    } catch {
+      if (id === uploadSequence.current) setError(t('error'));
     } finally {
-      setLoading(false);
-      setIsRecording(false);
-      setRouteCache(routeCachekey['/playground/speech'], false);
+      if (id === uploadSequence.current) setPreparing(false);
     }
   };
-  const handleClear = () => {
-    setMessageId();
-    setMessageList([]);
-    setTokenResult(null);
-  };
-
-  const handleCloseViewCode = () => {
-    setShow(false);
-  };
-
-  const handleOnAudioData = useCallback(
+  useEffect(() => {
+    if (!active) setRecording(false);
+  }, [active]);
+  const onRecord = useCallback(
+    (start: boolean) => {
+      setRecording(start);
+      if (start) {
+        reset();
+        setClip(undefined);
+        setChunks(undefined);
+      }
+    },
+    [reset]
+  );
+  const onAudioData = useCallback(
     (data: {
-      chunks: Blob[];
+      chunks: Blob | Blob[];
       url: string;
       name: string;
       duration: number;
       type: string;
     }) => {
-      setAudioData(() => {
-        return {
-          url: data.url,
-          name: data.name,
-          data: data.chunks,
-          type: data.type,
+      const parts = Array.isArray(data.chunks) ? data.chunks : [data.chunks];
+      const file = new File(parts, data.name, { type: data.type });
+      if (file.size)
+        setClip({
+          file,
+          url: URL.createObjectURL(file),
           duration: data.duration
-        };
-      });
+        });
     },
     []
   );
-
-  const handleOnAudioPermission = useCallback((permission: boolean) => {
-    setAudioPermissionOn(permission);
-  }, []);
-
-  const handleUploadChange = useCallback(
-    async (data: { file: any; fileList: any }) => {
-      try {
-        const res = await readAudioFile(data.file);
-        setAudioData(res);
-        setTokenResult(null);
-      } catch (error) {}
-    },
+  const analyse = useCallback(
+    (data: any, analyser: any) => setChunks({ data, analyser }),
     []
   );
-
-  const handleOnAnalyse = useCallback((data: any, analyser: any) => {
-    setAudioChunks(() => {
-      return {
-        data: data,
-        analyser: analyser
-      };
-    });
-  }, []);
-  const handleOnRecord = useCallback((val: boolean) => {
-    setIsRecording(val);
-    setAudioData(null);
-    setTokenResult(null);
-    setMessageList([]);
-  }, []);
-
-  const handleOnGenerate = async () => {
-    if (loading) {
-      handleStopConversation();
-      return;
-    }
-    submitMessage();
-  };
-
-  const renderAniamtion = () => {
-    if (!audioPermissionOn) {
-      return (
-        <div className="tips-text">
-          <IconFont type={'icon-audio'} style={{ fontSize: 20 }}></IconFont>
-          <span>
-            {intl.formatMessage({ id: 'playground.audio.enablemic' })}
-          </span>
-        </div>
-      );
-    }
-    if (isRecording) {
-      return (
-        <AudioAnimation
-          fixedHeight={true}
-          height={82}
-          width={500}
-          analyserData={audioChunks}
-        ></AudioAnimation>
-      );
-    }
-
-    return (
-      <div className="tips-text">
-        <IconFont type={'icon-audio'} style={{ fontSize: 18 }}></IconFont>
-        <span>
-          {intl.formatMessage({ id: 'playground.audio.speechtotext.tips' })}
-        </span>
-      </div>
+  const submit = () =>
+    run(
+      (signal, update) =>
+        sendMediaRequest(
+          endpoint,
+          isText ? fields : { ...fields, file: clip?.file },
+          signal,
+          definition.encoding === 'json',
+          (value) => update({ text: value })
+        ),
+      t('error')
     );
-  };
-
-  const updateParams = (values: any) => {
-    setParams((pre: Record<string, any>) => {
-      return {
-        ...pre,
-        ...values
-      };
+  const sample = () =>
+    mediaCode({
+      url: window.location.origin + endpoint,
+      fields:
+        isText && !text.trim()
+          ? { ...fields, text: AUDIO_PUNCTUATION_EXAMPLE_TEXT }
+          : fields,
+      files: isText
+        ? undefined
+        : [{ key: 'file', name: clip?.file.name || 'audio.wav' }]
     });
-  };
-
-  useEffect(() => {
-    if (scroller.current) {
-      initialize(scroller.current);
-    }
-  }, [initialize]);
-
-  useEffect(() => {
-    if (loading) {
-      updateScrollerPosition();
-    }
-  }, [messageList, loading]);
 
   return (
-    <div className="ground-left-wrapper">
-      <div className="ground-left">
-        <div className="ground-left-footer" style={{ flex: 1 }}>
-          <div className="speech-to-text">
-            <div className="speech-box">
-              {!isRecording && (
-                <UploadAudio
-                  type="default"
-                  accept={SpeechToTextFormat.join(', ')}
-                  onChange={handleUploadChange}
-                ></UploadAudio>
-              )}
-              <AudioInput
-                type="default"
-                voiceActivity={true}
-                onAudioData={handleOnAudioData}
-                onAudioPermission={handleOnAudioPermission}
-                onAnalyse={handleOnAnalyse}
-                onRecord={handleOnRecord}
-              ></AudioInput>
+    <div className="tf-speech-workspace">
+      <div className="tf-media-main">
+        <section className="tf-media-pane tf-media-usage">
+          <Segmented
+            value={operation}
+            disabled={recording || preparing}
+            options={AUDIO_OPERATION_OPTIONS.map((item) => ({
+              value: item.value,
+              label: intl.formatMessage({ id: item.label })
+            }))}
+            onChange={changeOperation}
+          />
+          <div className="tf-media-explanation">
+            <div>
+              <h3>{intl.formatMessage({ id: usage.title })}</h3>
+              <p>{intl.formatMessage({ id: usage.description })}</p>
             </div>
-
-            {audioData ? (
-              <div className="flex-between flex-center justify-center relative">
-                <div style={{ width: 600, maxWidth: '100%' }}>
-                  <AudioPlayer
-                    url={audioData.url}
-                    name={audioData.name}
-                    duration={audioData.duration}
-                    extra={
-                      <Tooltip
-                        title={
-                          loading
-                            ? intl.formatMessage({
-                                id: 'common.button.stop'
-                              })
-                            : intl.formatMessage({
-                                id: 'playground.audio.button.generate'
-                              })
-                        }
-                      >
-                        {
-                          <Button
-                            disabled={!audioData}
-                            type="primary"
-                            size="middle"
-                            shape="circle"
-                            onClick={handleOnGenerate}
-                            icon={
-                              loading ? (
-                                <IconFont
-                                  type="icon-stop1"
-                                  className="font-size-14"
-                                ></IconFont>
-                              ) : (
-                                <SendOutlined></SendOutlined>
-                              )
-                            }
-                          ></Button>
-                        }
-                      </Tooltip>
-                    }
-                  ></AudioPlayer>
-                </div>
-              </div>
-            ) : (
-              renderAniamtion()
-            )}
+            <div className="tf-media-endpoint">
+              <code>POST {endpoint}</code>
+              <small>
+                {t('usage.output')} · {intl.formatMessage({ id: usage.output })}
+              </small>
+            </div>
           </div>
-        </div>
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            overflow: 'auto'
-          }}
-        >
-          <div
-            className="message-list-wrap"
-            style={{
-              flex: 1,
-              position: 'relative'
-            }}
-          >
-            {messageList?.length > 0 && (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: 20,
-                  right: 32,
-                  zIndex: 10
-                }}
-              >
-                <CopyButton
-                  text={messageList[0]?.content}
-                  type="default"
+        </section>
+        <div className="tf-media-columns">
+          <section className="tf-media-pane">
+            <div className="tf-media-head">
+              <h3>{t(isText ? 'textSource' : 'source')}</h3>
+              {isText ? (
+                <Button
+                  type="link"
                   size="small"
-                ></CopyButton>
-              </span>
-            )}
-            <div
-              className="content"
-              style={{ height: '100%', overflow: 'auto' }}
-              ref={scroller}
-            >
-              <div>
-                {!tokenResult && (
-                  <div
-                    style={{
-                      padding: '8px 14px',
-                      lineHeight: '22px',
-                      display: 'flex',
-                      justifyContent: 'center',
-                      wordBreak: 'break-word'
-                    }}
-                  >
-                    {messageList.length ? (
-                      messageList[0]?.content
-                    ) : (
-                      <span className="text-tertiary">
-                        {intl.formatMessage({
-                          id: 'playground.audio.generating.tips'
-                        })}
-                      </span>
-                    )}
-                  </div>
-                )}
-                {tokenResult && (
-                  <div style={{ minHeight: 40 }}>
-                    <AlertInfo
-                      type="danger"
-                      message={tokenResult?.errorMessage}
-                    ></AlertInfo>
-                  </div>
-                )}
-              </div>
+                  disabled={loading}
+                  onClick={() => {
+                    reset();
+                    setText(AUDIO_PUNCTUATION_EXAMPLE_TEXT);
+                  }}
+                >
+                  {t('example.load')}
+                </Button>
+              ) : (
+                <Button
+                  type="link"
+                  size="small"
+                  disabled={loading || !clip}
+                  onClick={() => {
+                    reset();
+                    setClip(undefined);
+                  }}
+                >
+                  {intl.formatMessage({ id: 'playground.ocr.clear' })}
+                </Button>
+              )}
             </div>
-            {loading && (
-              <div style={{ width: '100%', flex: 1 }}>
-                <Spin size="small">
-                  <div style={{ height: '46px' }}></div>
-                </Spin>
-              </div>
+            <div className="tf-media-body ais-scroll-region">
+              {isText ? (
+                <Input.TextArea
+                  value={text}
+                  disabled={loading}
+                  autoSize={{ minRows: 8, maxRows: 18 }}
+                  placeholder={t('operation.text.placeholder')}
+                  onChange={(e) => {
+                    reset();
+                    setText(e.target.value);
+                  }}
+                />
+              ) : (
+                <>
+                  {!recording && (
+                    <Upload.Dragger
+                      maxCount={1}
+                      showUploadList={false}
+                      disabled={loading || preparing}
+                      accept={SpeechToTextFormat.join(',')}
+                      beforeUpload={(file) => {
+                        void upload(file);
+                        return Upload.LIST_IGNORE;
+                      }}
+                    >
+                      <div className="tf-media-upload">
+                        <InboxOutlined />
+                        <strong>{t('upload')}</strong>
+                        <span>
+                          {SpeechToTextFormat.map((f) =>
+                            f.slice(1).toUpperCase()
+                          ).join(' · ')}
+                        </span>
+                      </div>
+                    </Upload.Dragger>
+                  )}
+                  {recording && chunks && (
+                    <AudioAnimation
+                      fixedHeight
+                      height={82}
+                      width={320}
+                      analyserData={chunks}
+                    />
+                  )}
+                  {!loading && !preparing && active && (
+                    <div className="tf-media-record">
+                      {canRecord ? (
+                        <>
+                          <AudioInput
+                            type="default"
+                            voiceActivity
+                            onAudioData={onAudioData}
+                            onAudioPermission={setPermission}
+                            onAnalyse={analyse}
+                            onRecord={onRecord}
+                          />
+                          <span>
+                            {t(
+                              !permission
+                                ? 'enablemic'
+                                : recording
+                                  ? 'stoprecord'
+                                  : 'startrecord'
+                            )}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <AudioOutlined />
+                          <span>{t('recording.https')}</span>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {clip && (
+                    <div className="tf-media-player">
+                      <AudioPlayer
+                        key={clip.url}
+                        url={clip.url}
+                        name={clip.file.name}
+                        duration={clip.duration}
+                      />
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+            {!supported && (
+              <Alert type="warning" showIcon message={t('unsupported')} />
             )}
-          </div>
+            {error && (
+              <Alert
+                type="error"
+                showIcon
+                message={error}
+                closable
+                onClose={() => setError(undefined)}
+              />
+            )}
+            {loading ? (
+              <Button size="large" block icon={<StopOutlined />} onClick={stop}>
+                {t('button.stop')}
+              </Button>
+            ) : (
+              <Button
+                type="primary"
+                size="large"
+                block
+                loading={preparing}
+                icon={
+                  operation === 'transcription' ? (
+                    <AudioOutlined />
+                  ) : (
+                    <PlayCircleOutlined />
+                  )
+                }
+                onClick={submit}
+                disabled={!ready}
+              >
+                {t(operation === 'transcription' ? 'button.generate' : 'run')}
+              </Button>
+            )}
+          </section>
+          <SpeechResult
+            key={name + operation}
+            value={result}
+            operation={operation}
+            loading={loading}
+          />
         </div>
       </div>
       <RightContainer collapsed={collapse}>
         <STTForm
-          ref={formRef}
-          updateParams={updateParams}
           modelList={modelList}
+          selected={selected}
+          operation={operation}
+          settings={settings}
+          onChange={setSettings}
+          loading={loading || recording}
+          onModelChange={setModel}
         />
       </RightContainer>
-      <ViewCommonCode
-        open={show}
-        viewCodeContent={viewCodeContent}
-        onCancel={handleCloseViewCode}
-        title={intl.formatMessage({ id: 'playground.viewcode' })}
-      ></ViewCommonCode>
+      {show && (
+        <ViewCommonCode
+          open
+          onCancel={() => setShow(false)}
+          viewCodeContent={sample()}
+          title={intl.formatMessage({ id: 'playground.viewcode' })}
+        />
+      )}
     </div>
   );
 });

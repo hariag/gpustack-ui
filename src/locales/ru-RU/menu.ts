@@ -1,4 +1,5 @@
 export default {
+  'menu.playground.ocr': 'Распознавание текста',
   'menu.resources.workerDetail': 'Worker details',
   'menu.resources.gpuDetail': 'GPU details',
   'menu.models.deploymentDetail': 'Сведения о модели',
