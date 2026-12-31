@@ -32,6 +32,24 @@ export default {
   'gateway.audit.col.tokens.tip':
     '入力（括弧内はキャッシュヒット）/ 出力トークン。バーは割合です。メディアリクエストではネイティブ単位（画像枚数/ピクセル、動画本数/時間、TTS 文字数、STT 時間）を表示します。',
   'gateway.audit.col.images.tip': '{images} 枚の画像 / {pixels} ピクセル',
+  'gateway.audit.videoSource.unrecorded': '出典未記録',
+  'gateway.audit.videoSource.estimated': 'リクエストによる推定を含む',
+  'gateway.audit.videoSource.incomplete': '上流報告（一部不明）',
+  'gateway.audit.videoSource.reported': '上流報告',
+  'gateway.audit.videoSource.count': '本数：{source}',
+  'gateway.audit.videoSource.duration': '時間：{source}',
+  'gateway.audit.videoSource.resolution': '解像度：{source}',
+  'gateway.audit.videoSource.upstream_reported': '上流報告（独立計測ではない）',
+  'gateway.audit.videoSource.request_fallback': 'リクエスト値または既定値',
+  'gateway.audit.videoSource.reported_duration_request_count':
+    '報告された1本の時間 × リクエスト本数',
+  'gateway.audit.videoSource.request_duration_reported_count':
+    'リクエストした1本の時間 × 報告された本数',
+  'gateway.audit.videoSource.unknown': '不明',
+  'gateway.audit.videoSource.countLimit':
+    '本数が保存上限に達しました。元の本数はより多い可能性があります',
+  'gateway.audit.videoSource.durationLimit':
+    '時間が保存上限に達しました。元の時間はより長い可能性があります',
   'gateway.audit.col.videos.tip': '{videos} 本の動画 / {seconds} 秒',
   'gateway.audit.col.videosWithSize.tip':
     '{videos} 本の動画 / {seconds} 秒 · {width}×{height}',

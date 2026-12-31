@@ -31,6 +31,24 @@ export default {
   'gateway.audit.col.tokens.tip':
     '输入（括号内为缓存命中）/ 输出 Token，色条为三者占比。多媒体请求显示原生计量（图像张数/像素、视频条数/时长、TTS 字符数或 STT 时长）。',
   'gateway.audit.col.images.tip': '{images} 张图片 / {pixels} 像素',
+  'gateway.audit.videoSource.unrecorded': '来源未记录',
+  'gateway.audit.videoSource.estimated': '含请求参数估算',
+  'gateway.audit.videoSource.incomplete': '上游报告，部分单位未知',
+  'gateway.audit.videoSource.reported': '上游报告',
+  'gateway.audit.videoSource.count': '段数：{source}',
+  'gateway.audit.videoSource.duration': '时长：{source}',
+  'gateway.audit.videoSource.resolution': '分辨率：{source}',
+  'gateway.audit.videoSource.upstream_reported': '上游报告（非独立测量）',
+  'gateway.audit.videoSource.request_fallback': '请求参数或默认值',
+  'gateway.audit.videoSource.reported_duration_request_count':
+    '上游报告单段时长 × 请求段数',
+  'gateway.audit.videoSource.request_duration_reported_count':
+    '请求单段时长 × 上游报告段数',
+  'gateway.audit.videoSource.unknown': '未知',
+  'gateway.audit.videoSource.countLimit':
+    '视频段数达到存储上限，原始段数可能更大',
+  'gateway.audit.videoSource.durationLimit':
+    '视频时长达到存储上限，原始时长可能更长',
   'gateway.audit.col.videos.tip': '{videos} 段视频 / {seconds} 秒',
   'gateway.audit.col.videosWithSize.tip':
     '{videos} 段视频 / {seconds} 秒 · {width}×{height}',

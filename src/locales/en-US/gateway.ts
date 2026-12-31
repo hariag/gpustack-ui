@@ -32,6 +32,25 @@ export default {
   'gateway.audit.col.tokens.tip':
     'Input (cache hits in parentheses) / output tokens; the bar shows their shares. Media requests show native units instead (images/pixels, videos/duration, TTS characters, or STT duration).',
   'gateway.audit.col.images.tip': '{images} image(s) / {pixels} pixels',
+  'gateway.audit.videoSource.unrecorded': 'Source not recorded',
+  'gateway.audit.videoSource.estimated': 'Includes request estimates',
+  'gateway.audit.videoSource.incomplete': 'Reported; some units unknown',
+  'gateway.audit.videoSource.reported': 'Upstream reported',
+  'gateway.audit.videoSource.count': 'Count: {source}',
+  'gateway.audit.videoSource.duration': 'Duration: {source}',
+  'gateway.audit.videoSource.resolution': 'Resolution: {source}',
+  'gateway.audit.videoSource.upstream_reported':
+    'Upstream reported (not independently measured)',
+  'gateway.audit.videoSource.request_fallback': 'Request parameters/default',
+  'gateway.audit.videoSource.reported_duration_request_count':
+    'Reported per-clip duration × requested count',
+  'gateway.audit.videoSource.request_duration_reported_count':
+    'Requested per-clip duration × reported count',
+  'gateway.audit.videoSource.unknown': 'Unknown',
+  'gateway.audit.videoSource.countLimit':
+    'Video count reached its storage limit; original count may be larger',
+  'gateway.audit.videoSource.durationLimit':
+    'Duration reached its storage limit; original duration may be longer',
   'gateway.audit.col.videos.tip': '{videos} video(s) / {seconds}s',
   'gateway.audit.col.videosWithSize.tip':
     '{videos} video(s) / {seconds}s · {width}×{height}',

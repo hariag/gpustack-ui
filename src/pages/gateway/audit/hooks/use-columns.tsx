@@ -23,6 +23,7 @@ import type {
   UsageDetailsItem
 } from '@/pages/usage/config/types';
 import { formatDurationSeconds } from '@/pages/usage/utils/media-usage';
+import { videoQuantitySource } from '@/pages/usage/utils/video-quantity-source';
 import { ArrowRightOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import {
   AutoTooltip,
@@ -215,6 +216,7 @@ type TokenUsage = Pick<
   | 'video_seconds'
   | 'video_width'
   | 'video_height'
+  | 'video_quantity_provenance'
   | 'audio_characters'
   | 'audio_seconds'
 >;
@@ -228,10 +230,17 @@ type TokenUsage = Pick<
 // nothing more.
 export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
   const intl = useIntl();
-  const renderMediaCell = (title: string, children: React.ReactNode) => (
+  const renderMediaCell = (
+    title: React.ReactNode,
+    children: React.ReactNode,
+    qualifier?: string
+  ) => (
     <Tooltip title={title} styles={{ root: { maxWidth: 'none' } }}>
       <div className={CellsCss.tokenCell}>
         <div className={CellsCss.numbers}>{children}</div>
+        {qualifier && (
+          <div className={CellsCss.mediaQualifier}>{qualifier}</div>
+        )}
       </div>
     </Tooltip>
   );
@@ -308,7 +317,40 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
         }
       );
     };
-    const title = buildVideoTitle();
+    const source = videoQuantitySource(
+      record.video_quantity_provenance,
+      videoCount > 0 || hasKnownVideoDuration || hasDimensions
+    );
+    const sourceLabel = source
+      ? intl.formatMessage({
+          id: 'gateway.audit.videoSource.' + source.summary
+        })
+      : undefined;
+    const title = source ? (
+      <>
+        <div>{buildVideoTitle()}</div>
+        <div>{sourceLabel}</div>
+        {source.fields.map(({ field, basis }) => (
+          <div key={field}>
+            {intl.formatMessage(
+              { id: 'gateway.audit.videoSource.' + field },
+              {
+                source: intl.formatMessage({
+                  id: 'gateway.audit.videoSource.' + basis
+                })
+              }
+            )}
+          </div>
+        ))}
+        {source.limits.map((limit) => (
+          <div key={limit}>
+            {intl.formatMessage({ id: 'gateway.audit.videoSource.' + limit })}
+          </div>
+        ))}
+      </>
+    ) : (
+      buildVideoTitle()
+    );
     return renderMediaCell(
       title,
       <>
@@ -317,7 +359,8 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
         <span className={CellsCss.out}>
           {hasKnownVideoDuration ? formatDurationSeconds(videoSeconds!) : '-'}
         </span>
-      </>
+      </>,
+      sourceLabel
     );
   }
   const audioCharacters = record.audio_characters ?? 0;

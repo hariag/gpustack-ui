@@ -276,6 +276,19 @@ export type UsageDetailsOperation =
   | 'audio_speech'
   | 'audio_transcription';
 
+export interface VideoQuantityProvenance {
+  count_basis: 'upstream_reported' | 'request_fallback';
+  duration_basis:
+    | 'upstream_reported'
+    | 'request_fallback'
+    | 'reported_duration_request_count'
+    | 'request_duration_reported_count'
+    | 'unknown';
+  resolution_basis: 'upstream_reported' | 'request_fallback' | 'unknown';
+  count_at_limit: boolean;
+  duration_at_limit: boolean;
+}
+
 export interface UsageDetailsItem {
   id: number;
   // When the request finished, or when the row was written.
@@ -320,6 +333,7 @@ export interface UsageDetailsItem {
   video_seconds?: number | null;
   video_width?: number | null;
   video_height?: number | null;
+  video_quantity_provenance?: VideoQuantityProvenance | null;
   audio_characters?: number;
   audio_seconds?: number | null;
   // Streaming only; null on the non-streaming path.
@@ -463,6 +477,7 @@ export interface UsageRequestItem {
   video_seconds?: number | null;
   video_width?: number | null;
   video_height?: number | null;
+  video_quantity_provenance?: VideoQuantityProvenance | null;
   audio_characters?: number;
   audio_seconds?: number | null;
   ttft_ms: number | null;

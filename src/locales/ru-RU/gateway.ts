@@ -32,6 +32,27 @@ export default {
   'gateway.audit.col.tokens.tip':
     'Входные (в скобках — попадания в кэш) / выходные токены; полоса показывает их доли. Для медиа-запросов отображаются нативные единицы (изображения/пиксели, видео/длительность, символы TTS или длительность STT).',
   'gateway.audit.col.images.tip': '{images} изображений / {pixels} пикселей',
+  'gateway.audit.videoSource.unrecorded': 'Источник не записан',
+  'gateway.audit.videoSource.estimated': 'Есть оценка по запросу',
+  'gateway.audit.videoSource.incomplete':
+    'Данные источника частично неизвестны',
+  'gateway.audit.videoSource.reported': 'Сообщено провайдером',
+  'gateway.audit.videoSource.count': 'Количество: {source}',
+  'gateway.audit.videoSource.duration': 'Длительность: {source}',
+  'gateway.audit.videoSource.resolution': 'Разрешение: {source}',
+  'gateway.audit.videoSource.upstream_reported':
+    'Сообщено провайдером (не независимое измерение)',
+  'gateway.audit.videoSource.request_fallback':
+    'Параметры запроса или значение по умолчанию',
+  'gateway.audit.videoSource.reported_duration_request_count':
+    'Длительность клипа из ответа × количество из запроса',
+  'gateway.audit.videoSource.request_duration_reported_count':
+    'Длительность клипа из запроса × количество из ответа',
+  'gateway.audit.videoSource.unknown': 'Неизвестно',
+  'gateway.audit.videoSource.countLimit':
+    'Количество достигло лимита хранения; исходное значение может быть больше',
+  'gateway.audit.videoSource.durationLimit':
+    'Длительность достигла лимита хранения; исходное значение может быть больше',
   'gateway.audit.col.videos.tip': '{videos} видео / {seconds} с',
   'gateway.audit.col.videosWithSize.tip':
     '{videos} видео / {seconds} с · {width}×{height}',

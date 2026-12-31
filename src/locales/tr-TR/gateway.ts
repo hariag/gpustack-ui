@@ -32,6 +32,27 @@ export default {
   'gateway.audit.col.tokens.tip':
     'Giriş (parantez içinde önbellek isabetleri) / çıkış tokenları; bar paylarını gösterir. Medya isteklerinde yerel birimler (görsel/piksel, video/süre, TTS karakteri veya STT süresi) gösterilir.',
   'gateway.audit.col.images.tip': '{images} görsel / {pixels} piksel',
+  'gateway.audit.videoSource.unrecorded': 'Kaynak kaydedilmedi',
+  'gateway.audit.videoSource.estimated': 'İstek tahmini içerir',
+  'gateway.audit.videoSource.incomplete':
+    'Üst kaynak bildirimi; bazı birimler bilinmiyor',
+  'gateway.audit.videoSource.reported': 'Üst kaynak bildirimi',
+  'gateway.audit.videoSource.count': 'Adet: {source}',
+  'gateway.audit.videoSource.duration': 'Süre: {source}',
+  'gateway.audit.videoSource.resolution': 'Çözünürlük: {source}',
+  'gateway.audit.videoSource.upstream_reported':
+    'Üst kaynak bildirimi (bağımsız ölçüm değil)',
+  'gateway.audit.videoSource.request_fallback':
+    'İstek parametreleri veya varsayılan',
+  'gateway.audit.videoSource.reported_duration_request_count':
+    'Bildirilen klip süresi × istenen adet',
+  'gateway.audit.videoSource.request_duration_reported_count':
+    'İstenen klip süresi × bildirilen adet',
+  'gateway.audit.videoSource.unknown': 'Bilinmiyor',
+  'gateway.audit.videoSource.countLimit':
+    'Video adedi depolama sınırına ulaştı; özgün adet daha büyük olabilir',
+  'gateway.audit.videoSource.durationLimit':
+    'Süre depolama sınırına ulaştı; özgün süre daha uzun olabilir',
   'gateway.audit.col.videos.tip': '{videos} video / {seconds} sn',
   'gateway.audit.col.videosWithSize.tip':
     '{videos} video / {seconds} sn · {width}×{height}',
