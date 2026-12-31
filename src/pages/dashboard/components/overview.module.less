@@ -680,6 +680,18 @@
 .deployments {
   max-height: 230px;
   overflow: auto;
+  scroll-padding-top: 50px;
+
+  // Keep both axes on this region so the header sticks to its viewport.
+  :global(.seal-table-container.seal-table-scroll-x) {
+    overflow: visible;
+  }
+
+  :global(.header-row-wrapper) {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
 }
 @container (width < 235px) {
   .sparkline {

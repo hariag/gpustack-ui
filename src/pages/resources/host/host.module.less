@@ -57,6 +57,11 @@
   }
   &[data-ok='true'] {
     color: var(--ant-color-success-text);
+    color: color-mix(
+      in srgb,
+      var(--ant-color-success-text) 50%,
+      var(--ant-color-text)
+    );
   }
 }
 .toolbar,
@@ -127,7 +132,7 @@
     color: var(--ant-color-text);
   }
   > a:hover {
-    color: var(--ant-color-primary);
+    color: var(--ant-color-primary-text);
   }
   .nodeIcon {
     font-size: 19px;
@@ -309,6 +314,12 @@
   margin: 9px 0 12px;
 }
 .cores {
+  --ant-color-warning-text: color-mix(
+    in srgb,
+    var(--ant-color-warning) 46%,
+    var(--ant-color-text)
+  );
+
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
@@ -324,7 +335,7 @@
     justify-content: space-between;
     gap: 2px;
     span {
-      opacity: 0.74;
+      opacity: 0.92;
       font-size: 11px;
     }
     strong {
@@ -364,12 +375,12 @@
     font-weight: 550;
   }
 }
-.count {
+.panelTitle .count {
   display: inline-block;
   vertical-align: 2px;
   margin-inline-start: 6px;
   border-radius: 8px;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   font-size: 12px;
   min-width: 25px;
@@ -434,14 +445,45 @@
   a {
     color: var(--ant-color-link);
   }
+  :global(.ant-tag.ant-tag-success) {
+    color: color-mix(
+      in srgb,
+      var(--ant-color-success-text) 47%,
+      var(--ant-color-text)
+    );
+  }
+  :global(.ant-tag.ant-tag-warning) {
+    color: color-mix(
+      in srgb,
+      var(--ant-color-warning-text) 46%,
+      var(--ant-color-text)
+    );
+  }
+  :global(.ant-tag.ant-tag-error) {
+    color: color-mix(
+      in srgb,
+      var(--ant-color-error-text) 55%,
+      var(--ant-color-text)
+    );
+  }
+  a:focus-visible,
+  .cellButton:focus-visible {
+    outline: 2px solid var(--ant-color-primary-text);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
 }
-.cellButton {
+.tableBox .cellButton {
   border: 0;
   background: none;
   cursor: pointer;
   font: inherit;
   padding: 0;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .cellButton[aria-pressed='true'] {
   font-weight: 600;
