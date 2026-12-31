@@ -2,6 +2,7 @@ import {
   AutoComplete,
   CheckboxField,
   CollapsePanel,
+  InputNumber,
   Select as SealSelect
 } from '@gpustack/core-ui';
 import { getLocale, useIntl, useSearchParams } from '@umijs/max';
@@ -16,8 +17,10 @@ import React, {
 } from 'react';
 import ModelSelect from '../../components/model-select';
 import ParamsFields from '../../components/params-fields';
-import { FormContext, useFormContext } from '../../config/form-context';
+import { FormContext } from '../../config/form-context';
+import { customVoice, isCosyVoice3 } from '../cosyvoice';
 import { TTSAdvancedParamsConfig } from '../params-config';
+import CosyVoiceFields from './cosyvoice-fields';
 import AdvanceConfig from './tts-advance';
 
 const MetaFields = [
@@ -30,6 +33,7 @@ const MetaFields = [
 
 type ParamsSettingsProps = {
   ref?: any;
+  asrModel?: string;
   modelList?: Global.BaseOption<string>[];
   onFinish?: (values: any) => void;
   onFinishFailed?: (errorInfo: any) => void;
@@ -37,8 +41,10 @@ type ParamsSettingsProps = {
 };
 
 const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
-  ({ onFinish, onFinishFailed, updatateParams, modelList = [] }, ref) => {
-    const { onValuesChange } = useFormContext();
+  (
+    { onFinish, onFinishFailed, updatateParams, asrModel, modelList = [] },
+    ref
+  ) => {
     const [searchParams] = useSearchParams();
     const modelType = searchParams.get('type') || '';
     const selectModel = searchParams.get('model')
@@ -55,6 +61,10 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
     >([]);
     const [meta, setModelMeta] = useState<Record<string, any>>({});
     const initializeRef = React.useRef<boolean>(false);
+    const activeModel = Form.useWatch('model', form);
+    const isStream = Form.useWatch('stream', form);
+    const cosy = isCosyVoice3(activeModel, meta);
+    const previousFormat = React.useRef('mp3');
 
     useImperativeHandle(ref, () => ({
       form,
@@ -71,7 +81,7 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
     };
 
     const handleOnCollapse = (keys: string | string[]) => {
-      setActiveKey(keys);
+      setActiveKey(Array.isArray(keys) ? keys : [keys]);
     };
 
     const sortVoiceList = (
@@ -109,17 +119,28 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
       const model = modelList.find((item) => item.value === value);
       const newList = updateVoiceOptions(model!);
       setModelMeta(model?.meta || {});
+      setActiveKey(isCosyVoice3(value, model?.meta) ? [] : ['advanced_config']);
 
       form.resetFields();
 
-      const values = {
-        ..._.pick(model?.meta || {}, MetaFields),
-        task_type: model?.meta?.task_type,
-        model: value,
-        language: model?.meta?.languages?.[0] || '',
-        voice: newList[0]?.value,
-        x_vector_only_mode: model?.meta?.x_vector_only_mode || null
-      };
+      previousFormat.current = 'mp3';
+      const values = isCosyVoice3(value, model?.meta)
+        ? {
+            model: value,
+            voice: newList[0]?.value || customVoice,
+            response_format: 'mp3',
+            stream: false
+          }
+        : {
+            response_format: 'mp3',
+            stream: false,
+            ..._.pick(model?.meta || {}, MetaFields),
+            task_type: model?.meta?.task_type,
+            model: value,
+            language: model?.meta?.languages?.[0] || '',
+            voice: newList[0]?.value,
+            x_vector_only_mode: model?.meta?.x_vector_only_mode || null
+          };
       updatateParams(values);
       form.setFieldsValue(values);
     });
@@ -132,11 +153,18 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
         return;
       }
 
-      if ('stream' in changeValues && changeValues.stream) {
-        allValues.response_format = 'pcm';
-        form.setFieldsValue({
-          response_format: 'pcm'
-        });
+      if ('stream' in changeValues) {
+        if (changeValues.stream)
+          previousFormat.current = allValues.response_format || 'mp3';
+        allValues.response_format = changeValues.stream
+          ? 'pcm'
+          : previousFormat.current;
+        form.setFieldsValue({ response_format: allValues.response_format });
+      }
+      if (cosy && 'voice' in changeValues) {
+        delete allValues.ref_audio;
+        delete allValues.ref_text;
+        form.setFieldsValue({ ref_audio: undefined, ref_text: undefined });
       }
 
       updatateParams(allValues);
@@ -173,14 +201,23 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
           }}
         >
           <ModelSelect></ModelSelect>
-          <Form.Item name="voice">
-            <AutoComplete
-              label={intl.formatMessage({ id: 'playground.params.voice' })}
-              options={vociceOptions}
-            ></AutoComplete>
-          </Form.Item>
+          {cosy ? (
+            <CosyVoiceFields
+              key={activeModel}
+              voices={vociceOptions.map((opt) => opt.value)}
+              asr={asrModel}
+            />
+          ) : (
+            <Form.Item name="voice">
+              <AutoComplete
+                label={intl.formatMessage({ id: 'playground.params.voice' })}
+                options={vociceOptions}
+              ></AutoComplete>
+            </Form.Item>
+          )}
           <Form.Item name="response_format" style={{ marginBottom: 8 }}>
             <SealSelect
+              disabled={!!isStream}
               label={intl.formatMessage({ id: 'playground.params.format' })}
               options={[
                 { label: 'mp3', value: 'mp3' },
@@ -209,7 +246,18 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
                 key: 'advanced_config',
                 label: intl.formatMessage({ id: 'resources.form.advanced' }),
                 forceRender: true,
-                children: (
+                children: cosy ? (
+                  <Form.Item name="max_new_tokens">
+                    <InputNumber
+                      label={intl.formatMessage({
+                        id: 'playground.params.maxTokens'
+                      })}
+                      min={1}
+                      step={1}
+                      max={2048}
+                    />
+                  </Form.Item>
+                ) : (
                   <>
                     <ParamsFields
                       paramsConfig={TTSAdvancedParamsConfig}

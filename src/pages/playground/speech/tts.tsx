@@ -2,7 +2,7 @@ import { setRouteCache } from '@/atoms/route-cache';
 import routeCachekey from '@/config/route-cachekey';
 import { AlertInfo, IconFont, SpeechContent } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Spin } from 'antd';
+import { Button, Spin } from 'antd';
 import _ from 'lodash';
 import React, {
   forwardRef,
@@ -20,12 +20,21 @@ import usePlaygroundAssistantContext from '../hooks/use-assistant-context';
 import '../style/ground-llm.less';
 import '../style/system-message-wrap.less';
 import { TextToSpeechCode } from '../view-code/audio';
+import {
+  customVoice,
+  isCosyVoice3,
+  voiceError,
+  voiceLabel,
+  voiceParams
+} from './cosyvoice';
+import studioStyles from './forms/cosyvoice.module.less';
 import TTSDataForm from './forms/tts-form';
 import { useNonStreamTTS, useStreamTTS } from './hooks';
 
 interface MessageProps {
   active: boolean;
   modelList: Global.BaseOption<string>[];
+  asrModel?: string;
   loaded?: boolean;
   ref?: any;
 }
@@ -59,13 +68,14 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
   const checkvalueRef = useRef<any>(true);
   const [currentPrompt, setCurrentPrompt] = useState<string>('');
   const formRef = useRef<any>(null);
+  const inputRef = useRef<{ appendPrompt: (text: string) => void }>(null);
 
   const nonStreamTTS = useNonStreamTTS({
     onSuccess: (result) => {
       setMessageList([
         {
           input: currentPrompt,
-          voice: parameters.voice,
+          voice: currentVoice,
           format: parameters.response_format,
           speed: parameters.speed,
           uid: messageId.current,
@@ -139,32 +149,26 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
     };
   });
 
-  const dropEmptyFields = (parameters: Record<string, any>) => {
-    const fields = [
-      'task_type',
-      'instructions',
-      'max_new_tokens',
-      'ref_audio',
-      'ref_text',
-      'language',
-      'x_vector_only_mode'
-    ];
-    const newParams = { ...parameters };
-
-    return _.omitBy(newParams, (value: any, key: string) => {
-      return fields.includes(key) && !value;
-    });
-  };
+  const voiceText = (key: string) =>
+    intl.formatMessage({ id: 'speechVoice.' + key });
+  const cosy = isCosyVoice3(
+    parameters.model,
+    modelList.find((item) => item.value === parameters.model)?.meta
+  );
+  const currentVoice = cosy
+    ? voiceLabel(parameters.voice, voiceText)
+    : parameters.voice;
 
   const viewCodeContent = useMemo(() => {
+    if (!show) return { curlCode: '', pythonCode: '', nodeJsCode: '' };
     return TextToSpeechCode({
       api: AUDIO_TEXT_TO_SPEECH_API,
       parameters: {
-        ...dropEmptyFields(parameters),
+        ...voiceParams(parameters, cosy),
         input: currentPrompt
       }
     });
-  }, [parameters, currentPrompt]);
+  }, [parameters, currentPrompt, cosy, show]);
 
   const setMessageId = () => {
     messageId.current = messageId.current + 1;
@@ -180,31 +184,29 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
     setCurrentPrompt(e.target.value);
   };
 
-  const submitMessage = async (current?: { role: string; content: string }) => {
+  const submitMessage = async (values: Record<string, any>) => {
     try {
       setLoading(true);
       setMessageId();
       setTokenResult(null);
-      const inputText = current?.content || currentPrompt;
+      const inputText = currentPrompt;
       setCurrentPrompt(inputText);
       setMessageList([]);
 
       setRouteCache(routeCachekey['/playground/speech'], true);
 
-      const params = {
-        ...dropEmptyFields(parameters),
+      const params: any = {
+        ...voiceParams(values, cosy),
         input: inputText
       };
 
-      setParams(params);
-
       // Choose stream or non-stream based on parameters
-      if (parameters.stream) {
+      if (params.stream) {
         // Stream mode: create initial message entry, URL will be set via onUrlReady callback
         setMessageList([
           {
             input: inputText,
-            voice: parameters.voice,
+            voice: currentVoice,
             format: parameters.response_format,
             speed: parameters.speed,
             uid: messageId.current,
@@ -243,12 +245,8 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
   };
 
   const updatateParams = (values: Record<string, any>) => {
-    setParams((pre: any) => {
-      return {
-        ...pre,
-        ...values
-      };
-    });
+    setTokenResult(null);
+    setParams(values);
   };
 
   const handleOnCheckChange = (e: any) => {
@@ -284,6 +282,46 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
                   }}
                   analyserData={streamTTS.audioChunks}
                 />
+              ) : cosy ? (
+                <div className={studioStyles.studio}>
+                  <div className={studioStyles.signal} aria-hidden>
+                    {[
+                      6, 9, 13, 9, 18, 24, 13, 28, 39, 19, 12, 34, 48, 67, 44,
+                      22, 41, 71, 56, 29, 42, 50, 26, 16, 27, 58, 76, 43, 22,
+                      38, 46, 28, 10, 19, 32, 14, 8, 18, 12, 7, 5
+                    ].map((height, i) => (
+                      <i
+                        key={i}
+                        style={{
+                          height,
+                          opacity: 0.45 + height / 140,
+                          backgroundColor:
+                            'hsl(' + (228 - i * 1.04) + ',84%,55%)'
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <h3>{voiceText(loading ? 'creating' : 'studio')}</h3>
+                  <p>
+                    {parameters.voice === customVoice
+                      ? voiceText('customHint')
+                      : intl.formatMessage(
+                          { id: 'speechVoice.selected' },
+                          { voice: currentVoice }
+                        )}
+                  </p>
+                  {!loading && !currentPrompt && (
+                    <Button
+                      onClick={() => {
+                        const text = voiceText('example');
+                        inputRef.current?.appendPrompt(text);
+                        setCurrentPrompt(text);
+                      }}
+                    >
+                      {voiceText('fillExample')}
+                    </Button>
+                  )}
+                </div>
               ) : (
                 <div className="flex-column font-size-14 flex-center gap-20 hold-wrapper">
                   <span>
@@ -311,12 +349,17 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
           <div style={{ minHeight: 40 }}>
             <AlertInfo
               type="danger"
-              message={tokenResult?.errorMessage}
+              message={
+                cosy
+                  ? voiceError(tokenResult?.errorMessage, voiceText)
+                  : tokenResult?.errorMessage
+              }
             ></AlertInfo>
           </div>
         )}
         <div className="ground-left-footer">
           <MessageInput
+            ref={inputRef}
             variant="card"
             actions={['check']}
             checkLabel={intl.formatMessage({
@@ -346,7 +389,17 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
         <TTSDataForm
           ref={formRef}
           modelList={modelList}
+          asrModel={props.asrModel}
           onFinish={submitMessage}
+          onFinishFailed={() => {
+            if (cosy) {
+              setCollapse(false);
+              setTokenResult({
+                error: true,
+                errorMessage: voiceText('invalidReference')
+              });
+            }
+          }}
           updatateParams={updatateParams}
         />
       </RightContainer>

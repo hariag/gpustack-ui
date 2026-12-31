@@ -16,7 +16,7 @@ export default {
     'リソースを取得できません。権限と監視サービスを確認してください。',
   'host.empty': 'この範囲にワーカーはありません',
   'host.tags': 'スケジュールラベル',
-  'host.savedLabels': 'ラベルを更新しました',
+  'host.savedLabels': 'ノード設定を更新しました',
   'host.configuration': 'ノード設定',
   'host.export': 'ワーカーの履歴を出力（CSV）',
   'host.status.online': '収集中',

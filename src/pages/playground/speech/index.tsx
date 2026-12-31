@@ -88,6 +88,10 @@ const Playground: React.FC = () => {
             active={activeKey === TabsValueMap.Tab1}
             ref={groundTabRef1}
             modelList={textToSpeechModels}
+            asrModel={
+              speechModelList.find((item) => /paraformer/i.test(item.value))
+                ?.value || speechModelList[0]?.value
+            }
           ></GroundTTS>
         )
       },

@@ -16,7 +16,7 @@ export default {
     'Could not load resources. Check worker permissions and monitoring services.',
   'host.empty': 'No workers in this scope',
   'host.tags': 'Scheduling labels',
-  'host.savedLabels': 'Labels updated',
+  'host.savedLabels': 'Worker settings updated',
   'host.configuration': 'Configuration',
   'host.export': 'Export worker history (CSV)',
   'host.status.online': 'Collecting',

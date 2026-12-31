@@ -16,7 +16,7 @@ export default {
     'Kaynaklar alınamadı. Düğüm izinlerini ve izleme hizmetlerini kontrol edin.',
   'host.empty': 'Bu kapsamda düğüm yok',
   'host.tags': 'Planlama etiketleri',
-  'host.savedLabels': 'Etiketler güncellendi',
+  'host.savedLabels': 'Düğüm ayarları güncellendi',
   'host.configuration': 'Yapılandırma',
   'host.export': 'Geçmişi dışa aktar (CSV)',
   'host.status.online': 'Veri alınıyor',

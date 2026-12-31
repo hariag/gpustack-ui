@@ -121,6 +121,7 @@ export const TextToSpeechCode = ({
   );
 
   const pythonParams = {
+    ...(parameters.ref_audio && !parameters.voice ? { voice: '' } : {}),
     ..._.pick(parameters, ['model', 'response_format', 'input', 'voice']),
     extra_body: Object.keys(extraBody).length > 0 ? extraBody : undefined
   };
@@ -128,7 +129,7 @@ export const TextToSpeechCode = ({
   const pythonCode = `
 from pathlib import Path
 from openai import OpenAI\n
-output_file_path = Path(__file__).parent / "output.mp3"
+output_file_path = Path(__file__).parent / "output.${parameters.response_format || 'mp3'}"
 client = OpenAI(
   base_url="${host}/${OPENAI_COMPATIBLE}", 
   api_key="YOUR_TOKENFLASH_API_KEY"
@@ -151,7 +152,7 @@ const fs = require("fs");
 const path = require("path");
 const OpenAI = require("openai");
 
-const ouptFile = path.resolve("./output.mp3");
+const ouptFile = path.resolve("./output.${parameters.response_format || 'mp3'}");
 
 const openai = new OpenAI({
   "apiKey": "YOUR_TOKENFLASH_API_KEY",

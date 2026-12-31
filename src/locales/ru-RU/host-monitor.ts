@@ -16,7 +16,7 @@ export default {
     'Не удалось загрузить ресурсы. Проверьте права и службы мониторинга.',
   'host.empty': 'Нет доступных узлов',
   'host.tags': 'Метки планирования',
-  'host.savedLabels': 'Метки обновлены',
+  'host.savedLabels': 'Настройки узла обновлены',
   'host.configuration': 'Настройки узла',
   'host.export': 'Экспорт истории узла (CSV)',
   'host.status.online': 'Сбор данных',

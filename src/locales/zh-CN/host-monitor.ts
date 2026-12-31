@@ -15,7 +15,7 @@ export default {
   'host.failed': '资源数据加载失败，请检查节点权限和监控服务。',
   'host.empty': '当前范围内暂无工作节点',
   'host.tags': '调度标签',
-  'host.savedLabels': '调度标签已更新',
+  'host.savedLabels': '节点配置已更新',
   'host.configuration': '节点配置',
   'host.export': '导出该节点的趋势数据（CSV）',
   'host.status.online': '采集中',
