@@ -5,9 +5,11 @@ import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
 import { PRODUCT_NAME, PRODUCT_TAGLINE, brandArtwork } from '@/constants/brand';
 import langConfigMap from '@/locales/lang-config-map';
 import { DownOutlined } from '@ant-design/icons';
+import { IconFont } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Divider, Flex, Row } from 'antd';
 import { type ReactNode } from 'react';
+import { loginCapabilities } from './capabilities';
 import styles from './entry-layout.module.less';
 
 // The traces follow the isometric edges of the product mark.
@@ -102,6 +104,23 @@ export function EntryLayout({
             )}
           </h1>
           <p>{formatMessage({ id: 'users.login.positioning' })}</p>
+          <dl className={styles.capabilities}>
+            {loginCapabilities.map(({ title, icon, items }) => (
+              <div key={title}>
+                <dt>
+                  <IconFont type={icon} aria-hidden="true" />
+                  {formatMessage({ id: title })}
+                </dt>
+                <dd>
+                  <ul>
+                    {items.map((id) => (
+                      <li key={id}>{formatMessage({ id })}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
         {traces}
         <img className={styles.crystal} src={crystal} alt="" />

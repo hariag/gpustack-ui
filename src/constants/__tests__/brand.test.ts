@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import zh from '../../locales/zh-CN/users';
+import { loginCapabilities } from '../../pages/login/components/capabilities';
 import {
   brandArtwork,
   COMPANY_WEBSITE,
@@ -70,4 +71,18 @@ test('the Chinese sign-in headline and product description match the approved wo
     '一瞬千言'
   );
   assert.equal(zh['users.login.positioning'], '高性能词元工厂');
+});
+
+test('the login page groups all nine capabilities by service in reading order', () => {
+  assert.deepEqual(
+    loginCapabilities.map(({ title, items }) => [
+      zh[title],
+      ...items.map((id) => zh[id])
+    ]),
+    [
+      ['算力服务', '算力纳管', '算力调度', '异构编排'],
+      ['模型服务', '模型部署', '模型评测', '推理服务'],
+      ['算力运营', '访问控制', '计量计费', '安全审计']
+    ]
+  );
 });

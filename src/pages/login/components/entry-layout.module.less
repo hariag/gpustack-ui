@@ -54,7 +54,7 @@
 
 .copy {
   position: absolute;
-  inset: 20.6% 0 auto;
+  inset: 17% 0 auto;
   text-align: center;
   padding-inline: 4%;
   color: #102f55;
@@ -80,7 +80,7 @@
   p {
     font-size: clamp(16px, 1.05vw, 20px);
     line-height: 1.62;
-    margin: 14px 0 0;
+    margin: clamp(4px, 0.75vh, 9px) 0 0;
     font-weight: 500;
     color: #284e78;
     text-wrap: balance;
@@ -100,6 +100,83 @@
   }
 }
 
+.capabilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(20px, 3.45vh, 40px) auto 0;
+  max-width: 932px;
+  color: #183b67;
+
+  > div {
+    position: relative;
+    padding-inline: 6px;
+  }
+  > div + div::before {
+    content: '';
+    position: absolute;
+    inset: 7% auto 7% 0;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.24;
+  }
+  dt {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45em;
+    font-weight: 650;
+    font-size: clamp(14px, 0.96vw, 18px);
+    line-height: 1.45;
+    color: #103368;
+    text-wrap: balance;
+
+    :global(.anticon) {
+      color: #1256be;
+      font-size: 1.14em;
+    }
+  }
+  dd {
+    margin: 0.56em 0 0;
+    font-size: clamp(12px, 0.79vw, 15px);
+    line-height: 1.55;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &:lang(zh-CN) {
+    dt {
+      font-size: clamp(16px, 1.05vw, 20px);
+      letter-spacing: 0.04em;
+    }
+    dd {
+      font-size: clamp(12px, 0.835vw, 16px);
+    }
+    ul {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      column-gap: 0.64em;
+    }
+    li + li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.64em;
+      &::before {
+        content: '';
+        width: 1px;
+        height: 0.77em;
+        background: currentColor;
+        opacity: 0.33;
+      }
+    }
+  }
+}
+
 .traces,
 .crystal {
   position: absolute;
@@ -112,10 +189,10 @@
   z-index: -2;
 }
 .crystal {
-  top: 34.5%;
+  top: 38%;
   left: -0.9%;
   width: 90%;
-  height: 61%;
+  height: 60%;
   object-fit: contain;
   filter: drop-shadow(0 25px 30px #0a31bd33);
 }
@@ -131,6 +208,16 @@
     color: #f3faff;
     h1 span {
       background-image: linear-gradient(110deg, #9fbfff 0%, #60e3ff 100%);
+    }
+  }
+
+  .capabilities {
+    color: #d2e8ff;
+    dt {
+      color: #f3faff;
+      :global(.anticon) {
+        color: #8edcff;
+      }
     }
   }
   .brand,
