@@ -11,6 +11,7 @@ import {
 import { atom } from 'jotai';
 
 const STORAGE_KEY = 'gpustack:branding';
+const DEFAULT_FAVICON_URL = '/static/tokenflash/mark.svg';
 
 export const DEFAULT_BRANDING: BrandingPublic = {
   product_name: PRODUCT_NAME,
@@ -76,14 +77,16 @@ export function applyBrandingToDocument(branding: BrandingPublic): void {
     document.title = branding.product_name;
   }
   const faviconUrl = branding.assets?.favicon;
+  let link = document.querySelector<HTMLLinkElement>('link[rel*="icon"]');
   if (faviconUrl) {
-    let link = document.querySelector<HTMLLinkElement>('link[rel*="icon"]');
     if (!link) {
       link = document.createElement('link');
       link.rel = 'icon';
       document.head.appendChild(link);
     }
     link.href = faviconUrl;
+  } else if (link && link.getAttribute('href')?.includes('/v2/branding/assets/favicon')) {
+    link.href = DEFAULT_FAVICON_URL;
   }
   const root = document.documentElement;
   if (branding.color_primary) {

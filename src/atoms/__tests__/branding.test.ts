@@ -124,3 +124,26 @@ test('refreshBranding commits merged remote branding into brandingAtom', async (
   assert.equal(atomWrites[0].atom, exports.brandingAtom);
   assert.equal(atomWrites[0].value.product_name, 'RemoteBrand');
 });
+
+test('applyBrandingToDocument resets deleted custom favicon back to default mark', () => {
+  const { exports, document } = loadBranding();
+  exports.applyBrandingToDocument({
+    ...exports.DEFAULT_BRANDING,
+    assets: { favicon: '/v2/branding/assets/favicon?v=abc123' }
+  });
+  assert.ok(
+    document
+      .querySelector('link[rel*="icon"]')
+      ?.getAttribute('href')
+      ?.includes('/v2/branding/assets/favicon?v=abc123')
+  );
+
+  exports.applyBrandingToDocument({
+    ...exports.DEFAULT_BRANDING,
+    assets: { favicon: null }
+  });
+  assert.equal(
+    document.querySelector('link[rel*="icon"]')?.getAttribute('href'),
+    '/static/tokenflash/mark.svg'
+  );
+});
