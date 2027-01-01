@@ -89,6 +89,7 @@ const ServiceForm: React.FC<ServiceFormProps> = forwardRef((props, ref) => {
   const { getRuleMessage } = useAppUtils();
   const [form] = Form.useForm();
   const { providers, providerOptions, getProvider } = useCacheProviders({
+    forCreation: action === PageAction.CREATE,
     // The catalog can arrive after workers or a user edit. Wait for its
     // state and any provider defaults to commit before reading the form.
     onLoaded: () => schedulePlacementCheck()

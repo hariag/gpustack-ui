@@ -99,3 +99,62 @@ test('an obsolete failure cannot invalidate a newer successful request', async (
   assert.equal(document.body.textContent, 'latest');
   await act(async () => root.unmount());
 });
+
+test('creation omits MeshFusion by name and retains existing service metadata', async () => {
+  invalidateCacheProviders();
+  const name = 'XSKY MeshFusion';
+  const start = requests.length;
+  const root = createRoot(document.getElementById('root')!);
+  const Catalog = () => {
+    const { providers, providerOptions, getProvider } = useCacheProviders({
+      forCreation: true
+    });
+    return createElement(
+      'pre',
+      null,
+      JSON.stringify({
+        cards: providers.map((p) => p.name),
+        options: providerOptions.map((o) => o.value),
+        existing: getProvider(name)?.name
+      })
+    );
+  };
+  const items = ['LMCache', name, 'Mooncake', 'Custom'].map((n) => ({
+    name: n
+  }));
+  const check = (choices: string[], all: string[]) => {
+    assert.deepEqual(JSON.parse(document.querySelector('pre')!.textContent!), {
+      cards: choices,
+      options: choices,
+      existing: name
+    });
+    assert.equal(document.querySelector('span')!.textContent, all.join(','));
+  };
+  try {
+    await act(async () =>
+      root.render(
+        createElement(
+          'div',
+          null,
+          createElement(Catalog),
+          createElement(Consumer)
+        )
+      )
+    );
+    await act(async () => requests[start].resolve({ items }));
+    check(
+      ['LMCache', 'Mooncake', 'Custom'],
+      items.map((p) => p.name)
+    );
+    await act(async () => invalidateCacheProviders());
+    await act(async () =>
+      requests[start + 1].resolve({ items: items.slice().reverse() })
+    );
+    check(
+      ['Custom', 'Mooncake', 'LMCache'],
+      items.map((p) => p.name).reverse()
+    );
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

@@ -75,7 +75,7 @@ const KVCache: React.FC = () => {
   const intl = useIntl();
   const navigate = useNavigate();
   const showSourceEntry = useSourceConfigVisible();
-  const { providers, getProvider } = useCacheProviders();
+  const { providers, getProvider } = useCacheProviders({ forCreation: true });
   const { clusterNameMap, workerNameMap, workerIpMap } =
     useClusterWorkerNames();
   const {

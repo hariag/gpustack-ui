@@ -15,7 +15,10 @@ const toOption = (item: CacheProviderItem) => ({
   value: item.name
 });
 
-const useCacheProviders = (options?: { onLoaded?: () => void }) => {
+const useCacheProviders = (options?: {
+  forCreation?: boolean;
+  onLoaded?: () => void;
+}) => {
   const [providers, setProviders] = useState<CacheProviderItem[]>([]);
   const onLoaded = useMemoizedFn(() => options?.onLoaded?.());
 
@@ -42,9 +45,18 @@ const useCacheProviders = (options?: { onLoaded?: () => void }) => {
     };
   }, []);
 
-  const providerOptions = useMemo(() => {
-    return providers.map(toOption);
-  }, [providers]);
+  // Exclude this catalog identity from both creation steps, even after a
+  // source refresh. Existing services still need the full lookup below.
+  const choices = useMemo(
+    () =>
+      options?.forCreation
+        ? providers.filter(
+            (item) => item.name.trim().toLowerCase() !== 'xsky meshfusion'
+          )
+        : providers,
+    [providers, options?.forCreation]
+  );
+  const providerOptions = useMemo(() => choices.map(toOption), [choices]);
 
   const getProvider = useCallback(
     (name: string) => {
@@ -54,7 +66,7 @@ const useCacheProviders = (options?: { onLoaded?: () => void }) => {
   );
 
   return {
-    providers,
+    providers: choices,
     providerOptions,
     getProvider
   };
