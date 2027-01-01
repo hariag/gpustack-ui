@@ -139,7 +139,7 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
         <Flex wrap align="center" gap={4} className={styles.metadata}>
           {data.categories?.map((key) =>
             categoryConfig[key] ? (
-              <ModelTag key={key} categoryKey={key} />
+              <ModelTag key={key} categories={[key]} />
             ) : (
               <ThemeTag key={key} opacity={1}>
                 {key}

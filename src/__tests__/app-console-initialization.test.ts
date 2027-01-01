@@ -47,9 +47,26 @@ function application(
     './manager': { GPUStackPluginManager: { get: () => plugin } }
   });
   const exports = loadSource('../app.tsx', {
+    '@/atoms/branding': {
+      brandingAtom: {},
+      readInitialBranding: () => ({}),
+      refreshBranding: async () => ({})
+    },
+    '@/atoms/capabilities': {
+      capabilitiesAtom: {},
+      loadCapabilities: async () => ({})
+    },
     '@/atoms/settings': {},
     '@/atoms/user': {},
     '@/atoms/utils': { setAtomStorage() {} },
+    '@/tenant/atoms': {
+      hydrateTenantContext: async () => ({
+        scope: { kind: 'platform_all' },
+        organizations: []
+      }),
+      myOrganizationsAtom: {},
+      tenantScopeAtom: {}
+    },
     '@/components/document-language': {},
     '@/components/public-page-provider': {},
     '@/config/settings': { DEFAULT_ENTER_PAGE: { login: '/login' } },

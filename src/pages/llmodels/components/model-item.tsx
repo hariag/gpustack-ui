@@ -257,7 +257,7 @@ const ModelItem: React.FC<{
         >
           {model.categories?.map((key: string) =>
             categoryConfig[key] ? (
-              <ModelTag key={key} categoryKey={key} />
+              <ModelTag key={key} categories={[key]} />
             ) : (
               <ThemeTag key={key}>{key}</ThemeTag>
             )

@@ -1,0 +1,148 @@
+import { capabilitiesAtom } from '@/atoms/capabilities';
+import {
+  myOrganizationsAtom,
+  setCurrentTenantScope,
+  tenantScopeAtom,
+  type TenantScope
+} from '@/tenant/atoms';
+import { GlobalOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
+import { useIntl, useModel } from '@umijs/max';
+import { Select, Space, Tag } from 'antd';
+import { useAtom, useAtomValue } from 'jotai';
+import { useMemo } from 'react';
+
+const encodeScope = (scope: TenantScope): string => {
+  if (scope.kind === 'platform_all') return 'all';
+  return `${scope.kind}:${scope.id}`;
+};
+
+const OrgSwitcher: React.FC = () => {
+  const intl = useIntl();
+  const { initialState, setInitialState } = useModel('@@initialState');
+  const capabilities = useAtomValue(capabilitiesAtom);
+  const myOrgs = useAtomValue(myOrganizationsAtom);
+  const [scope, setScope] = useAtom(tenantScopeAtom);
+
+  const isAdmin = !!initialState?.currentUser?.is_admin;
+
+  const options = useMemo(() => {
+    const groups: any[] = [];
+    if (isAdmin) {
+      groups.push({
+        label: intl.formatMessage({ id: 'enterprise.tenant.global' }),
+        options: [
+          {
+            value: 'all',
+            label: (
+              <Space size={6}>
+                <GlobalOutlined />
+                <span>
+                  {intl.formatMessage({ id: 'enterprise.tenant.platformAll' })}
+                </span>
+              </Space>
+            ),
+            searchText: 'all global platform'
+          }
+        ]
+      });
+    }
+    const orgEntries = myOrgs.filter((entry) => !entry.organization.is_personal);
+    if (orgEntries.length > 0) {
+      groups.push({
+        label: intl.formatMessage({ id: 'enterprise.tenant.organizations' }),
+        options: orgEntries.map((entry) => {
+          const title =
+            entry.organization.display_name || entry.organization.name;
+          return {
+            value: `organization:${entry.organization.id}`,
+            label: (
+              <Space size={6}>
+                <TeamOutlined />
+                <span>{title}</span>
+                <Tag
+                  color={entry.role === 'owner' ? 'blue' : 'default'}
+                  style={{ marginInlineEnd: 0, fontSize: 11, lineHeight: '16px' }}
+                >
+                  {entry.role}
+                </Tag>
+              </Space>
+            ),
+            searchText: `${title} ${entry.organization.name}`
+          };
+        })
+      });
+    }
+    const personal = myOrgs.find((entry) => entry.organization.is_personal);
+    if (personal) {
+      const title =
+        personal.organization.display_name || personal.organization.name;
+      groups.push({
+        label: intl.formatMessage({ id: 'enterprise.tenant.personal' }),
+        options: [
+          {
+            value: `personal:${personal.organization.id}`,
+            label: (
+              <Space size={6}>
+                <UserOutlined />
+                <span>{title}</span>
+              </Space>
+            ),
+            searchText: title
+          }
+        ]
+      });
+    }
+    return groups;
+  }, [intl, isAdmin, myOrgs]);
+
+  if (!capabilities.multi_tenancy || !initialState?.currentUser) {
+    return null;
+  }
+
+  const handleChange = (val: string) => {
+    let next: TenantScope = { kind: 'platform_all' };
+    if (val.startsWith('organization:')) {
+      const id = Number(val.split(':')[1]);
+      const match = myOrgs.find((item) => item.organization.id === id);
+      if (match) {
+        next = {
+          kind: 'organization',
+          id: match.organization.id,
+          name: match.organization.name,
+          displayName: match.organization.display_name,
+          role: match.role
+        };
+      }
+    } else if (val.startsWith('personal:')) {
+      const id = Number(val.split(':')[1]);
+      const match = myOrgs.find((item) => item.organization.id === id);
+      if (match) {
+        next = {
+          kind: 'personal',
+          id: match.organization.id,
+          name: match.organization.display_name || match.organization.name
+        };
+      }
+    }
+    setScope(next);
+    setCurrentTenantScope(next);
+    setInitialState((prev) => (prev ? { ...prev } : prev));
+    window.location.reload();
+  };
+
+  return (
+    <Select
+      size="small"
+      showSearch
+      optionFilterProp="searchText"
+      value={encodeScope(scope)}
+      options={options}
+      onChange={handleChange}
+      style={{ minWidth: 168, maxWidth: 240 }}
+      popupMatchSelectWidth={240}
+      aria-label={intl.formatMessage({ id: 'enterprise.tenant.switchOrg' })}
+    />
+  );
+};
+
+export default OrgSwitcher;

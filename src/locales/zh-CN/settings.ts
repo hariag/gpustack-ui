@@ -180,5 +180,24 @@ export default {
     '测试日志发送失败。请核对完整的 OTLP/HTTP 地址和授权信息，并检查 Server 的网络连接。',
   'settings.test.log_query.success': 'Loki 查询成功，查询结果可以为空。',
   'settings.test.log_query.failure':
-    'Loki 查询失败。请核对查询基址和查询权限，并检查 Server 的网络连接。'
+    'Loki 查询失败。请核对查询基址和查询权限，并检查 Server 的网络连接。',
+  'settings.email': '邮箱',
+  'settings.invalidLdapUrl': '请输入有效的 ldap:// 或 ldaps:// 地址。',
+  'settings.external_auth_groups': '用户组属性',
+  'settings.external_auth_group_sync': '登录时同步用户组',
+  'settings.ldap_url': 'LDAP 服务器地址',
+  'settings.ldap_starttls': '启用 StartTLS',
+  'settings.ldap_ca_cert': 'LDAP CA 证书',
+  'settings.ldap_bind_dn': '绑定 DN',
+  'settings.ldap_bind_password': '绑定密码',
+  'settings.ldap_user_base_dn': '用户 Base DN',
+  'settings.ldap_user_filter': '用户过滤条件',
+  'settings.ldap_username_attribute': '用户名属性',
+  'settings.ldap_full_name_attribute': '姓名属性',
+  'settings.ldap_email_attribute': '邮箱属性',
+  'settings.ldap_group_base_dn': '用户组 Base DN',
+  'settings.ldap_group_filter': '用户组过滤条件',
+  'settings.ldap_group_name_attribute': '用户组名称属性',
+  'settings.ldap_group_member_attribute': '用户组成员属性',
+  'settings.ldap_group_sync_enabled': '启用 LDAP 用户组同步'
 };

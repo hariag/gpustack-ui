@@ -194,5 +194,24 @@ export default {
   'settings.test.log_query.success':
     'Loki accepted the query. An empty result is valid.',
   'settings.test.log_query.failure':
-    'Loki query failed. Check the base URL, query permissions and network access from the Server.'
+    'Loki query failed. Check the base URL, query permissions and network access from the Server.',
+  'settings.email': 'Email',
+  'settings.invalidLdapUrl': 'Enter a valid ldap:// or ldaps:// URL.',
+  'settings.external_auth_groups': 'Groups attribute',
+  'settings.external_auth_group_sync': 'Sync groups on login',
+  'settings.ldap_url': 'LDAP Server URL',
+  'settings.ldap_starttls': 'Enable StartTLS',
+  'settings.ldap_ca_cert': 'LDAP CA Certificate',
+  'settings.ldap_bind_dn': 'Bind DN',
+  'settings.ldap_bind_password': 'Bind Password',
+  'settings.ldap_user_base_dn': 'User Base DN',
+  'settings.ldap_user_filter': 'User Filter',
+  'settings.ldap_username_attribute': 'Username Attribute',
+  'settings.ldap_full_name_attribute': 'Full Name Attribute',
+  'settings.ldap_email_attribute': 'Email Attribute',
+  'settings.ldap_group_base_dn': 'Group Base DN',
+  'settings.ldap_group_filter': 'Group Filter',
+  'settings.ldap_group_name_attribute': 'Group Name Attribute',
+  'settings.ldap_group_member_attribute': 'Group Member Attribute',
+  'settings.ldap_group_sync_enabled': 'Enable LDAP Group Sync'
 };

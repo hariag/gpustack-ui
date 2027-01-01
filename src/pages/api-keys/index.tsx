@@ -23,9 +23,11 @@ import {
   Table as SealTable,
   type TableOrder
 } from '@gpustack/core-ui';
-import { useAccess, useIntl, useModel } from '@umijs/max';
+import IPRulesEditor from '@/components/ip-rules-editor';
+import { rotateApiKey } from '@/services/enterprise/apis';
+import { useAccess, useIntl, useModel, useNavigate } from '@umijs/max';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
-import { Button, Input, Space } from 'antd';
+import { App, Button, Drawer, Input, Modal, Space, Typography } from 'antd';
 import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PageBox from '../_components/page-box';
@@ -87,6 +89,13 @@ const APIKeys: React.FC = () => {
   );
 
   const intl = useIntl();
+  const navigate = useNavigate();
+  const { message, modal } = App.useApp();
+  const [ipDrawerKey, setIpDrawerKey] = useState<ListItem | null>(null);
+  const [rotatedSecret, setRotatedSecret] = useState<{
+    name: string;
+    value: string;
+  } | null>(null);
 
   // Generic per-row plugin slot. Each enterprise plugin contributes a
   // `{ key, labelId, icon, priority, form, useCreate }` entry; the
@@ -214,6 +223,36 @@ const APIKeys: React.FC = () => {
         handleDelete(record);
       } else if (val === 'edit') {
         handleEditKey(record);
+      } else if (val === 'ipConfig') {
+        setIpDrawerKey(record);
+      } else if (val === 'quotaLimit') {
+        navigate(
+          `/gateway/governance?scope_type=api_key&scope_id=${record.id}`
+        );
+      } else if (val === 'rotate') {
+        modal.confirm({
+          title: intl.formatMessage({ id: 'enterprise.apiKeys.rotateConfirm' }),
+          content: record.name,
+          onOk: async () => {
+            try {
+              const res = await rotateApiKey(record.id);
+              const secret = res?.value || res?.api_key || '';
+              if (secret) {
+                setRotatedSecret({ name: record.name, value: secret });
+              }
+              message.success(
+                intl.formatMessage({ id: 'common.message.success' })
+              );
+              await fetchData();
+            } catch (err: any) {
+              message.error(
+                err?.response?.data?.message ||
+                  err?.message ||
+                  intl.formatMessage({ id: 'common.message.failed' })
+              );
+            }
+          }
+        });
       }
     }
   );
@@ -395,6 +434,41 @@ const APIKeys: React.FC = () => {
         onOk={handleModalOk}
       ></AddAPIKeyModal>
       <DeleteModal ref={modalRef}></DeleteModal>
+      <Drawer
+        open={!!ipDrawerKey}
+        width={640}
+        title={
+          ipDrawerKey
+            ? `${intl.formatMessage({ id: 'apikeys.button.ipConfig' })} — ${ipDrawerKey.name}`
+            : ''
+        }
+        onClose={() => setIpDrawerKey(null)}
+        destroyOnHidden
+      >
+        {ipDrawerKey && (
+          <IPRulesEditor scopeType="api_key" scopeId={ipDrawerKey.id} />
+        )}
+      </Drawer>
+      <Modal
+        open={!!rotatedSecret}
+        title={intl.formatMessage({ id: 'enterprise.apiKeys.rotatedTitle' })}
+        footer={
+          <Button type="primary" onClick={() => setRotatedSecret(null)}>
+            {intl.formatMessage({ id: 'common.button.confirm' })}
+          </Button>
+        }
+        onCancel={() => setRotatedSecret(null)}
+      >
+        {rotatedSecret && (
+          <Typography.Paragraph>
+            <Typography.Text strong>{rotatedSecret.name}</Typography.Text>
+            <br />
+            <Typography.Text code copyable>
+              {rotatedSecret.value}
+            </Typography.Text>
+          </Typography.Paragraph>
+        )}
+      </Modal>
       {/* One mount per registered action. Each mount calls its
           entry's `useCreate` (single hook per component, so iterating
           the plugin list doesn't violate the Rules of Hooks),

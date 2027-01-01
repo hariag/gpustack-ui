@@ -1,9 +1,11 @@
+import { brandingAtom } from '@/atoms/branding';
 import { userAtom } from '@/atoms/user';
 import { PRODUCT_NAME } from '@/constants/brand';
+import { ldapLogin } from '@/services/enterprise/apis';
 import { history, useIntl, useModel } from '@umijs/max';
-import { Alert, Button, Flex, Form, Spin, message } from 'antd';
+import { Alert, Button, Flex, Form, Input, Spin, Tabs, message } from 'antd';
 import { createStyles } from 'antd-style';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocalAuth } from '../hooks/use-local-auth';
@@ -37,10 +39,14 @@ const LoginForm = () => {
   const [form] = Form.useForm();
   const [isPassword, setIsPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [ldapSubmitting, setLdapSubmitting] = useState(false);
+  const [ldapForm] = Form.useForm();
+  const branding = useAtomValue(brandingAtom);
+  const productName = branding.product_name || PRODUCT_NAME;
 
   const title = (
     <h2>
-      {intl.formatMessage({ id: 'users.login.title' })} {PRODUCT_NAME}
+      {intl.formatMessage({ id: 'users.login.title' })} {productName}
     </h2>
   );
 
@@ -172,6 +178,31 @@ const LoginForm = () => {
   };
 
   const hasThirdPartyLogin = !!SSOAuth.options.external_auth;
+  const hasLdapLogin = !!SSOAuth.options.ldap_enabled;
+
+  const handleLdapSubmit = async (values: {
+    username: string;
+    password: string;
+  }) => {
+    setLdapSubmitting(true);
+    setAuthError(null);
+    try {
+      await ldapLogin(values);
+      const userInfo = await fetchUserInfo();
+      if (userInfo) {
+        setUserInfo(userInfo);
+        gotoDefaultPage(userInfo);
+      }
+    } catch (error: any) {
+      handleOnError(
+        error instanceof Error
+          ? error
+          : new Error(error?.message || 'LDAP login failed')
+      );
+    } finally {
+      setLdapSubmitting(false);
+    }
+  };
 
   const isThirdPartyAuthHandling = useMemo(() => {
     return loading && !authError;
@@ -247,14 +278,73 @@ const LoginForm = () => {
               />
             )}
             {renderLoginButtons()}
-            {(!hasThirdPartyLogin || isPassword) && (
-              <LocalUserForm
-                handleLogin={handleLogin}
-                form={form}
-                loading={submitLoading}
-                loginOption={SSOAuth.options}
-              />
-            )}
+            {(!hasThirdPartyLogin || isPassword) &&
+              (hasLdapLogin ? (
+                <Tabs
+                  defaultActiveKey="ldap"
+                  items={[
+                    {
+                      key: 'ldap',
+                      label: intl.formatMessage({ id: 'enterprise.ldap.login' }),
+                      children: (
+                        <Form
+                          form={ldapForm}
+                          layout="vertical"
+                          onFinish={(vals) => void handleLdapSubmit(vals)}
+                        >
+                          <Form.Item
+                            name="username"
+                            label={intl.formatMessage({
+                              id: 'common.form.username'
+                            })}
+                            rules={[{ required: true }]}
+                          >
+                            <Input autoComplete="username" />
+                          </Form.Item>
+                          <Form.Item
+                            name="password"
+                            label={intl.formatMessage({
+                              id: 'common.form.password'
+                            })}
+                            rules={[{ required: true }]}
+                          >
+                            <Input.Password autoComplete="current-password" />
+                          </Form.Item>
+                          <Button
+                            type="primary"
+                            htmlType="submit"
+                            block
+                            loading={ldapSubmitting}
+                          >
+                            {intl.formatMessage({ id: 'common.button.login' })}
+                          </Button>
+                        </Form>
+                      )
+                    },
+                    {
+                      key: 'local',
+                      label: intl.formatMessage({
+                        id: 'enterprise.ldap.localAccount'
+                      }),
+                      children: (
+                        <LocalUserForm
+                          handleLogin={handleLogin}
+                          form={form}
+                          loading={submitLoading}
+                          loginOption={SSOAuth.options}
+                        />
+                      )
+                    }
+                  ]}
+                />
+              ) : (
+                <LocalUserForm
+                  handleLogin={handleLogin}
+                  form={form}
+                  loading={submitLoading}
+                  loginOption={SSOAuth.options}
+                />
+              ))}
             {hasThirdPartyLogin && isPassword && (
               <Button
                 type="link"

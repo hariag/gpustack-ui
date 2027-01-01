@@ -1,4 +1,7 @@
+import { brandingAtom } from '@/atoms/branding';
 import { GPUStackVersionAtom, UpdateCheckAtom } from '@/atoms/user';
+import AlertBell from '@/components/alert-bell';
+import OrgSwitcher from '@/components/org-switcher';
 import PluginExtraField from '@/components/plugin-extra-fields';
 import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
 import VersionInfo, { modalConfig } from '@/components/version-info';
@@ -17,7 +20,7 @@ import {
 import { DropdownActions, IconFont, useBodyScroll } from '@gpustack/core-ui';
 import { history, useIntl, useNavigate } from '@umijs/max';
 import { Avatar, Button, Dropdown, Flex, Modal } from 'antd';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { DEFAULT_ENTER_PAGE } from '../config/settings';
@@ -111,6 +114,7 @@ export function AccountMenu({ collapsed }: { collapsed?: boolean }) {
   const account = initialState?.currentUser;
   const navigate = useNavigate();
   const intl = useIntl();
+  const branding = useAtomValue(brandingAtom);
   const [open, setOpen] = useState(false);
   const username = account?.username || '';
   const role = intl.formatMessage({
@@ -189,6 +193,7 @@ export const ExtraContent = ({
   const [version] = useAtom(GPUStackVersionAtom);
   const [updateCheck] = useAtom(UpdateCheckAtom);
   const intl = useIntl();
+  const branding = useAtomValue(brandingAtom);
   const initialInfo = useModel('@@initialState') || {
     initialState: undefined,
     loading: false,
@@ -285,8 +290,10 @@ export const ExtraContent = ({
       {assistantActionRef && (
         <span ref={assistantActionRef} className={styles.assistantActionSlot} />
       )}
+      {!plugin?.components?.OrgSwitcher && <OrgSwitcher />}
       <PluginExtraField name="OrgSwitcher" isDarkTheme={isDarkTheme} />
-      {(plugin || showUpgrade) && (
+      <AlertBell />
+      {!branding.hide_version_info && (plugin || showUpgrade) && (
         <Button type="text" size="small" onClick={showVersion}>
           {intl.formatMessage({ id: 'common.footer.version.title' })}
           {showUpgrade && (

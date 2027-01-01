@@ -8,6 +8,7 @@ type LoginOption = {
   // configured. Drives the SSO button: when set, render a button that
   // navigates to ``external_auth.login_url``.
   external_auth: ExternalAuth | null;
+  ldap_enabled?: boolean;
   first_time_setup: boolean;
   get_initial_password_command: string;
 };

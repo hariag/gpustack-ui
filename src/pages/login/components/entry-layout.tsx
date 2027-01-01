@@ -1,3 +1,4 @@
+import { brandingAtom } from '@/atoms/branding';
 import crystal from '@/assets/tokenflash/crystal.svg';
 import Footer from '@/components/footer';
 import LangSelect from '@/components/lang-select';
@@ -8,6 +9,7 @@ import { DownOutlined } from '@ant-design/icons';
 import { IconFont } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Divider, Flex, Row } from 'antd';
+import { useAtomValue } from 'jotai';
 import { type ReactNode } from 'react';
 import { loginCapabilities } from './capabilities';
 import styles from './entry-layout.module.less';
@@ -89,21 +91,96 @@ export function EntryLayout({
   dark: boolean;
 }) {
   const { locale, formatMessage } = useIntl();
+  const branding = useAtomValue(brandingAtom);
+  const productName = branding.product_name || PRODUCT_NAME;
+  const tagline = branding.product_tagline || PRODUCT_TAGLINE;
+  const logoSrc =
+    (dark ? branding.assets?.logo_dark : branding.assets?.logo_light) ||
+    brandArtwork(dark).wordmark;
+  const loginBg = branding.assets?.login_bg;
+  const isCentered = branding.login_layout === 'centered';
+  const showFooter = branding.show_login_footer !== false;
+
+  if (isCentered) {
+    return (
+      <Flex
+        vertical
+        align="center"
+        justify="center"
+        className={styles.page}
+        data-dark={dark}
+        lang={locale}
+        style={
+          loginBg
+            ? {
+                backgroundImage: `url(${loginBg})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center'
+              }
+            : undefined
+        }
+      >
+        <EntryToolbar />
+        <Flex
+          vertical
+          align="center"
+          gap={24}
+          style={{
+            width: '100%',
+            maxWidth: 440,
+            padding: 32,
+            borderRadius: 12,
+            background: 'var(--ant-color-bg-container)',
+            boxShadow: 'var(--ant-box-shadow-secondary)'
+          }}
+        >
+          <img
+            src={logoSrc}
+            alt={productName}
+            style={{ maxHeight: 40, objectFit: 'contain' }}
+          />
+          <main style={{ width: '100%' }}>{children}</main>
+        </Flex>
+        {showFooter && (
+          <footer className={styles.footer} style={{ marginTop: 24 }}>
+            <Footer />
+          </footer>
+        )}
+      </Flex>
+    );
+  }
+
   return (
     <Row wrap={false} className={styles.page} data-dark={dark} lang={locale}>
-      <Col flex="0 0 54%" className={styles.art}>
+      <Col
+        flex="0 0 54%"
+        className={styles.art}
+        style={
+          loginBg
+            ? {
+                backgroundImage: `url(${loginBg})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center'
+              }
+            : undefined
+        }
+      >
         <div className={styles.brand}>
-          <img src={brandArtwork(dark).wordmark} alt={PRODUCT_NAME} />
-          <span lang="en">{PRODUCT_TAGLINE}</span>
+          <img src={logoSrc} alt={productName} />
+          <span lang="en">{tagline}</span>
         </div>
         <div className={styles.copy}>
           <h1>
-            {formatMessage(
-              { id: 'users.login.headline' },
-              { accent: (words: ReactNode[]) => <span>{words}</span> }
-            )}
+            {branding.login_title ||
+              formatMessage(
+                { id: 'users.login.headline' },
+                { accent: (words: ReactNode[]) => <span>{words}</span> }
+              )}
           </h1>
-          <p>{formatMessage({ id: 'users.login.positioning' })}</p>
+          <p>
+            {branding.login_subtitle ||
+              formatMessage({ id: 'users.login.positioning' })}
+          </p>
           <dl className={styles.capabilities}>
             {loginCapabilities.map(({ title, icon, items }) => (
               <div key={title}>
@@ -122,8 +199,8 @@ export function EntryLayout({
             ))}
           </dl>
         </div>
-        {traces}
-        <img className={styles.crystal} src={crystal} alt="" />
+        {!loginBg && traces}
+        {!loginBg && <img className={styles.crystal} src={crystal} alt="" />}
       </Col>
       <Col flex="auto" className={styles.side}>
         <Flex
@@ -134,9 +211,11 @@ export function EntryLayout({
         >
           <EntryToolbar />
           <main className={styles.content}>{children}</main>
-          <footer className={styles.footer}>
-            <Footer />
-          </footer>
+          {showFooter && (
+            <footer className={styles.footer}>
+              <Footer />
+            </footer>
+          )}
         </Flex>
       </Col>
     </Row>

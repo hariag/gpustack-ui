@@ -196,5 +196,24 @@ export default {
   'settings.test.log_query.success':
     'Loki クエリに成功しました。結果が空でも正常です。',
   'settings.test.log_query.failure':
-    'Loki クエリに失敗しました。ベース URL、クエリ権限、Server のネットワーク接続を確認してください。'
+    'Loki クエリに失敗しました。ベース URL、クエリ権限、Server のネットワーク接続を確認してください。',
+  'settings.email': 'メール',
+  'settings.invalidLdapUrl': '有効な ldap:// または ldaps:// URL を入力してください。',
+  'settings.external_auth_groups': 'グループ属性',
+  'settings.external_auth_group_sync': 'ログイン時にグループを同期',
+  'settings.ldap_url': 'LDAP サーバー URL',
+  'settings.ldap_starttls': 'StartTLS を有効化',
+  'settings.ldap_ca_cert': 'LDAP CA 証明書',
+  'settings.ldap_bind_dn': 'バインド DN',
+  'settings.ldap_bind_password': 'バインドパスワード',
+  'settings.ldap_user_base_dn': 'ユーザー Base DN',
+  'settings.ldap_user_filter': 'ユーザーフィルター',
+  'settings.ldap_username_attribute': 'ユーザー名属性',
+  'settings.ldap_full_name_attribute': '氏名属性',
+  'settings.ldap_email_attribute': 'メール属性',
+  'settings.ldap_group_base_dn': 'グループ Base DN',
+  'settings.ldap_group_filter': 'グループフィルター',
+  'settings.ldap_group_name_attribute': 'グループ名属性',
+  'settings.ldap_group_member_attribute': 'グループメンバー属性',
+  'settings.ldap_group_sync_enabled': 'LDAP グループ同期を有効化'
 };

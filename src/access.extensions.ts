@@ -10,5 +10,7 @@ export type AccessPredicates = {
   canLogin: boolean;
 };
 
+import { computeTenantAccess } from './tenant/access';
+
 export const applyAccessExtensions = <T extends AccessPredicates>(base: T): T =>
-  base;
+  computeTenantAccess(base);

@@ -57,6 +57,7 @@ type Snapshot = {
     created_at: string;
     actor_id: number;
   }[];
+  enforced_by?: 'server' | 'gateway_bypassed' | string;
 };
 type Effect = {
   blocked?: string;
@@ -389,7 +390,26 @@ export default function Plugins() {
               <strong>V{data.revision}</strong>
               <div>{t('version')}</div>
             </div>
+            {data.enforced_by && (
+              <div className={styles.metric}>
+                <Tag
+                  color={
+                    data.enforced_by === 'server' ? 'success' : 'warning'
+                  }
+                >
+                  {data.enforced_by}
+                </Tag>
+              </div>
+            )}
           </div>
+          {data.enforced_by === 'gateway_bypassed' && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 16 }}
+              title={data.enforced_by}
+            />
+          )}
           <Tabs
             activeKey={scope}
             onChange={setScope}

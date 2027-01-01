@@ -9,7 +9,9 @@ export const commonFields = [
 export const mappings = [
   'external_auth_name',
   'external_auth_full_name',
-  'external_auth_avatar_url'
+  'external_auth_avatar_url',
+  'external_auth_groups',
+  'external_auth_group_sync'
 ];
 export const providerFields = {
   oidc: [
@@ -41,6 +43,23 @@ export const providerFields = {
     'cas_username_attribute',
     'cas_full_name_attribute',
     'cas_avatar_attribute'
+  ],
+  ldap: [
+    'ldap_url',
+    'ldap_starttls',
+    'ldap_ca_cert',
+    'ldap_bind_dn',
+    'ldap_bind_password',
+    'ldap_user_base_dn',
+    'ldap_user_filter',
+    'ldap_username_attribute',
+    'ldap_full_name_attribute',
+    'ldap_email_attribute',
+    'ldap_group_base_dn',
+    'ldap_group_filter',
+    'ldap_group_name_attribute',
+    'ldap_group_member_attribute',
+    'ldap_group_sync_enabled'
   ]
 };
 export const providers = Object.keys(providerFields) as Provider[];
@@ -69,12 +88,14 @@ export const groupKeys = Object.keys(groupFields) as GroupKey[];
 export const secrets = [
   'oidc_client_secret',
   'saml_sp_private_key',
+  'ldap_bind_password',
   'authorization'
 ];
 export const bindings = {
   oidc: ['oidc_issuer', 'oidc_client_id'],
   saml: ['saml_idp_server_url', 'saml_idp_entity_id', 'saml_sp_entity_id'],
   cas: ['cas_server_url'],
+  ldap: ['ldap_url', 'ldap_user_base_dn'],
   trace_export: ['endpoint', 'tls'],
   log_export: ['endpoint'],
   log_query: ['url']

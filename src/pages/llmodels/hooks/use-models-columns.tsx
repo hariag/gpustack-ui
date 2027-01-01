@@ -345,30 +345,32 @@ const useModelsColumns = ({
               categories={record.categories}
             />
             <Flex vertical gap={4} style={{ minWidth: 0, flex: 1 }}>
-              <Link
-                className={`${styles.cellText} ${styles.modelDetailLink}`}
-                title={text}
-                to={`/models/deployments/detail?id=${record.id}`}
+              <AutoTooltip ghost title={text}>
+                <Link
+                  className={`${styles.cellText} ${styles.modelDetailLink}`}
+                  title={text}
+                  to={`/models/deployments/detail?id=${record.id}`}
+                >
+                  {text}
+                </Link>
+              </AutoTooltip>
+              <Flex
+                align="center"
+                gap={4}
+                style={{
+                  fontSize: 'var(--font-size-small)',
+                  color: 'var(--ant-color-text-secondary)'
+                }}
               >
-                {text}
-              </Link>
-            </AutoTooltip>
-            <Flex
-              align="center"
-              gap={4}
-              style={{
-                fontSize: 'var(--font-size-small)',
-                color: 'var(--ant-color-text-secondary)'
-              }}
-            >
-              <ModelTag categories={record.categories} />
-              {record.source && (
-                <AutoTooltip ghost>
-                  {record.source === modelSourceMap.local_path_value
-                    ? intl.formatMessage({ id: 'models.form.localPath' })
-                    : modelSourceValueMap[record.source] || record.source}
-                </AutoTooltip>
-              )}
+                <ModelTag categories={record.categories} />
+                {record.source && (
+                  <AutoTooltip ghost>
+                    {record.source === modelSourceMap.local_path_value
+                      ? intl.formatMessage({ id: 'models.form.localPath' })
+                      : modelSourceValueMap[record.source] || record.source}
+                  </AutoTooltip>
+                )}
+              </Flex>
             </Flex>
             {/* 🔴 The «xPyD» tag lived here, with the transport mode on its
                 tooltip. Both moved into the replica cell: the shape is now

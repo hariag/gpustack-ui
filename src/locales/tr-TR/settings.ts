@@ -196,5 +196,24 @@ export default {
   'settings.test.log_query.success':
     'Loki sorgusu başarılı. Boş sonuç geçerlidir.',
   'settings.test.log_query.failure':
-    'Loki sorgusu başarısız. Temel URL’yi, sorgu izinlerini ve Server ağ erişimini kontrol edin.'
+    'Loki sorgusu başarısız. Temel URL’yi, sorgu izinlerini ve Server ağ erişimini kontrol edin.',
+  'settings.email': 'E-posta',
+  'settings.invalidLdapUrl': 'Geçerli bir ldap:// veya ldaps:// URL girin.',
+  'settings.external_auth_groups': 'Grup özniteliği',
+  'settings.external_auth_group_sync': 'Girişte grupları eşitle',
+  'settings.ldap_url': 'LDAP Sunucu URL',
+  'settings.ldap_starttls': 'StartTLS Etkinleştir',
+  'settings.ldap_ca_cert': 'LDAP CA Sertifikası',
+  'settings.ldap_bind_dn': 'Bind DN',
+  'settings.ldap_bind_password': 'Bind Parolası',
+  'settings.ldap_user_base_dn': 'Kullanıcı Base DN',
+  'settings.ldap_user_filter': 'Kullanıcı Filtresi',
+  'settings.ldap_username_attribute': 'Kullanıcı Adı Özniteliği',
+  'settings.ldap_full_name_attribute': 'Tam Ad Özniteliği',
+  'settings.ldap_email_attribute': 'E-posta Özniteliği',
+  'settings.ldap_group_base_dn': 'Grup Base DN',
+  'settings.ldap_group_filter': 'Grup Filtresi',
+  'settings.ldap_group_name_attribute': 'Grup Adı Özniteliği',
+  'settings.ldap_group_member_attribute': 'Grup Üyesi Özniteliği',
+  'settings.ldap_group_sync_enabled': 'LDAP Grup Eşitlemeyi Etkinleştir'
 };

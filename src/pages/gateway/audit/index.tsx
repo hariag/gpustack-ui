@@ -29,7 +29,7 @@ import { getMediaOperationLabel } from '@/pages/usage/utils/media-usage';
 import { Table as SealTable, ThemeTag } from '@gpustack/core-ui';
 import { useAccess, useIntl, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
-import { Button, Flex } from 'antd';
+import { Button, Flex, Tabs } from 'antd';
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,6 +44,7 @@ import {
   patchTouchesTag
 } from './config/audit-query';
 import useColumns from './hooks/use-columns';
+import ManagementAuditTab from './management-tab';
 import useQuery from './services/use-query';
 import useQueryMeta from './services/use-query-meta';
 
@@ -352,135 +353,167 @@ const Audit: React.FC = () => {
       page: 1
     });
 
+  const [activeTab, setActiveTab] = useState<'inference' | 'management'>(
+    'inference'
+  );
+
   return (
-    <PageBox total={data?.pagination?.total}>
-      <div>
-        <FilterBar
-          dateRange={queryParams.dateRange}
-          routeId={queryParams.routeId}
-          modelName={queryParams.modelName}
-          providerId={queryParams.providerId}
-          clusterId={queryParams.clusterId}
-          apiKeyId={queryParams.apiKeyId}
-          userId={queryParams.userId}
-          status={queryParams.status}
-          statusCode={queryParams.statusCode}
-          statusCodes={meta?.status_codes ?? []}
-          requestPath={requestPathInput}
-          requestMethod={queryParams.requestMethod}
-          tagKey={queryParams.tagKey}
-          tagValue={tagValueInput}
-          tagOptions={meta?.tags ?? []}
-          tagsTruncated={!!meta?.tags_truncated}
-          onTagKeyChange={(key) => handleFilterChange({ tagKey: key ?? null })}
-          onTagValueChange={handleTagValueChange}
-          requestId={requestIdInput}
-          routeOptions={toSelectOptions(meta?.routes)}
-          modelOptions={meta?.models ?? []}
-          providerOptions={toSelectOptions(meta?.providers)}
-          clusterOptions={toSelectOptions(meta?.clusters)}
-          apiKeyOptions={toSelectOptions(meta?.api_keys)}
-          userOptions={toSelectOptions(meta?.users)}
-          canManageUsers={canManageUsers}
-          onChange={handleFilterChange}
-          onRequestIdChange={handleRequestIdChange}
-          onRequestPathChange={handleRequestPathChange}
-          onRefresh={() => {
-            fetchDetails({});
-            loadMeta(queryRef.current.dateRange);
-          }}
-          onExport={handleExport}
-          exporting={estimating || exporting}
-        />
-        {/* Surface seeded operation filters (e.g. deep-linked from Usage > Media
-          View audit) as removable chips so no filter is ever applied invisibly. */}
-        {activeOperations.length > 0 && (
-          <Flex
-            align="center"
-            wrap
-            gap={8}
-            className="m-t-12"
-            aria-label={operationLabel}
-          >
-            <span className="text-secondary" style={{ fontSize: 13 }}>
-              {operationLabel}:
-            </span>
-            {activeOperations.map((op) => (
-              <ThemeTag
-                key={op}
-                variant="outlined"
-                opacity={1}
-                closable
-                style={{ margin: 0 }}
-                onClose={(e) => {
-                  e.preventDefault();
-                  const current = excludingOperations
-                    ? queryRef.current.excludeOperations
-                    : queryRef.current.operations;
-                  clearOrChangeOperations(
-                    (current || []).filter((item) => item !== op)
-                  );
-                }}
-              >
-                {getMediaOperationLabel(op)}
-              </ThemeTag>
-            ))}
-            {activeOperations.length > 1 && (
-              <Button
-                type="link"
-                size="small"
-                style={{ paddingInline: 4 }}
-                onClick={() => clearOrChangeOperations([])}
-              >
-                {intl.formatMessage({ id: 'common.button.clear' })}
-              </Button>
-            )}
-          </Flex>
-        )}
-        {/* Align with the standard 16px FilterBar-to-table gap used across
-          other list pages (e.g. Routes and Providers). */}
-        <div style={{ marginTop: 16 }}>
-          <SealTable
-            // Names the table so its column preferences (which columns, how
-            // wide) persist like every other list's, and turns on the column
-            // settings popover, drag-to-resize and the row-number column
-            // that come with a named table.
-            tableName={PaginationKey.UsageDetails}
-            rowKey="id"
-            columns={columns}
-            dataSource={data?.items ?? []}
-            loading={loading}
-            // `true` widens the row to the columns' own floors and scrolls past
-            // that.
-            scroll={{ x: true }}
-            pagination={{
-              size: 'middle',
-              showSizeChanger: true,
-              pageSize: queryParams.perPage,
-              current: queryParams.page,
-              total: data?.pagination?.total ?? 0,
-              hideOnSinglePage: queryParams.perPage === DEFAULT_PER_PAGE,
-              itemRender: (_, type, element) => {
-                if (
-                  (type !== 'prev' && type !== 'next') ||
-                  !React.isValidElement<{ 'aria-label'?: string }>(element)
-                ) {
-                  return element;
-                }
-                return React.cloneElement(element, {
-                  'aria-label': intl.formatMessage({
-                    id:
-                      type === 'prev'
-                        ? 'usage.chart.previousPage'
-                        : 'usage.chart.nextPage'
-                  })
-                });
-              },
-              onChange: handlePageChange
-            }}
-          />
-        </div>
-      </div>
+    <PageBox
+      total={activeTab === 'inference' ? data?.pagination?.total : undefined}
+    >
+      <Tabs
+        activeKey={activeTab}
+        onChange={(key) => setActiveTab(key as 'inference' | 'management')}
+        items={[
+          {
+            key: 'inference',
+            label: intl.formatMessage({
+              id: 'enterprise.audit.inferenceTab'
+            }),
+            children: (
+              <div>
+                <FilterBar
+                  dateRange={queryParams.dateRange}
+                  routeId={queryParams.routeId}
+                  modelName={queryParams.modelName}
+                  providerId={queryParams.providerId}
+                  clusterId={queryParams.clusterId}
+                  apiKeyId={queryParams.apiKeyId}
+                  userId={queryParams.userId}
+                  status={queryParams.status}
+                  statusCode={queryParams.statusCode}
+                  statusCodes={meta?.status_codes ?? []}
+                  requestPath={requestPathInput}
+                  requestMethod={queryParams.requestMethod}
+                  tagKey={queryParams.tagKey}
+                  tagValue={tagValueInput}
+                  tagOptions={meta?.tags ?? []}
+                  tagsTruncated={!!meta?.tags_truncated}
+                  onTagKeyChange={(key) =>
+                    handleFilterChange({ tagKey: key ?? null })
+                  }
+                  onTagValueChange={handleTagValueChange}
+                  requestId={requestIdInput}
+                  routeOptions={toSelectOptions(meta?.routes)}
+                  modelOptions={meta?.models ?? []}
+                  providerOptions={toSelectOptions(meta?.providers)}
+                  clusterOptions={toSelectOptions(meta?.clusters)}
+                  apiKeyOptions={toSelectOptions(meta?.api_keys)}
+                  userOptions={toSelectOptions(meta?.users)}
+                  canManageUsers={canManageUsers}
+                  onChange={handleFilterChange}
+                  onRequestIdChange={handleRequestIdChange}
+                  onRequestPathChange={handleRequestPathChange}
+                  onRefresh={() => {
+                    fetchDetails({});
+                    loadMeta(queryRef.current.dateRange);
+                  }}
+                  onExport={handleExport}
+                  exporting={estimating || exporting}
+                />
+                {/* Surface seeded operation filters (e.g. deep-linked from Usage > Media
+                  View audit) as removable chips so no filter is ever applied invisibly. */}
+                {activeOperations.length > 0 && (
+                  <Flex
+                    align="center"
+                    wrap
+                    gap={8}
+                    className="m-t-12"
+                    aria-label={operationLabel}
+                  >
+                    <span className="text-secondary" style={{ fontSize: 13 }}>
+                      {operationLabel}:
+                    </span>
+                    {activeOperations.map((op) => (
+                      <ThemeTag
+                        key={op}
+                        variant="outlined"
+                        opacity={1}
+                        closable
+                        style={{ margin: 0 }}
+                        onClose={(e) => {
+                          e.preventDefault();
+                          const current = excludingOperations
+                            ? queryRef.current.excludeOperations
+                            : queryRef.current.operations;
+                          clearOrChangeOperations(
+                            (current || []).filter((item) => item !== op)
+                          );
+                        }}
+                      >
+                        {getMediaOperationLabel(op)}
+                      </ThemeTag>
+                    ))}
+                    {activeOperations.length > 1 && (
+                      <Button
+                        type="link"
+                        size="small"
+                        style={{ paddingInline: 4 }}
+                        onClick={() => clearOrChangeOperations([])}
+                      >
+                        {intl.formatMessage({ id: 'common.button.clear' })}
+                      </Button>
+                    )}
+                  </Flex>
+                )}
+                {/* Align with the standard 16px FilterBar-to-table gap used across
+                  other list pages (e.g. Routes and Providers). */}
+                <div style={{ marginTop: 16 }}>
+                  <SealTable
+                    // Names the table so its column preferences (which columns, how
+                    // wide) persist like every other list's, and turns on the column
+                    // settings popover, drag-to-resize and the row-number column
+                    // that come with a named table.
+                    tableName={PaginationKey.UsageDetails}
+                    rowKey="id"
+                    columns={columns}
+                    dataSource={data?.items ?? []}
+                    loading={loading}
+                    // `true` widens the row to the columns' own floors and scrolls past
+                    // that.
+                    scroll={{ x: true }}
+                    pagination={{
+                      size: 'middle',
+                      showSizeChanger: true,
+                      pageSize: queryParams.perPage,
+                      current: queryParams.page,
+                      total: data?.pagination?.total ?? 0,
+                      hideOnSinglePage:
+                        queryParams.perPage === DEFAULT_PER_PAGE,
+                      itemRender: (_, type, element) => {
+                        if (
+                          (type !== 'prev' && type !== 'next') ||
+                          !React.isValidElement<{ 'aria-label'?: string }>(
+                            element
+                          )
+                        ) {
+                          return element;
+                        }
+                        return React.cloneElement(element, {
+                          'aria-label': intl.formatMessage({
+                            id:
+                              type === 'prev'
+                                ? 'usage.chart.previousPage'
+                                : 'usage.chart.nextPage'
+                          })
+                        });
+                      },
+                      onChange: handlePageChange
+                    }}
+                  />
+                </div>
+              </div>
+            )
+          },
+          {
+            key: 'management',
+            label: intl.formatMessage({
+              id: 'enterprise.audit.managementTab'
+            }),
+            children: <ManagementAuditTab />
+          }
+        ]}
+      />
     </PageBox>
   );
 };

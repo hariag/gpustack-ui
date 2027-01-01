@@ -8,7 +8,7 @@ export type GroupKey =
   | 'trace_export'
   | 'log_export'
   | 'log_query';
-export type Provider = 'oidc' | 'saml' | 'cas';
+export type Provider = 'oidc' | 'saml' | 'cas' | 'ldap';
 export type Capability = {
   key: GroupKey;
   fields: string[];

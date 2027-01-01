@@ -38,6 +38,8 @@ export default {
   'menu.accessControl.apikeys': 'API Anahtarları',
   'menu.accessControl.users': 'Kullanıcılar',
   'menu.accessControl.organizations': 'Organizasyonlar',
+  'menu.accessControl.orgMembers': 'Organizasyon Üyeleri',
+  'menu.accessControl.groups': 'Kullanıcı Grupları',
   'menu.profile': 'Tercihler',
   'menu.login': 'Giriş',
   'menu.usage': 'Kullanım',
@@ -68,6 +70,7 @@ export default {
   'menu.gateway.audit': 'Denetim',
   'menu.gateway.mcp': 'MCP',
   'menu.gateway.plugins': 'Eklentiler',
+  'menu.gateway.governance': 'Kotalar ve Hız Sınırları',
   'menu.settings.priorityClasses': 'Öncelik Sınıfları'
 };
 

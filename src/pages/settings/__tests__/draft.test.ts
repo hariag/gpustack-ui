@@ -147,6 +147,8 @@ test('switching OIDC to SAML sends the full new branch including mappings but no
       external_auth_name: 'name',
       external_auth_full_name: null,
       external_auth_avatar_url: 'picture',
+      external_auth_groups: null,
+      external_auth_group_sync: false,
       saml_idp_server_url: 'https://saml.example/login',
       saml_idp_entity_id: 'urn:idp',
       saml_idp_logout_url: null,

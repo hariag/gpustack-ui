@@ -126,8 +126,15 @@ function usableCallback(value: string) {
 }
 
 function callbackFor(provider: Provider, base?: string | null) {
+  if (provider === 'ldap') return undefined;
   return base && usableCallback(base)
     ? base.replace(/\/+$/, '') + '/auth/' + provider + '/callback'
+    : undefined;
+}
+
+function callbackKey(provider?: Provider | null) {
+  return provider && provider in callbacks
+    ? callbacks[provider as keyof typeof callbacks]
     : undefined;
 }
 
@@ -137,7 +144,9 @@ export function callbackUrl(
   origin: string,
   externalUrl?: string | null
 ) {
-  const current = draft[callbacks[provider]];
+  const key = callbackKey(provider);
+  if (!key) return undefined;
+  const current = draft[key];
   if (typeof current === 'string' && current)
     return usableCallback(current) ? current : undefined;
   // CAS login only trusts configured URLs. The browser origin may suggest
@@ -189,18 +198,20 @@ export function editDraft(
           externalUrl
         );
     }
+    const cbKey = callbackKey(next.provider);
     if (
       (name === 'enabled' || name === 'provider') &&
       next.provider &&
-      !next[callbacks[next.provider]] &&
-      fields.includes(callbacks[next.provider]) &&
+      cbKey &&
+      !next[cbKey] &&
+      fields.includes(cbKey) &&
       (next.provider !== 'cas' || !callbackFor('cas', externalUrl))
     ) {
       const suggestion =
         next.provider === 'cas'
           ? callbackFor('cas', origin)
           : callbackUrl(next.provider, next, origin, externalUrl);
-      if (suggestion) next[callbacks[next.provider]] = suggestion;
+      if (suggestion) next[cbKey] = suggestion;
     }
   }
   const target = base.key === 'authentication' ? draft.provider : base.key;
@@ -264,8 +275,11 @@ export function buildUpdate(
         value ??
         ([
           'external_auth_default_inactive',
+          'external_auth_group_sync',
           'oidc_pkce',
-          'oidc_skip_userinfo'
+          'oidc_skip_userinfo',
+          'ldap_starttls',
+          'ldap_group_sync_enabled'
         ].includes(name)
           ? false
           : null);
@@ -344,7 +358,7 @@ export function validateDraft(
       errors[name] = 'requiresHttps';
     else if (
       draft.provider &&
-      name === callbacks[draft.provider] &&
+      name === callbackKey(draft.provider) &&
       draft[name] &&
       !usableCallback(String(draft[name]))
     )
@@ -396,6 +410,12 @@ export function validateDraft(
       )
         errors.cas_callback_url = 'callbackRequired';
       required('cas_validate_endpoint');
+    } else if (draft.provider === 'ldap') {
+      required('ldap_url');
+      if (draft.ldap_url && !/^ldaps?:\/\//i.test(String(draft.ldap_url))) {
+        errors.ldap_url = 'invalidLdapUrl';
+      }
+      required('ldap_user_base_dn');
     }
   } else {
     credential('authorization', false);

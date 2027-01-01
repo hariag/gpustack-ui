@@ -198,5 +198,24 @@ export default {
   'settings.test.log_query.success':
     'Запрос к Loki выполнен. Пустой результат допустим.',
   'settings.test.log_query.failure':
-    'Запрос к Loki не удался. Проверьте базовый URL, права на запросы и доступ к сети с Server.'
+    'Запрос к Loki не удался. Проверьте базовый URL, права на запросы и доступ к сети с Server.',
+  'settings.email': 'Эл. почта',
+  'settings.invalidLdapUrl': 'Введите корректный URL ldap:// или ldaps://.',
+  'settings.external_auth_groups': 'Атрибут групп',
+  'settings.external_auth_group_sync': 'Синхронизировать группы при входе',
+  'settings.ldap_url': 'URL сервера LDAP',
+  'settings.ldap_starttls': 'Включить StartTLS',
+  'settings.ldap_ca_cert': 'Сертификат CA LDAP',
+  'settings.ldap_bind_dn': 'Bind DN',
+  'settings.ldap_bind_password': 'Пароль привязки',
+  'settings.ldap_user_base_dn': 'Base DN пользователей',
+  'settings.ldap_user_filter': 'Фильтр пользователей',
+  'settings.ldap_username_attribute': 'Атрибут имени пользователя',
+  'settings.ldap_full_name_attribute': 'Атрибут полного имени',
+  'settings.ldap_email_attribute': 'Атрибут эл. почты',
+  'settings.ldap_group_base_dn': 'Base DN групп',
+  'settings.ldap_group_filter': 'Фильтр групп',
+  'settings.ldap_group_name_attribute': 'Атрибут имени группы',
+  'settings.ldap_group_member_attribute': 'Атрибут участников группы',
+  'settings.ldap_group_sync_enabled': 'Включить синхронизацию групп LDAP'
 };

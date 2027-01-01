@@ -3,7 +3,7 @@ import { tableSorter } from '@/config/settings';
 import type { RequestPriorityClassItem } from '@/hooks/use-request-priority-classes';
 import ColumnTitleWithTip from '@/pages/_components/column-title-with-tip';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
-import { DashboardOutlined } from '@ant-design/icons';
+import { DashboardOutlined, SyncOutlined } from '@ant-design/icons';
 import {
   AutoTooltip,
   DropdownButtons,
@@ -101,39 +101,32 @@ const useModelsColumns = ({
     // action takes over. Keeps the dropdown's surface area consistent
     // between editions while making the upgrade path discoverable.
     const pluginKeys = new Set(configActions.map((a) => a.key));
-    const enterpriseTooltip = intl.formatMessage({
-      id: 'common.enterprise.feature'
-    });
-    const enterprisePlaceholder = (labelId: string): React.ReactNode => (
-      <Tooltip title={enterpriseTooltip} placement="left">
-        <span style={{ display: 'inline-block' }}>
-          {intl.formatMessage({ id: labelId })}
-        </span>
-      </Tooltip>
-    );
-    const placeholders: RankedAction[] = [];
+    const enterpriseActions: RankedAction[] = [];
     if (!pluginKeys.has('ipConfig')) {
-      placeholders.push({
+      enterpriseActions.push({
         key: 'ipConfig',
-        label: enterprisePlaceholder('apikeys.button.ipConfig'),
-        locale: false,
+        label: 'apikeys.button.ipConfig',
         icon: <IconFont type="icon-safe-ip" />,
-        disabled: true,
         priority: 12
       });
     }
     if (!pluginKeys.has('quotaLimit')) {
-      placeholders.push({
+      enterpriseActions.push({
         key: 'quotaLimit',
-        label: enterprisePlaceholder('quotaLimits.button.title'),
-        locale: false,
+        label: 'quotaLimits.button.title',
         icon: <DashboardOutlined />,
-        disabled: true,
         priority: 14
       });
     }
+    enterpriseActions.push({
+      key: 'rotate',
+      label: 'enterprise.apiKeys.rotate',
+      icon: <SyncOutlined />,
+      disabled: (record: ListItem) => !!record.is_custom,
+      priority: 16
+    });
 
-    return [...builtIns, ...fromPlugins, ...placeholders].sort(
+    return [...builtIns, ...fromPlugins, ...enterpriseActions].sort(
       (a, b) => a.priority - b.priority
     );
   }, [intl, configActions, onConfigAction]);

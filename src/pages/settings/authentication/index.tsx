@@ -49,20 +49,33 @@ export default function Authentication(
   const oidc = provider === 'oidc';
   const saml = provider === 'saml';
   const cas = provider === 'cas';
-  const mapping = cas
+  const ldap = provider === 'ldap';
+  const mapping = ldap
     ? [
-        'cas_username_attribute',
-        'cas_full_name_attribute',
-        'cas_avatar_attribute'
+        'ldap_username_attribute',
+        'ldap_full_name_attribute',
+        'ldap_email_attribute'
       ]
-    : [
-        'external_auth_name',
-        'external_auth_full_name',
-        'external_auth_avatar_url'
-      ];
-  const callback = provider && callbacks[provider];
+    : cas
+      ? [
+          'cas_username_attribute',
+          'cas_full_name_attribute',
+          'cas_avatar_attribute'
+        ]
+      : [
+          'external_auth_name',
+          'external_auth_full_name',
+          'external_auth_avatar_url'
+        ];
+  const callback =
+    provider && provider in callbacks
+      ? callbacks[provider as keyof typeof callbacks]
+      : undefined;
   const target =
-    draft.oidc_issuer || draft.saml_idp_server_url || draft.cas_server_url;
+    draft.oidc_issuer ||
+    draft.saml_idp_server_url ||
+    draft.cas_server_url ||
+    draft.ldap_url;
   const requirements = { required: true };
   const columns = (items: React.ReactNode[]) => (
     <Row gutter={[24, 20]}>
@@ -150,6 +163,31 @@ export default function Authentication(
               )}
             </>
           )}
+          {ldap && (
+            <>
+              {input('ldap_url', {
+                ...requirements,
+                placeholder: 'ldaps://ldap.example.com:636'
+              })}
+              {toggle('ldap_starttls')}
+              {input('ldap_ca_cert', { area: true, placeholder: 'PEM' })}
+              {columns([
+                input('ldap_bind_dn', {
+                  placeholder: 'cn=readonly,dc=example,dc=com'
+                }),
+                secret('ldap_bind_password', false)
+              ])}
+              {columns([
+                input('ldap_user_base_dn', {
+                  ...requirements,
+                  placeholder: 'ou=users,dc=example,dc=com'
+                }),
+                input('ldap_user_filter', {
+                  placeholder: '(uid={username})'
+                })
+              ])}
+            </>
+          )}
           {callback &&
             input(callback, {
               required: !cas || !callbackUrl('cas', {}, origin, externalUrl),
@@ -212,12 +250,36 @@ export default function Authentication(
                 fields.includes(name) && (
                   <Col key={name} xs={24} lg={8}>
                     {input(name, {
-                      label: ['username', 'fullName', 'avatar'][index]
+                      label: ldap
+                        ? ['username', 'fullName', 'email'][index]
+                        : ['username', 'fullName', 'avatar'][index]
                     })}
                   </Col>
                 )
             )}
           </Row>
+          {ldap ? (
+            <>
+              {toggle('ldap_group_sync_enabled')}
+              {columns([
+                input('ldap_group_base_dn', {
+                  placeholder: 'ou=groups,dc=example,dc=com'
+                }),
+                input('ldap_group_filter', {
+                  placeholder: '(objectClass=groupOfNames)'
+                })
+              ])}
+              {columns([
+                input('ldap_group_name_attribute', { placeholder: 'cn' }),
+                input('ldap_group_member_attribute', { placeholder: 'member' })
+              ])}
+            </>
+          ) : (
+            columns([
+              toggle('external_auth_group_sync'),
+              input('external_auth_groups', { placeholder: 'groups' })
+            ])
+          )}
         </Flex>
       )
     }

@@ -12,11 +12,18 @@ export type RequestInterceptor = (
   options: Record<string, any>
 ) => { url: string; options: Record<string, any> };
 
-export const extraRequestInterceptors: RequestInterceptor[] = [];
+import {
+  getTenantRequestHeaders,
+  injectTenantHeadersInterceptor
+} from './tenant/headers';
+
+export const extraRequestInterceptors: RequestInterceptor[] = [
+  injectTenantHeadersInterceptor
+];
 
 export const getTenantHeaders = (
-  _method?: string
-): Record<string, string> => ({});
+  method?: string
+): Record<string, string> => getTenantRequestHeaders(method);
 
 export type ResponseInterceptor = (response: any) => any;
 

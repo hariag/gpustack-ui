@@ -1,42 +1,569 @@
-import { IconFont } from '@gpustack/core-ui';
-import { useIntl } from '@umijs/max';
-import FeatureNotice from '../_components/feature-notice';
-import PageBox from '../_components/page-box';
+import {
+  addOrganizationMember,
+  createOrganization,
+  deleteOrganization,
+  deleteOrganizationMember,
+  grantClusterAccess,
+  queryClusterAccess,
+  queryOrganizationMembers,
+  queryOrganizations,
+  queryUserDirectory,
+  queryUserGroups,
+  revokeClusterAccess,
+  updateOrganization,
+  updateOrganizationMember,
+  type ClusterAccessGrant,
+  type OrganizationItem,
+  type OrganizationMember
+} from '@/services/enterprise/apis';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  TeamOutlined
+} from '@ant-design/icons';
+import { request, useIntl } from '@umijs/max';
+import {
+  Alert,
+  Button,
+  Descriptions,
+  Drawer,
+  Form,
+  Input,
+  Modal,
+  Popconfirm,
+  Select,
+  Space,
+  Table,
+  Tabs,
+  Tag,
+  Typography,
+  message
+} from 'antd';
+import { useEffect, useState } from 'react';
 
-// OSS-only upsell page for the multi-tenancy module. The real
-// Organizations CRUD UI ships in the enterprise plugin and shadows
-// this route via `routes.extensions.ts` — when the enterprise plugin
-// is loaded, the merger removes this entry by name. So this file is
-// what `canSeeAdmin` users see on the OSS build only.
-const Organizations: React.FC = () => {
+export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
+  orgId
+}) => {
   const intl = useIntl();
-  const features = [
-    'organizations.upsell.feature.orgs',
-    'organizations.upsell.feature.members',
-    'organizations.upsell.feature.quotas',
-    'organizations.upsell.feature.isolation'
+  const [members, setMembers] = useState<OrganizationMember[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [users, setUsers] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
+  const [selectedPrincipal, setSelectedPrincipal] = useState<number>();
+  const [selectedRole, setSelectedRole] = useState<'owner' | 'member'>('member');
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [m, u, g] = await Promise.all([
+        queryOrganizationMembers(orgId),
+        queryUserDirectory({ page: 1, perPage: 100 }).catch(() => ({
+          items: []
+        })),
+        queryUserGroups({ page: 1, perPage: 100 }).catch(() => ({ items: [] }))
+      ]);
+      setMembers(Array.isArray(m) ? m : []);
+      setUsers(u?.items || []);
+      setGroups(g?.items || []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, [orgId]);
+
+  const handleAdd = async () => {
+    if (!selectedPrincipal) return;
+    try {
+      await addOrganizationMember(orgId, {
+        principal_id: selectedPrincipal,
+        role: selectedRole
+      });
+      setSelectedPrincipal(undefined);
+      await load();
+      message.success(intl.formatMessage({ id: 'common.message.success' }));
+    } catch (err: any) {
+      message.error(
+        err?.response?.data?.message ||
+          err?.message ||
+          intl.formatMessage({ id: 'common.message.failed' })
+      );
+    }
+  };
+
+  const options = [
+    ...users.map((u: any) => ({
+      value: u.principal_id || u.id,
+      label: `${u.username || u.name} (user)`
+    })),
+    ...groups.map((g: any) => ({
+      value: g.id,
+      label: `${g.display_name || g.name} (group)`
+    }))
   ];
+
   return (
-    <PageBox>
-      <FeatureNotice
-        icon={<IconFont type="icon-org-outlined" />}
-        title={intl.formatMessage({ id: 'organizations.upsell.title' })}
-        description={intl.formatMessage({
-          id: 'organizations.upsell.subtitle'
-        })}
-        features={{
-          heading: intl.formatMessage({
-            id: 'organizations.upsell.featuresTitle'
-          }),
-          items: features,
-          more: intl.formatMessage({ id: 'organizations.upsell.cta' })
-        }}
-        links={[
-          { to: '/access-control/users', labelId: 'menu.accessControl.users' }
+    <Space direction="vertical" style={{ width: '100%' }} size={12}>
+      <Space wrap>
+        <Select
+          showSearch
+          optionFilterProp="label"
+          placeholder={intl.formatMessage({
+            id: 'enterprise.org.selectPrincipal'
+          })}
+          style={{ width: 260 }}
+          options={options}
+          value={selectedPrincipal}
+          onChange={setSelectedPrincipal}
+        />
+        <Select
+          value={selectedRole}
+          onChange={setSelectedRole}
+          style={{ width: 120 }}
+          options={[
+            { value: 'member', label: 'member' },
+            { value: 'owner', label: 'owner' }
+          ]}
+        />
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          {intl.formatMessage({ id: 'common.button.add' })}
+        </Button>
+      </Space>
+      <Table
+        rowKey={(r) => `${r.principal_id}-${r.source || 'direct'}`}
+        size="small"
+        loading={loading}
+        dataSource={members}
+        pagination={false}
+        columns={[
+          {
+            title: intl.formatMessage({ id: 'common.table.name' }),
+            dataIndex: 'name',
+            render: (_, r) => r.display_name || r.name || `#${r.principal_id}`
+          },
+          {
+            title: intl.formatMessage({ id: 'common.table.type' }),
+            dataIndex: 'principal_kind',
+            render: (v) => <Tag>{v || 'user'}</Tag>
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.role' }),
+            dataIndex: 'role',
+            render: (role, record) => (
+              <Select
+                size="small"
+                value={role}
+                disabled={record.source === 'group'}
+                style={{ width: 100 }}
+                options={[
+                  { value: 'member', label: 'member' },
+                  { value: 'owner', label: 'owner' }
+                ]}
+                onChange={async (nextRole) => {
+                  await updateOrganizationMember(orgId, record.principal_id, {
+                    role: nextRole
+                  });
+                  await load();
+                }}
+              />
+            )
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.source' }),
+            dataIndex: 'source',
+            render: (src, r) =>
+              r.effective_via_group ? (
+                <Tag color="purple">via {r.effective_via_group}</Tag>
+              ) : (
+                <Tag>{src || 'direct'}</Tag>
+              )
+          },
+          {
+            title: intl.formatMessage({ id: 'common.table.operation' }),
+            width: 80,
+            render: (_, record) => (
+              <Popconfirm
+                title={intl.formatMessage({ id: 'common.button.delete' })}
+                onConfirm={async () => {
+                  await deleteOrganizationMember(orgId, record.principal_id);
+                  await load();
+                }}
+              >
+                <Button size="small" type="text" danger icon={<DeleteOutlined />} />
+              </Popconfirm>
+            )
+          }
         ]}
       />
-    </PageBox>
+    </Space>
   );
 };
 
-export default Organizations;
+const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
+  const intl = useIntl();
+  const [clusters, setClusters] = useState<any[]>([]);
+  const [accessMap, setAccessMap] = useState<Record<number, ClusterAccessGrant[]>>({});
+  const [loading, setLoading] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await request<any>('/v2/clusters', {
+        method: 'GET',
+        params: { page: 1, perPage: 100 }
+      });
+      const items = res?.items || [];
+      setClusters(items);
+      const entries = await Promise.all(
+        items.map(async (c: any) => {
+          const grants = await queryClusterAccess(c.id).catch(() => []);
+          return [c.id, Array.isArray(grants) ? grants : []] as const;
+        })
+      );
+      setAccessMap(Object.fromEntries(entries));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, [orgId]);
+
+  return (
+    <Table
+      rowKey="id"
+      size="small"
+      loading={loading}
+      dataSource={clusters}
+      pagination={false}
+      columns={[
+        {
+          title: intl.formatMessage({ id: 'common.table.name' }),
+          dataIndex: 'name'
+        },
+        {
+          title: intl.formatMessage({ id: 'enterprise.org.clusterAccess' }),
+          render: (_, cluster) => {
+            const granted = (accessMap[cluster.id] || []).some(
+              (g) => g.principal_id === orgId
+            );
+            return granted ? (
+              <Tag color="green">Granted</Tag>
+            ) : (
+              <Tag>No Access</Tag>
+            );
+          }
+        },
+        {
+          title: intl.formatMessage({ id: 'common.table.operation' }),
+          render: (_, cluster) => {
+            const granted = (accessMap[cluster.id] || []).some(
+              (g) => g.principal_id === orgId
+            );
+            return granted ? (
+              <Button
+                size="small"
+                danger
+                onClick={async () => {
+                  await revokeClusterAccess(cluster.id, orgId);
+                  await load();
+                }}
+              >
+                {intl.formatMessage({ id: 'enterprise.org.revoke' })}
+              </Button>
+            ) : (
+              <Button
+                size="small"
+                type="primary"
+                onClick={async () => {
+                  await grantClusterAccess(cluster.id, {
+                    principal_type: 'org',
+                    principal_id: orgId
+                  });
+                  await load();
+                }}
+              >
+                {intl.formatMessage({ id: 'enterprise.org.grant' })}
+              </Button>
+            );
+          }
+        }
+      ]}
+    />
+  );
+};
+
+const OrganizationsPage: React.FC = () => {
+  const intl = useIntl();
+  const [items, setItems] = useState<OrganizationItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<OrganizationItem | null>(null);
+  const [activeOrg, setActiveOrg] = useState<OrganizationItem | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [form] = Form.useForm();
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await queryOrganizations({
+        page: 1,
+        perPage: 100,
+        search: search || undefined,
+        with_summary: true
+      });
+      setItems(res?.items || []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, [search]);
+
+  const handleSubmit = async () => {
+    const values = await form.validateFields();
+    if (editing) {
+      await updateOrganization(editing.id, values);
+    } else {
+      await createOrganization(values);
+    }
+    setModalOpen(false);
+    setEditing(null);
+    form.resetFields();
+    await load();
+    message.success(intl.formatMessage({ id: 'common.message.success' }));
+  };
+
+  const handleDelete = async (org: OrganizationItem) => {
+    setDeleteError(null);
+    try {
+      await deleteOrganization(org.id);
+      await load();
+      message.success(intl.formatMessage({ id: 'common.message.success' }));
+    } catch (err: any) {
+      setDeleteError(
+        err?.response?.data?.message ||
+          err?.message ||
+          intl.formatMessage({ id: 'common.message.failed' })
+      );
+    }
+  };
+
+  return (
+    <div style={{ padding: 24 }}>
+      <Space
+        style={{
+          width: '100%',
+          justifyContent: 'space-between',
+          marginBottom: 16
+        }}
+      >
+        <Space>
+          <Typography.Title level={4} style={{ margin: 0 }}>
+            {intl.formatMessage({ id: 'menu.accessControl.organizations' })}
+          </Typography.Title>
+          <Input.Search
+            allowClear
+            placeholder={intl.formatMessage({ id: 'common.search' })}
+            onSearch={setSearch}
+            style={{ width: 240 }}
+          />
+        </Space>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => {
+            setEditing(null);
+            form.resetFields();
+            setModalOpen(true);
+          }}
+        >
+          {intl.formatMessage({ id: 'common.button.create' })}
+        </Button>
+      </Space>
+
+      {deleteError && (
+        <Alert
+          type="error"
+          showIcon
+          closable
+          onClose={() => setDeleteError(null)}
+          message={deleteError}
+          style={{ marginBottom: 16 }}
+        />
+      )}
+
+      <Table
+        rowKey="id"
+        loading={loading}
+        dataSource={items}
+        columns={[
+          {
+            title: intl.formatMessage({ id: 'common.table.name' }),
+            dataIndex: 'name',
+            render: (name, r) => (
+              <Button type="link" onClick={() => setActiveOrg(r)}>
+                {r.display_name || name}
+              </Button>
+            )
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.members' }),
+            render: (_, r) => r.summary?.member_count ?? 0
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.groups' }),
+            render: (_, r) => r.summary?.group_count ?? 0
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.clusters' }),
+            render: (_, r) => r.summary?.cluster_count ?? 0
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.models' }),
+            render: (_, r) => r.summary?.model_count ?? 0
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.apiKeys' }),
+            render: (_, r) => r.summary?.api_key_count ?? 0
+          },
+          {
+            title: intl.formatMessage({ id: 'common.table.operation' }),
+            render: (_, record) => (
+              <Space>
+                <Button
+                  size="small"
+                  icon={<TeamOutlined />}
+                  onClick={() => setActiveOrg(record)}
+                />
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    setEditing(record);
+                    form.setFieldsValue(record);
+                    setModalOpen(true);
+                  }}
+                />
+                <Popconfirm
+                  title={intl.formatMessage({ id: 'common.button.delete' })}
+                  onConfirm={() => handleDelete(record)}
+                >
+                  <Button size="small" danger icon={<DeleteOutlined />} />
+                </Popconfirm>
+              </Space>
+            )
+          }
+        ]}
+      />
+
+      <Modal
+        open={modalOpen}
+        title={intl.formatMessage({
+          id: editing ? 'common.button.edit' : 'common.button.create'
+        })}
+        onCancel={() => setModalOpen(false)}
+        onOk={handleSubmit}
+      >
+        <Form form={form} layout="vertical">
+          {!editing && (
+            <Form.Item
+              name="name"
+              label={intl.formatMessage({ id: 'common.table.name' })}
+              rules={[{ required: true }]}
+            >
+              <Input />
+            </Form.Item>
+          )}
+          <Form.Item
+            name="display_name"
+            label={intl.formatMessage({ id: 'enterprise.org.displayName' })}
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            name="description"
+            label={intl.formatMessage({ id: 'common.table.description' })}
+          >
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      <Drawer
+        open={!!activeOrg}
+        width={760}
+        title={activeOrg?.display_name || activeOrg?.name}
+        onClose={() => setActiveOrg(null)}
+      >
+        {activeOrg && (
+          <Tabs
+            items={[
+              {
+                key: 'overview',
+                label: intl.formatMessage({ id: 'enterprise.org.overview' }),
+                children: (
+                  <Descriptions column={2} bordered size="small">
+                    <Descriptions.Item label="ID">
+                      {activeOrg.id}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Slug">
+                      {activeOrg.name}
+                    </Descriptions.Item>
+                    <Descriptions.Item
+                      label={intl.formatMessage({
+                        id: 'enterprise.org.members'
+                      })}
+                    >
+                      {activeOrg.summary?.member_count ?? 0}
+                    </Descriptions.Item>
+                    <Descriptions.Item
+                      label={intl.formatMessage({
+                        id: 'enterprise.org.clusters'
+                      })}
+                    >
+                      {activeOrg.summary?.cluster_count ?? 0}
+                    </Descriptions.Item>
+                    <Descriptions.Item
+                      label={intl.formatMessage({ id: 'enterprise.org.models' })}
+                    >
+                      {activeOrg.summary?.model_count ?? 0}
+                    </Descriptions.Item>
+                    <Descriptions.Item
+                      label={intl.formatMessage({
+                        id: 'enterprise.org.apiKeys'
+                      })}
+                    >
+                      {activeOrg.summary?.api_key_count ?? 0}
+                    </Descriptions.Item>
+                  </Descriptions>
+                )
+              },
+              {
+                key: 'members',
+                label: intl.formatMessage({ id: 'enterprise.org.members' }),
+                children: <OrganizationMembersPanel orgId={activeOrg.id} />
+              },
+              {
+                key: 'clusters',
+                label: intl.formatMessage({
+                  id: 'enterprise.org.clusterAccess'
+                }),
+                children: <ClusterAccessPanel orgId={activeOrg.id} />
+              }
+            ]}
+          />
+        )}
+      </Drawer>
+    </div>
+  );
+};
+
+export default OrganizationsPage;

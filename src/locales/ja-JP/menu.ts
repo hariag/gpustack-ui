@@ -47,6 +47,8 @@ export default {
   'menu.accessControl.apikeys': 'API キー',
   'menu.accessControl.users': 'ユーザー',
   'menu.accessControl.organizations': '組織',
+  'menu.accessControl.orgMembers': '組織メンバー',
+  'menu.accessControl.groups': 'ユーザーグループ',
   'menu.resources.clusters': 'クラスター',
   'menu.resources.credentials': 'クラウド認証情報',
   'menu.models.userModels': 'モデル',
@@ -68,5 +70,6 @@ export default {
   'menu.gateway.audit': '監査',
   'menu.gateway.mcp': 'MCP',
   'menu.gateway.plugins': 'プラグイン',
+  'menu.gateway.governance': 'クォータとレート制限',
   'menu.settings.priorityClasses': '優先度クラス'
 };

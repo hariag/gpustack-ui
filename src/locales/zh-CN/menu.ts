@@ -48,6 +48,8 @@ export default {
   'menu.accessControl.apikeys': 'API 密钥',
   'menu.accessControl.users': '用户',
   'menu.accessControl.organizations': '组织',
+  'menu.accessControl.orgMembers': '组织成员',
+  'menu.accessControl.groups': '用户组',
   'menu.resources.clusters': '集群',
   'menu.resources.credentials': '云凭证',
   'menu.resources.clusterDetail': '集群详情',
@@ -68,5 +70,6 @@ export default {
   'menu.gateway.audit': '请求审计',
   'menu.gateway.mcp': 'MCP',
   'menu.gateway.plugins': '插件',
+  'menu.gateway.governance': '配额与限流',
   'menu.settings.priorityClasses': '优先级档位'
 };

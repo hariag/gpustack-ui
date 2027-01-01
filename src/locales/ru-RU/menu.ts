@@ -46,6 +46,8 @@ export default {
   'menu.accessControl.apikeys': 'API-ключи',
   'menu.accessControl.users': 'Пользователи',
   'menu.accessControl.organizations': 'Организации',
+  'menu.accessControl.orgMembers': 'Участники организации',
+  'menu.accessControl.groups': 'Группы пользователей',
   'menu.resources.clusters': 'Кластеры',
   'menu.resources.credentials': 'Учётные данные',
   'menu.models.userModels': 'Модели',
@@ -68,5 +70,6 @@ export default {
   'menu.gateway.audit': 'Аудит',
   'menu.gateway.mcp': 'MCP',
   'menu.gateway.plugins': 'Плагины',
+  'menu.gateway.governance': 'Квоты и лимиты',
   'menu.settings.priorityClasses': 'Классы приоритета'
 };

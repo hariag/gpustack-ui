@@ -1,4 +1,11 @@
+import { refreshBranding } from '@/atoms/branding';
+import {
+  capabilitiesAtom,
+  loadCapabilities,
+  setCapabilitiesSnapshot
+} from '@/atoms/capabilities';
 import { userSettingsHelperAtom } from '@/atoms/settings';
+import { hydrateTenantContext } from '@/tenant/atoms';
 import { GPUStackVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
 import { setAtomStorage } from '@/atoms/utils';
 import DocumentLanguage from '@/components/document-language';
@@ -154,6 +161,11 @@ export async function getInitialState(): Promise<{
         businessInitializationAllowed = await canInitializeConsole(umiRequest);
         if (businessInitializationAllowed) {
           void fetchSchedulerValidation(validationSession);
+          void loadCapabilities().then((caps) => {
+            setCapabilitiesSnapshot(caps);
+            setAtomStorage(capabilitiesAtom, caps);
+          });
+          await hydrateTenantContext(data);
         }
         if (data.is_admin && businessInitializationAllowed) {
           getUpdateCheck();
@@ -203,6 +215,7 @@ export async function getInitialState(): Promise<{
   }
 
   getAppVersionInfo();
+  void refreshBranding();
 
   if (![DEFAULT_ENTER_PAGE.login].includes(history.location.pathname)) {
     const userInfo = await fetchUserInfo();

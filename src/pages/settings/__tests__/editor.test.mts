@@ -45,6 +45,7 @@ mock.module(new URL('../../../atoms/system.ts', import.meta.url).href, {
 });
 mock.module('jotai', {
   namedExports: {
+    atom: (value: unknown) => ({ init: value }),
     useAtomValue: () => ({ server_external_url: externalUrl }),
     useSetAtom:
       () => (update: (current: typeof systemConfig) => typeof systemConfig) => {

@@ -40,6 +40,8 @@ export default {
   'menu.accessControl.apikeys': 'API Keys',
   'menu.accessControl.users': 'Users',
   'menu.accessControl.organizations': 'Organizations',
+  'menu.accessControl.orgMembers': 'Organization Members',
+  'menu.accessControl.groups': 'User Groups',
   'menu.profile': 'Preferences',
   'menu.login': 'Login',
   'menu.usage': 'Usage',
@@ -68,5 +70,6 @@ export default {
   'menu.gateway.audit': 'Audit',
   'menu.gateway.mcp': 'MCP',
   'menu.gateway.plugins': 'Plugins',
+  'menu.gateway.governance': 'Quotas & Rate Limits',
   'menu.settings.priorityClasses': 'Priority Classes'
 };

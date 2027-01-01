@@ -185,6 +185,16 @@ const baseRoutes = [
         defaultIcon: 'icon-cube',
         access: 'canSeeAdmin',
         component: './gateway/plugins'
+      },
+      {
+        name: 'governance',
+        path: '/gateway/governance',
+        key: 'gatewayGovernance',
+        icon: 'icon-dashboard',
+        selectedIcon: 'icon-dashboard-filled',
+        defaultIcon: 'icon-dashboard',
+        access: 'canSeeOrgAdmin',
+        component: './gateway/governance'
       }
     ]
   },
@@ -542,12 +552,28 @@ const baseRoutes = [
         icon: 'icon-org-outlined',
         selectedIcon: 'icon-org-filled',
         defaultIcon: 'icon-org-outlined',
-        // OSS exposes the menu to platform admins as a teaser for the
-        // enterprise multi-tenancy module. The page itself just renders
-        // an upsell notice — the real CRUD UI lives in the enterprise
-        // plugin and shadows this route via `routes.extensions.ts`.
         access: 'canSeeAdmin',
         component: './organizations'
+      },
+      {
+        name: 'orgMembers',
+        path: '/access-control/org-members',
+        key: 'orgMembers',
+        icon: 'icon-users',
+        selectedIcon: 'icon-users-filled',
+        defaultIcon: 'icon-users',
+        access: 'canManageCurrentOrg',
+        component: './organizations/org-members'
+      },
+      {
+        name: 'groups',
+        path: '/access-control/groups',
+        key: 'userGroups',
+        icon: 'icon-users',
+        selectedIcon: 'icon-users-filled',
+        defaultIcon: 'icon-users',
+        access: 'canSeeAdmin',
+        component: './user-groups'
       },
       {
         name: 'users',

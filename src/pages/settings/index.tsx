@@ -11,7 +11,10 @@ import { settingsScrollbar } from './components/editor-layout';
 import { isGeneralKey, observabilityFields } from './config';
 import { resolveSettingsSections } from './config/sections';
 import type { Capability } from './config/types';
+import AlertsSettings from './alerts';
+import BrandingSettings from './branding';
 import General from './general';
+import IPAccessSettings from './ip-access';
 import PriorityClasses from './priority-classes';
 import { loadCatalog } from './services/system-settings';
 
@@ -26,6 +29,24 @@ const HOST_SETTINGS: SettingsSection[] = [
     icon: <IconFont type="icon-rank1" />,
     labelId: 'menu.settings.priorityClasses',
     component: PriorityClasses
+  },
+  {
+    key: 'branding',
+    icon: <IconFont type="icon-palette-outlined" />,
+    labelId: 'enterprise.settings.branding',
+    component: BrandingSettings
+  },
+  {
+    key: 'ip-access',
+    icon: <IconFont type="icon-safe-ip" />,
+    labelId: 'enterprise.settings.ipAccess',
+    component: IPAccessSettings
+  },
+  {
+    key: 'alerts',
+    icon: <IconFont type="icon-monitor-02" />,
+    labelId: 'enterprise.settings.alerts',
+    component: AlertsSettings
   }
 ];
 function systemSections(catalog: Capability[]): SettingsSection[] {

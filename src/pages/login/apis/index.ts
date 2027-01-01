@@ -95,6 +95,7 @@ export const fetchAuthConfig = async (
   return request<{
     scheduler_validation?: SchedulerValidation | null;
     external_auth: ExternalAuth | null;
+    ldap_enabled?: boolean;
     first_time_setup: boolean;
     get_initial_password_command: string;
   }>(AUTH_CONFIG_API, options);
