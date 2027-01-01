@@ -24,6 +24,7 @@ import {
   Typography
 } from 'antd';
 import {
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -51,6 +52,7 @@ import {
   type useComposerDraft
 } from './composer-attachments';
 import styles from './index.module.less';
+import { ActionWorkspace } from './workspace';
 
 function slashToken(value: string, caret: number) {
   const match = /(?:^|\s)\/([^\s/]*)$/.exec(value.slice(0, caret));
@@ -105,6 +107,7 @@ function ComposerInput({
   const intl = useIntl();
   const t = (id: string) => intl.formatMessage({ id: 'assistant.' + id });
   const optionsId = useId();
+  const workspace = useContext(ActionWorkspace);
   const [focused, setFocused] = useState(false);
   const [caret, setCaret] = useState(value.length);
   const [dismissed, setDismissed] = useState<{
@@ -165,7 +168,11 @@ function ComposerInput({
     requestRef.current = request;
     const fetchMentions = async () => {
       try {
-        const data = await getAssistantMentions(nextQuery, controller.signal);
+        const data = await getAssistantMentions(
+          nextQuery,
+          controller.signal,
+          workspace
+        );
         if (controller.signal.aborted) return;
         if (cache.current.size >= 12) {
           const oldest = cache.current.keys().next().value;

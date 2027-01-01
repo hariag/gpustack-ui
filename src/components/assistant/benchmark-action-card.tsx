@@ -9,7 +9,7 @@ import {
 import { modelTenantKey } from '@/pages/llmodels/model-changes';
 import { useIntl } from '@umijs/max';
 import { Button, Typography } from 'antd';
-import { useImperativeHandle, useRef, useState } from 'react';
+import { useContext, useImperativeHandle, useRef, useState } from 'react';
 import { ActionConfiguration } from './action-editor';
 import {
   ActionCard,
@@ -27,6 +27,7 @@ import {
 } from './api';
 import AssistantLink from './assistant-link';
 import type { CardHandoff } from './handoff';
+import { ActionWorkspace } from './workspace';
 
 export type BenchmarkStatus =
   | { state: 'pending'; error?: string }
@@ -50,6 +51,7 @@ export default function BenchmarkActionCard({
   superseded?: boolean;
 }) {
   const intl = useIntl();
+  const workspaceScope = useContext(ActionWorkspace);
   const t = (id: string, values?: Record<string, number>) =>
     intl.formatMessage({ id: `assistant.benchmark.${id}` }, values);
   const [status, setStatus] = useState<BenchmarkStatus>(
@@ -92,7 +94,7 @@ export default function BenchmarkActionCard({
     let created;
     try {
       if (modelTenantKey() !== tenant) throw new Error();
-      created = await createAssistantBenchmark(payload);
+      created = await createAssistantBenchmark(payload, workspaceScope);
     } catch (error) {
       locked.current = false;
       setStatus({

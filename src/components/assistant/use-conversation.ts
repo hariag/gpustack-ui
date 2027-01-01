@@ -7,6 +7,7 @@ import {
   MAX_IMAGES,
   MAX_IMAGE_URL_LENGTH,
   MAX_MESSAGE_LENGTH,
+  WorkspaceChangedError,
   getRequestError,
   isNetworkFailure,
   sendAssistantChat,
@@ -35,6 +36,7 @@ import {
   type ChatEntry
 } from './handoff';
 import { completeTimeline, updateTimeline } from './timeline';
+import { discardHints, type WorkspaceTurn } from './workspace';
 
 type ChatTurn = {
   entry: ChatEntry;
@@ -128,7 +130,8 @@ function completeTurn(
     content: reply.message || '',
     // Never render executable proposals in a restricted turn, even on a
     // version-skewed server that incorrectly returns action cards.
-    actions: turn.entry.restrictTools ? undefined : reply.actions,
+    actions:
+      turn.entry.restrictTools || reply.inspection ? undefined : reply.actions,
     choices: turn.entry.restrictTools ? undefined : reply.choices,
     questions: turn.entry.restrictTools ? undefined : reply.questions,
     sources: reply.sources,
@@ -154,12 +157,16 @@ function completeTurn(
 export function useConversation({
   standalone,
   scope,
+  workspace,
+  onInvalid,
   selection,
   rounds,
   contextMessages
 }: {
   standalone: boolean;
   scope: string;
+  workspace?: WorkspaceTurn;
+  onInvalid: () => void;
   selection?: AssistantModel;
   rounds: ToolRounds;
   contextMessages: number;
@@ -202,7 +209,15 @@ export function useConversation({
   const activeTurn = useRef<ChatTurn>();
   const followTail = useRef(true);
 
-  const draft = useComposerDraft(standalone, setError);
+  const draft = useComposerDraft(
+    standalone,
+    setError,
+    workspace?.canInspect === false
+      ? 'off'
+      : workspace?.temporary
+        ? 'explicit'
+        : 'full'
+  );
   const {
     snapshot,
     draftRevision,
@@ -228,10 +243,10 @@ export function useConversation({
   );
 
   useEffect(() => {
-    if (!standalone) return;
+    if (!standalone || !workspace?.scope) return;
     const id = new URLSearchParams(search).get('handoff');
     if (!id) return;
-    return consumeHandoff(id, scope, (snapshot) => {
+    return consumeHandoff(id, scope + ':' + workspace.scope, (snapshot) => {
       navigate('/assistant', { replace: true });
       setTransferring(false);
       if (!snapshot) {
@@ -246,7 +261,7 @@ export function useConversation({
 
       draft.restoreHandoff(snapshot.draft, context, logMetadata);
     });
-  }, []);
+  }, [workspace?.scope]);
 
   useEffect(
     () => () => {
@@ -275,9 +290,24 @@ export function useConversation({
     setSending(false);
   };
 
-  const reset = () => {
+  const reset = (forget = true) => {
+    const oldId = conversation.current;
+    if (
+      forget &&
+      oldId &&
+      workspace?.scope &&
+      !workspace.temporary &&
+      entries.length
+    )
+      void discardHints(workspace.scope, oldId).catch(() => undefined);
+    if (cancelHandoff.current) {
+      cancelHandoff.current();
+      cancelHandoff.current = undefined;
+      setTransferring(false);
+    }
     stop();
     conversation.current = newConversationId();
+    cardStates.current = new WeakMap();
     setPendingActions(0);
     lastDeployment.current = undefined;
     setEntries([]);
@@ -298,13 +328,13 @@ export function useConversation({
   }, [input, mentions, references, images, contextKey, entries]);
 
   const handlePopOut = (onTransferred: () => void) => {
-    if (cancelHandoff.current) return;
+    if (cancelHandoff.current || !workspace || workspace.temporary) return;
     const includePage =
       hasContext &&
       (context.resource || context.excerpt || context.model_id || context.name);
     setTransferring(true);
     cancelHandoff.current = openAssistantTab(
-      scope,
+      scope + ':' + workspace.scope,
       {
         conversationId,
         // Recreating a completed action as a pending proposal could repeat a write.
@@ -325,7 +355,7 @@ export function useConversation({
           return;
         }
         onTransferred();
-        reset();
+        reset(false);
       }
     );
   };
@@ -451,7 +481,8 @@ export function useConversation({
     };
     turn = { ...turn, entry };
     if (
-      !selection ||
+      !workspace ||
+      (!selection && !turn.inspection) ||
       transferring ||
       (fromComposer && pendingFileReads.current > 0) ||
       (!entry.content &&
@@ -464,8 +495,16 @@ export function useConversation({
     const keep = (item: ChatEntry) =>
       item !== retry?.entry && item !== retry?.partial;
     const historicalLog = t('historicalLog');
+    // Direct platform readings are time-sensitive and may contain infrastructure
+    // details. Never replay these turns to a model on the next question.
     const messages = [
-      ...entries.filter((item) => keep(item) && isHistoryEntry(item)),
+      ...entries.filter(
+        (item, i) =>
+          keep(item) &&
+          isHistoryEntry(item) &&
+          !item.inspection &&
+          !(item.role === 'user' && entries[i + 1]?.inspection)
+      ),
       entry
     ]
       .slice(-contextMessages)
@@ -532,13 +571,18 @@ export function useConversation({
         entry.mentions,
         conversationId,
         restrictTools,
-        turn.inspection
+        turn.inspection,
+        workspace
       );
       if (controller.signal.aborted) return;
       turn.clearExcerpt?.();
       setEntries((previous) => completeTurn(previous, turn, reply, pending.id));
     } catch (error) {
       if (controller.signal.aborted) return;
+      if (error instanceof WorkspaceChangedError) {
+        onInvalid();
+        return;
+      }
       const old = turn.partial;
       const failed = old && { ...old, inProgress: false, omitted: true };
       const failedInput = { ...entry, omitted: true };
@@ -646,6 +690,8 @@ export function useConversation({
     stop,
     handleSend,
     canPopOut:
+      !!workspace &&
+      !workspace.temporary &&
       !transferring &&
       !sending &&
       !draft.editor.readingFiles &&

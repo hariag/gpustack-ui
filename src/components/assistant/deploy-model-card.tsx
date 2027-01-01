@@ -4,7 +4,7 @@ import { roleLabel } from '@/pages/llmodels/components/pd/role-status';
 import { announceModelChange } from '@/pages/llmodels/model-changes';
 import { useIntl } from '@umijs/max';
 import { Button, Typography } from 'antd';
-import { useImperativeHandle, useRef, useState } from 'react';
+import { useContext, useImperativeHandle, useRef, useState } from 'react';
 import {
   deployEditableConfig,
   evaluateDeployment,
@@ -35,6 +35,7 @@ import {
 import AssistantLink from './assistant-link';
 import type { CardHandoff } from './handoff';
 import { deployAssistantModel } from './model-action';
+import { ActionWorkspace } from './workspace';
 
 import type {
   DeploymentScope,
@@ -66,6 +67,7 @@ export default function DeployModelCard({
   active?: boolean;
 }) {
   const intl = useIntl();
+  const workspaceScope = useContext(ActionWorkspace);
   const t = (id: string) => intl.formatMessage({ id });
   const submitted = useRef(false);
   const [deploying, setDeploying] = useState(false);
@@ -116,7 +118,8 @@ export default function DeployModelCard({
       const model = await deployAssistantModel(
         confirmed,
         tenant,
-        editor.pdPreview
+        editor.pdPreview,
+        workspaceScope
       );
       const scope: DeploymentScope = {
         configuration_fingerprint: model.configuration_fingerprint,

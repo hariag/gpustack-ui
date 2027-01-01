@@ -14,6 +14,7 @@ import { Button, Col, Flex, Row, Typography, theme } from 'antd';
 import { useId, useState } from 'react';
 import type { InspectionKind } from './api';
 import FlashMascot from './flash-mascot';
+import type { HubTab } from './use-workspace';
 import styles from './welcome.module.less';
 
 const pageChecks: Record<string, InspectionKind> = {
@@ -21,6 +22,13 @@ const pageChecks: Record<string, InspectionKind> = {
   '/resources/networks': 'network',
   '/resources/storage': 'storage',
   '/resources/gpus': 'gpu',
+  '/resources/clusters/list': 'clusters',
+  '/gateway/routes': 'routes',
+  '/models/kv-cache': 'cache',
+  '/models/modelfiles': 'files',
+  '/models/benchmark': 'benchmarks',
+  '/usage/overview': 'usage',
+  '/usage/billing': 'billing',
   '/models/deployments': 'instances'
 };
 
@@ -40,12 +48,20 @@ const moreCapabilities = [
 
 export default function AssistantWelcome({
   compact,
+  onHub,
+  skills,
+  favorites,
+  temporary,
   canSeeOrgAdmin,
   canSeeAdmin,
   onCheck,
   onChoose
 }: {
   compact: boolean;
+  skills: InspectionKind[];
+  favorites?: InspectionKind[];
+  onHub: (tab: HubTab) => void;
+  temporary: boolean;
   canSeeOrgAdmin: boolean;
   canSeeAdmin: boolean;
   onCheck?: (kind: InspectionKind) => void;
@@ -55,13 +71,30 @@ export default function AssistantWelcome({
   const { pathname } = useLocation();
   const buddy = (name: string) =>
     intl.formatMessage({ id: 'assistant.buddy.' + name });
-  const primary = pageChecks[pathname] || 'overview';
-  const shortcuts: { kind: InspectionKind; Icon: typeof SearchOutlined }[] = [
-    { kind: 'alerts', Icon: SearchOutlined },
-    { kind: 'gpu', Icon: ThunderboltOutlined },
-    { kind: 'instances', Icon: BarChartOutlined },
-    { kind: 'overview', Icon: RocketOutlined }
-  ];
+  const hub = (name: string) =>
+    intl.formatMessage({ id: 'assistant.hub.' + name });
+  const primary =
+    [pageChecks[pathname], 'overview', 'usage', 'access'].find(
+      (k): k is InspectionKind => skills.includes(k as InspectionKind)
+    ) || 'access';
+  const icons = [SearchOutlined, ThunderboltOutlined, BarChartOutlined];
+  const shortcuts = Array.from(
+    new Set<InspectionKind>([
+      ...(favorites || []),
+      'alerts',
+      'gpu',
+      'instances',
+      'overview',
+      'available_models',
+      'media',
+      'billing',
+      'access',
+      ...skills
+    ])
+  )
+    .filter((kind) => kind !== primary && skills.includes(kind))
+    .slice(0, 3)
+    .map((kind, i) => ({ kind, Icon: icons[i] }));
   const t = (id: string) =>
     intl.formatMessage({ id: 'assistant.welcome.' + id });
   const {
@@ -80,7 +113,13 @@ export default function AssistantWelcome({
             <h2 id={titleId} className={styles.title}>
               {t('title')}
             </h2>
-            <p>{t('intro')}</p>
+            <p>
+              {temporary
+                ? hub('privateIntro')
+                : canManage
+                  ? t('intro')
+                  : hub('memberIntro')}
+            </p>
             {onCheck && (
               <Button
                 type="primary"
@@ -110,14 +149,38 @@ export default function AssistantWelcome({
                   className={styles.quickItem}
                 >
                   <Icon aria-hidden />
-                  <span>{buddy('quick.' + kind)}</span>
+                  <span>
+                    {['overview', 'alerts', 'gpu', 'instances'].includes(kind)
+                      ? buddy('quick.' + kind)
+                      : hub('skill.' + kind)}
+                  </span>
                 </button>
               ))}
           </div>
         )}
+        <div className={styles.links}>
+          {onCheck && (
+            <button type="button" onClick={() => onHub('skills')}>
+              {hub('allSkills')} · {skills.length}
+              <ArrowRightOutlined aria-hidden />
+            </button>
+          )}
+          <button type="button" onClick={() => onHub('sessions')}>
+            {hub('sessions')}
+          </button>
+          <button type="button" onClick={() => onHub('memory')}>
+            {hub('memory')}
+          </button>
+        </div>
         <div className={styles.suggestions}>{buddy('examples')}</div>
         <Row gutter={[marginXS, marginXS]}>
-          {scenes
+          {(canManage
+            ? scenes
+            : [
+                { id: 'docs', Icon: SearchOutlined, orgAdmin: false },
+                { id: 'personal', Icon: BarChartOutlined, orgAdmin: false }
+              ]
+          )
             .filter(({ orgAdmin }) => !orgAdmin || canManage)
             .map(({ id, Icon }) => {
               const example = t(id + '.example');
@@ -155,69 +218,71 @@ export default function AssistantWelcome({
               );
             })}
         </Row>
-        <div>
-          <Button
-            type="text"
-            icon={
-              <DownOutlined aria-hidden="true" rotate={expanded ? 180 : 0} />
-            }
-            className={styles.moreButton}
-            aria-expanded={expanded}
-            aria-controls={moreId}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {t('more')}
-          </Button>
-          <div id={moreId}>
-            {expanded && (
-              <Flex vertical className={styles.moreList}>
-                {moreCapabilities
-                  .filter(({ access }) =>
-                    access === 'platformAdmin'
-                      ? canSeeAdmin
-                      : access !== 'orgAdmin' || canManage
-                  )
-                  .map(({ id }) => {
-                    const title = t(id + '.title');
-                    const example = t(id + '.example');
-                    return (
-                      <Button
-                        key={id}
-                        aria-label={title}
-                        type="text"
-                        block
-                        className={styles.moreRow}
-                        onClick={() => onChoose(example)}
-                      >
-                        <Flex
-                          vertical
-                          align="start"
-                          gap={2}
-                          className={styles.moreContent}
+        {canManage && (
+          <div>
+            <Button
+              type="text"
+              icon={
+                <DownOutlined aria-hidden="true" rotate={expanded ? 180 : 0} />
+              }
+              className={styles.moreButton}
+              aria-expanded={expanded}
+              aria-controls={moreId}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {t('more')}
+            </Button>
+            <div id={moreId}>
+              {expanded && (
+                <Flex vertical className={styles.moreList}>
+                  {moreCapabilities
+                    .filter(({ access }) =>
+                      access === 'platformAdmin'
+                        ? canSeeAdmin
+                        : access !== 'orgAdmin' || canManage
+                    )
+                    .map(({ id }) => {
+                      const title = t(id + '.title');
+                      const example = t(id + '.example');
+                      return (
+                        <Button
+                          key={id}
+                          aria-label={title}
+                          type="text"
+                          block
+                          className={styles.moreRow}
+                          onClick={() => onChoose(example)}
                         >
                           <Flex
-                            align="center"
-                            justify="space-between"
-                            gap="small"
-                            className={styles.moreRowHeader}
+                            vertical
+                            align="start"
+                            gap={2}
+                            className={styles.moreContent}
                           >
-                            <Typography.Text strong>{title}</Typography.Text>
-                            <ArrowRightOutlined aria-hidden="true" />
+                            <Flex
+                              align="center"
+                              justify="space-between"
+                              gap="small"
+                              className={styles.moreRowHeader}
+                            >
+                              <Typography.Text strong>{title}</Typography.Text>
+                              <ArrowRightOutlined aria-hidden="true" />
+                            </Flex>
+                            <Typography.Text
+                              type="secondary"
+                              className={styles.moreExample}
+                            >
+                              {example}
+                            </Typography.Text>
                           </Flex>
-                          <Typography.Text
-                            type="secondary"
-                            className={styles.moreExample}
-                          >
-                            {example}
-                          </Typography.Text>
-                        </Flex>
-                      </Button>
-                    );
-                  })}
-              </Flex>
-            )}
+                        </Button>
+                      );
+                    })}
+                </Flex>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </Flex>
     </section>
   );

@@ -39,6 +39,33 @@
   color: var(--ant-color-text-heading);
   font-weight: var(--font-weight-medium, 500);
 }
+.links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    padding: 2px 0;
+    line-height: 1.4;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ant-color-text-secondary);
+    &:hover,
+    &:focus-visible {
+      color: var(--ant-color-primary);
+    }
+  }
+  button:first-child {
+    margin-inline-end: auto;
+    color: var(--ant-color-primary);
+  }
+}
 .quick {
   display: grid;
   gap: 8px;

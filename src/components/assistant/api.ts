@@ -10,6 +10,7 @@ import type {
 import { readStreamData } from '@/utils/fetch-chunk-data';
 import { request } from '@umijs/max';
 import { isAxiosError } from 'axios';
+import { workspaceHeaders, type WorkspaceTurn } from './workspace';
 
 type DeploymentModel = {
   source: 'deployment';
@@ -245,6 +246,19 @@ export type AssistantQuestion = {
 };
 
 export type InspectionKind =
+  | 'access'
+  | 'available_models'
+  | 'usage'
+  | 'media'
+  | 'billing'
+  | 'team_usage'
+  | 'clusters'
+  | 'deployments'
+  | 'routes'
+  | 'files'
+  | 'cache'
+  | 'benchmarks'
+  | 'health'
   | 'overview'
   | 'alerts'
   | 'gpu'
@@ -263,6 +277,13 @@ export type Inspection = {
     | 'cpus'
     | 'storage'
     | 'networks'
+    | 'clusters'
+    | 'routes'
+    | 'files'
+    | 'cache'
+    | 'benchmarks'
+    | 'usage'
+    | 'billing'
   )[];
 };
 
@@ -348,14 +369,20 @@ export type AssistantStreamEvent =
     }
   | { type: 'tool_result'; data: AssistantToolResult };
 
-export const getAssistantModels = (signal: AbortSignal) =>
+export const getAssistantModels = (signal: AbortSignal, scope?: string) =>
   request<AssistantModels>('/assistant/models', {
+    headers: workspaceHeaders(scope),
     signal,
     skipErrorHandler: true
   });
 
-export const getAssistantMentions = (q: string, signal: AbortSignal) =>
+export const getAssistantMentions = (
+  q: string,
+  signal: AbortSignal,
+  scope?: string
+) =>
   request<AssistantMentions>('/assistant/mentions', {
+    headers: workspaceHeaders(scope),
     params: { q },
     signal,
     skipErrorHandler: true
@@ -363,9 +390,11 @@ export const getAssistantMentions = (q: string, signal: AbortSignal) =>
 
 export const testAssistantModel = (
   selection: AssistantModel,
-  signal?: AbortSignal
+  signal: AbortSignal,
+  scope: string
 ) =>
   request<void>('/assistant/test', {
+    headers: workspaceHeaders(scope),
     method: 'POST',
     signal,
     data: selection,
@@ -379,7 +408,7 @@ export const isNetworkFailure = (error: unknown) =>
 export const sendAssistantChat = async (
   messages: ChatMessage[],
   context: ChatContext,
-  selection: AssistantModel,
+  selection: AssistantModel | undefined,
   rounds: ToolRounds,
   contextMessages: number,
   signal: AbortSignal,
@@ -389,36 +418,62 @@ export const sendAssistantChat = async (
   mentions?: AssistantMention[],
   conversationId?: string,
   restrictTools = false,
-  inspection?: InspectionKind
+  inspection?: InspectionKind,
+  workspace?: WorkspaceTurn
 ): Promise<AssistantReply> => {
+  const check = !!(inspection && workspace && !restrictTools);
+  const personal = workspace?.temporary
+    ? { temporary: true }
+    : workspace?.revision &&
+        !restrictTools &&
+        (check || selection?.source === 'deployment')
+      ? { memory_revision: workspace.revision }
+      : {};
   const send = () =>
-    fetch(`/${GPUSTACK_API_BASE_URL}/assistant/chat/stream`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream'
-      },
-      signal,
-      body: JSON.stringify({
-        conversation_id: conversationId,
-        ...(!restrictTools && inspection && { inspection }),
-        ...(restrictTools && { restrict_tools: true }),
-        messages,
-        context,
-        max_tool_rounds: rounds,
-        context_messages: contextMessages,
-        selection,
-        mode,
-        locale,
-        ...(mentions?.length && {
-          mentions: mentions.map(({ kind, id, name }) => ({
-            kind,
-            id,
-            name: Array.from(name).slice(0, 160).join('')
-          }))
-        })
-      })
-    });
+    fetch(
+      `/${GPUSTACK_API_BASE_URL}/assistant/${check ? 'inspect' : 'chat/stream'}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: check ? 'application/json' : 'text/event-stream',
+          ...workspaceHeaders(workspace?.scope)
+        },
+        signal,
+        body: JSON.stringify(
+          check
+            ? { kind: inspection, locale, ...personal }
+            : {
+                workspace_scope: workspace?.scope,
+                ...personal,
+                conversation_id: workspace?.temporary
+                  ? undefined
+                  : conversationId,
+                ...(!restrictTools && inspection && { inspection }),
+                ...(restrictTools && { restrict_tools: true }),
+                messages,
+                context:
+                  workspace?.temporary ||
+                  workspace?.canInspect === false ||
+                  restrictTools
+                    ? undefined
+                    : context,
+                max_tool_rounds: rounds,
+                context_messages: contextMessages,
+                selection,
+                mode,
+                locale,
+                ...(mentions?.length && {
+                  mentions: mentions.map(({ kind, id, name }) => ({
+                    kind,
+                    id,
+                    name: Array.from(name).slice(0, 160).join('')
+                  }))
+                })
+              }
+        )
+      }
+    );
   // Retry only explicit read-only checks if the connection ended before
   // headers arrived. Never replay model turns, HTTP errors or open streams.
   const response = await send().catch((error) => {
@@ -433,7 +488,25 @@ export const sendAssistantChat = async (
   });
   if (!response.ok || !response.body) {
     const data = await response.json().catch(() => undefined);
+    if (workspace && (response.status === 401 || response.status === 409))
+      throw new WorkspaceChangedError();
     throw new Error(requestErrorMessage(data) || `HTTP ${response.status}`);
+  }
+  if (check) {
+    const result: AssistantReply = await response.json();
+    if (
+      !result?.inspection ||
+      result.inspection.kind !== inspection ||
+      !result.message
+    )
+      throw new Error();
+    // Read-only checks never create confirmation cards, questions or instructions.
+    return {
+      inspection: result.inspection,
+      actions: [],
+      message: result.message,
+      sources: result.sources || []
+    };
   }
   const reader = response.body.getReader();
   let reply: AssistantReply | undefined;
@@ -482,13 +555,16 @@ export const sendAssistantChat = async (
   }
 };
 
-export const assistantWriteOptions = {
+export class WorkspaceChangedError extends Error {}
+export const assistantWriteOptions = (scope?: string) => ({
   skipErrorHandler: true,
-  headers: { 'X-GPUStack-Source': 'assistant' }
-};
+  headers: { 'X-GPUStack-Source': 'assistant', ...workspaceHeaders(scope) }
+});
 
-export const createAssistantBenchmark = (payload: BenchmarkAction['payload']) =>
-  createBenchmark({ data: payload }, assistantWriteOptions);
+export const createAssistantBenchmark = (
+  payload: BenchmarkAction['payload'],
+  scope?: string
+) => createBenchmark({ data: payload }, assistantWriteOptions(scope));
 
 type RequestErrorData = {
   message?: string;

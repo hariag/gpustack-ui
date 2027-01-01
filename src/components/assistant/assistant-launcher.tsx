@@ -31,10 +31,10 @@ function defaultPosition(element: HTMLButtonElement) {
   if (!document.elementsFromPoint) return base;
   const active =
     'button,a[href],input,textarea,select,[role=button],[role=switch],[role=combobox],.ant-pagination,.ant-select,.ant-form-item-control,.ant-slider';
-  for (let step = 0; step < 5; step++) {
+  for (let step = 0; step < 7; step++) {
     const next = position(base.left, base.top - step * 60);
-    const blocked = [9, 35, 60].some((x) =>
-      [8, 34, 60].some((y) =>
+    const blocked = [4, 34, 64].some((x) =>
+      [4, 22, 42, 64].some((y) =>
         document
           .elementsFromPoint(next.left + x, next.top + y)
           .some((node) => !element.contains(node) && !!node.closest(active))
@@ -81,13 +81,14 @@ export default function AssistantLauncher({
     }
     const update = () => {
       if (drag.current || !element.current) return;
-      setPoint(
-        anchor
-          ? position(
-              anchor.left ? 0 : window.innerWidth,
-              anchor.y * window.innerHeight
-            )
-          : defaultPosition(element.current)
+      const next = anchor
+        ? position(
+            anchor.left ? 0 : window.innerWidth,
+            anchor.y * window.innerHeight
+          )
+        : defaultPosition(element.current);
+      setPoint((old) =>
+        old?.left === next.left && old?.top === next.top ? old : next
       );
     };
     update();
@@ -96,7 +97,32 @@ export default function AssistantLauncher({
       ? []
       : [450, 1800, 3400].map((wait) => window.setTimeout(update, wait));
     window.addEventListener('resize', update);
+    // Paging controls can mount after a slow list request has completed.
+    let timer: number | undefined;
+    const observer = anchor
+      ? undefined
+      : new window.MutationObserver((changes) => {
+          if (
+            timer !== undefined ||
+            !changes.some((change) =>
+              [...change.addedNodes, ...change.removedNodes].some(
+                (node) =>
+                  node instanceof window.Element &&
+                  (node.matches('.ant-pagination') ||
+                    node.querySelector('.ant-pagination'))
+              )
+            )
+          )
+            return;
+          timer = window.setTimeout(() => {
+            timer = undefined;
+            update();
+          }, 140);
+        });
+    observer?.observe(document.body, { childList: true, subtree: true });
     return () => {
+      observer?.disconnect();
+      window.clearTimeout(timer);
       timers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener('resize', update);
     };

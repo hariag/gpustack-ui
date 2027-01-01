@@ -46,11 +46,11 @@ export function isStaleModelAction(error: unknown) {
   );
 }
 
-function guardedWriteOptions(fingerprint: string) {
+function guardedWriteOptions(fingerprint: string, scope?: string) {
   return {
-    ...assistantWriteOptions,
+    ...assistantWriteOptions(scope),
     headers: {
-      ...assistantWriteOptions.headers,
+      ...assistantWriteOptions(scope).headers,
       'X-GPUStack-Expected-Configuration-Fingerprint': fingerprint
     }
   };
@@ -124,7 +124,8 @@ export function createPDDraft(payload: Record<string, unknown>) {
 export async function deployAssistantModel(
   payload: DeployAction['payload'],
   tenant: string,
-  preview?: ActionPDPreview
+  preview?: ActionPDPreview,
+  scope?: string
 ): Promise<{ id: number } & DeploymentScope> {
   if (tenant !== modelTenantKey() || payload.pd_plan_commit != null)
     throw new StaleModelAction();
@@ -139,7 +140,7 @@ export async function deployAssistantModel(
         ...(commit && { pd_plan_commit: commit })
       } as FormData
     },
-    assistantWriteOptions
+    assistantWriteOptions(scope)
   );
 }
 
@@ -222,7 +223,8 @@ export function modelUpdate(action: ModelAction, current: ModelDetail) {
 export async function applyModelAction(
   action: ModelAction,
   tenant = modelTenantKey(),
-  preview?: ActionPDPreview
+  preview?: ActionPDPreview,
+  scope?: string
 ): Promise<ModelActionResult> {
   const current = await readModelActionTarget(action, tenant);
   const { type, configuration_fingerprint: fingerprint } = action;
@@ -234,10 +236,10 @@ export async function applyModelAction(
     throw new StaleModelAction();
   if (type === 'restart_model') {
     if (current.replicas <= 0) throw new StaleModelAction();
-    return restartSavedModel(action.model_id, fingerprint);
+    return restartSavedModel(action.model_id, fingerprint, scope);
   }
   if (type === 'delete_model')
-    return deleteModel(action.model_id, assistantWriteOptions);
+    return deleteModel(action.model_id, assistantWriteOptions(scope));
   if (type === 'rollback_model') {
     const context = action.rollback_context;
     if (
@@ -253,7 +255,7 @@ export async function applyModelAction(
       action.revision,
       undefined,
       context,
-      assistantWriteOptions
+      assistantWriteOptions(scope)
     );
   }
 
@@ -275,8 +277,8 @@ export async function applyModelAction(
     },
     {
       ...(scale && fingerprint
-        ? guardedWriteOptions(fingerprint)
-        : assistantWriteOptions),
+        ? guardedWriteOptions(fingerprint, scope)
+        : assistantWriteOptions(scope)),
       replicaStateOnly,
       expectedUpdatedAt: action.expected_updated_at
     }
@@ -286,7 +288,8 @@ export async function applyModelAction(
 export function resumeSavedModel(
   action: ModelAction,
   saved?: { updated_at?: string },
-  tenant = modelTenantKey()
+  tenant = modelTenantKey(),
+  scope?: string
 ) {
   const expected = saved ? saved.updated_at : action.expected_updated_at;
   if (!action.resume_replicas || !expected) throw new StaleModelAction();
@@ -298,14 +301,17 @@ export function resumeSavedModel(
       patch: { replicas: action.resume_replicas },
       expected_updated_at: expected
     },
-    tenant
+    tenant,
+    undefined,
+    scope
   );
 }
 
 export async function retrySavedModelRestart(
   action: Pick<ModelAction, 'model_id' | 'model_name'>,
   saved: SavedModelVersion,
-  tenant: string
+  tenant: string,
+  scope?: string
 ): Promise<ModelActionResult> {
   if (!saved.updated_at || modelTenantKey() !== tenant)
     throw new StaleModelAction();
@@ -319,15 +325,23 @@ export async function retrySavedModelRestart(
     current.configuration_fingerprint !== saved.configuration_fingerprint
   )
     throw new StaleModelAction();
-  return restartSavedModel(action.model_id, saved.configuration_fingerprint);
+  return restartSavedModel(
+    action.model_id,
+    saved.configuration_fingerprint,
+    scope
+  );
 }
 
 export async function restartSavedModel(
   id: number,
-  savedFingerprint?: string | null
+  savedFingerprint?: string | null,
+  scope?: string
 ): Promise<ModelActionResult> {
   if (!savedFingerprint) throw new StaleModelAction();
-  const result = await restartModel(id, guardedWriteOptions(savedFingerprint));
+  const result = await restartModel(
+    id,
+    guardedWriteOptions(savedFingerprint, scope)
+  );
   if (!result.restarted) return { restarted: false };
   // Keep observing the accepted restart if the detail request fails.
   const model: DeploymentScope | undefined = await queryModelDetail(

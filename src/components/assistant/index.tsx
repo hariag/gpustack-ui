@@ -2,6 +2,7 @@
 // and message rendering in ConversationMessages.
 
 import {
+  AppstoreOutlined,
   ExportOutlined,
   MinusOutlined,
   PlusOutlined,
@@ -47,6 +48,10 @@ import FlashMascot from './flash-mascot';
 import styles from './index.module.less';
 import { useAssistantModel } from './use-assistant-model';
 import { useConversation } from './use-conversation';
+import { useSessionTimeout, useWorkspace } from './use-workspace';
+import { ActionWorkspace } from './workspace';
+
+const WorkspaceHub = lazy(() => import('./workspace-hub'));
 
 const ViewLogsModal = lazy(
   () => import('@/pages/llmodels/components/view-logs-modal')
@@ -148,6 +153,10 @@ function AssistantWorkspace({
   const { maxPanelWidth, canPin, dockWidth, drawerWidth } =
     computeAssistantLayout(viewport, panelWidth, standalone, pinned);
   const docked = !standalone && visibleOpen && canPin && pinned;
+  const clearSession = useRef<(forget?: boolean) => void>(() => {});
+  const steward = useWorkspace(scope, open || !!logTarget, (forget) =>
+    clearSession.current(forget)
+  );
 
   const {
     draft,
@@ -163,6 +172,8 @@ function AssistantWorkspace({
     handlePopOut
   } = useConversation({
     scope,
+    workspace: steward.turn,
+    onInvalid: steward.invalidate,
     standalone,
     selection,
     rounds,
@@ -171,6 +182,11 @@ function AssistantWorkspace({
   const { openRequest, editor } = draft;
   const { inputRef } = editor;
   const { entries, error } = messages;
+  clearSession.current = (forget) => {
+    setLogTarget(undefined);
+    setSettingsOpen(false);
+    reset(forget);
+  };
   const canReset =
     !transferring &&
     (entries.length > 0 ||
@@ -181,7 +197,28 @@ function AssistantWorkspace({
       !!editor.snapshot.images.length ||
       (editor.hasContext && !!editor.context.excerpt));
 
+  const touch = useSessionTimeout(canReset || sending || transferring, () => {
+    clearSession.current();
+    steward.setHub(undefined);
+    if (!standalone) setOpen(false);
+  });
+  const available = steward.ready && !!steward.workspace;
+  const runSkill = (kind: import('./api').InspectionKind) => {
+    if (
+      !available ||
+      restricted ||
+      sending ||
+      transferring ||
+      !steward.workspace?.skills.includes(kind)
+    )
+      return;
+    touch();
+    steward.setHub(undefined);
+    void handleSend({ inspection: kind, content: t('hub.skill.' + kind) });
+  };
+
   const loadModels = async () => {
+    if (!steward.turn) return;
     modelRequest.current?.abort();
     const controller = new AbortController();
     modelRequest.current = controller;
@@ -190,7 +227,10 @@ function AssistantWorkspace({
     );
     let nextModels;
     try {
-      nextModels = await getAssistantModels(controller.signal);
+      nextModels = await getAssistantModels(
+        controller.signal,
+        steward.turn.scope
+      );
     } catch {
       if (!controller.signal.aborted)
         setModelList((previous) =>
@@ -206,25 +246,20 @@ function AssistantWorkspace({
     }
   };
 
-  const prepareWorkspace = () => {
+  useEffect(() => {
+    if (!open || !available) return;
     void loadModels();
     // JsonEditor uses the same lazy Monaco bundle. Fetch it during the
     // conversation so expanding the first editable card need not wait for it.
     if (canSeeOrgAdmin) void preloadYamlEditor();
-  };
-
-  useEffect(() => {
-    if (!standalone) return;
-    prepareWorkspace();
-  }, []);
+    return () => modelRequest.current?.abort();
+  }, [open, available, steward.workspace?.scope]);
 
   const handleOpen = () => {
     if (open) return;
     setOpen(true);
-    prepareWorkspace();
   };
 
-  useEffect(() => () => modelRequest.current?.abort(), []);
   useEffect(() => {
     if (!open && !standalone) return;
     const syncViewport = () => {
@@ -305,6 +340,8 @@ function AssistantWorkspace({
 
   const handleClose = () => {
     modelRequest.current?.abort();
+    if (steward.temporary) clearSession.current();
+    steward.setHub(undefined);
     draft.cancelReplacement();
     setOpen(false);
   };
@@ -326,11 +363,11 @@ function AssistantWorkspace({
     : !selection && models && entries.length
       ? 'composer.required'
       : undefined;
-  if (standalone && transferring) return <Spin />;
+  if (standalone && transferring && steward.status === 'ready') return <Spin />;
 
   return (
     <DeploymentLogsContext.Provider value={handleViewLogs}>
-      {logTarget && (
+      {logTarget && available && (
         <Suspense fallback={null}>
           <ViewLogsModal
             key={logTarget.url}
@@ -354,165 +391,288 @@ function AssistantWorkspace({
       <AssistantNavigationContext.Provider
         value={standalone ? 'standalone' : handleClose}
       >
-        <AssistantShell
-          standalone={standalone}
-          docked={canPin && pinned}
-          left={left}
-          dockWidth={dockWidth}
-          maxPanelWidth={maxPanelWidth}
-          setPanelWidth={setPanelWidth}
-          otherDrawerOpen={otherDrawerOpen}
-          visibleOpen={visibleOpen}
-          restoreFocus={!logTarget && !otherDrawerOpen}
-          afterOpenChange={(visible) => {
-            if (visible && openRequest)
-              inputRef.current?.focus({ preventScroll: true });
-          }}
-          title={
-            <Flex justify="space-between" align="center" gap="small">
-              <Flex align="center" gap={8} className={styles.heading}>
-                <FlashMascot size={36} face={sending ? 'busy' : 'ready'} />
-                <span>{t('title')}</span>
-              </Flex>
-              <Flex gap={6} align="center" style={{ marginInlineEnd: -5 }}>
-                <Tooltip title={t('newConversation')}>
-                  <Button
-                    size="small"
-                    type="text"
-                    className={styles.drawerAction}
-                    icon={<PlusOutlined />}
-                    aria-label={t('newConversation')}
-                    disabled={!canReset}
-                    onClick={reset}
-                  />
-                </Tooltip>
-                <Tooltip title={t('settings.title')}>
-                  <Button
-                    size="small"
-                    type="text"
-                    className={styles.drawerAction}
-                    icon={
-                      <IconFont
-                        type="icon-ai-settings"
-                        style={{ fontSize: 16 }}
+        <ActionWorkspace.Provider value={steward.workspace?.scope}>
+          <div
+            style={{ display: 'contents' }}
+            onKeyDownCapture={touch}
+            onPointerDownCapture={touch}
+            onWheelCapture={touch}
+            onInputCapture={touch}
+          >
+            <AssistantShell
+              standalone={standalone}
+              docked={canPin && pinned}
+              left={left}
+              dockWidth={dockWidth}
+              maxPanelWidth={maxPanelWidth}
+              setPanelWidth={setPanelWidth}
+              otherDrawerOpen={otherDrawerOpen}
+              visibleOpen={visibleOpen}
+              restoreFocus={!logTarget && !otherDrawerOpen}
+              afterOpenChange={(visible) => {
+                if (visible && openRequest)
+                  inputRef.current?.focus({ preventScroll: true });
+              }}
+              title={
+                <Flex justify="space-between" align="center" gap="small">
+                  <Flex align="center" gap={8} className={styles.heading}>
+                    <FlashMascot size={36} face={sending ? 'busy' : 'ready'} />
+                    <span>
+                      {steward.temporary ? t('hub.privateTitle') : t('title')}
+                    </span>
+                  </Flex>
+                  <Flex gap={6} align="center" style={{ marginInlineEnd: -5 }}>
+                    <Tooltip title={t('hub.title')}>
+                      <Button
+                        type="text"
+                        size="small"
+                        aria-label={t('hub.title')}
+                        className={styles.drawerAction}
+                        icon={<AppstoreOutlined />}
+                        disabled={!available}
+                        onClick={() => steward.setHub('skills')}
                       />
-                    }
-                    aria-label={t('settings.title')}
-                    onClick={() => setSettingsOpen(true)}
-                  />
-                </Tooltip>
-                {!standalone && (
-                  <>
-                    {canPin && (
-                      <Tooltip title={t(pinned ? 'buddy.float' : 'buddy.pin')}>
-                        <Button
-                          type="text"
-                          size="small"
-                          className={styles.drawerAction}
-                          aria-label={t(pinned ? 'buddy.float' : 'buddy.pin')}
-                          aria-pressed={pinned}
-                          icon={
-                            pinned ? <PushpinFilled /> : <PushpinOutlined />
-                          }
-                          onClick={() => setPinned(!pinned)}
+                    </Tooltip>
+                    <Tooltip title={t('newConversation')}>
+                      <Button
+                        size="small"
+                        type="text"
+                        className={styles.drawerAction}
+                        icon={<PlusOutlined />}
+                        aria-label={t('newConversation')}
+                        disabled={!canReset || !available}
+                        onClick={() => clearSession.current()}
+                      />
+                    </Tooltip>
+                    <Tooltip title={t('settings.title')}>
+                      <Button
+                        size="small"
+                        type="text"
+                        className={styles.drawerAction}
+                        icon={
+                          <IconFont
+                            type="icon-ai-settings"
+                            style={{ fontSize: 16 }}
+                          />
+                        }
+                        aria-label={t('settings.title')}
+                        disabled={!available}
+                        onClick={() => setSettingsOpen(true)}
+                      />
+                    </Tooltip>
+                    {!standalone && (
+                      <>
+                        {canPin && (
+                          <Tooltip
+                            title={t(pinned ? 'buddy.float' : 'buddy.pin')}
+                          >
+                            <Button
+                              type="text"
+                              size="small"
+                              className={styles.drawerAction}
+                              aria-label={t(
+                                pinned ? 'buddy.float' : 'buddy.pin'
+                              )}
+                              aria-pressed={pinned}
+                              icon={
+                                pinned ? <PushpinFilled /> : <PushpinOutlined />
+                              }
+                              onClick={() => setPinned(!pinned)}
+                            />
+                          </Tooltip>
+                        )}
+                        <Tooltip title={t('openInNewTab')}>
+                          <Button
+                            size="small"
+                            type="text"
+                            className={styles.drawerAction}
+                            icon={<ExportOutlined />}
+                            aria-label={t('openInNewTab')}
+                            disabled={!canPopOut}
+                            onClick={() => handlePopOut(handleClose)}
+                          />
+                        </Tooltip>
+                        <span
+                          className={styles.headerDivider}
+                          aria-hidden="true"
                         />
-                      </Tooltip>
+                        <Tooltip title={t('buddy.minimize')}>
+                          <Button
+                            size="small"
+                            type="text"
+                            className={styles.drawerAction}
+                            icon={<MinusOutlined />}
+                            aria-label={t('close')}
+                            onClick={handleClose}
+                          />
+                        </Tooltip>
+                      </>
                     )}
-                    <Tooltip title={t('openInNewTab')}>
-                      <Button
-                        size="small"
-                        type="text"
-                        className={styles.drawerAction}
-                        icon={<ExportOutlined />}
-                        aria-label={t('openInNewTab')}
-                        disabled={!canPopOut}
-                        onClick={() => handlePopOut(handleClose)}
-                      />
-                    </Tooltip>
-                    <span className={styles.headerDivider} aria-hidden="true" />
-                    <Tooltip title={t('buddy.minimize')}>
-                      <Button
-                        size="small"
-                        type="text"
-                        className={styles.drawerAction}
-                        icon={<MinusOutlined />}
-                        aria-label={t('close')}
-                        onClick={handleClose}
-                      />
-                    </Tooltip>
-                  </>
-                )}
-              </Flex>
-            </Flex>
-          }
-          onClose={handleClose}
-          footer={
-            <Composer
-              draft={editor}
-              drawerWidth={drawerWidth}
-              sending={sending}
-              transferring={transferring}
-              logIndex={logIndex}
-              showWelcome={!entries.length && !!selection}
-              modelRequired={modelRequired}
-              hasSelection={!!selection}
-              onSend={() => void handleSend()}
-              onStop={stop}
-              restricted={restricted}
-              tools={
-                visibleOpen && (
-                  <AuthorizedTools
-                    key={
-                      messages.conversationId +
-                      (selection ? assistantModelKey(selection) : '')
+                  </Flex>
+                </Flex>
+              }
+              onClose={handleClose}
+              footer={
+                <div
+                  hidden={!available}
+                  style={{ display: available ? 'contents' : 'none' }}
+                >
+                  <Composer
+                    key={messages.conversationId}
+                    draft={editor}
+                    drawerWidth={drawerWidth}
+                    sending={sending}
+                    transferring={transferring}
+                    logIndex={logIndex}
+                    showWelcome={!entries.length && !!selection}
+                    modelRequired={modelRequired}
+                    hasSelection={!!selection}
+                    onSend={() => void handleSend()}
+                    onStop={stop}
+                    restricted={restricted}
+                    tools={
+                      visibleOpen &&
+                      available && (
+                        <AuthorizedTools
+                          key={
+                            messages.conversationId +
+                            (selection ? assistantModelKey(selection) : '')
+                          }
+                          source="assistant"
+                          disabled={
+                            sending ||
+                            transferring ||
+                            editor.readingFiles ||
+                            !!editor.welcomeReplacement
+                          }
+                          onAttach={(result) =>
+                            editor.addSearchResult(
+                              result.grant.slug,
+                              asReference(result)
+                            )
+                          }
+                        />
+                      )
                     }
-                    source="assistant"
-                    disabled={
-                      sending ||
-                      transferring ||
-                      editor.readingFiles ||
-                      !!editor.welcomeReplacement
-                    }
-                    onAttach={(result) =>
-                      editor.addSearchResult(
-                        result.grant.slug,
-                        asReference(result)
+                    picker={
+                      open && (
+                        <ComposerPicker
+                          list={modelList}
+                          selection={selection}
+                          disabled={sending}
+                          canManageModels={canSeeOrgAdmin}
+                          onSelect={onSelectModel}
+                          onRefresh={loadModels}
+                        />
                       )
                     }
                   />
-                )
+                </div>
               }
-              picker={
-                open && (
-                  <ComposerPicker
-                    list={modelList}
-                    selection={selection}
-                    disabled={sending}
-                    canManageModels={canSeeOrgAdmin}
-                    onSelect={onSelectModel}
-                    onRefresh={loadModels}
-                  />
-                )
-              }
-            />
-          }
-        >
-          <ConversationMessages
-            messages={messages}
-            open={open}
-            visibleOpen={visibleOpen}
-            restricted={Boolean(restricted)}
-            drawerWidth={drawerWidth}
-            modelList={modelList}
-            selection={selection}
-            onChooseExample={draft.chooseWelcomeExample}
-            onManageModels={handleModelManagement}
-            onLoadModels={loadModels}
-          />
-        </AssistantShell>
+            >
+              {open && !available && (
+                <Flex
+                  vertical
+                  align="center"
+                  justify="center"
+                  gap="middle"
+                  style={{ height: '100%', padding: 24, textAlign: 'center' }}
+                >
+                  {steward.status === 'checking' ? (
+                    <Spin />
+                  ) : (
+                    <>
+                      <span>
+                        {t(
+                          steward.status === 'offline'
+                            ? 'hub.offline'
+                            : 'hub.changed'
+                        )}
+                      </span>
+                      <Button
+                        onClick={() =>
+                          steward.status === 'offline'
+                            ? steward.refresh()
+                            : window.location.reload()
+                        }
+                      >
+                        {t(
+                          steward.status === 'offline'
+                            ? 'composer.retry'
+                            : 'hub.reload'
+                        )}
+                      </Button>
+                    </>
+                  )}
+                </Flex>
+              )}
+              <div
+                hidden={!available}
+                style={{
+                  height: '100%',
+                  minHeight: 0,
+                  display: available ? 'contents' : 'none'
+                }}
+              >
+                <ConversationMessages
+                  messages={messages}
+                  workspace={steward.workspace}
+                  favorites={steward.preferences?.preferences?.favorites}
+                  onHub={steward.setHub}
+                  temporary={steward.temporary}
+                  open={open}
+                  visibleOpen={visibleOpen && available}
+                  restricted={Boolean(restricted)}
+                  drawerWidth={drawerWidth}
+                  modelList={modelList}
+                  selection={selection}
+                  onChooseExample={draft.chooseWelcomeExample}
+                  onManageModels={handleModelManagement}
+                  onLoadModels={loadModels}
+                />
+              </div>
+            </AssistantShell>
+            {steward.hub && available && (
+              <Suspense fallback={<Spin />}>
+                <WorkspaceHub
+                  steward={steward}
+                  provider={selection?.source === 'provider'}
+                  busy={sending || transferring || editor.readingFiles}
+                  restricted={!!restricted}
+                  onCheck={runSkill}
+                  messageCount={
+                    entries.filter((e) => !e.inProgress && !e.omitted).length
+                  }
+                  attachmentCount={
+                    entries.reduce(
+                      (n, e) =>
+                        n +
+                        (e.images?.length || 0) +
+                        (e.references?.length || 0) +
+                        Number(!!e.evidence),
+                      0
+                    ) +
+                    editor.snapshot.images.length +
+                    editor.snapshot.references.length +
+                    Number(!!editor.context.excerpt)
+                  }
+                  hasDraft={
+                    !!editor.snapshot.input || !!editor.snapshot.mentions.length
+                  }
+                  contextMessages={contextMessages}
+                  clear={() => {
+                    clearSession.current();
+                    steward.setHub(undefined);
+                  }}
+                />
+              </Suspense>
+            )}
+          </div>
+        </ActionWorkspace.Provider>
       </AssistantNavigationContext.Provider>
-      {settingsOpen && (
+      {settingsOpen && available && (
         <AssistantSettings
+          scope={steward.workspace!.scope}
           onClose={() => setSettingsOpen(false)}
           onSave={() => {
             setSettingsOpen(false);

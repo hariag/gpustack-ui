@@ -2,16 +2,50 @@
 // and route. Keep imports lightweight because resource pages use these hooks.
 
 import { currentOrganizationIdAtom } from '@/atoms/user';
+import {
+  readStoredTenantScope,
+  TENANT_CHANGE_EVENT,
+  TENANT_SCOPE_STORAGE_KEY
+} from '@/tenant/scope-store';
 import { useLocation, useModel } from '@umijs/max';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useSyncExternalStore } from 'react';
 import type { ChatContext } from './api';
+
+function subscribeScope(changed: () => void) {
+  const handle = (event: StorageEvent) => {
+    if (event.key === null || event.key === TENANT_SCOPE_STORAGE_KEY) changed();
+  };
+  window.addEventListener(TENANT_CHANGE_EVENT, changed);
+  window.addEventListener('storage', handle);
+  return () => {
+    window.removeEventListener(TENANT_CHANGE_EVENT, changed);
+    window.removeEventListener('storage', handle);
+  };
+}
+
+function tenantSnapshot() {
+  const current = readStoredTenantScope();
+  if (!current) return '';
+  return JSON.stringify([
+    current.kind === 'platform_all' ? null : current.id,
+    current.kind === 'organization' ? current.role : current.kind
+  ]);
+}
 
 export function useAssistantScope() {
   const { initialState } = useModel('@@initialState') || {};
   const userId = initialState?.currentUser?.id;
   const orgId = useAtomValue(currentOrganizationIdAtom);
-  return userId == null ? undefined : JSON.stringify([userId, orgId]);
+  const tenant = useSyncExternalStore(subscribeScope, tenantSnapshot, () => '');
+  if (userId == null) return;
+  if (!tenant) return JSON.stringify([userId, orgId]);
+  const [id, role] = JSON.parse(tenant);
+  return JSON.stringify([
+    userId,
+    id,
+    initialState?.currentUser?.is_admin ? 'admin' : role
+  ]);
 }
 
 export type PageContext = ChatContext & {

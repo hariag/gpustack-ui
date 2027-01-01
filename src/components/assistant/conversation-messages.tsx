@@ -29,7 +29,9 @@ import ModelActionCard from './model-action-card';
 import QuestionCard from './question-card';
 import ToolActivity, { ThinkingActivity } from './tool-activity';
 import type { useConversation } from './use-conversation';
+import type { HubTab } from './use-workspace';
 import AssistantWelcome from './welcome';
+import type { Workspace } from './workspace';
 
 function renderTimeline(entry: ChatEntry, theme: 'light' | 'dark') {
   // Draft text can disappear on completion. Keep each thinking toggle mounted.
@@ -345,6 +347,10 @@ const ConversationEntry = memo(function ConversationEntry({
 
 export default function ConversationMessages({
   messages,
+  workspace,
+  favorites,
+  onHub,
+  temporary,
   open,
   visibleOpen,
   restricted,
@@ -356,6 +362,10 @@ export default function ConversationMessages({
   onLoadModels
 }: {
   messages: ReturnType<typeof useConversation>['messages'];
+  workspace?: Workspace;
+  favorites?: InspectionKind[];
+  onHub: (tab: HubTab) => void;
+  temporary: boolean;
   open: boolean;
   visibleOpen: boolean;
   restricted: boolean;
@@ -439,10 +449,10 @@ export default function ConversationMessages({
     },
     [conversationId]
   );
-  const canDeploy = canSeeOrgAdmin && !transferring;
+  const canDeploy = !!workspace?.can_propose && canSeeOrgAdmin && !transferring;
   const entryActive = open && !transferring;
   const models = modelList.status === 'loaded' ? modelList.models : undefined;
-  const showWelcome = !entries.length && !!selection;
+  const showWelcome = !entries.length && !!selection && !!workspace;
   const showModelOnboarding =
     !entries.length && models && !pickDefaultAssistantModel(models);
   const [unseen, setUnseen] = useState(false);
@@ -534,8 +544,12 @@ export default function ConversationMessages({
         {showWelcome && (
           <AssistantWelcome
             compact={drawerWidth < 460}
-            canSeeOrgAdmin={canSeeOrgAdmin}
-            canSeeAdmin={canSeeAdmin}
+            canSeeOrgAdmin={canSeeOrgAdmin && !!workspace?.can_propose}
+            canSeeAdmin={canSeeAdmin && workspace?.space === 'platform'}
+            skills={workspace?.skills || []}
+            favorites={favorites}
+            onHub={onHub}
+            temporary={temporary}
             onCheck={
               restricted
                 ? undefined
@@ -585,6 +599,9 @@ export default function ConversationMessages({
                 )}
               </Typography.Text>
             </Flex>
+            {workspace && !restricted && (
+              <Button onClick={() => onHub('skills')}>{t('hub.skills')}</Button>
+            )}
             {canSeeOrgAdmin && (
               <Flex justify="center" gap="small" wrap>
                 <Button

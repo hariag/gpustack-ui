@@ -152,7 +152,8 @@ export function useAttachmentLabels() {
 
 export function useComposerDraft(
   standalone: boolean,
-  setError: (error: string) => void
+  setError: (error: string) => void,
+  pageMode: 'full' | 'explicit' | 'off' = 'full'
 ) {
   const intl = useIntl();
   const t = (id: string) => intl.formatMessage({ id: 'assistant.' + id });
@@ -472,7 +473,9 @@ export function useComposerDraft(
       current.filter((selected) => mentionKey(selected) !== mentionKey(mention))
     );
   };
-  const hasContext = excludedContext !== contextKey;
+  const hasContext =
+    excludedContext !== contextKey &&
+    (pageMode === 'full' || (pageMode === 'explicit' && !!context.excerpt));
   const contextWorkerId =
     context.resource === 'worker' ? context.resource_id : undefined;
   const contextModelId =

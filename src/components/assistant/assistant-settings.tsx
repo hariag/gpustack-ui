@@ -18,10 +18,12 @@ import styles from './index.module.less';
 import { useAssistantModel } from './use-assistant-model';
 
 export default function AssistantSettings({
+  scope,
   onClose,
   onSave,
   sending
 }: {
+  scope: string;
   onClose: () => void;
   onSave: () => void;
   sending: boolean;
@@ -42,7 +44,7 @@ export default function AssistantSettings({
   const testRequest = useRef<AbortController>();
   useEffect(() => {
     const controller = new AbortController();
-    getAssistantModels(controller.signal).then(
+    getAssistantModels(controller.signal, scope).then(
       (result) => {
         if (!controller.signal.aborted) setModels(result);
       },
@@ -103,7 +105,7 @@ export default function AssistantSettings({
     testRequest.current = controller;
     setTest({ status: 'running' });
     try {
-      await testAssistantModel(selected.model, controller.signal);
+      await testAssistantModel(selected.model, controller.signal, scope);
       if (!controller.signal.aborted) setTest({ status: 'success' });
     } catch (error) {
       if (!controller.signal.aborted) {

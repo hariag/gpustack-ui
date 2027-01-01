@@ -7,7 +7,7 @@ import {
 } from '@/pages/llmodels/model-changes';
 import { useIntl } from '@umijs/max';
 import { Button, Typography } from 'antd';
-import { useImperativeHandle, useRef, useState } from 'react';
+import { useContext, useImperativeHandle, useRef, useState } from 'react';
 import {
   editedModelAction,
   evaluateModelAction,
@@ -51,6 +51,7 @@ import {
   type SavedModelVersion
 } from './model-action';
 import { ActionChanges, modelActionChanges } from './model-action-changes';
+import { ActionWorkspace } from './workspace';
 
 export type ModelActionState = {
   status:
@@ -90,6 +91,7 @@ export default function ModelActionCard({
   active?: boolean;
 }) {
   const intl = useIntl();
+  const workspaceScope = useContext(ActionWorkspace);
   const t = (id: string) =>
     intl.formatMessage({ id: `assistant.action.${id}` });
   const operation = proposal.type;
@@ -185,7 +187,12 @@ export default function ModelActionCard({
     setRetrying(true);
     const { version, tenant } = pendingRestart;
     try {
-      const scope = await retrySavedModelRestart(action, version, tenant);
+      const scope = await retrySavedModelRestart(
+        action,
+        version,
+        tenant,
+        workspaceScope
+      );
       setPendingRestart(undefined);
       setDetail('');
       announceModelChange(action.model_id, tenant);
@@ -218,7 +225,12 @@ export default function ModelActionCard({
     try {
       const saveConfig = !resume || !!Object.keys(confirmed.patch ?? {}).length;
       const response = saveConfig
-        ? await applyModelAction(confirmed, tenant, editor.pdPreview)
+        ? await applyModelAction(
+            confirmed,
+            tenant,
+            editor.pdPreview,
+            workspaceScope
+          )
         : undefined;
       if (response?.restarted === false) return restartNoop();
       if (operation === 'delete_model' && response?.status !== 202) {
@@ -239,7 +251,12 @@ export default function ModelActionCard({
       let scope: DeploymentScope | undefined = response;
       if (resume) {
         if (tenant !== modelTenantKey()) throw new StaleModelAction();
-        scope = await resumeSavedModel(confirmed, response, tenant);
+        scope = await resumeSavedModel(
+          confirmed,
+          response,
+          tenant,
+          workspaceScope
+        );
         announceModelChange(action.model_id, tenant);
         report('resumeAccepted', 'scale_model', scope);
       }
@@ -247,7 +264,8 @@ export default function ModelActionCard({
         if (tenant !== modelTenantKey()) throw new StaleModelAction();
         const result = await restartSavedModel(
           action.model_id,
-          response?.configuration_fingerprint
+          response?.configuration_fingerprint,
+          workspaceScope
         );
         if (result.restarted === false) return restartNoop();
         scope = result;
