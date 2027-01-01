@@ -196,9 +196,12 @@ export default {
   'playground.fields.reasoning': 'Глубина рассуждений',
   'playground.fields.seed': 'Начальное значение',
   'playground.fields.stop': 'Стоп-последовательность',
-  'playground.starter.knowledge': 'Вопрос',
-  'playground.starter.code': 'Код',
-  'playground.starter.translation': 'Перевод',
+  'playground.sample.document': 'Пример таблицы · 中文',
+  'playground.sample.audio': 'Пример диалога · 中文',
+  'playground.sample.error': 'Не удалось загрузить пример. Попробуйте ещё раз.',
+  'playground.starter.knowledge': 'Основы инференса',
+  'playground.starter.code': 'Средняя задержка',
+  'playground.starter.translation': 'Уведомление',
   'playground.embedding.emptyChart':
     'Отправьте не менее двух документов, чтобы сравнить их векторы.',
   'playground.embedding.emptyJson':

@@ -5,10 +5,12 @@ import { Button, Flex, Spin, Typography } from 'antd';
 import classNames from 'classnames';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { VideoJob } from '../apis';
+import SceneStarters from '../components/scene-starters';
 import styles from './video.module.less';
 
 export default function VideoResult({
   job,
+  onChoose,
   generating,
   loading,
   url,
@@ -17,6 +19,7 @@ export default function VideoResult({
   onPlaybackError
 }: {
   job?: VideoJob;
+  onChoose?: (prompt: string) => void;
   generating: boolean;
   loading: boolean;
   url: string;
@@ -26,7 +29,7 @@ export default function VideoResult({
 }) {
   const intl = useIntl();
   const { pathname } = useLocation();
-  const player = useRef<HTMLVideoElement>(null);
+  const player = useRef<HTMLVideoElement | null>(null);
   const [readyUrl, setReadyUrl] = useState('');
   const empty = !job && !loading;
   const pending = loading || generating;
@@ -173,6 +176,9 @@ export default function VideoResult({
             <Typography.Text>
               {intl.formatMessage({ id: 'playground.video.empty.tips' })}
             </Typography.Text>
+            {empty && onChoose && (
+              <SceneStarters type="video" onChoose={onChoose} />
+            )}
           </Flex>
         )}
       </Flex>

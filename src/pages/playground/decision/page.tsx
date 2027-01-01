@@ -292,13 +292,14 @@ const nextQuestionKey = (existing: string[]) => {
 
 // The seeded questions editor content: the locale sample as JSON.
 const buildSampleQuestions = (sample: {
+  instructions: string;
   criteria: { name: string; description: string }[];
 }) =>
   JSON.stringify(
     {
       'question-1': {
         type: 'choice',
-        instructions: 'Pick the model best suited.',
+        instructions: sample.instructions,
         criteria: sample.criteria.reduce(
           (acc, item) => {
             acc[item.name] = item.description;

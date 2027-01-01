@@ -187,9 +187,12 @@ export default {
   'playground.fields.reasoning': '推理强度 · Reasoning Effort',
   'playground.fields.seed': '随机种子 · Seed',
   'playground.fields.stop': '停止序列 · Stop Sequence',
-  'playground.starter.knowledge': '知识问答',
-  'playground.starter.code': '代码示例',
-  'playground.starter.translation': '文本翻译',
+  'playground.sample.document': '载入示例表格',
+  'playground.sample.audio': '载入示例对话',
+  'playground.sample.error': '示例加载失败，请重试。',
+  'playground.starter.knowledge': '推理入门',
+  'playground.starter.code': '指标计算',
+  'playground.starter.translation': '服务通知',
   'playground.embedding.emptyChart':
     '提交至少两条文档，在这里比较它们的向量分布。',
   'playground.embedding.emptyJson':

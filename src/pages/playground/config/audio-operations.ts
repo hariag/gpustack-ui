@@ -136,7 +136,7 @@ export const AUDIO_OPERATION_DEFINITIONS: Record<
 
 export const AUDIO_MODEL_PLACEHOLDER = '<selected-model>';
 export const AUDIO_PUNCTUATION_EXAMPLE_TEXT =
-  '欢迎使用范特科技的语音服务今天我们要体验标点恢复功能大家准备好了吗';
+  '小闪今天的模型发布顺利吗新副本已经就绪我们正在分批切换流量接下来请关注请求延迟和错误率';
 
 export const AUDIO_TRANSCRIPTION_EXAMPLE_PARAMETERS = {
   language: 'auto',

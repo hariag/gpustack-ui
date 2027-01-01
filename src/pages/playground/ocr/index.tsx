@@ -30,6 +30,7 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import { sendMediaRequest } from '../apis/media';
 import ModelSelect from '../components/model-select';
 import RightContainer from '../components/right-container';
+import SampleInput from '../components/sample-input';
 import ViewCodeButtons from '../components/view-code-buttons';
 import ViewCommonCode from '../components/view-common-code';
 import { FormContext } from '../config/form-context';
@@ -266,14 +267,22 @@ export default function OCR() {
               <section className="tf-media-pane tf-ocr-input">
                 <div className="tf-media-head">
                   <h3>{t('input')}</h3>
-                  <Button
-                    size="small"
-                    type="link"
-                    disabled={!files.length || loading}
-                    onClick={() => remove()}
-                  >
-                    {t('clear')}
-                  </Button>
+                  {!files.length && !loading && allowed.includes('png') ? (
+                    <SampleInput
+                      kind="document"
+                      onLoad={(file) => chooseFiles([file])}
+                      onError={setError}
+                    />
+                  ) : (
+                    <Button
+                      size="small"
+                      type="link"
+                      disabled={!files.length || loading}
+                      onClick={() => remove()}
+                    >
+                      {t('clear')}
+                    </Button>
+                  )}
                 </div>
                 <div className="tf-media-body ais-scroll-region">
                   <Upload.Dragger

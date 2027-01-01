@@ -1,4 +1,4 @@
-import { promptList } from '@/pages/playground/config';
+import { suggestScene } from '@/pages/playground/config/scenes';
 import { ClearOutlined, SendOutlined } from '@ant-design/icons';
 import { IconFont } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
@@ -74,7 +74,7 @@ export default function ImageCompareInput(props: ImageCompareInputProps) {
                 icon={<IconFont type="icon-random" />}
                 onClick={() =>
                   props.onChange(
-                    promptList[Math.floor(Math.random() * promptList.length)]
+                    suggestScene(intl.locale, 'image', props.prompt)
                   )
                 }
                 aria-label={intl.formatMessage({

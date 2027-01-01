@@ -1,4 +1,4 @@
-import { extractErrorMessage, promptList } from '@/pages/playground/config';
+import { extractErrorMessage } from '@/pages/playground/config';
 import { useOverlayScroller } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
@@ -122,7 +122,6 @@ export default function useTextImage(props: any) {
     loading,
     tokenResult,
     imageList,
-    promptList,
     currentPrompt,
     setImageList,
     setTokenResult,

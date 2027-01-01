@@ -193,9 +193,12 @@ export default {
   'playground.fields.reasoning': '推論の強度',
   'playground.fields.seed': 'シード値',
   'playground.fields.stop': '停止シーケンス',
-  'playground.starter.knowledge': '質問',
-  'playground.starter.code': 'コード',
-  'playground.starter.translation': '翻訳',
+  'playground.sample.document': '表の例・中国語',
+  'playground.sample.audio': '会話の例・中国語',
+  'playground.sample.error': 'サンプルを読み込めません。再試行してください。',
+  'playground.starter.knowledge': '推論の基本',
+  'playground.starter.code': '応答時間の計算',
+  'playground.starter.translation': '運用のお知らせ',
   'playground.embedding.emptyChart':
     '2 件以上の文書を送信すると埋め込みの分布を比較できます。',
   'playground.embedding.emptyJson':

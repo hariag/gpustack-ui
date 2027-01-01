@@ -1,6 +1,6 @@
 export default {
   'speechVoice.fillExample': 'Örnek ekle',
-  'speechVoice.example': 'Bugün hava güzel. Biraz yürüyelim.',
+  'speechVoice.example': 'TokenFlash platformuna hoş geldiniz. Bir sorunun sisteme ulaşmasından yanıtın ilk sözcüğüne kadar geçen süreci birlikte inceleyelim.',
   'speechVoice.voice': 'Ses',
   'speechVoice.female': 'Kadın',
   'speechVoice.male': 'Erkek',

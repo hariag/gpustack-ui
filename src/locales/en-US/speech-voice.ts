@@ -1,6 +1,6 @@
 export default {
   'speechVoice.fillExample': 'Insert example',
-  'speechVoice.example': 'The weather is lovely today. Let’s go for a walk.',
+  'speechVoice.example': 'Welcome to TokenFlash. Join Flash on a tour of our token factory, from the moment a question arrives to the first word of an answer.',
   'speechVoice.voice': 'Voice',
   'speechVoice.female': 'Female',
   'speechVoice.male': 'Male',

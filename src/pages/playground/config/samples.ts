@@ -1,114 +1,173 @@
+/** TokenFlash demonstration inputs use fictitious tasks, never live tenant data. */
 export const embeddingSamples: Record<string, string[]> = {
   'zh-CN': [
-    '最近哪家咖啡店评价最好？',
-    '附近有没有推荐的咖啡厅？',
-    '明天天气预报说会下雨。',
-    '北京是中国的首都。',
-    '我想找一个适合学习的地方。'
+    '模型运行时占用了多少显存？',
+    '在哪里看推理服务的显存用量？',
+    '怎样把会议录音整理成文字？',
+    '能给这段音频生成带时间戳的转写稿吗？',
+    '如何更换控制台的主题颜色？'
   ],
   'en-US': [
-    'What are the best cafes nearby?',
-    'Can you recommend a quiet coffee shop?',
-    'I’m planning a trip to Japan next month.',
-    'The capital of France is Paris.',
-    "I'm looking for a place to study."
+    'How much GPU memory does this model use?',
+    'Where can I check inference VRAM usage?',
+    'How do I transcribe a meeting recording?',
+    'Can I get a timestamped transcript of this audio?',
+    'How can I change the color theme of the console?'
   ],
   'ja-JP': [
-    '近くにおすすめのカフェはありますか？',
-    '静かな喫茶店を探しています。',
-    '明日の天気はどうですか？',
-    '富士山は日本で一番高い山です。',
-    '勉強に集中できる場所を知っていますか？'
+    'モデルの実行に必要な GPU メモリはどれくらいですか？',
+    '推論時の VRAM 使用量はどこで確認できますか？',
+    '会議の録音を文字に起こす方法は？',
+    'この音声からタイムスタンプ付きの書き起こしを作れますか？',
+    'コンソールの配色はどう変更しますか？'
   ],
   'ru-RU': [
-    'Где находится ближайшая аптека?',
-    'Можете подсказать, где купить лекарства?',
-    'Погода сегодня очень хорошая.',
-    'Я ищу кафе рядом с вокзалом.',
-    'Как добраться до аэропорта?'
+    'Сколько памяти видеокарты занимает модель?',
+    'Где проверить расход видеопамяти при инференсе?',
+    'Как расшифровать запись собрания?',
+    'Можно ли получить текст этой аудиозаписи с отметками времени?',
+    'Как изменить цветовую тему консоли?'
+  ],
+  'tr-TR': [
+    'Çalışan model ne kadar GPU belleği kullanıyor?',
+    'Çıkarım sırasında VRAM kullanımını nereden görebilirim?',
+    'Toplantı kaydını nasıl yazıya dökerim?',
+    'Bu ses dosyasını zaman damgalı metne dönüştürebilir misin?',
+    'Konsolun renk temasını nasıl değiştiririm?'
   ]
 };
 
 export const rerankerSamples: Record<
   string,
-  {
-    query: string;
-    documents: string[];
-  }
+  { query: string; documents: string[] }
 > = {
   'zh-CN': {
-    query: '如何提高睡眠质量？',
+    query: '怎样只查看文本识别模型的调用记录？',
     documents: [
-      '保持规律的作息时间，晚上避免使用电子产品。',
-      '参加更多社交活动有助于提高情绪。',
-      '多喝咖啡可以让你更有精神。'
+      '在模型部署中，按名称查找模型并查看运行副本。',
+      '打开请求审计，在推理请求日志中按模型筛选，选择用于文本识别的模型。',
+      '在模型目录中，用模型名称和参数规模筛选部署方案。'
     ]
   },
   'en-US': {
-    query: 'What are the benefits of regular exercise?',
+    query: 'How can I see only the requests sent to the OCR model?',
     documents: [
-      'Regular physical activity helps improve cardiovascular health and mental well-being.',
-      'Eating too much sugar can lead to health issues.',
-      'Exercise is often done in gyms or outdoors.'
+      'Look up the deployment by name to see its running replicas.',
+      'In the request audit, filter the inference logs by model and select the OCR model.',
+      'Filter the catalog by name and parameter count to find deployment options.'
     ]
   },
   'ja-JP': {
-    query: '効果的な英語の勉強法は？',
+    query: '文字認識モデルの呼び出し履歴だけを確認するには？',
     documents: [
-      '毎日少しずつでも英語に触れることが大切です。',
-      '睡眠時間を削ると集中力が低下します。',
-      '文法よりも単語を先に覚えましょう。'
+      'モデルのデプロイ画面で名前を検索し、稼働中のレプリカを確認します。',
+      'リクエスト監査で推論ログを開き、モデルの絞り込みで文字認識モデルを選びます。',
+      'カタログをモデル名とパラメーター数で絞り込みます。'
     ]
   },
   'ru-RU': {
-    query: 'Как улучшить концентрацию во время учёбы?',
+    query: 'Как посмотреть только обращения к модели распознавания текста?',
     documents: [
-      'Регулярные перерывы помогают поддерживать концентрацию.',
-      'Учёба ночью может быть неэффективной.',
-      'Прогулка на свежем воздухе улучшает работу мозга.'
+      'Найдите развёртывание по имени и проверьте активные реплики.',
+      'В разделе аудита откройте журнал запросов на инференс и выберите модель распознавания текста в фильтре по модели.',
+      'В каталоге отфильтруйте варианты по названию и числу параметров.'
+    ]
+  },
+  'tr-TR': {
+    query:
+      'Yalnızca metin tanıma modeline gönderilen istekleri nasıl görebilirim?',
+    documents: [
+      'Dağıtım sayfasında modeli adına göre arayıp çalışan replikaları kontrol edin.',
+      'İstek denetiminde çıkarım kayıtlarını açın ve model filtresinden metin tanıma modelini seçin.',
+      'Katalogda modelleri isme ve parametre sayısına göre filtreleyin.'
     ]
   }
 };
 
-// Playground decision samples: the structured `state` (chat-messages shape,
-// mirroring the schema's own example and TypeSafe's default) plus the
-// options of the seeded `route` choice question (System One / Jev shape).
 export const decisionSamples: Record<
   string,
   {
-    state: Record<string, any>;
+    state: { messages: { role: string; content: string }[] };
+    instructions: string;
     criteria: { name: string; description: string }[];
   }
 > = {
   'zh-CN': {
     state: {
-      messages: [{ role: 'user', content: '用匈牙利语写一首 200 词的诗。' }]
+      messages: [
+        {
+          role: 'user',
+          content: '客户上传了一张设备巡检单照片，要提取里面的表格并保留行列。'
+        }
+      ]
     },
+    instructions: '选择最适合处理这项请求的服务。',
     criteria: [
-      { name: 'qwen3-8b', description: '多语言生成能力强。' },
-      { name: 'llama3-8b', description: '速度更快，多语言能力较弱。' }
+      {
+        name: 'document_ocr',
+        description: '从文档图片中提取文字与表格，保留版面结构。'
+      },
+      {
+        name: 'speech_asr',
+        description: '将会议录音转成带时间戳的文字。'
+      },
+      {
+        name: 'text_chat',
+        description: '回答纯文本问题，归纳已提供的文字。'
+      }
     ]
   },
   'en-US': {
     state: {
       messages: [
-        { role: 'user', content: 'Write a 200-word poem in Hungarian.' }
+        {
+          role: 'user',
+          content:
+            'Extract a table from a photo of an equipment inspection sheet. Keep the rows and columns.'
+        }
       ]
     },
+    instructions: 'Choose the best service for this request.',
     criteria: [
-      { name: 'qwen3-8b', description: 'Strong multilingual generation.' },
-      { name: 'llama3-8b', description: 'Faster, weaker multilingual.' }
+      {
+        name: 'document_ocr',
+        description:
+          'Read text and tables from document images while retaining the layout.'
+      },
+      {
+        name: 'speech_asr',
+        description: 'Transcribe meeting audio with timestamps.'
+      },
+      {
+        name: 'text_chat',
+        description: 'Answer text questions and summarize supplied text.'
+      }
     ]
   },
   'ja-JP': {
     state: {
       messages: [
-        { role: 'user', content: 'ハンガリー語で200語の詩を書いてください。' }
+        {
+          role: 'user',
+          content:
+            '設備点検票の写真から、行と列を保ったまま表を取り出したいです。'
+        }
       ]
     },
+    instructions: '依頼に最も適したサービスを選んでください。',
     criteria: [
-      { name: 'qwen3-8b', description: '多言語生成に強い。' },
-      { name: 'llama3-8b', description: '高速だが多言語は弱い。' }
+      {
+        name: 'document_ocr',
+        description: '文書画像から文字と表を読み取り、レイアウトを保持します。'
+      },
+      {
+        name: 'speech_asr',
+        description: '録音をタイムスタンプ付きで文字に起こします。'
+      },
+      {
+        name: 'text_chat',
+        description: '文章の要約や質問への回答を作成します。'
+      }
     ]
   },
   'ru-RU': {
@@ -116,13 +175,54 @@ export const decisionSamples: Record<
       messages: [
         {
           role: 'user',
-          content: 'Напишите стихотворение на 200 слов на венгерском языке.'
+          content:
+            'Извлеките таблицу с фотографии акта осмотра оборудования. Сохраните строки и столбцы.'
         }
       ]
     },
+    instructions: 'Выберите подходящий сервис для этого запроса.',
     criteria: [
-      { name: 'qwen3-8b', description: 'Сильная многоязычная генерация.' },
-      { name: 'llama3-8b', description: 'Быстрее, слабее в многоязычности.' }
+      {
+        name: 'document_ocr',
+        description:
+          'Распознаёт текст и таблицы на изображении с сохранением структуры.'
+      },
+      {
+        name: 'speech_asr',
+        description: 'Расшифровывает запись совещания с временными метками.'
+      },
+      {
+        name: 'text_chat',
+        description:
+          'Отвечает на вопросы и составляет краткое содержание текста.'
+      }
+    ]
+  },
+  'tr-TR': {
+    state: {
+      messages: [
+        {
+          role: 'user',
+          content:
+            'Ekipman denetim formunun fotoğrafındaki tabloyu satır ve sütunları koruyarak çıkar.'
+        }
+      ]
+    },
+    instructions: 'Bu istek için en uygun hizmeti seçin.',
+    criteria: [
+      {
+        name: 'document_ocr',
+        description:
+          'Belge görüntülerinden metin ve tabloları düzeni koruyarak çıkarır.'
+      },
+      {
+        name: 'speech_asr',
+        description: 'Toplantı sesini zaman damgalı metne dönüştürür.'
+      },
+      {
+        name: 'text_chat',
+        description: 'Metin sorularını yanıtlar ve belgeleri özetler.'
+      }
     ]
   }
 };

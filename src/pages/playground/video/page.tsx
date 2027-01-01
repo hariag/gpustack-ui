@@ -16,7 +16,7 @@ import { CREATE_VIDEO_API } from '../apis';
 import MessageInput from '../components/message-input';
 import RightContainer from '../components/right-container';
 import ViewCommonCode from '../components/view-common-code';
-import { videoPromptList } from '../config';
+import { suggestScene } from '../config/scenes';
 import usePlaygroundAssistantContext from '../hooks/use-assistant-context';
 import { useInitVideoMeta } from '../hooks/use-init-video-meta';
 import useTextVideo from '../hooks/use-text-video';
@@ -129,12 +129,12 @@ const VideoSession = forwardRef<any, MessageProps & { userId?: string }>(
       setCurrentPrompt(e.target.value);
     };
 
-    const handleRandomPrompt = () => {
-      const prompt =
-        videoPromptList[Math.floor(Math.random() * videoPromptList.length)];
+    const chooseScene = (prompt: string) => {
       inputRef.current?.handleInputChange({ target: { value: prompt } });
       inputRef.current?.focus?.();
     };
+    const handleRandomPrompt = () =>
+      chooseScene(suggestScene(intl.locale, 'video', currentPrompt));
 
     const confirmClear = () => {
       confirmRef.current?.show({
@@ -205,6 +205,7 @@ const VideoSession = forwardRef<any, MessageProps & { userId?: string }>(
               {!restoring && (
                 <VideoResult
                   job={currentJob}
+                  onChoose={!currentPrompt ? chooseScene : undefined}
                   generating={generating}
                   loading={loading || submitting}
                   url={videoUrl}

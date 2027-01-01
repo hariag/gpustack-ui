@@ -19,45 +19,45 @@ const copy: Record<string, StarterCopy> = {
     title: '开始一段对话',
     description: '选择一个示例，编辑后发送，或直接输入你的问题。',
     prompts: [
-      '如何为企业知识库选择向量模型？',
-      '用 Python 统计一段文本的词频。',
-      '把“模型部署已完成”翻译成英文。'
+      '用快递分拣打个比方，解释推理服务为什么要批处理。',
+      '用 Python 算出 120、95、145 毫秒这三次请求的平均耗时。',
+      '把这条运维通知译成英文：新副本已就绪，流量正在逐步切换。'
     ]
   },
   'en-US': {
     title: 'Start a conversation',
     description: 'Type a message or choose a prompt to edit.',
     prompts: [
-      'How do I choose an embedding model for a knowledge base?',
-      'Count word frequencies in Python.',
-      'Translate “Deployment complete” into Spanish.'
+      'Explain inference batching using a parcel sorting center as an analogy.',
+      'Use Python to average three request times of 120, 95 and 145 milliseconds.',
+      'Translate into French: The new replica is ready. We are shifting traffic gradually.'
     ]
   },
   'ja-JP': {
     title: '会話を始める',
     description: 'メッセージを入力するか、例を選んで編集してください。',
     prompts: [
-      'ナレッジベース用の埋め込みモデルの選び方は？',
-      'Python で単語の出現頻度を調べてください。',
-      '「モデルのデプロイが完了しました」を英訳してください。'
+      '宅配便の仕分けを例に、推論のバッチ処理を説明してください。',
+      '120、95、145 ミリ秒の平均応答時間を Python で求めてください。',
+      '次の運用通知を英訳してください。新しいレプリカの準備が整い、段階的にトラフィックを切り替えています。'
     ]
   },
   'ru-RU': {
     title: 'Начните диалог',
     description: 'Введите сообщение или выберите пример для редактирования.',
     prompts: [
-      'Как выбрать модель эмбеддингов для базы знаний?',
-      'Подсчитай частоту слов на Python.',
-      'Переведи «Модель развёрнута» на английский.'
+      'Объясни пакетную обработку запросов на примере сортировки посылок.',
+      'На Python вычисли среднюю задержку для запросов длительностью 120, 95 и 145 мс.',
+      'Переведи на английский сообщение о том, что новая реплика готова и трафик переключается поэтапно.'
     ]
   },
   'tr-TR': {
     title: 'Sohbet başlatın',
     description: 'Bir mesaj yazın veya düzenlemek için bir örnek seçin.',
     prompts: [
-      'Bilgi tabanı için gömme modeli nasıl seçilir?',
-      'Python ile kelime sıklığını hesapla.',
-      '“Model dağıtıldı” ifadesini İngilizceye çevir.'
+      'Kargo ayrıştırma örneğiyle çıkarım isteklerinin neden toplu işlendiğini açıkla.',
+      '120, 95 ve 145 ms süren üç isteğin ortalama süresini Python ile hesapla.',
+      'Yeni replikanın hazır olduğunu ve trafiğin kademeli olarak aktarıldığını İngilizce duyur.'
     ]
   }
 };

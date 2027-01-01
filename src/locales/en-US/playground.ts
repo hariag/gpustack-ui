@@ -198,9 +198,12 @@ export default {
   'playground.fields.reasoning': 'Reasoning Effort',
   'playground.fields.seed': 'Seed',
   'playground.fields.stop': 'Stop Sequence',
-  'playground.starter.knowledge': 'Ask a question',
-  'playground.starter.code': 'Write code',
-  'playground.starter.translation': 'Translate',
+  'playground.sample.document': 'Sample form · Chinese',
+  'playground.sample.audio': 'Sample dialogue · Chinese',
+  'playground.sample.error': 'Could not load this sample. Please try again.',
+  'playground.starter.knowledge': 'Inference basics',
+  'playground.starter.code': 'Analyze latency',
+  'playground.starter.translation': 'Service update',
   'playground.embedding.emptyChart':
     'Submit at least two documents to compare their embeddings.',
   'playground.embedding.emptyJson':

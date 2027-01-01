@@ -1,6 +1,6 @@
 export default {
   'speechVoice.fillExample': '填入示例',
-  'speechVoice.example': '今天天气不错，适合出去走走。',
+  'speechVoice.example': '早上好，欢迎来到范特科技。今天，小闪带你走进词元工厂，看看一句提问如何变成答案。',
   'speechVoice.voice': '音色',
   'speechVoice.female': '自然女声',
   'speechVoice.male': '自然男声',

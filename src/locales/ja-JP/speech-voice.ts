@@ -1,6 +1,6 @@
 export default {
   'speechVoice.fillExample': '例文を挿入',
-  'speechVoice.example': '今日はいい天気です。お散歩に出かけましょう。',
+  'speechVoice.example': 'トークンフラッシュへようこそ。質問が届いてから最初の言葉が返ってくるまで、推論の仕組みをご案内します。',
   'speechVoice.voice': '音声',
   'speechVoice.female': '女性',
   'speechVoice.male': '男性',

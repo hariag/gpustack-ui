@@ -14,7 +14,9 @@ import React, {
 import { CREAT_IMAGE_API } from '../apis';
 import MessageInput from '../components/message-input';
 import RightContainer from '../components/right-container';
+import SceneStarters from '../components/scene-starters';
 import ViewCommonCode from '../components/view-common-code';
+import { suggestScene } from '../config/scenes';
 import usePlaygroundAssistantContext from '../hooks/use-assistant-context';
 import useImageRouteCache from '../hooks/use-image-route-cache';
 import { useInitImageMeta } from '../hooks/use-init-image';
@@ -62,7 +64,6 @@ const GroundImages: React.FC<MessageProps> = forwardRef((props, ref) => {
     loading,
     tokenResult,
     imageList,
-    promptList,
     currentPrompt,
     setCurrentPrompt,
     handleClear,
@@ -87,19 +88,14 @@ const GroundImages: React.FC<MessageProps> = forwardRef((props, ref) => {
     };
   });
 
-  const generateNumber = (min: number, max: number) => {
-    return Math.floor(Math.random() * (max - min + 1) + min);
-  };
-
-  const handleRandomPrompt = useCallback(() => {
-    const randomIndex = generateNumber(0, promptList.length - 1);
-    const randomPrompt = promptList[randomIndex];
+  const chooseScene = (prompt: string) => {
     inputRef.current?.handleInputChange({
-      target: {
-        value: randomPrompt
-      }
+      target: { value: prompt }
     });
-  }, []);
+    inputRef.current?.focus?.();
+  };
+  const handleRandomPrompt = () =>
+    chooseScene(suggestScene(intl.locale, 'image', currentPrompt));
 
   const finalParameters = normalizeImageParameters(parameters);
 
@@ -176,6 +172,9 @@ const GroundImages: React.FC<MessageProps> = forwardRef((props, ref) => {
                       id: 'playground.params.empty.tips'
                     })}
                   </span>
+                  {!currentPrompt && !loading && (
+                    <SceneStarters type="image" onChoose={chooseScene} />
+                  )}
                 </div>
               )}
             </div>

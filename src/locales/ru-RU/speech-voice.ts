@@ -1,6 +1,6 @@
 export default {
   'speechVoice.fillExample': 'Вставить пример',
-  'speechVoice.example': 'Сегодня хорошая погода. Давайте прогуляемся.',
+  'speechVoice.example': 'Добро пожаловать в Токен Флэш! Давайте проследим путь запроса от поступления вопроса до появления первого слова в ответе.',
   'speechVoice.voice': 'Голос',
   'speechVoice.female': 'Женский',
   'speechVoice.male': 'Мужской',

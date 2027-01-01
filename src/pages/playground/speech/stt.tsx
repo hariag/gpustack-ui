@@ -21,6 +21,7 @@ import React, {
 import { sendMediaRequest } from '../apis/media';
 import AudioInput from '../components/audio-input';
 import RightContainer from '../components/right-container';
+import SampleInput from '../components/sample-input';
 import ViewCommonCode from '../components/view-common-code';
 import { SpeechToTextFormat } from '../config';
 import {
@@ -249,7 +250,10 @@ const GroundSTT: React.FC<Props> = forwardRef(({ modelList, active }, ref) => {
                 <Button
                   type="link"
                   size="small"
-                  disabled={loading}
+                  disabled={
+                    loading ||
+                    (!!text.trim() && text !== AUDIO_PUNCTUATION_EXAMPLE_TEXT)
+                  }
                   onClick={() => {
                     reset();
                     setText(AUDIO_PUNCTUATION_EXAMPLE_TEXT);
@@ -257,6 +261,12 @@ const GroundSTT: React.FC<Props> = forwardRef(({ modelList, active }, ref) => {
                 >
                   {t('example.load')}
                 </Button>
+              ) : !clip && !loading && !recording && !preparing ? (
+                <SampleInput
+                  kind="audio"
+                  onLoad={(file) => void upload(file)}
+                  onError={setError}
+                />
               ) : (
                 <Button
                   type="link"

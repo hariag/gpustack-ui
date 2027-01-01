@@ -195,9 +195,12 @@ export default {
   'playground.fields.reasoning': 'Akıl yürütme düzeyi',
   'playground.fields.seed': 'Tohum değeri',
   'playground.fields.stop': 'Durdurma dizisi',
-  'playground.starter.knowledge': 'Soru',
-  'playground.starter.code': 'Kod',
-  'playground.starter.translation': 'Çeviri',
+  'playground.sample.document': 'Örnek form · Çince',
+  'playground.sample.audio': 'Örnek konuşma · Çince',
+  'playground.sample.error': 'Örnek yüklenemedi. Tekrar deneyin.',
+  'playground.starter.knowledge': 'Çıkarım temelleri',
+  'playground.starter.code': 'Gecikme hesabı',
+  'playground.starter.translation': 'Hizmet duyurusu',
   'playground.embedding.emptyChart':
     'Gömme dağılımını karşılaştırmak için en az iki belge gönderin.',
   'playground.embedding.emptyJson':
