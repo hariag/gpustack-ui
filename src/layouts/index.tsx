@@ -420,37 +420,30 @@ export default (props: any) => {
     );
     return mapRoutes(newRoutes, role);
   }, [clientRoutes, role]);
-  const [route] = useAccessMarkedRoutes(mappedRoutes);
-
-  // `route` MUST stay in the deps. `useAccessMarkedRoutes` re-marks
-  // `unaccessible` whenever the access instance changes, and access is
-  // recomputed on every `initialState` commit — which happens twice on
-  // the SPA-login path (currentUser, then the probe backfill below).
-  // Keying only on `location.pathname` froze `matchedRoute` on the
-  // FIRST marking, so a route that later resolves to unaccessible kept
-  // its stale `unaccessible: false` and `Exception`'s 403 auto-redirect
-  // never fired — leaving the user parked on a page they can't see
-  // (e.g. `/dashboard` in a Personal Org) with no way out but a manual
-  // refresh. The memoized array is referentially stable between access
-  // changes, so this does not recompute per render.
+  // Umi reuses route objects, marks them in place and returns a new array on
+  // permission changes. Keep that array in both dependency lists so a late
+  // tenant lookup after SPA login also updates the menu and the 403 guard.
+  const markedRoutes = useAccessMarkedRoutes(mappedRoutes);
   const matchedRoute = useMemo(
-    () => matchRoutes(route?.children || [], location.pathname)?.pop?.()?.route,
-    [route, location.pathname]
+    () =>
+      matchRoutes(markedRoutes[0]?.children || [], location.pathname)?.pop?.()
+        ?.route,
+    [markedRoutes, location.pathname]
   );
 
   // For ProLayout's menu only: `matchedRoute` keeps reading the original
   // `route` so `<Exception>` 403/404 handling stays decoupled from menu
   // visibility, while page titles keep working because `hideEmptyMenuGroups`
   // only marks empty groups `hideInMenu` rather than removing nodes from
-  // ProLayout's `breadcrumbMap`. Memoized to avoid re-deriving `menuRoute` on
-  // unrelated layout re-renders while `route` is unchanged.
+  // ProLayout's `breadcrumbMap`.
   const menuRoute = useMemo(() => {
+    const [route] = markedRoutes;
     if (!route?.children) {
       return route;
     }
     const children = hideEmptyMenuGroups(route.children);
     return { ...route, children, routes: children };
-  }, [route]);
+  }, [markedRoutes]);
 
   const collapsed = useMemo(() => {
     return userSettings.collapsed || false;

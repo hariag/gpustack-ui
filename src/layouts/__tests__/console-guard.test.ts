@@ -33,6 +33,7 @@ function renderLayout(
     storedMustChangePassword?: boolean;
     pathname?: string;
     route?: any;
+    retainMemo?: boolean;
   } = {}
 ) {
   const mounted: string[] = [];
@@ -73,9 +74,27 @@ function renderLayout(
       : undefined;
   const userAtom = {};
   const hasGpuServiceClusterAtom = {};
+  let slot = 0;
+  const memos: Array<{ deps: unknown[]; value: unknown }> = [];
   const modules: Record<string, any> = {
     react: {
       ...React,
+      ...(options.retainMemo && {
+        useMemo: (get: () => unknown, deps: unknown[]) => {
+          const i = slot++;
+          const prior = memos[i];
+          if (
+            prior &&
+            deps &&
+            deps.length === prior.deps.length &&
+            deps.every((d, j) => Object.is(d, prior.deps[j]))
+          )
+            return prior.value;
+          const value = get();
+          memos[i] = { deps, value };
+          return value;
+        }
+      }),
       useEffect: (effect: () => unknown) => {
         effects.push(effect);
       }
@@ -209,6 +228,10 @@ function renderLayout(
   const html = renderToStaticMarkup(h(exports.default));
   return {
     html,
+    rerender: () => {
+      slot = 0;
+      return renderToStaticMarkup(h(exports.default));
+    },
     mounted,
     navigated,
     menuData: () => renderedMenuData,
@@ -423,5 +446,22 @@ test('hides empty menu groups from the menu but not from route matching', () => 
   const result = renderLayout(undefined, { route });
   assert.equal(result.menuRoute().children[0].hideInMenu, true);
   assert.equal(result.matchedAgainst(), route.children);
+  assert.equal('hideInMenu' in route.children[0], false);
+});
+
+test('SPA sign-in and demotion update menu groups when Umi reuses the root route', () => {
+  const child = { name: 'providers', unaccessible: true };
+  const route = {
+    path: '/',
+    children: [{ name: 'gateway', path: '/gateway', children: [child] }]
+  };
+  const layout = renderLayout(undefined, { route, retainMemo: true });
+  assert.equal(layout.menuRoute().children[0].hideInMenu, true);
+  child.unaccessible = false;
+  layout.rerender();
+  assert.equal(layout.menuRoute().children[0].hideInMenu, undefined);
+  child.unaccessible = true;
+  layout.rerender();
+  assert.equal(layout.menuRoute().children[0].hideInMenu, true);
   assert.equal('hideInMenu' in route.children[0], false);
 });
