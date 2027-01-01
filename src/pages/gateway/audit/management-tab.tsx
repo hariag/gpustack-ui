@@ -1,3 +1,5 @@
+import ToolbarConfigProvider from '@/components/toolbar-config-provider';
+import FilterBarCss from '@/pages/usage/styles/filter-bar.less';
 import {
   exportManagementAudit,
   queryManagementAuditLogs,
@@ -12,6 +14,13 @@ import {
   ReloadOutlined,
   SafetyCertificateOutlined
 } from '@ant-design/icons';
+import {
+  AutoTooltip,
+  GSDrawer,
+  Table as SealTable,
+  StatusDot,
+  ThemeTag
+} from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,
@@ -19,13 +28,11 @@ import {
   Button,
   DatePicker,
   Descriptions,
-  Drawer,
+  Dropdown,
   Flex,
   Input,
   Select,
   Space,
-  Table,
-  Tag,
   Typography
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -147,94 +154,110 @@ const ManagementAuditTab: React.FC = () => {
 
   return (
     <Flex vertical gap={16}>
-      <Flex justify="space-between" align="center" wrap gap={8}>
-        <Space wrap>
-          <DatePicker.RangePicker
-            value={dateRange}
-            onChange={(val) => {
-              setDateRange(val as [Dayjs, Dayjs] | null);
-              setPage(1);
-            }}
-          />
-          <Select
-            allowClear
-            style={{ width: 150 }}
-            placeholder={intl.formatMessage({
-              id: 'enterprise.audit.category'
-            })}
-            value={category}
-            onChange={(v) => {
-              setCategory(v);
-              setPage(1);
-            }}
-            options={meta.categories.map((c) => ({ value: c, label: c }))}
-          />
-          <Select
-            allowClear
-            showSearch
-            style={{ width: 180 }}
-            placeholder={intl.formatMessage({ id: 'enterprise.audit.action' })}
-            value={action}
-            onChange={(v) => {
-              setAction(v);
-              setPage(1);
-            }}
-            options={meta.actions.map((a) => ({ value: a, label: a }))}
-          />
-          <Select
-            allowClear
-            style={{ width: 130 }}
-            placeholder={intl.formatMessage({ id: 'enterprise.audit.result' })}
-            value={result}
-            onChange={(v) => {
-              setResult(v);
-              setPage(1);
-            }}
-            options={[
-              { value: 'success', label: 'success' },
-              { value: 'denied', label: 'denied' },
-              { value: 'error', label: 'error' }
-            ]}
-          />
-          <Input
-            allowClear
-            style={{ width: 150 }}
-            placeholder={intl.formatMessage({ id: 'enterprise.audit.actorIp' })}
-            value={actorIp}
-            onChange={(e) => {
-              setActorIp(e.target.value);
-              setPage(1);
-            }}
-          />
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => void loadLogs(page, perPage)}
-          />
-        </Space>
-        <Space wrap>
-          <Button
-            icon={<SafetyCertificateOutlined />}
-            loading={verifying}
-            onClick={() => void handleVerify()}
-          >
-            {intl.formatMessage({ id: 'enterprise.audit.verifyChain' })}
-          </Button>
-          <Button
-            icon={<DownloadOutlined />}
-            loading={exporting}
-            onClick={() => void handleExport('csv')}
-          >
-            CSV
-          </Button>
-          <Button
-            icon={<DownloadOutlined />}
-            loading={exporting}
-            onClick={() => void handleExport('xlsx')}
-          >
-            XLSX
-          </Button>
-        </Space>
-      </Flex>
+      <ToolbarConfigProvider>
+        <div className={FilterBarCss.wrapper}>
+          <div className={FilterBarCss.filters}>
+            <DatePicker.RangePicker
+              value={dateRange}
+              onChange={(val) => {
+                setDateRange(val as [Dayjs, Dayjs] | null);
+                setPage(1);
+              }}
+            />
+            <Select
+              allowClear
+              style={{ width: 150 }}
+              placeholder={intl.formatMessage({
+                id: 'enterprise.audit.category'
+              })}
+              value={category}
+              onChange={(v) => {
+                setCategory(v);
+                setPage(1);
+              }}
+              options={meta.categories.map((c) => ({ value: c, label: c }))}
+            />
+            <Select
+              allowClear
+              showSearch
+              style={{ width: 180 }}
+              placeholder={intl.formatMessage({
+                id: 'enterprise.audit.action'
+              })}
+              value={action}
+              onChange={(v) => {
+                setAction(v);
+                setPage(1);
+              }}
+              options={meta.actions.map((a) => ({ value: a, label: a }))}
+            />
+            <Select
+              allowClear
+              style={{ width: 130 }}
+              placeholder={intl.formatMessage({
+                id: 'enterprise.audit.result'
+              })}
+              value={result}
+              onChange={(v) => {
+                setResult(v);
+                setPage(1);
+              }}
+              options={[
+                { value: 'success', label: 'success' },
+                { value: 'denied', label: 'denied' },
+                { value: 'error', label: 'error' }
+              ]}
+            />
+            <Input
+              allowClear
+              style={{ width: 150 }}
+              placeholder={intl.formatMessage({
+                id: 'enterprise.audit.actorIp'
+              })}
+              value={actorIp}
+              onChange={(e) => {
+                setActorIp(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+          <div className={FilterBarCss.optionsWrapper}>
+            <Space size={8}>
+              <Button
+                icon={<SafetyCertificateOutlined />}
+                loading={verifying}
+                onClick={() => void handleVerify()}
+              >
+                {intl.formatMessage({ id: 'enterprise.audit.verifyChain' })}
+              </Button>
+              <Button
+                type="text"
+                icon={<ReloadOutlined />}
+                onClick={() => void loadLogs(page, perPage)}
+              />
+              <Dropdown
+                trigger={['hover', 'click']}
+                menu={{
+                  items: [
+                    {
+                      key: 'csv',
+                      label: 'CSV',
+                      onClick: () => void handleExport('csv')
+                    },
+                    {
+                      key: 'xlsx',
+                      label: 'XLSX',
+                      onClick: () => void handleExport('xlsx')
+                    }
+                  ]
+                }}
+              >
+                <Button icon={<DownloadOutlined />} loading={exporting} />
+              </Dropdown>
+            </Space>
+          </div>
+        </div>
+      </ToolbarConfigProvider>
 
       {verifyResult && (
         <Alert
@@ -255,13 +278,13 @@ const ManagementAuditTab: React.FC = () => {
         />
       )}
 
-      <Table<ManagementAuditLogItem>
+      <SealTable
         rowKey="id"
-        size="middle"
         loading={loading}
         dataSource={items}
         scroll={{ x: true }}
         pagination={{
+          size: 'middle',
           current: page,
           pageSize: perPage,
           total,
@@ -283,7 +306,7 @@ const ManagementAuditTab: React.FC = () => {
             title: intl.formatMessage({ id: 'enterprise.audit.category' }),
             dataIndex: 'category',
             width: 120,
-            render: (v: string) => <Tag>{v}</Tag>
+            render: (v: string) => <ThemeTag>{v}</ThemeTag>
           },
           {
             title: intl.formatMessage({ id: 'enterprise.audit.action' }),
@@ -294,7 +317,11 @@ const ManagementAuditTab: React.FC = () => {
             title: intl.formatMessage({ id: 'enterprise.audit.actor' }),
             dataIndex: 'actor_name',
             width: 150,
-            render: (v: string, r) => v || (r.actor_id ? `#${r.actor_id}` : '-')
+            render: (v: string, r: ManagementAuditLogItem) => (
+              <AutoTooltip ghost>
+                {v || (r.actor_id ? `#${r.actor_id}` : '-')}
+              </AutoTooltip>
+            )
           },
           {
             title: intl.formatMessage({ id: 'enterprise.audit.actorIp' }),
@@ -305,25 +332,25 @@ const ManagementAuditTab: React.FC = () => {
           {
             title: intl.formatMessage({ id: 'enterprise.audit.result' }),
             dataIndex: 'result',
-            width: 100,
+            width: 110,
             render: (v: string) => (
-              <Tag
-                color={
-                  v === 'success'
-                    ? 'success'
-                    : v === 'denied'
-                      ? 'warning'
-                      : 'error'
-                }
-              >
-                {v}
-              </Tag>
+              <StatusDot
+                statusValue={{
+                  status:
+                    v === 'success'
+                      ? 'success'
+                      : v === 'denied'
+                        ? 'warning'
+                        : 'error',
+                  text: v
+                }}
+              />
             )
           },
           {
             title: intl.formatMessage({ id: 'enterprise.audit.path' }),
             dataIndex: 'request_path',
-            render: (v: string, r) => (
+            render: (v: string, r: ManagementAuditLogItem) => (
               <Typography.Text code>
                 {r.http_method} {v}
               </Typography.Text>
@@ -331,9 +358,10 @@ const ManagementAuditTab: React.FC = () => {
           },
           {
             title: intl.formatMessage({ id: 'common.table.operation' }),
+            dataIndex: 'operation',
             key: 'detail',
             width: 80,
-            render: (_: any, record) => (
+            render: (_: any, record: ManagementAuditLogItem) => (
               <Button
                 type="text"
                 size="small"
@@ -345,7 +373,7 @@ const ManagementAuditTab: React.FC = () => {
         ]}
       />
 
-      <Drawer
+      <GSDrawer
         open={!!selected}
         width={640}
         title={
@@ -356,73 +384,76 @@ const ManagementAuditTab: React.FC = () => {
         onClose={() => setSelected(null)}
       >
         {selected && (
-          <Flex vertical gap={16}>
-            <Descriptions size="small" column={2} bordered>
-              <Descriptions.Item label="Category">
-                {selected.category}
-              </Descriptions.Item>
-              <Descriptions.Item label="Result">
-                {selected.result} ({selected.status_code})
-              </Descriptions.Item>
-              <Descriptions.Item label="Actor">
-                {selected.actor_name || selected.actor_id || '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="IP">
-                {selected.actor_ip || '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="Resource" span={2}>
-                {selected.resource_type || '-'} / {selected.resource_id || '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="Seal ID">
-                {selected.seal_id ?? '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="Request ID">
-                {selected.request_id || '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="Entry Hash" span={2}>
-                <Typography.Text code copyable>
-                  {selected.entry_hash || '-'}
-                </Typography.Text>
-              </Descriptions.Item>
-            </Descriptions>
+          <div style={{ paddingInline: 24 }}>
+            <Flex vertical gap={16}>
+              <Descriptions size="small" column={2} bordered>
+                <Descriptions.Item label="Category">
+                  {selected.category}
+                </Descriptions.Item>
+                <Descriptions.Item label="Result">
+                  {selected.result} ({selected.status_code})
+                </Descriptions.Item>
+                <Descriptions.Item label="Actor">
+                  {selected.actor_name || selected.actor_id || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="IP">
+                  {selected.actor_ip || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Resource" span={2}>
+                  {selected.resource_type || '-'} /{' '}
+                  {selected.resource_id || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Seal ID">
+                  {selected.seal_id ?? '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Request ID">
+                  {selected.request_id || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Entry Hash" span={2}>
+                  <Typography.Text code copyable>
+                    {selected.entry_hash || '-'}
+                  </Typography.Text>
+                </Descriptions.Item>
+              </Descriptions>
 
-            <div>
-              <Typography.Text strong>
-                {intl.formatMessage({ id: 'enterprise.audit.before' })}
-              </Typography.Text>
-              <pre
-                style={{
-                  background: 'var(--ant-color-fill-alter)',
-                  padding: 12,
-                  borderRadius: 6,
-                  maxHeight: 240,
-                  overflow: 'auto',
-                  fontSize: 12
-                }}
-              >
-                {JSON.stringify(selected.before_redacted ?? null, null, 2)}
-              </pre>
-            </div>
-            <div>
-              <Typography.Text strong>
-                {intl.formatMessage({ id: 'enterprise.audit.after' })}
-              </Typography.Text>
-              <pre
-                style={{
-                  background: 'var(--ant-color-fill-alter)',
-                  padding: 12,
-                  borderRadius: 6,
-                  maxHeight: 240,
-                  overflow: 'auto',
-                  fontSize: 12
-                }}
-              >
-                {JSON.stringify(selected.after_redacted ?? null, null, 2)}
-              </pre>
-            </div>
-          </Flex>
+              <div>
+                <Typography.Text strong>
+                  {intl.formatMessage({ id: 'enterprise.audit.before' })}
+                </Typography.Text>
+                <pre
+                  style={{
+                    background: 'var(--ant-color-fill-alter)',
+                    padding: 12,
+                    borderRadius: 'var(--border-radius-base)',
+                    maxHeight: 240,
+                    overflow: 'auto',
+                    fontSize: 'var(--font-size-code)'
+                  }}
+                >
+                  {JSON.stringify(selected.before_redacted ?? null, null, 2)}
+                </pre>
+              </div>
+              <div>
+                <Typography.Text strong>
+                  {intl.formatMessage({ id: 'enterprise.audit.after' })}
+                </Typography.Text>
+                <pre
+                  style={{
+                    background: 'var(--ant-color-fill-alter)',
+                    padding: 12,
+                    borderRadius: 'var(--border-radius-base)',
+                    maxHeight: 240,
+                    overflow: 'auto',
+                    fontSize: 'var(--font-size-code)'
+                  }}
+                >
+                  {JSON.stringify(selected.after_redacted ?? null, null, 2)}
+                </pre>
+              </div>
+            </Flex>
+          </div>
         )}
-      </Drawer>
+      </GSDrawer>
     </Flex>
   );
 };

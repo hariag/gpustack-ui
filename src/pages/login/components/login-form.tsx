@@ -3,7 +3,7 @@ import { userAtom } from '@/atoms/user';
 import { PRODUCT_NAME } from '@/constants/brand';
 import { ldapLogin } from '@/services/enterprise/apis';
 import { history, useIntl, useModel } from '@umijs/max';
-import { Alert, Button, Flex, Form, Input, Spin, Tabs, message } from 'antd';
+import { Alert, Button, Flex, Form, Input, Segmented, Spin, message } from 'antd';
 import { createStyles } from 'antd-style';
 import { useAtom, useAtomValue } from 'jotai';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -40,6 +40,7 @@ const LoginForm = () => {
   const [isPassword, setIsPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [ldapSubmitting, setLdapSubmitting] = useState(false);
+  const [authMode, setAuthMode] = useState<'ldap' | 'local'>('ldap');
   const [ldapForm] = Form.useForm();
   const branding = useAtomValue(brandingAtom);
   const productName = branding.product_name || PRODUCT_NAME;
@@ -280,63 +281,66 @@ const LoginForm = () => {
             {renderLoginButtons()}
             {(!hasThirdPartyLogin || isPassword) &&
               (hasLdapLogin ? (
-                <Tabs
-                  defaultActiveKey="ldap"
-                  items={[
-                    {
-                      key: 'ldap',
-                      label: intl.formatMessage({ id: 'enterprise.ldap.login' }),
-                      children: (
-                        <Form
-                          form={ldapForm}
-                          layout="vertical"
-                          onFinish={(vals) => void handleLdapSubmit(vals)}
-                        >
-                          <Form.Item
-                            name="username"
-                            label={intl.formatMessage({
-                              id: 'common.form.username'
-                            })}
-                            rules={[{ required: true }]}
-                          >
-                            <Input autoComplete="username" />
-                          </Form.Item>
-                          <Form.Item
-                            name="password"
-                            label={intl.formatMessage({
-                              id: 'common.form.password'
-                            })}
-                            rules={[{ required: true }]}
-                          >
-                            <Input.Password autoComplete="current-password" />
-                          </Form.Item>
-                          <Button
-                            type="primary"
-                            htmlType="submit"
-                            block
-                            loading={ldapSubmitting}
-                          >
-                            {intl.formatMessage({ id: 'common.button.login' })}
-                          </Button>
-                        </Form>
-                      )
-                    },
-                    {
-                      key: 'local',
-                      label: intl.formatMessage({
-                        id: 'enterprise.ldap.localAccount'
-                      }),
-                      children: (
-                        <LocalUserForm
-                          handleLogin={handleLogin}
-                          form={form}
-                          loading={submitLoading}
-                          loginOption={SSOAuth.options}
-                        />
-                      )
-                    }
-                  ]}
-                />
+                <Flex vertical gap={20}>
+                  <Segmented
+                    block
+                    value={authMode}
+                    onChange={(v) => setAuthMode(v as 'ldap' | 'local')}
+                    options={[
+                      {
+                        value: 'ldap',
+                        label: intl.formatMessage({ id: 'enterprise.ldap.login' })
+                      },
+                      {
+                        value: 'local',
+                        label: intl.formatMessage({
+                          id: 'enterprise.ldap.localAccount'
+                        })
+                      }
+                    ]}
+                  />
+                  {authMode === 'ldap' ? (
+                    <Form
+                      form={ldapForm}
+                      layout="vertical"
+                      onFinish={(vals) => void handleLdapSubmit(vals)}
+                    >
+                      <Form.Item
+                        name="username"
+                        label={intl.formatMessage({
+                          id: 'common.form.username'
+                        })}
+                        rules={[{ required: true }]}
+                      >
+                        <Input autoComplete="username" />
+                      </Form.Item>
+                      <Form.Item
+                        name="password"
+                        label={intl.formatMessage({
+                          id: 'common.form.password'
+                        })}
+                        rules={[{ required: true }]}
+                      >
+                        <Input.Password autoComplete="current-password" />
+                      </Form.Item>
+                      <Button
+                        type="primary"
+                        htmlType="submit"
+                        block
+                        loading={ldapSubmitting}
+                      >
+                        {intl.formatMessage({ id: 'common.button.login' })}
+                      </Button>
+                    </Form>
+                  ) : (
+                    <LocalUserForm
+                      handleLogin={handleLogin}
+                      form={form}
+                      loading={submitLoading}
+                      loginOption={SSOAuth.options}
+                    />
+                  )}
+                </Flex>
               ) : (
                 <LocalUserForm
                   handleLogin={handleLogin}

@@ -44,6 +44,21 @@ export interface ListItem {
   backend: string;
   backend_parameters?: string[] | null;
   placement_strategy?: string | null;
+  placement?: {
+    spread?: 'none' | 'prefer' | 'require';
+    topology_key?: string | null;
+  } | null;
+  inference_health_check?: {
+    enabled?: boolean;
+    interval_seconds?: number;
+    timeout_seconds?: number;
+    failure_threshold?: number;
+    path?: string | null;
+  } | null;
+  failover_policy?: {
+    migrate_managed_workloads?: boolean;
+    grace_period_seconds?: number | null;
+  } | null;
   restart_on_error?: boolean | null;
   env?: Record<string, string> | null;
   volume_mounts?: DeploymentVolumeMount[] | null;
@@ -604,6 +619,21 @@ export interface FormData {
   } | null;
   gpu_type_selector?: GPUTypeSelector | null;
   placement_strategy?: string;
+  placement?: {
+    spread?: 'none' | 'prefer' | 'require';
+    topology_key?: string | null;
+  } | null;
+  inference_health_check?: {
+    enabled?: boolean;
+    interval_seconds?: number;
+    timeout_seconds?: number;
+    failure_threshold?: number;
+    path?: string | null;
+  } | null;
+  failover_policy?: {
+    migrate_managed_workloads?: boolean;
+    grace_period_seconds?: number | null;
+  } | null;
   cpu_offloading?: boolean;
   worker_selector?: object | null;
   scheduleType?: string;
@@ -966,6 +996,21 @@ export interface EvaluateSpec {
   ready_replicas?: number;
   categories?: any[];
   placement_strategy?: string;
+  placement?: {
+    spread?: 'none' | 'prefer' | 'require';
+    topology_key?: string | null;
+  } | null;
+  inference_health_check?: {
+    enabled?: boolean;
+    interval_seconds?: number;
+    timeout_seconds?: number;
+    failure_threshold?: number;
+    path?: string | null;
+  } | null;
+  failover_policy?: {
+    migrate_managed_workloads?: boolean;
+    grace_period_seconds?: number | null;
+  } | null;
   cpu_offloading?: boolean;
   distributed_inference_across_workers?: boolean;
   worker_selector?: Record<string, any>;

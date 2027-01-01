@@ -59,14 +59,9 @@ const OrgSwitcher: React.FC = () => {
               <Space size={6}>
                 <TeamOutlined />
                 <span>{title}</span>
-                <Tag
-                  color={entry.role === 'owner' ? 'blue' : 'default'}
-                  style={{ marginInlineEnd: 0, fontSize: 11, lineHeight: '16px' }}
-                >
-                  {entry.role}
-                </Tag>
               </Space>
             ),
+            role: entry.role,
             searchText: `${title} ${entry.organization.name}`
           };
         })
@@ -132,13 +127,36 @@ const OrgSwitcher: React.FC = () => {
 
   return (
     <Select
-      size="small"
       showSearch
       optionFilterProp="searchText"
       value={encodeScope(scope)}
       options={options}
+      optionRender={(option) => (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8
+          }}
+        >
+          <span>{option.label}</span>
+          {option.data?.role && (
+            <Tag
+              color={option.data.role === 'owner' ? 'blue' : 'default'}
+              style={{ marginInlineEnd: 0, fontSize: 11, lineHeight: '16px' }}
+            >
+              {option.data.role}
+            </Tag>
+          )}
+        </div>
+      )}
       onChange={handleChange}
-      style={{ minWidth: 168, maxWidth: 240 }}
+      style={{
+        height: 32,
+        minWidth: 168,
+        maxWidth: 240
+      }}
       popupMatchSelectWidth={240}
       aria-label={intl.formatMessage({ id: 'enterprise.tenant.switchOrg' })}
     />

@@ -9,10 +9,14 @@ import {
 import {
   CheckCircleOutlined,
   CloseCircleOutlined,
-  DeleteOutlined,
-  EditOutlined,
   PlusOutlined
 } from '@ant-design/icons';
+import {
+  Table as SealTable,
+  StatusDot,
+  ThemeTag,
+  icons
+} from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,
@@ -27,11 +31,10 @@ import {
   Select,
   Space,
   Switch,
-  Table,
-  Tag,
   Typography
 } from 'antd';
 import React, { useCallback, useEffect, useState } from 'react';
+import { buildIpTestPayload } from '@/pages/settings/enterprise-utils';
 
 export interface IPRulesEditorProps {
   scopeType: 'platform' | 'organization' | 'model_route' | 'api_key';
@@ -181,20 +184,9 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
     setTesting(true);
     setTestResult(null);
     try {
-      const payload: {
-        ip: string;
-        org_id?: number;
-        api_key_id?: number;
-        route_id?: number;
-      } = { ip };
-      if (scopeType === 'organization' && scopeId != null) {
-        payload.org_id = scopeId;
-      } else if (scopeType === 'api_key' && scopeId != null) {
-        payload.api_key_id = scopeId;
-      } else if (scopeType === 'model_route' && scopeId != null) {
-        payload.route_id = scopeId;
-      }
-      const res = await testIPAccessRule(payload);
+      const res = await testIPAccessRule(
+        buildIpTestPayload(ip, scopeType, scopeId)
+      );
       setTestResult(res);
     } catch (err: any) {
       message.error(
@@ -206,7 +198,7 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
   };
 
   return (
-    <Flex vertical gap={12}>
+    <Flex vertical gap={16}>
       {error && (
         <Alert
           type="error"
@@ -225,7 +217,7 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
             value={testIp}
             onChange={(e) => setTestIp(e.target.value)}
             onPressEnter={() => void handleTest()}
-            style={{ width: 220 }}
+            style={{ width: 240 }}
             allowClear
           />
           <Button loading={testing} onClick={() => void handleTest()}>
@@ -258,9 +250,7 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
           description={
             <Typography.Text type="secondary">
               {testResult.reason}
-              {testResult.matched_scope
-                ? ` · ${testResult.matched_scope}`
-                : ''}
+              {testResult.matched_scope ? ` · ${testResult.matched_scope}` : ''}
               {testResult.matched_rule_id
                 ? ` (#${testResult.matched_rule_id})`
                 : ''}
@@ -269,23 +259,23 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
         />
       )}
 
-      <Table<IPAccessRuleItem>
+      <SealTable
         rowKey="id"
-        size="middle"
         loading={loading}
         dataSource={items}
-        pagination={false}
+        pagination={{ hideOnSinglePage: true, pageSize: 100 }}
+        scroll={{ x: true }}
         columns={[
           {
             title: intl.formatMessage({ id: 'enterprise.ip.ruleType' }),
             dataIndex: 'rule_type',
-            width: 100,
+            width: 110,
             render: (v: string) => (
-              <Tag color={v === 'allow' ? 'success' : 'error'}>
+              <ThemeTag color={v === 'allow' ? 'success' : 'error'}>
                 {v === 'allow'
                   ? intl.formatMessage({ id: 'enterprise.ip.allow' })
                   : intl.formatMessage({ id: 'enterprise.ip.deny' })}
-              </Tag>
+              </ThemeTag>
             )
           },
           {
@@ -306,20 +296,33 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
           {
             title: intl.formatMessage({ id: 'common.status.enabled' }),
             dataIndex: 'enabled',
-            width: 90,
-            render: (enabled: boolean, record) => (
-              <Switch
-                size="small"
-                checked={enabled}
-                disabled={readOnly}
-                onChange={(checked) => void handleToggleEnabled(record, checked)}
-              />
+            width: 140,
+            render: (enabled: boolean, record: IPAccessRuleItem) => (
+              <Space size={8}>
+                <Switch
+                  size="small"
+                  checked={enabled}
+                  disabled={readOnly}
+                  onChange={(checked) => void handleToggleEnabled(record, checked)}
+                />
+                <StatusDot
+                  statusValue={{
+                    status: enabled ? 'success' : 'inactive',
+                    text: intl.formatMessage({
+                      id: enabled
+                        ? 'common.status.enabled'
+                        : 'common.status.disabled'
+                    })
+                  }}
+                />
+              </Space>
             )
           },
           ...(!readOnly
             ? [
                 {
                   title: intl.formatMessage({ id: 'common.table.operation' }),
+                  dataIndex: 'operation',
                   key: 'op',
                   width: 100,
                   render: (_: any, record: IPAccessRuleItem) => (
@@ -327,7 +330,7 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
                       <Button
                         type="text"
                         size="small"
-                        icon={<EditOutlined />}
+                        icon={icons.EditOutlined}
                         onClick={() => openEdit(record)}
                       />
                       <Popconfirm
@@ -340,7 +343,7 @@ const IPRulesEditor: React.FC<IPRulesEditorProps> = ({
                           type="text"
                           size="small"
                           danger
-                          icon={<DeleteOutlined />}
+                          icon={icons.DeleteOutlined}
                         />
                       </Popconfirm>
                     </Space>

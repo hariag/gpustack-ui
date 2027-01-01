@@ -33,6 +33,7 @@ export default {
   'menu.resources.cpus': 'CPU',
   'menu.resources.networks': 'Ağ',
   'menu.resources.storage': 'Depolama',
+  'menu.resources.topology': 'Topoloji',
   'menu.models.modelfiles': 'Model Dosyaları',
   'menu.accessControl': 'Erişim Kontrolü',
   'menu.accessControl.apikeys': 'API Anahtarları',

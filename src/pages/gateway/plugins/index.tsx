@@ -35,7 +35,9 @@ import {
   Tag,
   Typography
 } from 'antd';
+import { ThemeTag } from '@gpustack/core-ui';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { resolveEnforcementBadge } from './enforcement';
 import styles from './index.module.less';
 
 type Config = Record<string, number | boolean | string[]>;
@@ -196,6 +198,7 @@ function Editor({
   close: () => void;
   refresh: () => void;
 }) {
+  const intl = useIntl();
   const t = useText();
   const { message } = App.useApp();
   const [form] = Form.useForm();
@@ -308,6 +311,7 @@ function Editor({
   );
 }
 export default function Plugins() {
+  const intl = useIntl();
   const t = useText();
   const { message } = App.useApp();
   const [scope, setScope] = useState('all');
@@ -348,6 +352,7 @@ export default function Plugins() {
       message.error(t('invalid'));
     }
   };
+  const enforcement = resolveEnforcementBadge(data?.enforced_by);
   const items = data?.items || [];
   const selected = items.filter(
     (rule) =>
@@ -390,26 +395,14 @@ export default function Plugins() {
               <strong>V{data.revision}</strong>
               <div>{t('version')}</div>
             </div>
-            {data.enforced_by && (
+            {enforcement && (
               <div className={styles.metric}>
-                <Tag
-                  color={
-                    data.enforced_by === 'server' ? 'success' : 'warning'
-                  }
-                >
-                  {data.enforced_by}
-                </Tag>
+                <ThemeTag color={enforcement.color} opacity={1}>
+                  {intl.formatMessage({ id: enforcement.labelId })}
+                </ThemeTag>
               </div>
             )}
           </div>
-          {data.enforced_by === 'gateway_bypassed' && (
-            <Alert
-              type="warning"
-              showIcon
-              style={{ marginBottom: 16 }}
-              title={data.enforced_by}
-            />
-          )}
           <Tabs
             activeKey={scope}
             onChange={setScope}
@@ -505,6 +498,11 @@ export default function Plugins() {
               </div>
               <div className={styles.note}>
                 <LockOutlined /> {t('coverage')}
+                {enforcement?.hintId && (
+                  <div style={{ color: 'var(--color-status-warning-text)', marginTop: 6 }}>
+                    {intl.formatMessage({ id: enforcement.hintId })}
+                  </div>
+                )}
               </div>
             </>
           )}

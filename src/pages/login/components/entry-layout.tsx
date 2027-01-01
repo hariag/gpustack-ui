@@ -11,6 +11,7 @@ import { useIntl } from '@umijs/max';
 import { Col, Divider, Flex, Row } from 'antd';
 import { useAtomValue } from 'jotai';
 import { type ReactNode } from 'react';
+import { resolveLoginBranding } from '../utils/branding';
 import { loginCapabilities } from './capabilities';
 import styles from './entry-layout.module.less';
 
@@ -92,14 +93,21 @@ export function EntryLayout({
 }) {
   const { locale, formatMessage } = useIntl();
   const branding = useAtomValue(brandingAtom);
-  const productName = branding.product_name || PRODUCT_NAME;
-  const tagline = branding.product_tagline || PRODUCT_TAGLINE;
-  const logoSrc =
-    (dark ? branding.assets?.logo_dark : branding.assets?.logo_light) ||
-    brandArtwork(dark).wordmark;
-  const loginBg = branding.assets?.login_bg;
-  const isCentered = branding.login_layout === 'centered';
-  const showFooter = branding.show_login_footer !== false;
+  const {
+    productName,
+    tagline,
+    logoSrc,
+    loginBg,
+    loginTitle,
+    loginSubtitle,
+    isCentered,
+    showDefaultArtwork,
+    showFooter
+  } = resolveLoginBranding(branding, dark, {
+    productName: PRODUCT_NAME,
+    tagline: PRODUCT_TAGLINE,
+    wordmark: brandArtwork(dark).wordmark
+  });
 
   if (isCentered) {
     return (
@@ -129,7 +137,7 @@ export function EntryLayout({
             width: '100%',
             maxWidth: 440,
             padding: 32,
-            borderRadius: 12,
+            borderRadius: 'var(--border-radius-container)',
             background: 'var(--ant-color-bg-container)',
             boxShadow: 'var(--ant-box-shadow-secondary)'
           }}
@@ -171,14 +179,14 @@ export function EntryLayout({
         </div>
         <div className={styles.copy}>
           <h1>
-            {branding.login_title ||
+            {loginTitle ||
               formatMessage(
                 { id: 'users.login.headline' },
                 { accent: (words: ReactNode[]) => <span>{words}</span> }
               )}
           </h1>
           <p>
-            {branding.login_subtitle ||
+            {loginSubtitle ||
               formatMessage({ id: 'users.login.positioning' })}
           </p>
           <dl className={styles.capabilities}>
@@ -199,8 +207,10 @@ export function EntryLayout({
             ))}
           </dl>
         </div>
-        {!loginBg && traces}
-        {!loginBg && <img className={styles.crystal} src={crystal} alt="" />}
+        {showDefaultArtwork && traces}
+        {showDefaultArtwork && (
+          <img className={styles.crystal} src={crystal} alt="" />
+        )}
       </Col>
       <Col flex="auto" className={styles.side}>
         <Flex

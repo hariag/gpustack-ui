@@ -14,6 +14,7 @@ import type { Capability } from './config/types';
 import AlertsSettings from './alerts';
 import BrandingSettings from './branding';
 import General from './general';
+import HASettings from './ha';
 import IPAccessSettings from './ip-access';
 import PriorityClasses from './priority-classes';
 import { loadCatalog } from './services/system-settings';
@@ -47,6 +48,12 @@ const HOST_SETTINGS: SettingsSection[] = [
     icon: <IconFont type="icon-monitor-02" />,
     labelId: 'enterprise.settings.alerts',
     component: AlertsSettings
+  },
+  {
+    key: 'ha',
+    icon: <IconFont type="icon-cluster2-outline" />,
+    labelId: 'enterprise.settings.ha',
+    component: HASettings
   }
 ];
 function systemSections(catalog: Capability[]): SettingsSection[] {

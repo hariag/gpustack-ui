@@ -1,3 +1,5 @@
+import InventoryEmpty from '@/pages/_components/inventory-empty';
+import PageBox from '@/pages/_components/page-box';
 import {
   addOrganizationMember,
   createOrganization,
@@ -16,44 +18,55 @@ import {
   type OrganizationItem,
   type OrganizationMember
 } from '@/services/enterprise/apis';
+import { PlusOutlined } from '@ant-design/icons';
 import {
-  DeleteOutlined,
-  EditOutlined,
-  PlusOutlined,
-  TeamOutlined
-} from '@ant-design/icons';
+  AutoTooltip,
+  DropdownButtons,
+  FilterBar,
+  FormDrawer,
+  GSDrawer,
+  IconFont,
+  ModalFooter,
+  Table as SealTable,
+  StatusDot,
+  ThemeTag,
+  icons
+} from '@gpustack/core-ui';
 import { request, useIntl } from '@umijs/max';
 import {
   Alert,
+  App,
   Button,
   Descriptions,
-  Drawer,
   Form,
   Input,
-  Modal,
   Popconfirm,
   Select,
   Space,
-  Table,
-  Tabs,
-  Tag,
-  Typography,
-  message
+  Tabs
 } from 'antd';
-import { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  filterAvailablePrincipals,
+  formatOrgDeleteConflict,
+  isInheritedOrgMember
+} from './org-utils';
 
 export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
   orgId
 }) => {
   const intl = useIntl();
+  const { message } = App.useApp();
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
   const [selectedPrincipal, setSelectedPrincipal] = useState<number>();
-  const [selectedRole, setSelectedRole] = useState<'owner' | 'member'>('member');
+  const [selectedRole, setSelectedRole] = useState<'owner' | 'member'>(
+    'member'
+  );
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const [m, u, g] = await Promise.all([
@@ -69,11 +82,11 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [orgId]);
 
   useEffect(() => {
-    load();
-  }, [orgId]);
+    void load();
+  }, [load]);
 
   const handleAdd = async () => {
     if (!selectedPrincipal) return;
@@ -94,19 +107,25 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
     }
   };
 
-  const options = [
-    ...users.map((u: any) => ({
-      value: u.principal_id || u.id,
-      label: `${u.username || u.name} (user)`
-    })),
-    ...groups.map((g: any) => ({
-      value: g.id,
-      label: `${g.display_name || g.name} (group)`
-    }))
-  ];
+  const options = useMemo(
+    () => [
+      ...filterAvailablePrincipals(users, members).map((o) => ({
+        ...o,
+        label: `${o.label} (user)`
+      })),
+      ...filterAvailablePrincipals(
+        groups.map((g: any) => ({ id: g.id, name: g.display_name || g.name })),
+        members
+      ).map((o) => ({
+        ...o,
+        label: `${o.label} (group)`
+      }))
+    ],
+    [users, groups, members]
+  );
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size={12}>
+    <Space orientation="vertical" style={{ width: '100%' }} size={16}>
       <Space wrap>
         <Select
           showSearch
@@ -128,35 +147,46 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
             { value: 'owner', label: 'owner' }
           ]}
         />
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => void handleAdd()}
+        >
           {intl.formatMessage({ id: 'common.button.add' })}
         </Button>
       </Space>
-      <Table
-        rowKey={(r) => `${r.principal_id}-${r.source || 'direct'}`}
-        size="small"
+      <SealTable
+        rowKey="row_key"
         loading={loading}
-        dataSource={members}
-        pagination={false}
+        dataSource={members.map((r) => ({
+          ...r,
+          row_key: `${r.principal_id}-${r.source || 'direct'}`
+        }))}
+        pagination={{ hideOnSinglePage: true, pageSize: 100 }}
+        scroll={{ x: true }}
         columns={[
           {
             title: intl.formatMessage({ id: 'common.table.name' }),
             dataIndex: 'name',
-            render: (_, r) => r.display_name || r.name || `#${r.principal_id}`
+            render: (_: any, r: OrganizationMember) => (
+              <AutoTooltip ghost>
+                {r.display_name || r.name || `#${r.principal_id}`}
+              </AutoTooltip>
+            )
           },
           {
             title: intl.formatMessage({ id: 'common.table.type' }),
             dataIndex: 'principal_kind',
-            render: (v) => <Tag>{v || 'user'}</Tag>
+            render: (v: string) => <ThemeTag>{v || 'user'}</ThemeTag>
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.role' }),
             dataIndex: 'role',
-            render: (role, record) => (
+            render: (role: 'owner' | 'member', record: OrganizationMember) => (
               <Select
                 size="small"
                 value={role}
-                disabled={record.source === 'group'}
+                disabled={isInheritedOrgMember(record)}
                 style={{ width: 100 }}
                 options={[
                   { value: 'member', label: 'member' },
@@ -174,27 +204,34 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
           {
             title: intl.formatMessage({ id: 'enterprise.org.source' }),
             dataIndex: 'source',
-            render: (src, r) =>
+            render: (src: string, r: OrganizationMember) =>
               r.effective_via_group ? (
-                <Tag color="purple">via {r.effective_via_group}</Tag>
+                <ThemeTag color="purple">via {r.effective_via_group}</ThemeTag>
               ) : (
-                <Tag>{src || 'direct'}</Tag>
+                <ThemeTag>{src || 'direct'}</ThemeTag>
               )
           },
           {
             title: intl.formatMessage({ id: 'common.table.operation' }),
+            dataIndex: 'operation',
             width: 80,
-            render: (_, record) => (
-              <Popconfirm
-                title={intl.formatMessage({ id: 'common.button.delete' })}
-                onConfirm={async () => {
-                  await deleteOrganizationMember(orgId, record.principal_id);
-                  await load();
-                }}
-              >
-                <Button size="small" type="text" danger icon={<DeleteOutlined />} />
-              </Popconfirm>
-            )
+            render: (_: any, record: OrganizationMember) =>
+              isInheritedOrgMember(record) ? null : (
+                <Popconfirm
+                  title={intl.formatMessage({ id: 'common.button.delete' })}
+                  onConfirm={async () => {
+                    await deleteOrganizationMember(orgId, record.principal_id);
+                    await load();
+                  }}
+                >
+                  <Button
+                    size="small"
+                    type="text"
+                    danger
+                    icon={icons.DeleteOutlined}
+                  />
+                </Popconfirm>
+              )
           }
         ]}
       />
@@ -205,10 +242,12 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
 const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
   const intl = useIntl();
   const [clusters, setClusters] = useState<any[]>([]);
-  const [accessMap, setAccessMap] = useState<Record<number, ClusterAccessGrant[]>>({});
+  const [accessMap, setAccessMap] = useState<
+    Record<number, ClusterAccessGrant[]>
+  >({});
   const [loading, setLoading] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await request<any>('/v2/clusters', {
@@ -227,40 +266,47 @@ const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    load();
-  }, [orgId]);
+    void load();
+  }, [load, orgId]);
 
   return (
-    <Table
+    <SealTable
       rowKey="id"
-      size="small"
       loading={loading}
       dataSource={clusters}
-      pagination={false}
+      pagination={{ hideOnSinglePage: true, pageSize: 100 }}
+      scroll={{ x: true }}
       columns={[
         {
           title: intl.formatMessage({ id: 'common.table.name' }),
-          dataIndex: 'name'
+          dataIndex: 'name',
+          render: (name: string) => <AutoTooltip ghost>{name}</AutoTooltip>
         },
         {
           title: intl.formatMessage({ id: 'enterprise.org.clusterAccess' }),
-          render: (_, cluster) => {
+          dataIndex: 'cluster_access',
+          render: (_: any, cluster: any) => {
             const granted = (accessMap[cluster.id] || []).some(
               (g) => g.principal_id === orgId
             );
-            return granted ? (
-              <Tag color="green">Granted</Tag>
-            ) : (
-              <Tag>No Access</Tag>
+            return (
+              <StatusDot
+                statusValue={{
+                  status: granted ? 'success' : 'inactive',
+                  text: granted ? 'Granted' : 'No Access'
+                }}
+              />
             );
           }
         },
         {
           title: intl.formatMessage({ id: 'common.table.operation' }),
-          render: (_, cluster) => {
+          dataIndex: 'operation',
+          width: 120,
+          render: (_: any, cluster: any) => {
             const granted = (accessMap[cluster.id] || []).some(
               (g) => g.principal_id === orgId
             );
@@ -299,16 +345,19 @@ const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
 
 const OrganizationsPage: React.FC = () => {
   const intl = useIntl();
+  const { message, modal } = App.useApp();
   const [items, setItems] = useState<OrganizationItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadend, setLoadend] = useState(false);
   const [search, setSearch] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [editing, setEditing] = useState<OrganizationItem | null>(null);
   const [activeOrg, setActiveOrg] = useState<OrganizationItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [form] = Form.useForm();
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await queryOrganizations({
@@ -320,74 +369,97 @@ const OrganizationsPage: React.FC = () => {
       setItems(res?.items || []);
     } finally {
       setLoading(false);
+      setLoadend(true);
     }
-  };
+  }, [search]);
 
   useEffect(() => {
-    load();
-  }, [search]);
+    void load();
+  }, [load]);
+
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    setDrawerOpen(true);
+  };
+
+  const openEdit = (record: OrganizationItem) => {
+    setEditing(record);
+    form.setFieldsValue(record);
+    setDrawerOpen(true);
+  };
 
   const handleSubmit = async () => {
     const values = await form.validateFields();
-    if (editing) {
-      await updateOrganization(editing.id, values);
-    } else {
-      await createOrganization(values);
-    }
-    setModalOpen(false);
-    setEditing(null);
-    form.resetFields();
-    await load();
-    message.success(intl.formatMessage({ id: 'common.message.success' }));
-  };
-
-  const handleDelete = async (org: OrganizationItem) => {
-    setDeleteError(null);
+    setSubmitting(true);
     try {
-      await deleteOrganization(org.id);
+      if (editing) {
+        await updateOrganization(editing.id, values);
+      } else {
+        await createOrganization(values);
+      }
+      setDrawerOpen(false);
+      setEditing(null);
+      form.resetFields();
       await load();
       message.success(intl.formatMessage({ id: 'common.message.success' }));
-    } catch (err: any) {
-      setDeleteError(
-        err?.response?.data?.message ||
-          err?.message ||
-          intl.formatMessage({ id: 'common.message.failed' })
-      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
+  const handleDelete = (org: OrganizationItem) => {
+    modal.confirm({
+      title: intl.formatMessage({ id: 'common.button.delete' }),
+      content: org.display_name || org.name,
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        setDeleteError(null);
+        try {
+          await deleteOrganization(org.id);
+          await load();
+          message.success(intl.formatMessage({ id: 'common.message.success' }));
+        } catch (err: any) {
+          const formatted = formatOrgDeleteConflict(
+            err?.response?.data || err?.data || err
+          );
+          setDeleteError(
+            formatted || intl.formatMessage({ id: 'common.message.failed' })
+          );
+        }
+      }
+    });
+  };
+
+  const rowActions = [
+    {
+      label: 'enterprise.org.members',
+      key: 'members',
+      icon: <IconFont type="icon-user_group" />
+    },
+    {
+      label: 'common.button.edit',
+      key: 'edit',
+      icon: icons.EditOutlined
+    },
+    {
+      label: 'common.button.delete',
+      key: 'delete',
+      icon: icons.DeleteOutlined,
+      props: { danger: true }
+    }
+  ];
+
   return (
-    <div style={{ padding: 24 }}>
-      <Space
-        style={{
-          width: '100%',
-          justifyContent: 'space-between',
-          marginBottom: 16
-        }}
-      >
-        <Space>
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            {intl.formatMessage({ id: 'menu.accessControl.organizations' })}
-          </Typography.Title>
-          <Input.Search
-            allowClear
-            placeholder={intl.formatMessage({ id: 'common.search' })}
-            onSearch={setSearch}
-            style={{ width: 240 }}
-          />
-        </Space>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            setEditing(null);
-            form.resetFields();
-            setModalOpen(true);
-          }}
-        >
-          {intl.formatMessage({ id: 'common.button.create' })}
-        </Button>
-      </Space>
+    <PageBox total={items.length}>
+      <FilterBar
+        showSelect={false}
+        buttonText={intl.formatMessage({ id: 'common.button.create' })}
+        inputHolder={intl.formatMessage({ id: 'common.filter.name' })}
+        handleSearch={() => void load()}
+        handleInputChange={(e: any) => setSearch(e?.target?.value ?? '')}
+        handleClickPrimary={openCreate}
+      />
 
       {deleteError && (
         <Alert
@@ -395,82 +467,127 @@ const OrganizationsPage: React.FC = () => {
           showIcon
           closable
           onClose={() => setDeleteError(null)}
-          message={deleteError}
+          title={deleteError}
           style={{ marginBottom: 16 }}
         />
       )}
 
-      <Table
+      <SealTable
         rowKey="id"
         loading={loading}
+        loadend={loadend}
         dataSource={items}
+        scroll={{ x: true }}
+        empty={
+          <InventoryEmpty
+            loading={loading}
+            loadend={loadend}
+            dataSource={items}
+            image={<IconFont type="icon-org-outlined" />}
+            filters={search ? { search } : {}}
+            title={intl.formatMessage({ id: 'menu.accessControl.organizations' })}
+            onClick={openCreate}
+            buttonText={intl.formatMessage({ id: 'common.button.create' })}
+          />
+        }
+        pagination={{
+          showSizeChanger: true,
+          pageSize: 20,
+          total: items.length,
+          hideOnSinglePage: true
+        }}
         columns={[
           {
             title: intl.formatMessage({ id: 'common.table.name' }),
             dataIndex: 'name',
-            render: (name, r) => (
-              <Button type="link" onClick={() => setActiveOrg(r)}>
-                {r.display_name || name}
+            hideable: false,
+            minWidth: 180,
+            render: (name: string, r: OrganizationItem) => (
+              <Button
+                type="link"
+                style={{ paddingInline: 0 }}
+                onClick={() => setActiveOrg(r)}
+              >
+                <AutoTooltip ghost>{r.display_name || name}</AutoTooltip>
               </Button>
             )
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.members' }),
-            render: (_, r) => r.summary?.member_count ?? 0
+            dataIndex: 'member_count',
+            minWidth: 100,
+            render: (_: any, r: OrganizationItem) =>
+              r.summary?.member_count ?? 0
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.groups' }),
-            render: (_, r) => r.summary?.group_count ?? 0
+            dataIndex: 'group_count',
+            minWidth: 100,
+            render: (_: any, r: OrganizationItem) =>
+              r.summary?.group_count ?? 0
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.clusters' }),
-            render: (_, r) => r.summary?.cluster_count ?? 0
+            dataIndex: 'cluster_count',
+            minWidth: 100,
+            render: (_: any, r: OrganizationItem) =>
+              r.summary?.cluster_count ?? 0
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.models' }),
-            render: (_, r) => r.summary?.model_count ?? 0
+            dataIndex: 'model_count',
+            minWidth: 100,
+            render: (_: any, r: OrganizationItem) =>
+              r.summary?.model_count ?? 0
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.apiKeys' }),
-            render: (_, r) => r.summary?.api_key_count ?? 0
+            dataIndex: 'api_key_count',
+            minWidth: 100,
+            render: (_: any, r: OrganizationItem) =>
+              r.summary?.api_key_count ?? 0
           },
           {
             title: intl.formatMessage({ id: 'common.table.operation' }),
-            render: (_, record) => (
-              <Space>
-                <Button
-                  size="small"
-                  icon={<TeamOutlined />}
-                  onClick={() => setActiveOrg(record)}
-                />
-                <Button
-                  size="small"
-                  icon={<EditOutlined />}
-                  onClick={() => {
-                    setEditing(record);
-                    form.setFieldsValue(record);
-                    setModalOpen(true);
-                  }}
-                />
-                <Popconfirm
-                  title={intl.formatMessage({ id: 'common.button.delete' })}
-                  onConfirm={() => handleDelete(record)}
-                >
-                  <Button size="small" danger icon={<DeleteOutlined />} />
-                </Popconfirm>
-              </Space>
+            dataIndex: 'operation',
+            key: 'operation',
+            hideable: false,
+            resizable: false,
+            width: 120,
+            render: (_: any, record: OrganizationItem) => (
+              <DropdownButtons
+                items={rowActions as any}
+                onSelect={(val) => {
+                  if (val === 'members') setActiveOrg(record);
+                  else if (val === 'edit') openEdit(record);
+                  else if (val === 'delete') handleDelete(record);
+                }}
+              />
             )
           }
         ]}
       />
 
-      <Modal
-        open={modalOpen}
+      <FormDrawer
+        open={drawerOpen}
+        width={560}
         title={intl.formatMessage({
           id: editing ? 'common.button.edit' : 'common.button.create'
         })}
-        onCancel={() => setModalOpen(false)}
-        onOk={handleSubmit}
+        onCancel={() => setDrawerOpen(false)}
+        onSubmit={() => void handleSubmit()}
+        footer={
+          <ModalFooter
+            onOk={() => void handleSubmit()}
+            onCancel={() => setDrawerOpen(false)}
+            loading={submitting}
+            style={{
+              padding: '16px 24px 8px',
+              display: 'flex',
+              justifyContent: 'flex-end'
+            }}
+          />
+        }
       >
         <Form form={form} layout="vertical">
           {!editing && (
@@ -495,74 +612,79 @@ const OrganizationsPage: React.FC = () => {
             <Input.TextArea rows={3} />
           </Form.Item>
         </Form>
-      </Modal>
+      </FormDrawer>
 
-      <Drawer
+      <GSDrawer
         open={!!activeOrg}
         width={760}
         title={activeOrg?.display_name || activeOrg?.name}
         onClose={() => setActiveOrg(null)}
       >
         {activeOrg && (
-          <Tabs
-            items={[
-              {
-                key: 'overview',
-                label: intl.formatMessage({ id: 'enterprise.org.overview' }),
-                children: (
-                  <Descriptions column={2} bordered size="small">
-                    <Descriptions.Item label="ID">
-                      {activeOrg.id}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Slug">
-                      {activeOrg.name}
-                    </Descriptions.Item>
-                    <Descriptions.Item
-                      label={intl.formatMessage({
-                        id: 'enterprise.org.members'
-                      })}
-                    >
-                      {activeOrg.summary?.member_count ?? 0}
-                    </Descriptions.Item>
-                    <Descriptions.Item
-                      label={intl.formatMessage({
-                        id: 'enterprise.org.clusters'
-                      })}
-                    >
-                      {activeOrg.summary?.cluster_count ?? 0}
-                    </Descriptions.Item>
-                    <Descriptions.Item
-                      label={intl.formatMessage({ id: 'enterprise.org.models' })}
-                    >
-                      {activeOrg.summary?.model_count ?? 0}
-                    </Descriptions.Item>
-                    <Descriptions.Item
-                      label={intl.formatMessage({
-                        id: 'enterprise.org.apiKeys'
-                      })}
-                    >
-                      {activeOrg.summary?.api_key_count ?? 0}
-                    </Descriptions.Item>
-                  </Descriptions>
-                )
-              },
-              {
-                key: 'members',
-                label: intl.formatMessage({ id: 'enterprise.org.members' }),
-                children: <OrganizationMembersPanel orgId={activeOrg.id} />
-              },
-              {
-                key: 'clusters',
-                label: intl.formatMessage({
-                  id: 'enterprise.org.clusterAccess'
-                }),
-                children: <ClusterAccessPanel orgId={activeOrg.id} />
-              }
-            ]}
-          />
+          <div style={{ paddingInline: 24 }}>
+            <Tabs
+              className="ais-usage-tabs"
+              items={[
+                {
+                  key: 'overview',
+                  label: intl.formatMessage({ id: 'enterprise.org.overview' }),
+                  children: (
+                    <Descriptions column={2} bordered size="small">
+                      <Descriptions.Item label="ID">
+                        {activeOrg.id}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Slug">
+                        {activeOrg.name}
+                      </Descriptions.Item>
+                      <Descriptions.Item
+                        label={intl.formatMessage({
+                          id: 'enterprise.org.members'
+                        })}
+                      >
+                        {activeOrg.summary?.member_count ?? 0}
+                      </Descriptions.Item>
+                      <Descriptions.Item
+                        label={intl.formatMessage({
+                          id: 'enterprise.org.clusters'
+                        })}
+                      >
+                        {activeOrg.summary?.cluster_count ?? 0}
+                      </Descriptions.Item>
+                      <Descriptions.Item
+                        label={intl.formatMessage({
+                          id: 'enterprise.org.models'
+                        })}
+                      >
+                        {activeOrg.summary?.model_count ?? 0}
+                      </Descriptions.Item>
+                      <Descriptions.Item
+                        label={intl.formatMessage({
+                          id: 'enterprise.org.apiKeys'
+                        })}
+                      >
+                        {activeOrg.summary?.api_key_count ?? 0}
+                      </Descriptions.Item>
+                    </Descriptions>
+                  )
+                },
+                {
+                  key: 'members',
+                  label: intl.formatMessage({ id: 'enterprise.org.members' }),
+                  children: <OrganizationMembersPanel orgId={activeOrg.id} />
+                },
+                {
+                  key: 'clusters',
+                  label: intl.formatMessage({
+                    id: 'enterprise.org.clusterAccess'
+                  }),
+                  children: <ClusterAccessPanel orgId={activeOrg.id} />
+                }
+              ]}
+            />
+          </div>
         )}
-      </Drawer>
-    </div>
+      </GSDrawer>
+    </PageBox>
   );
 };
 

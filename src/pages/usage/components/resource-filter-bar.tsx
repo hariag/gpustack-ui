@@ -20,6 +20,7 @@ import dayjs from 'dayjs';
 import React from 'react';
 import FilterBarCss from '../styles/filter-bar.less';
 import DeletedTag from './deleted-tag';
+import { buildResourceExportMenuItems } from './export-menu';
 
 const DefaultDateConfig = {
   maxRange: 90,
@@ -58,6 +59,7 @@ interface ResourceFilterBarProps {
   // A table export is two server round trips (size, then stream) with no
   // dialog in between, so the trigger is the only place feedback can go.
   exportingTable?: boolean;
+  exportItems?: MenuProps['items'];
   extra?: React.ReactNode;
   // Platform-wide "All" view only; empty otherwise (backend-gated). Rendered
   // by the enterprise ``ResourceUsageFilterBar`` slot.
@@ -82,6 +84,7 @@ const ResourceFilterBar: React.FC<ResourceFilterBarProps> = (props) => {
     onExportChart,
     onExportTable,
     exportingTable,
+    exportItems,
     extra,
     organizationOptions,
     userGroupOptions,
@@ -93,28 +96,23 @@ const ResourceFilterBar: React.FC<ResourceFilterBarProps> = (props) => {
   const intl = useIntl();
   const refreshLabel = intl.formatMessage({ id: 'common.button.refresh' });
 
-  const exportMenuItems: MenuProps['items'] = [
-    {
-      key: 'chart',
-      label: (
-        <span className="flex-center gap-8">
-          <IconFont type="icon-chart-01" style={{ fontSize: 14 }} />
-          <span>{intl.formatMessage({ id: 'usage.export.chart' })}</span>
-        </span>
-      ),
-      onClick: onExportChart
-    },
-    {
-      key: 'table',
-      label: (
-        <span className="flex-center gap-8">
-          <IconFont type="icon-table" style={{ fontSize: 14 }} />
-          <span>{intl.formatMessage({ id: 'usage.export.table' })}</span>
-        </span>
-      ),
-      onClick: onExportTable
-    }
-  ];
+  const exportMenuItems = buildResourceExportMenuItems({
+    onExportChart,
+    onExportTable,
+    exportItems: exportItems as any,
+    chartLabel: (
+      <span className="flex-center gap-8">
+        <IconFont type="icon-chart-01" style={{ fontSize: 14 }} />
+        <span>{intl.formatMessage({ id: 'usage.export.chart' })}</span>
+      </span>
+    ),
+    tableLabel: (
+      <span className="flex-center gap-8">
+        <IconFont type="icon-table" style={{ fontSize: 14 }} />
+        <span>{intl.formatMessage({ id: 'usage.export.table' })}</span>
+      </span>
+    )
+  }) as MenuProps['items'];
 
   const { rangePresets, picker, normalizeRangeValue } = useRangePickerPreset({
     range: DefaultDateConfig.maxRange,
@@ -255,7 +253,7 @@ const ResourceFilterBar: React.FC<ResourceFilterBarProps> = (props) => {
             }}
           />
         </div>
-        {(onRefresh || onExportChart || onExportTable) && (
+        {(onRefresh || (exportMenuItems?.length ?? 0) > 0) && (
           <div className={FilterBarCss.optionsWrapper}>
             {onRefresh && (
               <Tooltip title={refreshLabel} trigger={['hover', 'focus']}>
@@ -268,7 +266,7 @@ const ResourceFilterBar: React.FC<ResourceFilterBarProps> = (props) => {
                 />
               </Tooltip>
             )}
-            {(onExportChart || onExportTable) && (
+            {(exportMenuItems?.length ?? 0) > 0 && (
               <Dropdown
                 menu={{ items: exportMenuItems }}
                 trigger={['hover', 'click']}

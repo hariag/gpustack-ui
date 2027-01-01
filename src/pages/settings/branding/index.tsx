@@ -13,6 +13,7 @@ import {
   type BrandingSlot
 } from '@/services/enterprise/apis';
 import { DeleteOutlined, UploadOutlined } from '@ant-design/icons';
+import { CardWrapper } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,
@@ -31,6 +32,7 @@ import {
 } from 'antd';
 import { useAtom } from 'jotai';
 import { useEffect, useState } from 'react';
+import { EditorHeader, useEditorStyles } from '../components/editor-layout';
 
 const ASSET_SLOTS: Array<{ slot: BrandingSlot; labelId: string }> = [
   { slot: 'logo_light', labelId: 'enterprise.branding.slotLogoLight' },
@@ -42,6 +44,7 @@ const ASSET_SLOTS: Array<{ slot: BrandingSlot; labelId: string }> = [
 ];
 
 const BrandingSettings: React.FC = () => {
+  const { styles } = useEditorStyles();
   const intl = useIntl();
   const [form] = Form.useForm<BrandingConfig>();
   const [branding, setBranding] = useAtom(brandingAtom);
@@ -114,12 +117,23 @@ const BrandingSettings: React.FC = () => {
   };
 
   const previewPrimary =
-    watched?.color_primary || branding.color_primary || '#1677ff';
+    watched?.color_primary || branding.color_primary || 'var(--ant-color-primary)';
   const previewName = watched?.product_name || branding.product_name;
   const previewTagline = watched?.product_tagline || branding.product_tagline;
 
   return (
-    <div style={{ padding: 24 }}>
+    <div>
+      <EditorHeader
+        title={intl.formatMessage({ id: 'enterprise.settings.branding' })}
+        description={intl.formatMessage({
+          id: 'enterprise.branding.description'
+        })}
+      >
+        <Button type="primary" loading={saving} onClick={handleSave}>
+          {intl.formatMessage({ id: 'common.button.save' })}
+        </Button>
+      </EditorHeader>
+      <Divider className={styles.priorityDivider} />
       <Row gutter={24}>
         <Col xs={24} lg={16}>
           <Form form={form} layout="vertical" initialValues={branding}>
@@ -367,10 +381,12 @@ const BrandingSettings: React.FC = () => {
           </Form>
         </Col>
         <Col xs={24} lg={8}>
-          <Card
-            size="small"
-            title={intl.formatMessage({ id: 'enterprise.branding.preview' })}
+          <CardWrapper
+            style={{ padding: 20 }}
           >
+            <Typography.Text strong style={{ display: 'block', marginBottom: 12 }}>
+              {intl.formatMessage({ id: 'enterprise.branding.preview' })}
+            </Typography.Text>
             <div
               style={{
                 borderRadius: 8,
@@ -424,7 +440,7 @@ const BrandingSettings: React.FC = () => {
                 {intl.formatMessage({ id: 'enterprise.branding.previewAction' })}
               </div>
             </div>
-          </Card>
+          </CardWrapper>
         </Col>
       </Row>
     </div>

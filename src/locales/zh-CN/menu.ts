@@ -43,6 +43,7 @@ export default {
   'menu.resources.cpus': 'CPU',
   'menu.resources.networks': '网络',
   'menu.resources.storage': '存储',
+  'menu.resources.topology': '资源拓扑',
   'menu.models.modelfiles': '模型文件',
   'menu.accessControl': '访问控制',
   'menu.accessControl.apikeys': 'API 密钥',

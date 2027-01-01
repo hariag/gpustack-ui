@@ -41,6 +41,7 @@ export default {
   'menu.resources.cpus': 'CPU',
   'menu.resources.networks': 'Сеть',
   'menu.resources.storage': 'Хранилище',
+  'menu.resources.topology': 'Топология',
   'menu.models.modelfiles': 'Файлы моделей',
   'menu.accessControl': 'Управление доступом',
   'menu.accessControl.apikeys': 'API-ключи',

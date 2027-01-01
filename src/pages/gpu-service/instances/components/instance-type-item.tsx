@@ -1,8 +1,13 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
+import {
+  queryEffectiveRate,
+  type PricingRateItem
+} from '@/services/enterprise/apis';
 import { AutoTooltip, IconFont, ThemeTag } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Tag, Tooltip } from 'antd';
 import _ from 'lodash';
+import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { manufactureColorMap } from '../../templates/config';
 import { formatManufacturer } from '../../utils';
@@ -311,6 +316,28 @@ const InstanceTypeItem: React.FC<InstanceTypeItemProps> = ({
   const manufacturerColor = manufactureColorMap[manufacturer] ?? 'purple';
   const showManufacturerTag = acceleratable && !!manufacturer;
   const showCpuManufacturerTag = !acceleratable && !!cpuManufacturer;
+  const [effectiveRate, setEffectiveRate] = useState<PricingRateItem | null>(
+    null
+  );
+
+  useEffect(() => {
+    let active = true;
+    void queryEffectiveRate({
+      meter_type: 'gpu_instance_hour',
+      target_key: item.name
+    })
+      .then((res) => {
+        if (active && res?.unit_price != null) {
+          setEffectiveRate(res);
+        }
+      })
+      .catch(() => {
+        // Ignore when billing/rates are unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, [item.name]);
 
   return (
     <Flex
@@ -354,6 +381,11 @@ const InstanceTypeItem: React.FC<InstanceTypeItemProps> = ({
             name="InstanceTypeBillingBadge"
             context={{ instanceType: item }}
           />
+          {effectiveRate && (
+            <Tag color="gold" style={{ margin: 0, fontWeight: 400 }}>
+              {effectiveRate.currency} {effectiveRate.unit_price}/h
+            </Tag>
+          )}
           {action && <div style={{ marginLeft: 8 }}>{action}</div>}
         </Flex>
       </Title>

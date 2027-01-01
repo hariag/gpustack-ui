@@ -42,6 +42,7 @@ export default {
   'menu.resources.cpus': 'CPU',
   'menu.resources.networks': 'ネットワーク',
   'menu.resources.storage': 'ストレージ',
+  'menu.resources.topology': 'トポロジー',
   'menu.models.modelfiles': 'モデルファイル',
   'menu.accessControl': 'アクセス制御',
   'menu.accessControl.apikeys': 'API キー',

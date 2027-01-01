@@ -481,6 +481,16 @@ const baseRoutes = [
         component: './resources/host/storage'
       },
       {
+        name: 'topology',
+        path: '/resources/topology',
+        key: 'resourceTopology',
+        icon: 'icon-alt-route',
+        selectedIcon: 'icon-alt-route',
+        defaultIcon: 'icon-alt-route',
+        access: 'canSeeOrgAdmin',
+        component: './resources/topology'
+      },
+      {
         name: 'workerDetail',
         path: '/resources/workers/detail',
         key: 'workerDetail',

@@ -362,6 +362,8 @@ const Audit: React.FC = () => {
       total={activeTab === 'inference' ? data?.pagination?.total : undefined}
     >
       <Tabs
+        className="ais-usage-tabs"
+        tabBarStyle={{ marginBottom: 'var(--ant-margin-lg)' }}
         activeKey={activeTab}
         onChange={(key) => setActiveTab(key as 'inference' | 'management')}
         items={[

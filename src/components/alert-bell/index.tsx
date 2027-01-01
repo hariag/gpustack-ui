@@ -4,7 +4,8 @@ import {
   queryAlertEvents,
   type AlertEventItem
 } from '@/services/enterprise/apis';
-import { BellOutlined, CheckOutlined } from '@ant-design/icons';
+import { CheckOutlined } from '@ant-design/icons';
+import { IconFont, StatusDot, ThemeTag } from '@gpustack/core-ui';
 import { history, useIntl } from '@umijs/max';
 import {
   App,
@@ -14,21 +15,45 @@ import {
   Flex,
   List,
   Popover,
-  Tag,
   Typography
 } from 'antd';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import React, { useCallback, useEffect, useState } from 'react';
+import styled from 'styled-components';
 
 const POLL_INTERVAL_MS = 60_000;
 
-const severityColor = (severity: string) =>
+const BellButton = styled.button`
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--ant-color-bg-container);
+  color: var(--ant-color-text-secondary);
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--ant-control-item-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ant-color-primary);
+    outline-offset: 2px;
+  }
+`;
+
+const severityStatus = (severity: string) =>
   severity === 'critical'
     ? 'error'
     : severity === 'warning'
       ? 'warning'
-      : 'blue';
+      : 'transitioning';
 
 const AlertBell: React.FC = () => {
   const intl = useIntl();
@@ -127,9 +152,12 @@ const AlertBell: React.FC = () => {
                   <List.Item.Meta
                     title={
                       <Flex gap={6} align="center">
-                        <Tag color={severityColor(item.severity)}>
-                          {item.severity}
-                        </Tag>
+                        <StatusDot
+                          statusValue={{
+                            status: severityStatus(item.severity),
+                            text: item.severity
+                          }}
+                        />
                         <Typography.Text ellipsis>{item.title}</Typography.Text>
                       </Flex>
                     }
@@ -147,13 +175,14 @@ const AlertBell: React.FC = () => {
         </div>
       }
     >
-      <Badge count={total} size="small" overflowCount={99}>
-        <Button
-          type="text"
-          shape="circle"
+      <Badge count={total} size="small" overflowCount={99} offset={[-4, 4]}>
+        <BellButton
+          type="button"
+          title={intl.formatMessage({ id: 'enterprise.settings.alerts' })}
           aria-label={intl.formatMessage({ id: 'enterprise.settings.alerts' })}
-          icon={<BellOutlined />}
-        />
+        >
+          <IconFont type="icon-monitor-02" className="font-size-16" />
+        </BellButton>
       </Badge>
     </Popover>
   );

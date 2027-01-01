@@ -4,9 +4,9 @@ import DocLink from '@/pages/_components/doc-link';
 import { genericReferLink } from '@/pages/model-routes/config';
 import { CheckboxField, LabelSelector } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Form } from 'antd';
+import { Col, Form, Input, InputNumber, Row, Select } from 'antd';
 import _ from 'lodash';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { RequestPriorityModeValueMap } from '../config';
 import { useFormContext } from '../config/form-context';
 import { FormData } from '../config/types';
@@ -44,6 +44,14 @@ const AdvanceConfig = ({
   const currentBackendOptions = useMemo(() => {
     return flatBackendOptions?.find((item) => item.value === backend);
   }, [backend, flatBackendOptions]);
+  const [haExpanded, setHaExpanded] = useState(
+    () =>
+      Boolean(
+        initialValues?.placement?.spread ||
+          initialValues?.inference_health_check?.enabled ||
+          initialValues?.failover_policy?.migrate_managed_workloads
+      )
+  );
 
   // Anthropic Messages is a chat surface, so the declaration only means
   // something on a backend that has one. vox-box serves /v1/audio/* and nothing
@@ -187,6 +195,132 @@ const AdvanceConfig = ({
         </Form.Item>
       )}
       <SchedulerValidationField />
+      <div style={{ marginBottom: 8 }}>
+        <CheckboxField
+          checked={haExpanded}
+          label={intl.formatMessage({ id: 'enterprise.modelHa.section' })}
+          description={intl.formatMessage({
+            id: 'enterprise.modelHa.toggleHint'
+          })}
+          onChange={(e: any) => setHaExpanded(Boolean(e?.target?.checked ?? e))}
+        />
+      </div>
+      {haExpanded && (
+        <div
+          style={{
+            marginBottom: 12,
+            padding: '12px 14px 4px',
+            border: '1px solid var(--ant-color-border-secondary)',
+            borderRadius: 'var(--border-radius-base)'
+          }}
+        >
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item<FormData>
+                name={['placement', 'spread']}
+                label={intl.formatMessage({
+                  id: 'enterprise.modelHa.placementSpread'
+                })}
+              >
+                <Select
+                  allowClear
+                  options={[
+                    { value: 'none', label: 'none' },
+                    { value: 'prefer', label: 'prefer' },
+                    { value: 'require', label: 'require' }
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item<FormData>
+                name={['placement', 'topology_key']}
+                label={intl.formatMessage({
+                  id: 'enterprise.modelHa.topologyKey'
+                })}
+              >
+                <Input placeholder="worker / rack / zone" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item<FormData>
+            name={['inference_health_check', 'enabled']}
+            valuePropName="checked"
+            style={{ marginBottom: 8 }}
+          >
+            <CheckboxField
+              label={intl.formatMessage({
+                id: 'enterprise.modelHa.healthCheck'
+              })}
+              description={intl.formatMessage({
+                id: 'enterprise.modelHa.healthCheckHint'
+              })}
+            />
+          </Form.Item>
+          <Row gutter={12}>
+            <Col span={8}>
+              <Form.Item<FormData>
+                name={['inference_health_check', 'interval_seconds']}
+                label={intl.formatMessage({
+                  id: 'enterprise.modelHa.intervalSeconds'
+                })}
+              >
+                <InputNumber min={5} max={3600} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item<FormData>
+                name={['inference_health_check', 'timeout_seconds']}
+                label={intl.formatMessage({
+                  id: 'enterprise.modelHa.timeoutSeconds'
+                })}
+              >
+                <InputNumber min={1} max={300} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item<FormData>
+                name={['inference_health_check', 'failure_threshold']}
+                label={intl.formatMessage({
+                  id: 'enterprise.modelHa.failureThreshold'
+                })}
+              >
+                <InputNumber min={1} max={20} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item<FormData>
+            name={['inference_health_check', 'path']}
+            label={intl.formatMessage({
+              id: 'enterprise.modelHa.healthPath'
+            })}
+          >
+            <Input placeholder="/v1/models" />
+          </Form.Item>
+          <Form.Item<FormData>
+            name={['failover_policy', 'migrate_managed_workloads']}
+            valuePropName="checked"
+            style={{ marginBottom: 8 }}
+          >
+            <CheckboxField
+              label={intl.formatMessage({
+                id: 'enterprise.modelHa.failoverMigrate'
+              })}
+              description={intl.formatMessage({
+                id: 'enterprise.modelHa.failoverMigrateHint'
+              })}
+            />
+          </Form.Item>
+          <Form.Item<FormData>
+            name={['failover_policy', 'grace_period_seconds']}
+            label={intl.formatMessage({
+              id: 'enterprise.modelHa.gracePeriod'
+            })}
+          >
+            <InputNumber min={10} max={3600} style={{ width: '100%' }} />
+          </Form.Item>
+        </div>
+      )}
       <Form.Item<FormData>
         name="restart_on_error"
         valuePropName="checked"

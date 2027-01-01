@@ -189,6 +189,7 @@ export default function Authentication(
             </>
           )}
           {callback &&
+            provider &&
             input(callback, {
               required: !cas || !callbackUrl('cas', {}, origin, externalUrl),
               callback: callbackUrl(provider, draft, origin, externalUrl)

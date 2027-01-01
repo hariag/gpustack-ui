@@ -17,17 +17,22 @@ import {
 } from '@/services/enterprise/apis';
 import {
   CodeOutlined,
-  DeleteOutlined,
-  EditOutlined,
   PlusOutlined,
   ReloadOutlined,
   UndoOutlined
 } from '@ant-design/icons';
+import {
+  CardWrapper,
+  GSDrawer,
+  Table as SealTable,
+  StatusDot,
+  ThemeTag,
+  icons
+} from '@gpustack/core-ui';
 import { useIntl, useSearchParams } from '@umijs/max';
 import {
   App,
   Button,
-  Card,
   Col,
   Flex,
   Form,
@@ -40,12 +45,14 @@ import {
   Select,
   Space,
   Switch,
-  Table,
   Tabs,
-  Tag,
   Typography
 } from 'antd';
 import React, { useCallback, useEffect, useState } from 'react';
+import {
+  parseGovernanceScopeParams,
+  resolveQuotaHealth
+} from './governance-utils';
 
 const QuotasTab: React.FC<{
   initialScopeType?: string;
@@ -173,34 +180,37 @@ const QuotasTab: React.FC<{
     <Flex vertical gap={16}>
       {statuses.length > 0 && (
         <Row gutter={[12, 12]}>
-          {statuses.slice(0, 4).map((st) => (
-            <Col xs={24} sm={12} lg={6} key={st.policy_id}>
-              <Card size="small">
-                <Flex vertical gap={6}>
-                  <Flex justify="space-between" align="center">
-                    <Typography.Text strong>
-                      {st.resource_type} ({st.period})
+          {statuses.slice(0, 4).map((st) => {
+            const health = resolveQuotaHealth(st.utilization_pct);
+            return (
+              <Col xs={24} sm={12} lg={6} key={st.policy_id}>
+                <CardWrapper style={{ padding: 16 }}>
+                  <Flex vertical gap={6}>
+                    <Flex justify="space-between" align="center">
+                      <Typography.Text strong>
+                        {st.resource_type} ({st.period})
+                      </Typography.Text>
+                      <ThemeTag>{st.scope_type}</ThemeTag>
+                    </Flex>
+                    <Progress
+                      percent={Math.min(100, Math.round(st.utilization_pct || 0))}
+                      status={
+                        health === 'critical'
+                          ? 'exception'
+                          : health === 'warning'
+                            ? 'active'
+                            : 'normal'
+                      }
+                    />
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      {st.used_value} / {st.limit_value} ({st.scope_type} #
+                      {st.scope_id})
                     </Typography.Text>
-                    <Tag>{st.scope_type}</Tag>
                   </Flex>
-                  <Progress
-                    percent={Math.min(100, Math.round(st.utilization_pct || 0))}
-                    status={
-                      st.utilization_pct >= 95
-                        ? 'exception'
-                        : st.utilization_pct >= 80
-                          ? 'active'
-                          : 'normal'
-                    }
-                  />
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {st.used_value} / {st.limit_value} ({st.scope_type} #
-                    {st.scope_id})
-                  </Typography.Text>
-                </Flex>
-              </Card>
-            </Col>
-          ))}
+                </CardWrapper>
+              </Col>
+            );
+          })}
         </Row>
       )}
 
@@ -211,19 +221,19 @@ const QuotasTab: React.FC<{
         </Button>
       </Flex>
 
-      <Table<QuotaPolicyItem>
+      <SealTable
         rowKey="id"
-        size="middle"
         loading={loading}
         dataSource={items}
         scroll={{ x: true }}
         columns={[
           {
             title: intl.formatMessage({ id: 'enterprise.governance.scope' }),
+            dataIndex: 'scope_type',
             key: 'scope',
-            render: (_, r) => (
+            render: (_: any, r: QuotaPolicyItem) => (
               <Space size={4}>
-                <Tag>{r.scope_type}</Tag>
+                <ThemeTag>{r.scope_type}</ThemeTag>
                 <span>#{r.scope_id}</span>
               </Space>
             )
@@ -238,48 +248,60 @@ const QuotasTab: React.FC<{
           },
           {
             title: intl.formatMessage({ id: 'enterprise.governance.usage' }),
+            dataIndex: 'utilization_pct',
             key: 'usage',
             width: 220,
-            render: (_, r) => (
-              <Flex vertical gap={2}>
-                <Progress
-                  size="small"
-                  percent={Math.min(100, Math.round(r.utilization_pct || 0))}
-                  status={
-                    r.utilization_pct >= r.critical_threshold_pct
-                      ? 'exception'
-                      : 'normal'
-                  }
-                />
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {r.used_value} / {r.limit_value}
-                </Typography.Text>
-              </Flex>
-            )
+            render: (_: any, r: QuotaPolicyItem) => {
+              const health = resolveQuotaHealth(
+                r.utilization_pct,
+                r.warn_threshold_pct,
+                r.critical_threshold_pct
+              );
+              return (
+                <Flex vertical gap={2}>
+                  <Progress
+                    size="small"
+                    percent={Math.min(100, Math.round(r.utilization_pct || 0))}
+                    status={health === 'critical' ? 'exception' : 'normal'}
+                  />
+                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                    {r.used_value} / {r.limit_value}
+                  </Typography.Text>
+                </Flex>
+              );
+            }
           },
           {
             title: intl.formatMessage({ id: 'enterprise.governance.action' }),
             dataIndex: 'action',
             render: (v: string) => (
-              <Tag color={v === 'block' ? 'error' : 'warning'}>{v}</Tag>
+              <ThemeTag color={v === 'block' ? 'error' : 'warning'}>
+                {v}
+              </ThemeTag>
             )
           },
           {
             title: intl.formatMessage({ id: 'common.status.enabled' }),
             dataIndex: 'enabled',
             render: (enabled: boolean) => (
-              <Tag color={enabled ? 'success' : 'default'}>
-                {enabled
-                  ? intl.formatMessage({ id: 'common.status.enabled' })
-                  : intl.formatMessage({ id: 'common.status.disabled' })}
-              </Tag>
+              <StatusDot
+                statusValue={{
+                  status: enabled ? 'success' : 'inactive',
+                  text: intl.formatMessage({
+                    id: enabled
+                      ? 'common.status.enabled'
+                      : 'common.status.disabled'
+                  })
+                }}
+              />
             )
           },
           {
             title: intl.formatMessage({ id: 'common.table.operation' }),
+            dataIndex: 'operation',
             key: 'op',
             width: 140,
-            render: (_, r) => (
+            render: (_: any, r: QuotaPolicyItem) => (
               <Space size={4}>
                 <Popconfirm
                   title={intl.formatMessage({
@@ -292,7 +314,7 @@ const QuotasTab: React.FC<{
                 <Button
                   type="text"
                   size="small"
-                  icon={<EditOutlined />}
+                  icon={icons.EditOutlined}
                   onClick={() => openEdit(r)}
                 />
                 <Popconfirm
@@ -303,7 +325,7 @@ const QuotasTab: React.FC<{
                     type="text"
                     size="small"
                     danger
-                    icon={<DeleteOutlined />}
+                    icon={icons.DeleteOutlined}
                   />
                 </Popconfirm>
               </Space>
@@ -584,19 +606,19 @@ const RateLimitsTab: React.FC<{
         </Button>
       </Flex>
 
-      <Table<RateLimitPolicyItem>
+      <SealTable
         rowKey="id"
-        size="middle"
         loading={loading}
         dataSource={items}
         scroll={{ x: true }}
         columns={[
           {
             title: intl.formatMessage({ id: 'enterprise.governance.scope' }),
+            dataIndex: 'scope_type',
             key: 'scope',
-            render: (_, r) => (
+            render: (_: any, r: RateLimitPolicyItem) => (
               <Space size={4}>
-                <Tag>{r.scope_type}</Tag>
+                <ThemeTag>{r.scope_type}</ThemeTag>
                 <span>#{r.scope_id}</span>
               </Space>
             )
@@ -631,32 +653,38 @@ const RateLimitsTab: React.FC<{
             }),
             dataIndex: 'distributed',
             render: (v: boolean) => (
-              <Tag color={v ? 'processing' : 'default'}>
+              <ThemeTag color={v ? 'blue' : 'default'}>
                 {v ? 'Redis' : 'Local'}
-              </Tag>
+              </ThemeTag>
             )
           },
           {
             title: intl.formatMessage({ id: 'common.status.enabled' }),
             dataIndex: 'enabled',
             render: (enabled: boolean) => (
-              <Tag color={enabled ? 'success' : 'default'}>
-                {enabled
-                  ? intl.formatMessage({ id: 'common.status.enabled' })
-                  : intl.formatMessage({ id: 'common.status.disabled' })}
-              </Tag>
+              <StatusDot
+                statusValue={{
+                  status: enabled ? 'success' : 'inactive',
+                  text: intl.formatMessage({
+                    id: enabled
+                      ? 'common.status.enabled'
+                      : 'common.status.disabled'
+                  })
+                }}
+              />
             )
           },
           {
             title: intl.formatMessage({ id: 'common.table.operation' }),
+            dataIndex: 'operation',
             key: 'op',
             width: 100,
-            render: (_, r) => (
+            render: (_: any, r: RateLimitPolicyItem) => (
               <Space size={4}>
                 <Button
                   type="text"
                   size="small"
-                  icon={<EditOutlined />}
+                  icon={icons.EditOutlined}
                   onClick={() => openEdit(r)}
                 />
                 <Popconfirm
@@ -667,7 +695,7 @@ const RateLimitsTab: React.FC<{
                     type="text"
                     size="small"
                     danger
-                    icon={<DeleteOutlined />}
+                    icon={icons.DeleteOutlined}
                   />
                 </Popconfirm>
               </Space>
@@ -773,26 +801,27 @@ const RateLimitsTab: React.FC<{
         </Form>
       </Modal>
 
-      <Modal
+      <GSDrawer
         open={specOpen}
         width={680}
-        footer={null}
         title={intl.formatMessage({ id: 'enterprise.governance.gatewaySpec' })}
-        onCancel={() => setSpecOpen(false)}
+        onClose={() => setSpecOpen(false)}
       >
-        <pre
-          style={{
-            background: 'var(--ant-color-fill-alter)',
-            padding: 12,
-            borderRadius: 6,
-            maxHeight: 460,
-            overflow: 'auto',
-            fontSize: 12
-          }}
-        >
-          {JSON.stringify(specData, null, 2)}
-        </pre>
-      </Modal>
+        <div style={{ paddingInline: 24 }}>
+          <pre
+            style={{
+              background: 'var(--ant-color-fill-alter)',
+              padding: 12,
+              borderRadius: 'var(--border-radius-base)',
+              maxHeight: 560,
+              overflow: 'auto',
+              fontSize: 'var(--font-size-code)'
+            }}
+          >
+            {JSON.stringify(specData, null, 2)}
+          </pre>
+        </div>
+      </GSDrawer>
     </Flex>
   );
 };
@@ -800,16 +829,16 @@ const RateLimitsTab: React.FC<{
 const GovernancePage: React.FC = () => {
   const intl = useIntl();
   const [search] = useSearchParams();
-  const scopeType = search.get('scope_type') || undefined;
-  const rawScopeId = search.get('scope_id');
-  const scopeId =
-    rawScopeId && Number.isInteger(Number(rawScopeId))
-      ? Number(rawScopeId)
-      : undefined;
+  const { scopeType, scopeId } = parseGovernanceScopeParams(
+    search.get('scope_type'),
+    search.get('scope_id')
+  );
 
   return (
     <PageBox>
       <Tabs
+        className="ais-usage-tabs"
+        tabBarStyle={{ marginBottom: 'var(--ant-margin-lg)' }}
         items={[
           {
             key: 'quotas',

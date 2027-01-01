@@ -35,6 +35,7 @@ export default {
   'menu.resources.cpus': 'CPU',
   'menu.resources.networks': 'Network',
   'menu.resources.storage': 'Storage',
+  'menu.resources.topology': 'Topology',
   'menu.models.modelfiles': 'Model Files',
   'menu.accessControl': 'Access Control',
   'menu.accessControl.apikeys': 'API Keys',

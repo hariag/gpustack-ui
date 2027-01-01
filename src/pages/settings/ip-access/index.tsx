@@ -1,10 +1,16 @@
 import IPRulesEditor from '@/components/ip-rules-editor';
-import { queryOrganizations, type OrganizationItem } from '@/services/enterprise/apis';
+import {
+  queryOrganizations,
+  type OrganizationItem
+} from '@/services/enterprise/apis';
+import { CardWrapper } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Alert, Card, Flex, Select, Tabs, Typography } from 'antd';
+import { Alert, Divider, Flex, Select, Tabs } from 'antd';
 import React, { useEffect, useState } from 'react';
+import { EditorHeader, useEditorStyles } from '../components/editor-layout';
 
 const IPAccessSettings: React.FC = () => {
+  const { styles } = useEditorStyles();
   const intl = useIntl();
   const [orgs, setOrgs] = useState<OrganizationItem[]>([]);
   const [selectedOrgId, setSelectedOrgId] = useState<number | undefined>();
@@ -24,24 +30,22 @@ const IPAccessSettings: React.FC = () => {
   }, []);
 
   return (
-    <Flex vertical gap={16}>
-      <div>
-        <Typography.Title level={4} style={{ marginTop: 0 }}>
-          {intl.formatMessage({ id: 'enterprise.settings.ipAccess' })}
-        </Typography.Title>
-        <Typography.Text type="secondary">
-          {intl.formatMessage({ id: 'enterprise.ip.hierarchyHint' })}
-        </Typography.Text>
-      </div>
+    <div>
+      <EditorHeader
+        title={intl.formatMessage({ id: 'enterprise.settings.ipAccess' })}
+        description={intl.formatMessage({ id: 'enterprise.ip.hierarchyHint' })}
+      />
+      <Divider className={styles.priorityDivider} />
       <Tabs
+        className="ais-usage-tabs"
         items={[
           {
             key: 'platform',
             label: intl.formatMessage({ id: 'enterprise.ip.scopePlatform' }),
             children: (
-              <Card size="small">
+              <CardWrapper style={{ padding: 20 }}>
                 <IPRulesEditor scopeType="platform" />
-              </Card>
+              </CardWrapper>
             )
           },
           {
@@ -64,12 +68,12 @@ const IPAccessSettings: React.FC = () => {
                   }))}
                 />
                 {selectedOrgId ? (
-                  <Card size="small">
+                  <CardWrapper style={{ padding: 20 }}>
                     <IPRulesEditor
                       scopeType="organization"
                       scopeId={selectedOrgId}
                     />
-                  </Card>
+                  </CardWrapper>
                 ) : (
                   <Alert
                     type="info"
@@ -84,7 +88,7 @@ const IPAccessSettings: React.FC = () => {
           }
         ]}
       />
-    </Flex>
+    </div>
   );
 };
 

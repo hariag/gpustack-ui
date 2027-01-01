@@ -18,9 +18,11 @@ import {
   SimpleSelect,
   StatusDot
 } from '@gpustack/core-ui';
+import { exportResourceEvents } from '@/services/enterprise/apis';
+import { DownloadOutlined } from '@ant-design/icons';
 import { useAccess, useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
-import { Input } from 'antd';
+import { App, Input } from 'antd';
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -52,6 +54,8 @@ const humanizePhase = (phase: string): string =>
 const ResourceEvents: React.FC = () => {
   const access = useAccess();
   const intl = useIntl();
+  const { message } = App.useApp();
+  const [exporting, setExporting] = useState(false);
   const canManageUsers = !!access.canSeeOrgAdmin;
   const scope = canManageUsers ? 'all' : 'self';
 
@@ -256,6 +260,69 @@ const ResourceEvents: React.FC = () => {
         selectedUsers={[]}
         onUsersChange={() => {}}
         onRefresh={() => fetchEvents({})}
+        exportingTable={exporting}
+        exportItems={[
+          {
+            key: 'csv',
+            label: (
+              <span className="flex-center gap-8">
+                <DownloadOutlined />
+                <span>CSV</span>
+              </span>
+            ),
+            onClick: async () => {
+              setExporting(true);
+              try {
+                await exportResourceEvents({
+                  format: 'csv',
+                  start_date: queryRef.current.dateRange[0].format('YYYY-MM-DD'),
+                  end_date: queryRef.current.dateRange[1].format('YYYY-MM-DD'),
+                  resource_type: queryRef.current.resourceType,
+                  resource_name: queryRef.current.nameQuery || undefined,
+                  event_types:
+                    queryRef.current.eventTypes.join(',') || undefined
+                });
+              } catch (err: any) {
+                message.error(
+                  err?.message ||
+                    intl.formatMessage({ id: 'common.message.failed' })
+                );
+              } finally {
+                setExporting(false);
+              }
+            }
+          },
+          {
+            key: 'xlsx',
+            label: (
+              <span className="flex-center gap-8">
+                <DownloadOutlined />
+                <span>XLSX</span>
+              </span>
+            ),
+            onClick: async () => {
+              setExporting(true);
+              try {
+                await exportResourceEvents({
+                  format: 'xlsx',
+                  start_date: queryRef.current.dateRange[0].format('YYYY-MM-DD'),
+                  end_date: queryRef.current.dateRange[1].format('YYYY-MM-DD'),
+                  resource_type: queryRef.current.resourceType,
+                  resource_name: queryRef.current.nameQuery || undefined,
+                  event_types:
+                    queryRef.current.eventTypes.join(',') || undefined
+                });
+              } catch (err: any) {
+                message.error(
+                  err?.message ||
+                    intl.formatMessage({ id: 'common.message.failed' })
+                );
+              } finally {
+                setExporting(false);
+              }
+            }
+          }
+        ]}
         extra={
           <>
             <Input
