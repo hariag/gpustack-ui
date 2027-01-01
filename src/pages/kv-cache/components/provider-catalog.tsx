@@ -1,3 +1,4 @@
+import { productLink, productNotice } from '@/constants/brand';
 import { getGpuColor } from '@/pages/backends/config';
 import { localize } from '@/utils/localize';
 import { AutoTooltip, IconFont, ThemeTag } from '@gpustack/core-ui';
@@ -93,7 +94,8 @@ const ProviderCard: React.FC<{
   // and a label pinned inside one would stall against its edges instead
   // of trailing the pointer. It is the only floating text over an
   // unavailable card, so the description's tooltip steps aside there.
-  const unavailable = localize(data.unavailable_reason);
+  const unavailable = productNotice(localize(data.unavailable_reason) || '');
+  const description = productNotice(localize(data.description) || '');
 
   return (
     <div
@@ -152,12 +154,12 @@ const ProviderCard: React.FC<{
                 overflow: 'auto'
               }}
             >
-              {localize(data.description)}
+              {description}
             </div>
           )
         }}
       >
-        {localize(data.description)}
+        {description}
       </Typography.Paragraph>
       <div className="item-footer">
         <span className="frameworks">
@@ -183,12 +185,12 @@ const ProviderCard: React.FC<{
           {data.links?.map((link) => (
             <a
               key={link.url}
-              href={link.url}
+              href={productLink(link.url)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
             >
-              {localize(link.label)}
+              {productNotice(localize(link.label) || '')}
               <IconFont type="icon-external-link"></IconFont>
             </a>
           ))}

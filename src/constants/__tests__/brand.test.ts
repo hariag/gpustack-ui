@@ -50,6 +50,16 @@ test('outbound legacy project links go to the company and other destinations sta
     assert.equal(productLink(href), href);
 });
 
+test('catalog availability notices use the product name in either locale', () => {
+  assert.equal(productNotice('GPUStack 企业版可用'), 'TokenFlash 企业版可用');
+  assert.equal(
+    productNotice('Available in GPUStack Enterprise'),
+    'Available in TokenFlash Enterprise'
+  );
+  assert.equal(productNotice(''), '');
+  assert.equal(productNotice('Mooncake Store'), 'Mooncake Store');
+});
+
 test('product notices keep technical commands usable', () => {
   assert.equal(
     productNotice('GPUStack Server · 数澈软件'),
