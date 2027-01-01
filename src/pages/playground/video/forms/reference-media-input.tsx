@@ -1,5 +1,5 @@
 import { CloseCircleFilled, UploadOutlined } from '@ant-design/icons';
-import { Input } from '@gpustack/core-ui';
+import { Input } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { App, Button, Flex, Tooltip, Upload } from 'antd';
 import type { ChangeEvent } from 'react';

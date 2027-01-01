@@ -1,4 +1,4 @@
-import { FormDrawer } from '@gpustack/core-ui';
+import { FormDrawer } from '@tokenflash/core-ui';
 import { BenchmarkListItem } from '../config/types';
 import DetailContent from './detail-content';
 

@@ -91,19 +91,19 @@ test('applyBrandingToDocument updates title, favicon, CSS vars, and custom CSS',
   });
   assert.equal(document.title, 'MyBrand');
   assert.equal(
-    document.documentElement.style.getPropertyValue('--gpustack-brand-primary'),
+    document.documentElement.style.getPropertyValue('--tokenflash-brand-primary'),
     '#ff0000'
   );
   assert.equal(
-    document.documentElement.style.getPropertyValue('--gpustack-brand-link'),
+    document.documentElement.style.getPropertyValue('--tokenflash-brand-link'),
     '#00ff00'
   );
   assert.equal(
-    document.documentElement.style.getPropertyValue('--gpustack-brand-accent'),
+    document.documentElement.style.getPropertyValue('--tokenflash-brand-accent'),
     '#0000ff'
   );
   assert.equal(
-    document.getElementById('gpustack-branding-css')?.textContent,
+    document.getElementById('tokenflash-branding-css')?.textContent,
     '.brand { color: red; }'
   );
   assert.ok(

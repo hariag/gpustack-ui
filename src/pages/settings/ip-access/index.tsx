@@ -3,7 +3,7 @@ import {
   queryOrganizations,
   type OrganizationItem
 } from '@/services/enterprise/apis';
-import { CardWrapper } from '@gpustack/core-ui';
+import { CardWrapper } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Divider, Flex, Select, Tabs } from 'antd';
 import React, { useEffect, useState } from 'react';

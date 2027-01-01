@@ -9,7 +9,7 @@ import { backendSourceScope } from '@/pages/backends/components/backend-source-e
 import { cacheProviderSourceScope } from '@/pages/kv-cache/components/provider-source-entry';
 import { scheduleCacheProvidersRefresh } from '@/pages/kv-cache/services/provider-catalog';
 import { catalogSourceScope } from '@/pages/llmodels/components/catalog/catalog-source-entry';
-import { IconFont, TextAttribute, useIntl } from '@gpustack/core-ui';
+import { IconFont, TextAttribute, useIntl } from '@tokenflash/core-ui';
 import { Flex, Typography } from 'antd';
 import { createStyles } from 'antd-style';
 import { useEffect, useRef, useState } from 'react';

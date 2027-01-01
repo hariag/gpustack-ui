@@ -16,7 +16,7 @@ let registrationArgs: any;
 mock.module('@ant-design/icons', {
   namedExports: { ExclamationCircleFilled: empty }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: empty,
     HighlightCode: ({ code }) => createElement('pre', null, code),

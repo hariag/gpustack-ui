@@ -1,7 +1,7 @@
 import useCoolColors from '@/hooks/use-cool-colors';
 import useQueryTimeSeriesData from '@/pages/usage/services/use-query-timeseries-data';
-import { Chart, useChartConfig } from '@gpustack/core-ui/charts';
-import { formatLargeNumber } from '@gpustack/core-ui/utils';
+import { Chart, useChartConfig } from '@tokenflash/core-ui/charts';
+import { formatLargeNumber } from '@tokenflash/core-ui/utils';
 import { useIntl } from '@umijs/max';
 import { useSize, useThrottle } from 'ahooks';
 import type { GlobalToken } from 'antd';

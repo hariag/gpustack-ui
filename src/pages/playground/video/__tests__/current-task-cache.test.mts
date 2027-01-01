@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 
 const records = new Map<string, unknown>();
-mock.module('@gpustack/core-ui/utils', {
-  namedExports: { NS_STORE_NAME: 'test-gpustack' }
+mock.module('@tokenflash/core-ui/utils', {
+  namedExports: { NS_STORE_NAME: 'test-tokenflash' }
 });
 mock.module('localforage', {
   defaultExport: {

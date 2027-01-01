@@ -17,7 +17,7 @@ import {
   useTableRowSelection,
   type TableColumnProps,
   type TableOrder
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import { useDebounceFn, useSize } from 'ahooks';
 import {
@@ -68,7 +68,7 @@ import ImportRecipesModal from './import-recipes-modal';
 import RecipeVariantDrawer, { emptyVariantForm } from './recipe-variant-drawer';
 import { saveCustomVariant } from './save-variant';
 
-const VERIFIED = ['upstream-verified', 'gpustack-verified'];
+const VERIFIED = ['upstream-verified', 'tokenflash-verified'];
 const BACKENDS = ['vLLM', 'SGLang', 'MindIE', 'VoxBox'];
 const DEFAULT_PAGE_SIZE = 20;
 // Reserve space for long recipe and model names beside the other columns.

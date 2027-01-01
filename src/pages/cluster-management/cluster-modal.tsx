@@ -1,5 +1,5 @@
 import { PageAction } from '@/config';
-import { GSDrawer } from '@gpustack/core-ui';
+import { GSDrawer } from '@tokenflash/core-ui';
 import React from 'react';
 import ClusterCreate from './cluster-create';
 

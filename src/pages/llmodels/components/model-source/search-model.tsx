@@ -1,5 +1,5 @@
 import { getRequestId, setRquestId } from '@/atoms/models';
-import { BaseSelect, ColumnWrapper, createAxiosToken } from '@gpustack/core-ui';
+import { BaseSelect, ColumnWrapper, createAxiosToken } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Pagination } from 'antd';
 import { isCancel } from 'axios';

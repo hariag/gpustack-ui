@@ -7,7 +7,7 @@ import {
   PlayCircleOutlined,
   StopOutlined
 } from '@ant-design/icons';
-import { AudioAnimation, AudioPlayer } from '@gpustack/core-ui';
+import { AudioAnimation, AudioPlayer } from '@tokenflash/core-ui';
 import { useIntl, useSearchParams } from '@umijs/max';
 import { Alert, Button, Input, Segmented, Upload } from 'antd';
 import React, {

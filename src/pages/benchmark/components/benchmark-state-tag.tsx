@@ -1,4 +1,4 @@
-import { StatusTag } from '@gpustack/core-ui';
+import { StatusTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import React from 'react';
 import {

@@ -191,7 +191,7 @@ mock.module(pathToFileURL(requireAhooks.resolve('tslib')).href, {
 });
 const { useRequest } = await import('ahooks');
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input: { Input },
     InputNumber: NumberInput,

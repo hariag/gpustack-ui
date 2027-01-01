@@ -1,5 +1,5 @@
 import { extractErrorMessage } from '@/pages/playground/config';
-import { useOverlayScroller } from '@gpustack/core-ui';
+import { useOverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { useEffect, useRef, useState } from 'react';

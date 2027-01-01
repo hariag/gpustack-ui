@@ -54,12 +54,12 @@ mock.module('../../hooks/use-assistant-context.ts', {
   defaultExport: () => undefined
 });
 mock.module('ahooks', { namedExports: { useSize: () => undefined } });
-mock.module('@gpustack/core-ui/json-editor', {
+mock.module('@tokenflash/core-ui/json-editor', {
   namedExports: {
     JsonEditor: () => null
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertInfo: ({ message }: { message?: React.ReactNode }) =>
       h('div', { 'data-testid': 'alert' }, message),

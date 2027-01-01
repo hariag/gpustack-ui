@@ -1,5 +1,5 @@
 import { schedulerValidationAtom } from '@/atoms/system';
-import { CheckboxField, Select } from '@gpustack/core-ui';
+import { CheckboxField, Select } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Form, Typography } from 'antd';
 import { useAtomValue } from 'jotai';

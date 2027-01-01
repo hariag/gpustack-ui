@@ -29,7 +29,7 @@ const context = {
   onValuesChange: mock.fn()
 };
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     LabelInfo: ({ label }: any) => createElement('span', null, label),
     Select: ({

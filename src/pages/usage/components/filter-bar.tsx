@@ -7,7 +7,7 @@ import {
   Cascader,
   IconFont,
   SimpleSelect
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import { Button, DatePicker, Dropdown, MenuProps, Tooltip } from 'antd';
 import dayjs from 'dayjs';

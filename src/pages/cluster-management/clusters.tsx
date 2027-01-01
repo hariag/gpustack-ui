@@ -5,7 +5,7 @@ import type { PageActionType } from '@/config/types';
 import useTableFetch from '@/hooks/use-table-fetch';
 import InventoryEmpty from '@/pages/_components/inventory-empty';
 import ResourceSummary from '@/pages/resources/components/resource-summary';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { refreshGpuServiceClusterAccess } from '@/utils/access-probes';
 import {
   DeleteModal,
@@ -16,7 +16,7 @@ import {
   TableProvider,
   useExpandedRowKeys,
   useWatchList
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { message } from 'antd';
@@ -126,7 +126,7 @@ const Clusters: React.FC = () => {
   // Cluster Access lives in the enterprise plugin: it contributes the
   // row action and this self-controlled drawer, owning its own
   // open/close state. OSS just mounts it (nothing without a plugin).
-  const AccessDrawer = getGPUStackPlugin()?.clusterDetail?.AccessDrawer;
+  const AccessDrawer = getTokenFlashPlugin()?.clusterDetail?.AccessDrawer;
   // Node pools only exist under cloud providers — they are what makes a row
   // expandable (see `setDisableExpand`). On a page of Docker / K8s clusters
   // the stream would be held open for rows that can never use it, so gate it

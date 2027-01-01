@@ -10,7 +10,7 @@ import {
   PlusOutlined,
   ThunderboltOutlined
 } from '@ant-design/icons';
-import { AutoTooltip, ThemeTag } from '@gpustack/core-ui';
+import { AutoTooltip, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useSize } from 'ahooks';
 import { Progress, Tooltip } from 'antd';

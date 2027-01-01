@@ -6,7 +6,7 @@ import {
   LabelInfo,
   Select,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Form, Radio } from 'antd';
 import { useEffect, useMemo, useState } from 'react';

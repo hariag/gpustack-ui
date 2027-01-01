@@ -1,5 +1,5 @@
 import { CheckOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
-import { Input as CoreInput } from '@gpustack/core-ui';
+import { Input as CoreInput } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Dropdown, Flex, Form, Tag, Tooltip, Typography } from 'antd';
 import { useState } from 'react';

@@ -10,7 +10,7 @@ import {
 } from '@/services/enterprise/apis';
 import { atom } from 'jotai';
 
-const STORAGE_KEY = 'gpustack:branding';
+const STORAGE_KEY = 'tokenflash:branding';
 const DEFAULT_FAVICON_URL = '/static/tokenflash/mark.svg';
 
 export const DEFAULT_BRANDING: BrandingPublic = {
@@ -90,15 +90,15 @@ export function applyBrandingToDocument(branding: BrandingPublic): void {
   }
   const root = document.documentElement;
   if (branding.color_primary) {
-    root.style.setProperty('--gpustack-brand-primary', branding.color_primary);
+    root.style.setProperty('--tokenflash-brand-primary', branding.color_primary);
   }
   if (branding.color_link) {
-    root.style.setProperty('--gpustack-brand-link', branding.color_link);
+    root.style.setProperty('--tokenflash-brand-link', branding.color_link);
   }
   if (branding.color_accent) {
-    root.style.setProperty('--gpustack-brand-accent', branding.color_accent);
+    root.style.setProperty('--tokenflash-brand-accent', branding.color_accent);
   }
-  const styleId = 'gpustack-branding-css';
+  const styleId = 'tokenflash-branding-css';
   let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
   if (branding.custom_css && branding.custom_css.trim()) {
     if (!styleEl) {

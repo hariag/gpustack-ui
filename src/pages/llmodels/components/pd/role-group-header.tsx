@@ -1,5 +1,5 @@
 import { CaretDownOutlined } from '@ant-design/icons';
-import { ExpandedRowGrid } from '@gpustack/core-ui';
+import { ExpandedRowGrid } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import React from 'react';

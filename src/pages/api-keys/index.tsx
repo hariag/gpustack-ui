@@ -22,7 +22,7 @@ import {
   IconFont,
   Table as SealTable,
   type TableOrder
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import IPRulesEditor from '@/components/ip-rules-editor';
 import { rotateApiKey } from '@/services/enterprise/apis';
 import { useAccess, useIntl, useModel, useNavigate } from '@umijs/max';

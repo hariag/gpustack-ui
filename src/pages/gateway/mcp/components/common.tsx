@@ -15,7 +15,7 @@ import {
   SlackOutlined,
   WindowsFilled
 } from '@ant-design/icons';
-import { StatusTag } from '@gpustack/core-ui';
+import { StatusTag } from '@tokenflash/core-ui';
 import { Flex } from 'antd';
 import { browserLink } from '../config/access';
 import type { McpCatalogItem } from '../config/types';

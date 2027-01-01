@@ -27,7 +27,7 @@ mock.module('@umijs/max', {
     })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     InputNumber: ({ value, onChange, ...props }: any) =>
       createElement('input', {

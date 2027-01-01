@@ -1,4 +1,4 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { request } from '@umijs/max';
 import type {
   SourceConfig,
@@ -18,7 +18,7 @@ const sourceUrl = (kind: SourceProbeKind) => `${OTA_SOURCE_API}/${kind}`;
 // browser through an `<a>`, so it carries the API prefix `request` would have
 // added on its own.
 export const builtinDocumentUrl = (kind: SourceProbeKind) =>
-  `/${GPUSTACK_API_BASE_URL}${sourceUrl(kind)}/builtin`;
+  `/${TOKENFLASH_API_BASE_URL}${sourceUrl(kind)}/builtin`;
 
 export async function queryOtaSource(kind: SourceProbeKind) {
   return request<SourceConfig>(sourceUrl(kind), {

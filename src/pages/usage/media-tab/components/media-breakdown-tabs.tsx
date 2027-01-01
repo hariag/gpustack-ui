@@ -1,4 +1,4 @@
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { useIntl } from '@umijs/max';
 import { Tabs } from 'antd';
 import React, { useMemo } from 'react';
@@ -31,7 +31,7 @@ const MediaBreakdownTabs: React.FC<{
   const intl = useIntl();
 
   const extraTabs: BreakdownExtraTab[] =
-    getGPUStackPlugin()?.usage?.breakdownExtraTabs ?? [];
+    getTokenFlashPlugin()?.usage?.breakdownExtraTabs ?? [];
 
   const items = useMemo(() => {
     const extraItems = extraTabs

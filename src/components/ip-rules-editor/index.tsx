@@ -16,7 +16,7 @@ import {
   StatusDot,
   ThemeTag,
   icons
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,

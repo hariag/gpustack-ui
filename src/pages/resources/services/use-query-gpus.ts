@@ -1,4 +1,4 @@
-import { useQueryDataList } from '@gpustack/core-ui';
+import { useQueryDataList } from '@tokenflash/core-ui';
 import { queryGpuDevicesList } from '../apis';
 import { GPUDeviceItem as ListItem } from '../config/types';
 

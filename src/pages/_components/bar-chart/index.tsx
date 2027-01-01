@@ -1,6 +1,6 @@
 import useCoolColors from '@/hooks/use-cool-colors';
-import { Chart, useChartConfig } from '@gpustack/core-ui/charts';
-import { formatLargeNumber } from '@gpustack/core-ui/utils';
+import { Chart, useChartConfig } from '@tokenflash/core-ui/charts';
+import { formatLargeNumber } from '@tokenflash/core-ui/utils';
 import { Empty, Spin, theme } from 'antd';
 import _ from 'lodash';
 import React, {

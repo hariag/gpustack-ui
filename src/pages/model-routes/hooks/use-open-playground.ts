@@ -1,12 +1,12 @@
 import { getCurrentOrg, getOrgById } from '@/atoms/user';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { useNavigate } from '@umijs/max';
 import { modelCategoriesMap } from '../../llmodels/config';
 import { categoryToPathMap } from '../../llmodels/config/button-actions';
 
 const useOpenPlayground = () => {
   const navigate = useNavigate();
-  const plugin = getGPUStackPlugin();
+  const plugin = getTokenFlashPlugin();
 
   const generateModelName = (row: any) => {
     // if has plugin, it means is enterpise edition, we need to generate the model name with org name prefix, otherwise, we just use the model name

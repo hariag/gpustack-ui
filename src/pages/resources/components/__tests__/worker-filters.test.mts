@@ -12,7 +12,7 @@ const inputs = new Map<string, any>();
 mock.module('@ant-design/icons', {
   namedExports: { SearchOutlined: empty, SyncOutlined: empty }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect: (props: any) => {
       inputs.set(props['aria-label'], props);

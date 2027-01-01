@@ -1,5 +1,5 @@
 import { InfoCircleOutlined } from '@ant-design/icons';
-import { OverlayScroller, ThemeTag } from '@gpustack/core-ui';
+import { OverlayScroller, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Divider, Flex, Tooltip } from 'antd';
 import React from 'react';

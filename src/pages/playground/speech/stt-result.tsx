@@ -1,5 +1,5 @@
 import { FileTextOutlined, UserOutlined } from '@ant-design/icons';
-import { CopyButton } from '@gpustack/core-ui';
+import { CopyButton } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Segmented, Spin, Tag } from 'antd';
 import { useState } from 'react';

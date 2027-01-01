@@ -14,7 +14,7 @@ mock.module('@umijs/max', {
     })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { ImageURLInput: empty, ThumbImage: empty, IconFont: empty }
 });
 mock.module('@ant-design/icons', {

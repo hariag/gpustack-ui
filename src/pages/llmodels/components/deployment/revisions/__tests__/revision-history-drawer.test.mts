@@ -14,7 +14,7 @@ mock.module('@ant-design/icons', {
     UndoOutlined: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: empty,
     GSDrawer: ({ open, children }: any) =>

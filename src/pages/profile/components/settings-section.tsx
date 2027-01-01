@@ -2,7 +2,7 @@ import { Flex, Typography } from 'antd';
 import { createStyles } from 'antd-style';
 import React from 'react';
 
-// TEMP FIX: SectionHeader is not (yet) exported by @gpustack/core-ui, which
+// TEMP FIX: SectionHeader is not (yet) exported by @tokenflash/core-ui, which
 // made the import undefined and crashed the page. Local stand-in with the
 // same props (icon / title / description / style) until core-ui ships it.
 const SectionHeader: React.FC<{

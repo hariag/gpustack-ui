@@ -4,7 +4,7 @@
 import { userSettingsHelperAtom } from '@/atoms/settings';
 import FullMarkdown from '@/components/full-markdown';
 import { DownOutlined, RightOutlined } from '@ant-design/icons';
-import { CopyButton, useOverlayScroller } from '@gpustack/core-ui';
+import { CopyButton, useOverlayScroller } from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import { Alert, Button, Card, Flex, Image, Spin, Tag, Typography } from 'antd';
 import { useAtomValue } from 'jotai';

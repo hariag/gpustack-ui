@@ -38,7 +38,7 @@ import {
   CopyButton,
   Table as SealTable,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Flex, Tag, Tooltip } from 'antd';

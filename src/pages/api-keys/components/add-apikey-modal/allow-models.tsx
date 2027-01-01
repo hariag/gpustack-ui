@@ -6,7 +6,7 @@ import {
   SelectPanel,
   ThemeTag,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Checkbox, Divider, Flex, Form, Radio, Typography } from 'antd';
 import { createStyles } from 'antd-style';

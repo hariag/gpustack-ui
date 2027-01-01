@@ -1,4 +1,4 @@
-import { StatusDot } from '@gpustack/core-ui';
+import { StatusDot } from '@tokenflash/core-ui';
 import { Tooltip } from 'antd';
 import type { TraceMessage } from './presentation';
 import styles from './request-http-status.module.less';

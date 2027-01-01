@@ -1,4 +1,4 @@
-import { NS_STORE_NAME } from '@gpustack/core-ui/utils';
+import { NS_STORE_NAME } from '@tokenflash/core-ui/utils';
 import localStore from './store';
 
 const IS_FIRST_LOGIN = 'is_first_login';

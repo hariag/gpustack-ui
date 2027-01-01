@@ -14,7 +14,7 @@ const scopedClusters = [
   { value: 2, label: 'cluster-two', state: 'ready', owner_principal_id: 2 }
 ];
 const handoff = {};
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input: { Input: InputField, TextArea: InputField },
     Select: (props: any) => {

@@ -3,7 +3,7 @@ import {
   CheckboxField,
   InputNumber as CInputNumber,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Switch, Tooltip } from 'antd';
 import _ from 'lodash';
@@ -22,7 +22,7 @@ import {
 } from '../utils/backend-engine';
 import { RoleSection } from './roles/override-section';
 
-// GPUStack's own three, then the backends' own most recipes use. Each is
+// TokenFlash's own three, then the backends' own most recipes use. Each is
 // shown as the field holds it and the backend takes it; any other is typed
 // in, e.g. eagle for EAGLE-1/2, which few recipes use.
 const algorithmOptions = [

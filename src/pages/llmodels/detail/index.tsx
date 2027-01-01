@@ -1,6 +1,6 @@
 import { usePublishAssistantContext } from '@/components/assistant/page-context';
 import modelSurface from '@/pages/llmodels/style/model-surface.module.less';
-import { HeaderLeft, PageBreadcrumb } from '@gpustack/core-ui';
+import { HeaderLeft, PageBreadcrumb } from '@tokenflash/core-ui';
 import { useAccess, useIntl, useSearchParams } from '@umijs/max';
 import { App, Button, Flex, Result, Tabs } from 'antd';
 import {

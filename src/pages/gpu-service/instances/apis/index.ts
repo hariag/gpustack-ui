@@ -24,28 +24,28 @@ export const GPU_SERVICE_INSTANCES_LOG_API = (params: {
   name: string;
   clusterID?: number;
 }) =>
-  `/clusters/${params.clusterID}/proxy/apis/worker.gpustack.ai/v1/namespaces/${params.namespace}/instances/${params.name}/log`;
+  `/clusters/${params.clusterID}/proxy/apis/worker.tokenflash.ai/v1/namespaces/${params.namespace}/instances/${params.name}/log`;
 
 export const GPU_SERVICE_INSTANCES_EVENTS_API = (params: {
   namespace: string;
   name: string;
   clusterID?: number;
 }) =>
-  `/clusters/${params.clusterID}/proxy/apis/worker.gpustack.ai/v1/namespaces/${params.namespace}/instances/${params.name}/events`;
+  `/clusters/${params.clusterID}/proxy/apis/worker.tokenflash.ai/v1/namespaces/${params.namespace}/instances/${params.name}/events`;
 
 export const GPU_SERVICE_INSTANCE_PV_EVENTS_API = (params: {
   namespace: string;
   name: string;
   clusterID?: number;
 }) =>
-  `/clusters/${params.clusterID}/proxy/apis/worker.gpustack.ai/v1/namespaces/${params.namespace}/instancepersistentvolumes/${params.name}/events`;
+  `/clusters/${params.clusterID}/proxy/apis/worker.tokenflash.ai/v1/namespaces/${params.namespace}/instancepersistentvolumes/${params.name}/events`;
 
 export const GPU_SERVICE_INSTANCES_METRICS_API = (params: {
   namespace: string;
   name: string;
   clusterID?: number;
 }) =>
-  `/clusters/${params.clusterID}/proxy/apis/worker.gpustack.ai/v1/namespaces/${params.namespace}/instances/${params.name}/metrics`;
+  `/clusters/${params.clusterID}/proxy/apis/worker.tokenflash.ai/v1/namespaces/${params.namespace}/instances/${params.name}/metrics`;
 
 // =========== Instances ===========
 

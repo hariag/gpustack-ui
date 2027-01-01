@@ -41,7 +41,7 @@ const pass = ({ children }: any) => createElement(Fragment, null, children);
 const empty = () => null;
 const grid = Object.assign(pass, { Cell: pass });
 let displayedStatus: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: pass,
     TooltipOverlayScroller: ({ title, children }: any) =>
@@ -132,7 +132,7 @@ const mockLocal = (relative: string, exports: any) =>
   mock.module(new URL(relative, import.meta.url).href, exports);
 mockLocal('../../../style/instance-item.less', { defaultExport: '' });
 mockLocal('../../../../../config/settings.ts', {
-  namedExports: { tableSorter: () => undefined, GPUSTACK_API_BASE_URL: 'v2' }
+  namedExports: { tableSorter: () => undefined, TOKENFLASH_API_BASE_URL: 'v2' }
 });
 mockLocal('../../../../../atoms/system.ts', {
   namedExports: { systemConfigAtom: monitoringConfig }

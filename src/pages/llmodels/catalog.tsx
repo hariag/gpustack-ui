@@ -8,7 +8,7 @@ import {
   IconFont,
   InfiniteScrollerProvider,
   useBodyScroll
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { Segmented, message } from 'antd';
 import { useAtom } from 'jotai';

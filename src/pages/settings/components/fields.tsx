@@ -1,4 +1,4 @@
-import { BaseSelect, useAppUtils, useIntl } from '@gpustack/core-ui';
+import { BaseSelect, useAppUtils, useIntl } from '@tokenflash/core-ui';
 import { Button, Flex, Input, Switch, Typography } from 'antd';
 import { useId, type ChangeEvent } from 'react';
 import { emptySecret, secretSet, targetChanged } from '../config/draft';

@@ -176,7 +176,7 @@ test('normalized submit values override raw form roles and selectors', () => {
       { name: 'prefill', backend_parameters: ['--max-model-len=32768'] },
       { name: 'decode', backend_parameters: ['--max-model-len=16384'] }
     ],
-    env: { GPUSTACK_SKIP_MODEL_EVALUATION: '1' },
+    env: { TOKENFLASH_SKIP_MODEL_EVALUATION: '1' },
     gpu_selector: null,
     scaling_schedule: null
   };

@@ -21,7 +21,7 @@ const passingTest = (name, checks = '') => `
 `;
 
 function createProject(context, files) {
-  const directory = mkdtempSync(join(tmpdir(), 'gpustack-test-runner-'));
+  const directory = mkdtempSync(join(tmpdir(), 'tokenflash-test-runner-'));
   context.after(() => rmSync(directory, { recursive: true, force: true }));
   mkdirSync(join(directory, 'src'));
   mkdirSync(join(directory, 'scripts'));

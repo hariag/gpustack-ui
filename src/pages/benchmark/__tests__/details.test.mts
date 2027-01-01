@@ -49,7 +49,7 @@ mock.module('ahooks', {
   }
 });
 mock.module('antd', { namedExports: { ConfigProvider: pass, Flex: pass } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children, tooltipProps }: any) =>
       createElement(

@@ -10,7 +10,7 @@ mock.module('@umijs/max', {
   }
 });
 mock.module('ahooks', { namedExports: { useSize: () => undefined } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     useOverlayScroller: () => ({ initialize: () => {} })

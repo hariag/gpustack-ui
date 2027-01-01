@@ -1,7 +1,7 @@
 import useUserSettings from '@/hooks/use-user-settings';
 import { json2Yaml, yaml2Json } from '@/pages/backends/config';
-import { ModalFooter, useSubmitLock } from '@gpustack/core-ui';
-import { YamlEditor } from '@gpustack/core-ui/yaml-editor';
+import { ModalFooter, useSubmitLock } from '@tokenflash/core-ui';
+import { YamlEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Modal } from 'antd';
 import _ from 'lodash';

@@ -1,5 +1,5 @@
 import { PageAction } from '@/config';
-import { ModalFooter, SubDrawer } from '@gpustack/core-ui';
+import { ModalFooter, SubDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useRef, useState } from 'react';
 import { FormData as PublicKeyFormData } from '../../public-keys/config/types';

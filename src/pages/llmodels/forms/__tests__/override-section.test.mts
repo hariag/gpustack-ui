@@ -11,7 +11,7 @@ mock.module('@umijs/max', {
     })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: any) => createElement('span', null, children),
     LabelInfo: ({ label }: any) => createElement('span', null, label)

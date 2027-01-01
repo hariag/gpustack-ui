@@ -6,7 +6,7 @@ import {
   ModalFooter,
   useAppUtils,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Modal } from 'antd';
 import React, { useEffect } from 'react';

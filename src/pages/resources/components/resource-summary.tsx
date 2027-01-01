@@ -1,4 +1,4 @@
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import styles from './resource-summary.module.less';

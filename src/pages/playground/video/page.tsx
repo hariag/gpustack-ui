@@ -1,6 +1,6 @@
 import { userAtom } from '@/atoms/user';
 import { HistoryOutlined } from '@ant-design/icons';
-import { AlertInfo, DeleteModal, IconFont } from '@gpustack/core-ui';
+import { AlertInfo, DeleteModal, IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Tooltip } from 'antd';
 import { useAtomValue } from 'jotai';

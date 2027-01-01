@@ -3,7 +3,7 @@ import {
   ScrollSpyTabs,
   SectionHeader,
   StatusDot
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Button, Collapse, Flex, Typography } from 'antd';
 import { createStyles } from 'antd-style';
 import type { ReactNode, Ref } from 'react';

@@ -488,7 +488,7 @@ export default {
   'assistant.questions.readOnly': '问答已关闭',
   'assistant.tools.enable_capabilities': '准备排查工具',
   'assistant.tools.get_model_metrics': '查询模型指标',
-  'assistant.tools.inspect_gpustack_source': '检查平台源码',
+  'assistant.tools.inspect_tokenflash_source': '检查平台源码',
   'assistant.tools.inspect_model_diagnostics': '诊断部署',
   'assistant.tools.inspect_request_trace': '查看请求链路',
   'assistant.tools.inspect_system_health': '检查系统状态',

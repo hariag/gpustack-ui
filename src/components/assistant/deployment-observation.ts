@@ -23,7 +23,7 @@ import type {
 } from '@/pages/llmodels/config/types';
 import { modelTenantKey } from '@/pages/llmodels/model-changes';
 import { isWaitingForSchedule } from '@/pages/llmodels/utils/deployment-lifecycle';
-import { useChunkRequest } from '@gpustack/core-ui';
+import { useChunkRequest } from '@tokenflash/core-ui';
 import { isAxiosError } from 'axios';
 import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 

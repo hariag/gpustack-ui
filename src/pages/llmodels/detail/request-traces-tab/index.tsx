@@ -5,7 +5,7 @@ import {
   BaseSelect,
   CopyButton,
   NoResult
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Empty, Flex, Form, Input, Typography } from 'antd';
 import _ from 'lodash';

@@ -21,7 +21,7 @@ const InputField = ({ value, onChange, label, labelExtra }: any) =>
       onChange
     })
   );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input: { Input: InputField },
     Select: ({ footer, label, onChange }: any) => {
@@ -89,7 +89,7 @@ const { default: BackendFields } = await import('../backend.tsx');
 test('backend selections without option data preserve the role environment', async () => {
   const root = createRoot(dom.window.document.getElementById('root')!);
   const formRef = createRef<FormInstance>();
-  const env = { GPUSTACK_SKIP_MODEL_EVALUATION: '1', LOG_LEVEL: 'debug' };
+  const env = { TOKENFLASH_SKIP_MODEL_EVALUATION: '1', LOG_LEVEL: 'debug' };
   const onValuesChange = mock.fn();
   const Harness = () => {
     const [form] = Form.useForm();
@@ -143,7 +143,7 @@ test('backend selections without option data preserve the role environment', asy
     assert.equal(onValuesChange.mock.callCount(), 2);
 
     const defaults = {
-      GPUSTACK_SKIP_MODEL_EVALUATION: '0',
+      TOKENFLASH_SKIP_MODEL_EVALUATION: '0',
       VERSION_ENV: 'configured'
     };
     await select('models.form.backendVersion', '2.0', {

@@ -489,7 +489,7 @@ export const adaptVideoRequest = async (
   const placeholderMap = new Map<string, string>();
 
   const adapted = adaptH3Core(parameters, capabilities, (file, kind, field) => {
-    const token = `__GPUSTACK_PENDING_${field}__`;
+    const token = `__TOKENFLASH_PENDING_${field}__`;
     pendingUploads.push({ field, file, kind });
     placeholderMap.set(field, token);
     return token;
@@ -541,7 +541,7 @@ export const adaptVideoRequestForCode = (
       (file, kind, field) => {
         const env = `${field.toUpperCase()}_PATH`;
         const mime = resolveMimeType(file) || `${kind}/octet-stream`;
-        const placeholder = `__GPUSTACK_DATA_URI_${env}__`;
+        const placeholder = `__TOKENFLASH_DATA_URI_${env}__`;
         inlineMedia.push({ field, env, mime, placeholder });
         return placeholder;
       }

@@ -1,5 +1,5 @@
-import { AutoTooltip, ModalFooter, ScrollerModal } from '@gpustack/core-ui';
-import { exportJsonToExcel } from '@gpustack/core-ui/excel';
+import { AutoTooltip, ModalFooter, ScrollerModal } from '@tokenflash/core-ui';
+import { exportJsonToExcel } from '@tokenflash/core-ui/excel';
 import { useIntl } from '@umijs/max';
 import { Table, TableColumnType } from 'antd';
 import dayjs from 'dayjs';

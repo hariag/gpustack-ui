@@ -6,7 +6,7 @@ import {
   SafetyCertificateOutlined,
   SearchOutlined
 } from '@ant-design/icons';
-import { AutoTooltip, BaseSelect, TablePagination } from '@gpustack/core-ui';
+import { AutoTooltip, BaseSelect, TablePagination } from '@tokenflash/core-ui';
 import { Button, Col, Empty, Flex, Input, Row } from 'antd';
 import { useState } from 'react';
 import { accessState, filterCatalog, type Filter } from '../config/access';

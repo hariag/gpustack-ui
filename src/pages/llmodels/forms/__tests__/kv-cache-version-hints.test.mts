@@ -6,7 +6,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { BackendOption, PDMode } from '../../config/types';
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CheckboxField: ({ checked, disabled, onChange, label }: any) =>
       createElement('input', {

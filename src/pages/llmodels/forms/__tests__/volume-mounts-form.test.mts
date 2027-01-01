@@ -5,7 +5,7 @@ import { after, mock, test } from 'node:test';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input: {
       Input: ({ value, onChange, label, status }: any) =>

@@ -1,5 +1,5 @@
 import { WarningOutlined } from '@ant-design/icons';
-import { TooltipOverlayScroller } from '@gpustack/core-ui';
+import { TooltipOverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import type { ModelInstanceListItem } from '../../config/types';

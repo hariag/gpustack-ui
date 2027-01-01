@@ -14,7 +14,7 @@ import {
   Table as SealTable,
   StatusDot,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { App, Button, Divider, Empty, Flex, Popconfirm } from 'antd';
 import dayjs from 'dayjs';

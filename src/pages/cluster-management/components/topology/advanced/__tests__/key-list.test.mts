@@ -11,7 +11,7 @@ mock.module('@ant-design/icons', {
     PlusOutlined: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ThemeTag: ({ opacity, ...props }: any) => createElement(Tag, props)
   }
@@ -201,7 +201,7 @@ test('dragging adjacent candidate keys changes their priority in both directions
 });
 
 test('the built-in key stays first and cannot be dragged or deleted', async (t) => {
-  const lockedKey = 'topology.gpustack.ai/zone';
+  const lockedKey = 'topology.tokenflash.ai/zone';
   const list = await mount(['key-a', lockedKey, 'key-b'], lockedKey);
   t.after(list.unmount);
 

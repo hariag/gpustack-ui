@@ -5,7 +5,7 @@ import { act, createElement, forwardRef, useImperativeHandle } from 'react';
 import type { DraftLayer } from '../draft';
 
 const empty = () => null;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     DeleteModal: forwardRef((_props, ref) => {
       useImperativeHandle(ref, () => ({ show: empty }));

@@ -4,7 +4,7 @@ import { after, mock, test } from 'node:test';
 import { act, Fragment, createElement as h } from 'react';
 import type { FormProps, Setting } from '../config/types.ts';
 
-const { GPUStackPluginManager } = await import('../../../plugins/manager.ts');
+const { TokenFlashPluginManager } = await import('../../../plugins/manager.ts');
 const { supportedSettings } = await import('../config/draft.ts');
 const dom = new JSDOM('<div id="root"></div>');
 Object.defineProperties(globalThis, {
@@ -23,7 +23,7 @@ const request = async () => {
   if (failure) throw failure;
   return { items: [{ key: 'log_query', fields: ['enabled', 'url'] }] };
 };
-GPUStackPluginManager.register('enterprise', {
+TokenFlashPluginManager.register('enterprise', {
   canInitializeConsole: (context) => allowed && context.request === request,
   settings: {
     sections: [
@@ -50,7 +50,7 @@ mock.module(new URL('../components/editor.tsx', import.meta.url).href, {
 const wrap = ({ children }: any) => h(Fragment, null, children);
 const input = ({ 'aria-label': label }: any) =>
   h('input', { 'aria-label': label });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     ThemeTag: wrap,

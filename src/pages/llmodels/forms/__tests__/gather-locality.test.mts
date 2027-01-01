@@ -19,7 +19,7 @@ const FieldLabel = ({ label, description }: any) =>
     createElement('span', { 'data-qa-label': '' }, label),
     createElement('span', { 'data-qa-help': '' }, description)
   );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     LabelInfo: FieldLabel,
     Select: ({

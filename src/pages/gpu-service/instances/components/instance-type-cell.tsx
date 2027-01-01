@@ -1,5 +1,5 @@
 import { InfoCircleOutlined } from '@ant-design/icons';
-import { AutoTooltip, IconFont } from '@gpustack/core-ui';
+import { AutoTooltip, IconFont } from '@tokenflash/core-ui';
 import { Flex, Tooltip } from 'antd';
 import React from 'react';
 

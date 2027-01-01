@@ -1,4 +1,4 @@
-import { icons } from '@gpustack/core-ui';
+import { icons } from '@tokenflash/core-ui';
 import { ImagePullPolicy } from './types';
 
 export const TemplateStatusValueMap = {

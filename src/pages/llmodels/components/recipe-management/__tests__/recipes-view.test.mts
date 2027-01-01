@@ -40,7 +40,7 @@ const page = {
 };
 let response = async () => page;
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: container,
     BaseSelect: (props: any) => {
@@ -184,7 +184,7 @@ test('the source filter requests the five groups shown in the list', async (t) =
       sourceFilter.options.map(({ value, label }: any) => [value, label])
     ),
     {
-      gpustack: 'TokenFlash',
+      tokenflash: 'TokenFlash',
       vllm: 'vLLM Recipes',
       sglang: 'SGLang Cookbook',
       community: 'models.recipe.manage.community',

@@ -1,7 +1,7 @@
 import { HelpTooltip, TimeRangeControl } from '@/pages/_components/monitoring';
 import useGrafanaLink from '@/pages/resources/hooks/use-grafana-link';
 import { ReloadOutlined } from '@ant-design/icons';
-import { GrafanaIcon } from '@gpustack/core-ui';
+import { GrafanaIcon } from '@tokenflash/core-ui';
 import { Button, ConfigProvider, Flex, Space, Tooltip, Typography } from 'antd';
 import classNames from 'classnames';
 import dayjs from 'dayjs';

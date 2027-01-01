@@ -224,7 +224,7 @@ export default {
     'Переопределяет образ контейнера TokenFlash Operator. Оставьте пустым, чтобы использовать значение сервера по умолчанию.',
   'clusters.namespace.title': 'Пространство имён',
   'clusters.namespace.tip':
-    'Пространство имён Kubernetes, для которого формируются манифесты кластера. Оставьте пустым, чтобы использовать gpustack-system.',
+    'Пространство имён Kubernetes, для которого формируются манифесты кластера. Оставьте пустым, чтобы использовать tokenflash-system.',
   'clusters.clusterType.title': 'Тип кластера',
   'clusters.modelService.title': 'Сервис моделей',
   'clusters.modelService.tip':

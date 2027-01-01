@@ -68,7 +68,7 @@ const requestProviderProxy = async (
   // pages remain. The API caps `per_page` at 200 while `/v2/sizes` holds 311
   // entries, so a single call stopped at the cap and the GPU sizes past it —
   // every one NYC2 offers — never reached the instance-type dropdown
-  // (gpustack#6495). Providers without this envelope (Shuihua) take the early
+  // (tokenflash#6495). Providers without this envelope (Shuihua) take the early
   // return and behave exactly as before. `next` targets the provider host,
   // which the proxy refuses by design, so each follow-up re-issues the same
   // request with an incrementing `page` instead of following the link.

@@ -15,7 +15,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ formatMessage: ({ id }: any) => translations[id] || id })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect: ({ options, value, onChange }: any) =>
       createElement(

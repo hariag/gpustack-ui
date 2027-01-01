@@ -125,7 +125,7 @@ function renderLayout(
       }
     },
     '@/plugins': {
-      getGPUStackPlugin: () => plugin,
+      getTokenFlashPlugin: () => plugin,
       canInitializeConsole: async () => mode === 'normal' || mode === undefined
     },
     '@/utils/access-probes': {
@@ -164,7 +164,7 @@ function renderLayout(
         );
       }
     },
-    '@gpustack/core-ui': { CoreUIProvider: passthrough, IconFont: () => null },
+    '@tokenflash/core-ui': { CoreUIProvider: passthrough, IconFont: () => null },
     '@umijs/max': {
       Outlet: mark('route'),
       useLocation: () => ({ pathname: options.pathname ?? '/dashboard' }),

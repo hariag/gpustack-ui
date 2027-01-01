@@ -5,7 +5,7 @@ import {
   Select as SealSelect,
   Switch as SealSwitch,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Input, Segmented, Typography } from 'antd';
 import React, { useMemo } from 'react';

@@ -1,5 +1,5 @@
 import { CheckOutlined } from '@ant-design/icons';
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { Flex } from 'antd';
 import { createStyles } from 'antd-style';
 import type { ReactNode } from 'react';

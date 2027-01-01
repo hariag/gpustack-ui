@@ -5,7 +5,7 @@ import {
   Table as SealTable,
   SectionTitle,
   type TableOrder
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Typography } from 'antd';
 import { useState, type CSSProperties } from 'react';

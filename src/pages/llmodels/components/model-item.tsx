@@ -1,5 +1,5 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { ApiOutlined, PlayCircleOutlined } from '@ant-design/icons';
 import {
   AutoTooltip,
@@ -9,7 +9,7 @@ import {
   TagsWrapper,
   TemplateCard,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useNavigate } from '@umijs/max';
 import { Button, Flex, Tooltip, Typography } from 'antd';
 import classNames from 'classnames';
@@ -51,7 +51,7 @@ const ModelItem: React.FC<{
   // `myModels.useGenerateActions` — same seam as the cluster list's
   // row actions. Without the plugin the menu holds just the built-ins.
   const { useGenerateActions, useExtraVisible } =
-    getGPUStackPlugin()?.myModels || {};
+    getTokenFlashPlugin()?.myModels || {};
   // Whether the plugin's block below the tags actually renders content.
   // Only the plugin can answer (its own context decides), and the host
   // needs it because the layout around the slot changes: with content

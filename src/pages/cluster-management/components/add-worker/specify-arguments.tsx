@@ -4,7 +4,7 @@ import {
   AlertBlockInfo as AlertInfoBlock,
   HighlightCode,
   SwitchCard
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Input, Radio, Switch, Typography } from 'antd';
 import React, { useEffect } from 'react';
@@ -128,12 +128,12 @@ const SpecifyArguments: React.FC<AddWorkerStepProps> = ({ disabled }) => {
 
   const containerNameConfig = summary.get('containerNameConfig') || {
     enable: true,
-    name: 'gpustack-worker'
+    name: 'tokenflash-worker'
   };
 
-  const gpustackDataVolumeConfig = summary.get('gpustackDataVolumeConfig') || {
+  const tokenflashDataVolumeConfig = summary.get('tokenflashDataVolumeConfig') || {
     enable: true,
-    path: 'gpustack-data'
+    path: 'tokenflash-data'
   };
 
   const kvTransferIfnameConfig = summary.get('kvTransferIfnameConfig') || {
@@ -207,8 +207,8 @@ const SpecifyArguments: React.FC<AddWorkerStepProps> = ({ disabled }) => {
     const unregisterModelDir = registerField('modelDirConfig');
     const unregisterCacheDir = registerField('cacheDirConfig');
     const unregisterContainerName = registerField('containerNameConfig');
-    const unregisterGpustackDataVolume = registerField(
-      'gpustackDataVolumeConfig'
+    const unregisterTokenFlashDataVolume = registerField(
+      'tokenflashDataVolumeConfig'
     );
     const unregisterVersion = registerField('dtkVersion');
     const unregisterKvTransferIfname = registerField('kvTransferIfnameConfig');
@@ -218,7 +218,7 @@ const SpecifyArguments: React.FC<AddWorkerStepProps> = ({ disabled }) => {
       unregisterModelDir();
       unregisterCacheDir();
       unregisterContainerName();
-      unregisterGpustackDataVolume();
+      unregisterTokenFlashDataVolume();
       unregisterVersion();
     };
   }, []);
@@ -242,12 +242,12 @@ const SpecifyArguments: React.FC<AddWorkerStepProps> = ({ disabled }) => {
 
     updateField('containerNameConfig', {
       enable: true,
-      name: 'gpustack-worker'
+      name: 'tokenflash-worker'
     });
 
-    updateField('gpustackDataVolumeConfig', {
+    updateField('tokenflashDataVolumeConfig', {
       enable: true,
-      path: 'gpustack-data'
+      path: 'tokenflash-data'
     });
 
     updateField('externalWorkerIPConfig', {
@@ -535,7 +535,7 @@ const SpecifyArguments: React.FC<AddWorkerStepProps> = ({ disabled }) => {
           />
         )}
 
-        {/* gpustack data volume config */}
+        {/* tokenflash data volume config */}
         <SwitchSetting
           showSwitch={false}
           label={intl.formatMessage({ id: 'clusters.addworker.dataVolume' })}
@@ -543,19 +543,19 @@ const SpecifyArguments: React.FC<AddWorkerStepProps> = ({ disabled }) => {
             {
               id: 'common.help.default'
             },
-            { content: 'gpustack-data' }
+            { content: 'tokenflash-data' }
           )}
-          checked={gpustackDataVolumeConfig.enable}
-          value={gpustackDataVolumeConfig.path}
+          checked={tokenflashDataVolumeConfig.enable}
+          value={tokenflashDataVolumeConfig.path}
           onChange={(checked) =>
-            updateField('gpustackDataVolumeConfig', {
-              ...gpustackDataVolumeConfig,
+            updateField('tokenflashDataVolumeConfig', {
+              ...tokenflashDataVolumeConfig,
               enable: checked
             })
           }
           onInputChange={(value) =>
-            updateField('gpustackDataVolumeConfig', {
-              ...gpustackDataVolumeConfig,
+            updateField('tokenflashDataVolumeConfig', {
+              ...tokenflashDataVolumeConfig,
               path: value
             })
           }
@@ -568,7 +568,7 @@ const SpecifyArguments: React.FC<AddWorkerStepProps> = ({ disabled }) => {
             {
               id: 'common.help.default'
             },
-            { content: 'gpustack-worker' }
+            { content: 'tokenflash-worker' }
           )}
           checked={containerNameConfig.enable}
           value={containerNameConfig.name}

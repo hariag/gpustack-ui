@@ -1,5 +1,5 @@
 import { PageAction } from '@/config';
-import { Input as CInput, useAppUtils } from '@gpustack/core-ui';
+import { Input as CInput, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import React from 'react';

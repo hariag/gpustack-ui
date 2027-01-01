@@ -1,6 +1,6 @@
 import { PageActionType } from '@/config/types';
 import { PlusOutlined } from '@ant-design/icons';
-import { PageTools } from '@gpustack/core-ui';
+import { PageTools } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, FormInstance } from 'antd';
 import {

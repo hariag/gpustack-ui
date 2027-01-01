@@ -14,7 +14,7 @@ import {
   StatusTag,
   TooltipOverlayScroller,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Tag, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';

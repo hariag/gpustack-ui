@@ -2,7 +2,7 @@
 //
 // The enterprise plugin is loaded asynchronously by the block injected into
 // global.tsx during enterprise builds. getInitialState() must wait for that
-// registration before calling GPUStackPluginManager.initialize, otherwise
+// registration before calling TokenFlashPluginManager.initialize, otherwise
 // initialize runs with zero plugins.
 //
 // In open-source builds the block isn't injected, so the promise resolves

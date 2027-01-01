@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import type { ListItem } from '../types';
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { IconFont: () => null, icons: {} }
 });
 mock.module(new URL('../../../../../config/index.ts', import.meta.url).href, {
@@ -43,7 +43,7 @@ test('existing Kubernetes and Starting phases retain View Events', () => {
   }
 });
 
-test('GPUStack failures and unavailable phases do not expose View Events', () => {
+test('TokenFlash failures and unavailable phases do not expose View Events', () => {
   for (const phase of [
     'CreateFailed',
     'SSHPublicKeyCreateFailed',

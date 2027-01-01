@@ -87,7 +87,7 @@ mock.module('antd', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input: {
       Input: () => createElement('input'),
@@ -108,7 +108,7 @@ mock.module('@gpustack/core-ui', {
   }
 });
 
-mock.module('@gpustack/core-ui/yaml-editor', {
+mock.module('@tokenflash/core-ui/yaml-editor', {
   namedExports: {
     YamlEditor: forwardRef((props: any, ref: any) => {
       if (props.path !== 'inmemory://model/chart-values.yaml') {
@@ -189,7 +189,7 @@ const { createRoot } = await import('react-dom/client');
 const { default: ClusterForm } = await import('../cluster-form.tsx');
 
 const storedWorkerConfig = {
-  image_name_override: 'registry.corp.example/gpustack/gpustack:custom',
+  image_name_override: 'registry.corp.example/tokenflash/tokenflash:custom',
   worker_port: 10160,
   service_port_range: '42000-42063',
   proxy_mode: 'direct'
@@ -198,7 +198,7 @@ const storedWorkerConfig = {
 const invalidYamlCases = [
   {
     name: 'wrong indentation',
-    yaml: 'image_name_override: registry.corp.example/gpustack/gpustack:custom\n worker_port: 10161',
+    yaml: 'image_name_override: registry.corp.example/tokenflash/tokenflash:custom\n worker_port: 10161',
     expectPattern: /common\.yaml\.error\.invalidSyntax.*line 2, column \d+/
   },
   {

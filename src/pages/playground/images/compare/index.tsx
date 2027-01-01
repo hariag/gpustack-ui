@@ -1,4 +1,4 @@
-import { AlertInfo } from '@gpustack/core-ui';
+import { AlertInfo } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import _ from 'lodash';
 import { useRef, useState } from 'react';

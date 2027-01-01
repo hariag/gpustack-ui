@@ -40,9 +40,9 @@ mock.module('@umijs/max', {
   namedExports: { request, useIntl, useAccess: () => ({ canSeeAdmin: admin }) }
 });
 mock.module('jotai', { namedExports: { useAtomValue: () => ({ version }) } });
-mock.module('@/atoms/user', { namedExports: { GPUStackVersionAtom: {} } });
+mock.module('@/atoms/user', { namedExports: { TokenFlashVersionAtom: {} } });
 mock.module('@ant-design/icons', { namedExports: { SettingOutlined: empty } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useIntl,
     TextAttribute: wrap,

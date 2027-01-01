@@ -10,7 +10,7 @@ const passChildren = ({ children }: any) =>
 mock.module('@umijs/max', {
   namedExports: { useIntl: () => intl }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { ThemeTag: passChildren }
 });
 mock.module('antd', {

@@ -22,7 +22,7 @@ import { createRoot } from 'react-dom/client';
 import ts from 'typescript';
 
 const dom = new JSDOM('<div id="root"></div>', {
-  url: 'https://gpustack.example/console/'
+  url: 'https://tokenflash.example/console/'
 });
 Object.defineProperties(globalThis, {
   window: { configurable: true, value: dom.window },
@@ -82,7 +82,7 @@ const frameworkRoot = dirname(
 );
 const frameworkRequire = createRequire(join(frameworkRoot, 'package.json'));
 const fixtureDirectory = mkdtempSync(
-  join(tmpdir(), 'gpustack-public-provider-')
+  join(tmpdir(), 'tokenflash-public-provider-')
 );
 after(() => rmSync(fixtureDirectory, { recursive: true, force: true }));
 const frameworkSource = readFileSync(
@@ -214,7 +214,7 @@ mock.module('@umijs/max', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CoreUIProvider: ({
       children,
@@ -249,7 +249,7 @@ mock.module(new URL('../../layouts/error-result.tsx', import.meta.url).href, {
   }
 });
 
-const { GPUStackPluginManager } = await import('../../plugins/manager.ts');
+const { TokenFlashPluginManager } = await import('../../plugins/manager.ts');
 const { default: PublicPageProvider } =
   await import('../public-page-provider.tsx');
 const { default: ErrorBoundary } =
@@ -265,8 +265,8 @@ const navigate = async (pathname: string, hash = '') => {
 
 const resetEnvironment = (pathname = '/console/private/example') => {
   assert.equal(listeners.size, 0);
-  GPUStackPluginManager.getAll().clear();
-  GPUStackPluginManager.register('test-plugin', {
+  TokenFlashPluginManager.getAll().clear();
+  TokenFlashPluginManager.register('test-plugin', {
     publicRoutes: ['/public/example']
   });
   location.pathname = pathname;
@@ -362,13 +362,13 @@ test('public context follows pathname while private pages and standalone OSS ret
     assert.equal(document.querySelector('[data-public-context]'), null);
     assert.deepEqual(lifecycle, privateLifecycle);
 
-    GPUStackPluginManager.getAll().clear();
+    TokenFlashPluginManager.getAll().clear();
     await navigate('/console/public/example');
     assert.equal(document.querySelector('[data-public-context]'), null);
     assert.deepEqual(lifecycle, privateLifecycle);
   } finally {
     await act(async () => root.unmount());
-    GPUStackPluginManager.getAll().clear();
+    TokenFlashPluginManager.getAll().clear();
   }
   assert.equal(listeners.size, 0);
   assert.equal(lifecycle.mounts, lifecycle.cleanups);
@@ -447,7 +447,7 @@ test('a public boot defers management mounting until refresh commits once', asyn
     assert.equal(model.refresh.mock.calls.length, 1);
   } finally {
     await act(async () => root.unmount());
-    GPUStackPluginManager.getAll().clear();
+    TokenFlashPluginManager.getAll().clear();
   }
   assert.equal(listeners.size, 0);
 });
@@ -494,7 +494,7 @@ test('Strict Mode and repeated navigation share one initialization until each re
     assert.equal(model.refresh.mock.calls.length, 2);
   } finally {
     await act(async () => root.unmount());
-    GPUStackPluginManager.getAll().clear();
+    TokenFlashPluginManager.getAll().clear();
   }
   assert.equal(listeners.size, 0);
 });
@@ -541,7 +541,7 @@ test('results published after a quick return to a public page do not start anoth
     assert.equal(model.maxActiveRequests, 1);
   } finally {
     await act(async () => root.unmount());
-    GPUStackPluginManager.getAll().clear();
+    TokenFlashPluginManager.getAll().clear();
   }
   assert.equal(listeners.size, 0);
 });
@@ -590,7 +590,7 @@ test('a failed management refresh leaves public pages usable and reaches the exi
     assert.equal(model.refresh.mock.calls.length, 1);
   } finally {
     await act(async () => root.unmount());
-    GPUStackPluginManager.getAll().clear();
+    TokenFlashPluginManager.getAll().clear();
     consoleError.mock.restore();
     consoleLog.mock.restore();
   }
@@ -654,6 +654,6 @@ test('public language changes wait for lazy messages and preserve the mounted pa
     assert.equal(model.refresh.mock.callCount(), 0);
   } finally {
     await act(async () => root.unmount());
-    GPUStackPluginManager.getAll().clear();
+    TokenFlashPluginManager.getAll().clear();
   }
 });

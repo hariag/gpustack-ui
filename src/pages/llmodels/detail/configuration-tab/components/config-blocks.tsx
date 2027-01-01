@@ -1,5 +1,5 @@
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons';
-import { CopyButton, TextAttribute, ThemeTag } from '@gpustack/core-ui';
+import { CopyButton, TextAttribute, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Typography } from 'antd';
 import { useState } from 'react';

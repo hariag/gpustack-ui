@@ -6,7 +6,7 @@ import type { PlacementPreview } from '@/pages/llmodels/config/types';
 import PDPreviewResult from '@/pages/llmodels/forms/pd-preview-result';
 import { modelTenantKey } from '@/pages/llmodels/model-changes';
 import { commitFromPDPreview } from '@/pages/llmodels/utils/pd-write-intent';
-import { JsonEditor } from '@gpustack/core-ui/json-editor';
+import { JsonEditor } from '@tokenflash/core-ui/json-editor';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Typography } from 'antd';
 import { isAxiosError } from 'axios';

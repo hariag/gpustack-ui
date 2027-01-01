@@ -27,7 +27,7 @@ mock.module('antd-style', {
     })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useAppUtils: () => ({ getRuleMessage: (_: string, id: string) => id }),
     TextAttribute: ({ children }: any) =>
@@ -134,7 +134,7 @@ const { default: KVConductorForm } =
 const container = document.getElementById('root')!;
 
 const sampleResolved: PDResolvedRole = {
-  image_name: 'quay.io/gpustack/mindie-motor:3.3.0',
+  image_name: 'quay.io/tokenflash/mindie-motor:3.3.0',
   backend_parameters: [],
   env: {},
   command_source: 'recipe',
@@ -144,7 +144,7 @@ const sampleResolved: PDResolvedRole = {
   required_env: { RUST_LOG: 'info' },
   ports: [],
   artifact: {
-    image_name: 'quay.io/gpustack/mindie-motor:3.3.0',
+    image_name: 'quay.io/tokenflash/mindie-motor:3.3.0',
     platform: 'linux/arm64',
     dependencies: {}
   },
@@ -209,7 +209,7 @@ test('KVConductorForm has no Backend or Backend Version dropdowns and defaults t
     assert.ok(summary);
     assert.match(
       summary.textContent || '',
-      /quay\.io\/gpustack\/mindie-motor:3\.3\.0/
+      /quay\.io\/tokenflash\/mindie-motor:3\.3\.0/
     );
     assert.doesNotMatch(
       summary.textContent || '',

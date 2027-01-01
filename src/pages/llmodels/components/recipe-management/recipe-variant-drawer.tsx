@@ -13,7 +13,7 @@ import {
   AutoComplete as SealAutoComplete,
   Select as SealSelect,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Checkbox, Form, Radio, Switch } from 'antd';
 import { createStyles } from 'antd-style';

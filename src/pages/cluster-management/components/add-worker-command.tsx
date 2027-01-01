@@ -1,5 +1,5 @@
 import { addWorkerGuide } from '@/pages/resources/config';
-import { HighlightCode } from '@gpustack/core-ui';
+import { HighlightCode } from '@tokenflash/core-ui';
 import React from 'react';
 
 type ViewModalProps = {
@@ -8,7 +8,7 @@ type ViewModalProps = {
   modelDir?: string;
   cacheDir?: string;
   containerName?: string;
-  gpustackDataVolume?: string;
+  tokenflashDataVolume?: string;
   advertisAddress?: string;
   dtkVersion?: string;
   kvTransferIfname?: string;
@@ -28,7 +28,7 @@ const AddWorkerCommand: React.FC<ViewModalProps> = ({
   cacheDir,
   currentGPU,
   containerName,
-  gpustackDataVolume,
+  tokenflashDataVolume,
   dtkVersion,
   kvTransferIfname
 }) => {
@@ -45,7 +45,7 @@ const AddWorkerCommand: React.FC<ViewModalProps> = ({
         modelDir: modelDir,
         cacheDir: cacheDir,
         containerName: containerName,
-        gpustackDataVolume: gpustackDataVolume,
+        tokenflashDataVolume: tokenflashDataVolume,
         dtkVersion: dtkVersion,
         kvTransferIfname,
         image: registrationInfo.image,
@@ -61,7 +61,7 @@ const AddWorkerCommand: React.FC<ViewModalProps> = ({
     modelDir,
     cacheDir,
     containerName,
-    gpustackDataVolume,
+    tokenflashDataVolume,
     advertisAddress,
     dtkVersion,
     kvTransferIfname

@@ -6,7 +6,7 @@ import {
   Select as SealSelect,
   TooltipList,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import _ from 'lodash';

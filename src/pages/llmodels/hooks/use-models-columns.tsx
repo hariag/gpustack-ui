@@ -17,7 +17,7 @@ import {
   StatusDot,
   StatusTag,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Link, useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Flex, Tooltip } from 'antd';

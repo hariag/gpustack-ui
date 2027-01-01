@@ -1,4 +1,4 @@
-import { Table as SealTable } from '@gpustack/core-ui';
+import { Table as SealTable } from '@tokenflash/core-ui';
 import {
   useRef,
   useState,

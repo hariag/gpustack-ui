@@ -8,7 +8,7 @@ import {
   Input as CoreInput,
   Select as CoreSelect,
   InputNumber
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Dropdown, Flex, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

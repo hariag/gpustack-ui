@@ -8,7 +8,7 @@ import {
   Input as CInput,
   CollapsePanel,
   Textarea as SealTextArea
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { useAtomValue } from 'jotai';
@@ -227,13 +227,13 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
           k8s_options: {
             volumeMounts: [
               {
-                name: 'gpustack-data-dir',
-                mountPath: '/var/lib/gpustack',
+                name: 'tokenflash-data-dir',
+                mountPath: '/var/lib/tokenflash',
                 readOnly: false,
                 sourceType: 'hostPath',
                 volumeSource: {
                   hostPath: {
-                    path: '/var/lib/gpustack',
+                    path: '/var/lib/tokenflash',
                     type: 'DirectoryOrCreate'
                   }
                 }

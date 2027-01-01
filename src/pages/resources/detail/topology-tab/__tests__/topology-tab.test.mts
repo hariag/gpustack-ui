@@ -49,7 +49,7 @@ mock.module('@umijs/max', {
 });
 
 const wrap = ({ children }: any) => createElement('div', {}, children);
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CardWrapper: wrap,
     SectionTitle: ({ children }: any) => createElement('h2', {}, children),

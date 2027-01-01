@@ -13,8 +13,8 @@ import {
   ModalFooter,
   TextAttribute,
   useSubmitLock
-} from '@gpustack/core-ui';
-import { YamlEditor } from '@gpustack/core-ui/yaml-editor';
+} from '@tokenflash/core-ui';
+import { YamlEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Flex, Form, message, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
@@ -373,7 +373,7 @@ const SourceSlotForm: React.FC<SourceSlotFormProps> = ({
     }
   }, [officialFileUrl, config.custom, loadFailed]);
 
-  // Mirrors gpustack/server/sources/core.py: decidable without a request. An
+  // Mirrors tokenflash/server/sources/core.py: decidable without a request. An
   // empty box is not an error here — it is how the official source is chosen.
   const validateSourceUrl = (_: any, value: string) => {
     if (!value?.trim()) {

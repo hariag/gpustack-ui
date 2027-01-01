@@ -26,7 +26,7 @@ import type {
 } from '@/pages/usage/config/types';
 import useExportUsage from '@/pages/usage/services/use-export-usage';
 import { getMediaOperationLabel } from '@/pages/usage/utils/media-usage';
-import { Table as SealTable, ThemeTag } from '@gpustack/core-ui';
+import { Table as SealTable, ThemeTag } from '@tokenflash/core-ui';
 import { useAccess, useIntl, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Button, Flex, Tabs } from 'antd';

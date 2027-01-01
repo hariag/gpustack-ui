@@ -1,6 +1,6 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import { FileSkeletonRows } from '@/pages/llmodels/components/model-source/file-skeleton';
-import { TemplateCard } from '@gpustack/core-ui';
+import { TemplateCard } from '@tokenflash/core-ui';
 import { Empty, Flex, Spin } from 'antd';
 import _ from 'lodash';
 import { InstanceTypeItem as InstanceTypeItemModel } from '../config/types';

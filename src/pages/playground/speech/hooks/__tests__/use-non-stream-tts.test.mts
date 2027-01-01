@@ -14,7 +14,7 @@ mock.module('ahooks', { namedExports: { useMemoizedFn: (fn: any) => fn } });
 mock.module(
   new URL('../../../../../config/settings.ts', import.meta.url).href,
   {
-    namedExports: { GPUSTACK_API_BASE_URL: '/v2', OPENAI_COMPATIBLE: 'v1' }
+    namedExports: { TOKENFLASH_API_BASE_URL: '/v2', OPENAI_COMPATIBLE: 'v1' }
   }
 );
 const { useNonStreamTTS } = await import('../use-non-stream-tts');

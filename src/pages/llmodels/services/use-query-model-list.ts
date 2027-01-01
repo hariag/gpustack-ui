@@ -1,4 +1,4 @@
-import { useQueryDataList } from '@gpustack/core-ui';
+import { useQueryDataList } from '@tokenflash/core-ui';
 import { queryModelsList } from '../apis';
 import { ListItem } from '../config/types';
 

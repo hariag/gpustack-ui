@@ -48,7 +48,7 @@ for (const [resource, query] of [
     assert.equal(result, response);
     assert.deepEqual(result?.items, items);
     assert.deepEqual(request.mock.calls[0].arguments, [
-      `/clusters/7/proxy/apis/worker.gpustack.ai/v1/namespaces/tenant-a/${resource}/jupyter-test/events`,
+      `/clusters/7/proxy/apis/worker.tokenflash.ai/v1/namespaces/tenant-a/${resource}/jupyter-test/events`,
       { method: 'GET', params: {}, cancelToken: token }
     ]);
   });

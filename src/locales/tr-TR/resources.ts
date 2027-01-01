@@ -87,7 +87,7 @@ export default {
   'resources.modelfiles.selecttarget': 'Hedef Seç',
   'resources.modelfiles.form.localdir': 'Yerel Dizin',
   'resources.modelfiles.form.localdir.tips':
-    'Varsayılan depolama dizini <span class="desc-block">/var/lib/gpustack/cache</span>, veya <span class="desc-block">--cache-dir</span> (öncelikli) ya da <span class="desc-block">--data-dir</span> ile belirtilen dizindir.',
+    'Varsayılan depolama dizini <span class="desc-block">/var/lib/tokenflash/cache</span>, veya <span class="desc-block">--cache-dir</span> (öncelikli) ya da <span class="desc-block">--data-dir</span> ile belirtilen dizindir.',
   'resources.modelfiles.retry.download': 'İndirmeyi Yeniden Dene',
   'resources.modelfiles.storagePath.holder':
     'İndirmenin tamamlanması bekleniyor...',

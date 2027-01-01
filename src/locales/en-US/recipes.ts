@@ -30,7 +30,7 @@ export default {
   'models.recipe.verification.upstream-verified': 'Verified upstream',
   'models.recipe.verification.upstream-supported': 'Supported upstream',
   'models.recipe.verification.upstream-provided': 'Provided upstream',
-  'models.recipe.verification.gpustack-verified': 'TokenFlash verified',
+  'models.recipe.verification.tokenflash-verified': 'TokenFlash verified',
   'models.recipe.verification.upstream-verified.by': '{upstream} verified',
   'models.recipe.verification.upstream-supported.by': '{upstream} supported',
   'models.recipe.verification.upstream-provided.by': '{upstream} provided',
@@ -156,7 +156,7 @@ export default {
   'models.recipe.manage.filter.all': 'All sources',
   'models.recipe.manage.community': 'Community',
   'models.recipe.manage.source.custom': 'Custom',
-  'models.recipe.manage.source.gpustack-catalog': 'TokenFlash Catalog',
+  'models.recipe.manage.source.tokenflash-catalog': 'TokenFlash Catalog',
   'models.recipe.manage.source.custom-catalog': 'Custom Catalog',
   'models.recipe.manage.noCard':
     "This recipe's model is not in the catalog, so it cannot be deployed from here.",

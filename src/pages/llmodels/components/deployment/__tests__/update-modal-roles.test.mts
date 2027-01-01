@@ -38,7 +38,7 @@ mock.module('@umijs/max', {
       requestInventory(url, options)
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ColumnWrapper: ({ children }: any) =>
       createElement(Fragment, null, children),

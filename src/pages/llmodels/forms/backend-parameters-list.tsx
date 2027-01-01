@@ -1,7 +1,7 @@
 import { commonParameterHints } from '@/pages/backends/config/version-fields';
 import { getDocumentationUrl } from '@/utils/documentation';
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { AutoComplete, ListInput } from '@gpustack/core-ui';
+import { AutoComplete, ListInput } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex, Form, Tooltip, Typography } from 'antd';
 import _ from 'lodash';
@@ -185,7 +185,7 @@ const BackendParametersList: React.FC<BackendParametersListProps> = ({
     !disaggregation &&
     !roles?.length &&
     ['1', 'true', 'yes', 'on'].includes(
-      String(env?.GPUSTACK_MANUAL_DP ?? '')
+      String(env?.TOKENFLASH_MANUAL_DP ?? '')
         .trim()
         .toLowerCase()
     );

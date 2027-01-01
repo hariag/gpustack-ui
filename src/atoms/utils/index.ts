@@ -1,5 +1,5 @@
 import { defaultSettings } from '@/atoms/settings';
-import { nsLocal, nsSession } from '@gpustack/core-ui/utils';
+import { nsLocal, nsSession } from '@tokenflash/core-ui/utils';
 import { getDefaultStore } from 'jotai';
 
 interface JSONStorage<Value> {

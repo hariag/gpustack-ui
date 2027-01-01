@@ -1,6 +1,6 @@
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
-import { useBodyScroll } from '@gpustack/core-ui';
+import { useBodyScroll } from '@tokenflash/core-ui';
 import { useState } from 'react';
 import { RouteItem as ListItem } from '../config/types';
 

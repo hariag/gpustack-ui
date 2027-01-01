@@ -9,7 +9,7 @@ const translations = (messages as any).default ?? messages;
 const empty = () => null;
 const element = ({ children }: any) => createElement('div', null, children);
 let tooltips: any[] = [];
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { SectionTitle: element, Table: empty }
 });
 mock.module('@ant-design/icons', {

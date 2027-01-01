@@ -10,7 +10,7 @@ import {
   PieChartFilled,
   ThunderboltFilled
 } from '@ant-design/icons';
-import { AutoTooltip, IconFont, TextAttribute } from '@gpustack/core-ui';
+import { AutoTooltip, IconFont, TextAttribute } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Tooltip } from 'antd';
 import _ from 'lodash';

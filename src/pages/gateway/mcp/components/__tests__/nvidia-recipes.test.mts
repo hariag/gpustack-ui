@@ -88,7 +88,7 @@ mock.module('antd', {
     Empty: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     SectionTitle: wrap,
     BaseSelect: choice,

@@ -49,7 +49,7 @@ mock.module('@ant-design/icons', {
 mock.module('@umijs/max', {
   namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passChildren,
     StatusTag: ({ statusValue }: any) =>

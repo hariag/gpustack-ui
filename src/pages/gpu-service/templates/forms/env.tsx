@@ -1,4 +1,4 @@
-import { Input as CInput, MetadataList } from '@gpustack/core-ui';
+import { Input as CInput, MetadataList } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { EnvItem as EnvItemType, FormData } from '../config/types';

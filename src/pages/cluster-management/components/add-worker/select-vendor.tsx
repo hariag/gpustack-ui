@@ -4,7 +4,7 @@ import {
   GPUsConfigs
 } from '@/pages/resources/config/gpu-driver';
 import { ExclamationCircleFilled } from '@ant-design/icons';
-import { AlertBlockInfo } from '@gpustack/core-ui';
+import { AlertBlockInfo } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import React, { useEffect, useState } from 'react';
 import { isNoWorkerSelection, ProviderValueMap } from '../../config';

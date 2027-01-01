@@ -1,7 +1,7 @@
 import { categoryConfig } from '@/pages/_components/model-tag';
 import { modelCategoriesMap } from '@/pages/llmodels/config/categories';
 import { formatLargeNumber } from '@/utils';
-import { ThemeTag } from '@gpustack/core-ui';
+import { ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Tooltip } from 'antd';
 import React from 'react';

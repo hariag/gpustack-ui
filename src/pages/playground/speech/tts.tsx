@@ -1,6 +1,6 @@
 import { setRouteCache } from '@/atoms/route-cache';
 import routeCachekey from '@/config/route-cachekey';
-import { AlertInfo, IconFont, SpeechContent } from '@gpustack/core-ui';
+import { AlertInfo, IconFont, SpeechContent } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Spin } from 'antd';
 import _ from 'lodash';

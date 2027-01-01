@@ -1,4 +1,4 @@
-import { MetadataList, useAppUtils } from '@gpustack/core-ui';
+import { MetadataList, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import React, { useEffect } from 'react';

@@ -1,4 +1,4 @@
-import { StatusDot, type StatusType } from '@gpustack/core-ui';
+import { StatusDot, type StatusType } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { MyModelsStatusMap, MyModelsStatusValueMap } from '../config';
 

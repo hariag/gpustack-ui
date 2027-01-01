@@ -62,7 +62,7 @@ export default {
   'users.login.getInitialPassword':
     'Run the following command on your TokenFlash Server to retrieve the initial admin password.',
   'users.login.dockerContainerHint':
-    'For Quickstart, replace gpustack-server with gpustack. For a custom name, use the server container name or ID from docker ps.',
+    'For Quickstart, replace tokenflash-server with tokenflash. For a custom name, use the server container name or ID from docker ps.',
   'requestPriority.policy.decrease_only': 'Decrease only',
   'requestPriority.policy.ceiling': 'Ceiling',
   'requestPriority.policy.fixed': 'Fixed',

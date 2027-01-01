@@ -2,7 +2,7 @@ import ToolbarConfigProvider from '@/components/toolbar-config-provider';
 import { HelpTooltip } from '@/pages/_components/monitoring';
 import { displayMetricValue } from '@/pages/llmodels/detail/utils/metrics';
 import { gpuDeviceLabel } from '@/pages/llmodels/detail/utils/resources';
-import { CardWrapper, StatusTag } from '@gpustack/core-ui';
+import { CardWrapper, StatusTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,

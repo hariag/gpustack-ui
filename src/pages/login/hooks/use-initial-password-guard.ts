@@ -1,6 +1,6 @@
 import { INITIAL_PASSWORD_KEY, USER_INFO_KEY } from '@/atoms/user';
 import { nsSessionJSONStorage } from '@/atoms/utils';
-import { nsLocalJSONStorage } from '@gpustack/core-ui/utils';
+import { nsLocalJSONStorage } from '@tokenflash/core-ui/utils';
 import { useEffect, useState } from 'react';
 import { logout } from '../apis';
 

@@ -244,12 +244,12 @@ export const generateKubernetesEnvCommand = (gpu: string) => {
   if (gpu === GPUDriverMap.INTEL) {
     // Intel has no container runtime hook, hence no RuntimeClass to look for.
     // Check instead that NFD labelled a node as an Intel GPU node: the
-    // operator's label (`feature.gpustack.ai/pci-intel.present=true`), the
+    // operator's label (`feature.tokenflash.ai/pci-intel.present=true`), the
     // chart's class-scoped NodeFeatureRule label, or Intel's own label. A
     // cluster that selects its Intel nodes with other labels
     // (`worker.intel.nodeSelector`) does not match any of these, hence the
     // hint. A kubectl failure is reported as such, not as missing labels.
-    return `(nodes="$(kubectl get nodes -l feature.gpustack.ai/pci-intel.present=true -o name && kubectl get nodes -l feature.node.kubernetes.io/pci-03_8086.present=true -o name && kubectl get nodes -l intel.feature.node.kubernetes.io/gpu=true -o name)" || { echo "${config.label} kubectl cannot list the nodes, please check the cluster access"; exit 1; }; [ -n "$nodes" ] || { echo "${config.label} no node is labelled as an Intel GPU node, is Node Feature Discovery installed? A cluster that uses its own node labels sets worker.intel.nodeSelector instead"; exit 1; }; echo "${config.label} GPU nodes found (no RuntimeClass required)")`;
+    return `(nodes="$(kubectl get nodes -l feature.tokenflash.ai/pci-intel.present=true -o name && kubectl get nodes -l feature.node.kubernetes.io/pci-03_8086.present=true -o name && kubectl get nodes -l intel.feature.node.kubernetes.io/gpu=true -o name)" || { echo "${config.label} kubectl cannot list the nodes, please check the cluster access"; exit 1; }; [ -n "$nodes" ] || { echo "${config.label} no node is labelled as an Intel GPU node, is Node Feature Discovery installed? A cluster that uses its own node labels sets worker.intel.nodeSelector instead"; exit 1; }; echo "${config.label} GPU nodes found (no RuntimeClass required)")`;
   }
   return `kubectl get runtimeclass ${config.runtime} > /dev/null 2>&1  && echo "${config.label} runtimeclass registered" || (echo "${config.label} runtimeclass issue"; exit 1)`;
 };
@@ -299,7 +299,7 @@ interface AddWorkerCommandParams {
   workerIP?: string;
   modelDir?: string;
   containerName?: string;
-  gpustackDataVolume?: string;
+  tokenflashDataVolume?: string;
   cacheDir?: string;
   dtkVersion?: string;
   kvTransferIfname?: string;
@@ -313,16 +313,16 @@ const generateEnvArgs = (params: any, kvTransferIfname?: string) => {
   };
   if (params.gpu === GPUDriverMap.NVIDIA) {
     // Only the explicit Worker selection belongs in the startup environment.
-    delete env.GPUSTACK_KV_TRANSFER_IFNAME;
+    delete env.TOKENFLASH_KV_TRANSFER_IFNAME;
     if (kvTransferIfname) {
-      env.GPUSTACK_KV_TRANSFER_IFNAME = kvTransferIfname;
+      env.TOKENFLASH_KV_TRANSFER_IFNAME = kvTransferIfname;
     }
   }
   let envArgs = '';
   Object.entries(env).forEach(([key, value]) => {
     const argument = `${key}=${value}`;
     const quoted =
-      key === 'GPUSTACK_KV_TRANSFER_IFNAME'
+      key === 'TOKENFLASH_KV_TRANSFER_IFNAME'
         ? `'${argument.replaceAll("'", "'\\''")}'`
         : `"${argument}"`;
     envArgs += `-e ${quoted} \\\n      `;
@@ -357,16 +357,16 @@ const generateExtraModelDirArg = (modelDir: string) => {
 };
 
 const setNormalArgs = (params: any, kvTransferIfname?: string) => {
-  return `sudo docker run -d --name ${params.containerName || 'gpustack-worker'} \\
-      -e "GPUSTACK_RUNTIME_DEPLOY_MIRRORED_NAME=${params.containerName || 'gpustack-worker'}" \\
+  return `sudo docker run -d --name ${params.containerName || 'tokenflash-worker'} \\
+      -e "TOKENFLASH_RUNTIME_DEPLOY_MIRRORED_NAME=${params.containerName || 'tokenflash-worker'}" \\
       ${generateEnvArgs(params, kvTransferIfname)}
       --restart=unless-stopped \\
       --privileged \\
       --network=host \\
       --volume /var/run/docker.sock:/var/run/docker.sock \\
-      --volume ${params.gpustackDataVolume || 'gpustack-data'}:/var/lib/gpustack \\
+      --volume ${params.tokenflashDataVolume || 'tokenflash-data'}:/var/lib/tokenflash \\
       ${generateExtraModelDirArg(params.modelDir)}
-      ${params.cacheDir ? `--volume ${params.cacheDir}:/var/lib/gpustack/cache \\` : ''}`;
+      ${params.cacheDir ? `--volume ${params.cacheDir}:/var/lib/tokenflash/cache \\` : ''}`;
 };
 
 const setWorkerIPArg = (params: any) => {
@@ -435,7 +435,7 @@ const registerTHeadWorker = (params: AddWorkerCommandParams) => {
   const commonArgs = setNormalArgs({
     ...params,
     extraEnv: {
-      GPUSTACK_RUNTIME_DOCKER_RESOURCE_INJECTION_POLICY: 'CDI'
+      TOKENFLASH_RUNTIME_DOCKER_RESOURCE_INJECTION_POLICY: 'CDI'
     }
   });
   const imageArgs = setImageArgs(params);
@@ -458,7 +458,7 @@ const registerHygonWorker = (params: AddWorkerCommandParams) => {
       ? {
           ...params,
           extraEnv: {
-            GPUSTACK_RUNTIME_DEPLOY_MIRRORED_DEPLOYMENT_IGNORE_ENVIRONMENTS:
+            TOKENFLASH_RUNTIME_DEPLOY_MIRRORED_DEPLOYMENT_IGNORE_ENVIRONMENTS:
               'ROCM_PATH'
           }
         }
@@ -511,7 +511,7 @@ const registerIntelWorker = (params: AddWorkerCommandParams) => {
   const commonArgs = setNormalArgs({
     ...params,
     extraEnv: {
-      GPUSTACK_RUNTIME_DOCKER_RESOURCE_INJECTION_POLICY: 'CDI'
+      TOKENFLASH_RUNTIME_DOCKER_RESOURCE_INJECTION_POLICY: 'CDI'
     }
   });
   const imageArgs = setImageArgs(params);

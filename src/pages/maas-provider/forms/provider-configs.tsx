@@ -1,4 +1,4 @@
-import { Input as CInput, Password } from '@gpustack/core-ui';
+import { Input as CInput, Password } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { useFormContext } from '../config/form-context';

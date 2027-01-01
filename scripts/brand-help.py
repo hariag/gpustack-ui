@@ -23,11 +23,11 @@ SITE = "https://www.fanttec.com/"
 ART = "/static/tokenflash/"
 # Preserve code, commands, fragment IDs, search locations and data attributes.
 SKIP = frozenset({"code", "pre", "script", "style", "kbd", "samp", "textarea", "svg"})
-PROSE = re.compile(r"GPUStack\.ai|数澈软件|GPUStack|AIStack|(?<![\w./_-])gpustack(?![\w./_-])")
+PROSE = re.compile(r"TokenFlash\.ai|数澈软件|TokenFlash|AIStack|(?<![\w./_-])tokenflash(?![\w./_-])")
 WEBSITE = re.compile(
-    r"https?://(?:(?:[\w-]+\.)*gpustack\.(?:ai|com)|"
-    r"(?:www\.)?(?:github\.com|modelscope\.cn|huggingface\.co)/gpustack|"
-    r"(?:hub\.docker\.com|pypi\.org|quay\.io)/(?:u|r|project|repository)/gpustack|"
+    r"https?://(?:(?:[\w-]+\.)*tokenflash\.(?:ai|com)|"
+    r"(?:www\.)?(?:github\.com|modelscope\.cn|huggingface\.co)/tokenflash|"
+    r"(?:hub\.docker\.com|pypi\.org|quay\.io)/(?:u|r|project|repository)/tokenflash|"
     r"discord\.gg/VXYJzuaqwD)(?=[/?#\s<>()\x22']|$)[^\s<>()\x22']*",
     re.I,
 )
@@ -57,10 +57,10 @@ def prose(value):
     value = value.replace("试验场", "体验中心").replace("用量与计费", "计量计费")
     value = value.replace("算力资源", "资源纳管")
     value = value.replace("AI 网关", "智能网关").replace("AI网关", "智能网关")
-    value = re.sub(r"(?:mailto:)?[\w.+-]+@gpustack\.ai\b", "范特科技", value, flags=re.I)
+    value = re.sub(r"(?:mailto:)?[\w.+-]+@tokenflash\.ai\b", "范特科技", value, flags=re.I)
     value = WEBSITE.sub(SITE, value)
     return PROSE.sub(
-        lambda m: "范特科技" if m.group() in {"GPUStack.ai", "数澈软件"} else "TokenFlash",
+        lambda m: "范特科技" if m.group() in {"TokenFlash.ai", "数澈软件"} else "TokenFlash",
         value,
     )
 
@@ -73,17 +73,17 @@ def website(href):
     except ValueError:
         return False
     if url.scheme == "mailto":
-        return url.path.lower().endswith("@gpustack.ai")
+        return url.path.lower().endswith("@tokenflash.ai")
     if not url.netloc or url.scheme not in ("", "http", "https"):
         return False
     origin = (url.hostname or "").lower()
     return (
-        bool(re.search(r"(^|\.)gpustack\.(ai|com)$", origin))
+        bool(re.search(r"(^|\.)tokenflash\.(ai|com)$", origin))
         or origin == "discord.gg" and url.path == "/VXYJzuaqwD"
         or origin in {
             "github.com", "www.github.com", "hub.docker.com", "pypi.org",
             "quay.io", "modelscope.cn", "huggingface.co", "raw.githubusercontent.com",
-        } and "gpustack" in url.path.lower().split("/")
+        } and "tokenflash" in url.path.lower().split("/")
     )
 
 
@@ -91,7 +91,7 @@ def selector_script(source: bytes) -> bytes:
     """Brand only the image selector's dictionaries, never its command builder."""
     def dictionary(match):
         text = re.sub(
-            r"(?<![a-zA-Z0-9_./@-])(?:GPUStack|AIStack)(?![a-zA-Z0-9_./-])",
+            r"(?<![a-zA-Z0-9_./@-])(?:TokenFlash|AIStack)(?![a-zA-Z0-9_./-])",
             "TokenFlash",
             match.group(),
         )
@@ -139,7 +139,7 @@ def page(source: bytes):
         elif path.endswith(("/logo.png", "/logo-white.png")) and "gps-logo" in classes:
             img.set("src", ART + ("mark-dark.svg" if "white" in path else "mark.svg"))
             img.set("alt", "TokenFlash")
-        elif path.endswith("gpustack-logo.png"):
+        elif path.endswith("tokenflash-logo.png"):
             wrapper = img.getparent()
             box = wrapper if wrapper.tag == "a" else img
             signature = html.fragment_fromstring(
@@ -148,7 +148,7 @@ def page(source: bytes):
                 f'<img class="tf-dark" src="{ART}signature-dark.svg" alt="TokenFlash · Fast Inference. Tokens at Scale."></a>'
             )
             box.getparent().replace(box, signature)
-        elif "shields.io" in path and "gpustack" in path:
+        elif "shields.io" in path and "tokenflash" in path:
             parent = img.getparent()
             (parent if parent.tag == "a" else img).drop_tree()
     for p in tree.xpath('//article/p[@align="center"]'):
@@ -160,7 +160,7 @@ def page(source: bytes):
         if el.tag == "a" and website(el.get("href")):
             el.set("href", SITE)
             el.set("rel", "noopener noreferrer")
-            if not len(el) and re.search(r"discord|github|hub\.docker|pypi|gpustack\.ai", el.text or "", re.I):
+            if not len(el) and re.search(r"discord|github|hub\.docker|pypi|tokenflash\.ai", el.text or "", re.I):
                 el.text = "范特科技"
         for key in ("alt", "title", "aria-label", "placeholder"):
             if el.get(key):

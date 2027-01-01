@@ -1,5 +1,5 @@
 import { status, WorkerStatusMapValue } from '@/pages/resources/config';
-import { StatusDot } from '@gpustack/core-ui';
+import { StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Empty, Flex, Table, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

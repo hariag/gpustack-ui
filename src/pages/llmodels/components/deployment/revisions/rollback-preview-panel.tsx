@@ -1,5 +1,5 @@
 import useUserSettings from '@/hooks/use-user-settings';
-import { YamlDiffEditor } from '@gpustack/core-ui/yaml-editor';
+import { YamlDiffEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex, Spin } from 'antd';
 import classNames from 'classnames';

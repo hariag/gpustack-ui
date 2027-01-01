@@ -8,7 +8,7 @@ import { act, createElement, useEffect, useRef, useState } from 'react';
 const { default: useUpdateChunkedList } = await import(
   new URL(
     './lib/hooks/use-update-chunk-list.es.js',
-    import.meta.resolve('@gpustack/core-ui')
+    import.meta.resolve('@tokenflash/core-ui')
   ).href
 );
 const EventType = { CREATE: 1, UPDATE: 2, DELETE: 3 };
@@ -52,7 +52,7 @@ mock.module('ahooks', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useUpdateChunkedList,
     createAxiosToken: () => ({ token: {}, cancel: mock.fn() }),

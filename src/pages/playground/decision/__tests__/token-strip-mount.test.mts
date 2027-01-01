@@ -50,18 +50,18 @@ mock.module(new URL('../../apis/index.ts', import.meta.url).href, {
     CREAT_IMAGE_API: '/v1-openai/images/generations',
     MODEL_PROXY: '/model/proxy',
     OPENAI_COMPATIBLE: 'v1-openai',
-    GPUSTACK_API_BASE_URL: '/gpustack',
+    TOKENFLASH_API_BASE_URL: '/tokenflash',
     decisionQuery: async () => decisionResponse
   }
 });
 // JSDOM does not provide layout; browser checks cover measured Splitter sizes.
 mock.module('ahooks', { namedExports: { useSize: () => undefined } });
-mock.module('@gpustack/core-ui/json-editor', {
+mock.module('@tokenflash/core-ui/json-editor', {
   namedExports: {
     JsonEditor: () => null
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertInfo: ({ message }: { message?: React.ReactNode }) =>
       h('div', { 'data-testid': 'alert' }, message),

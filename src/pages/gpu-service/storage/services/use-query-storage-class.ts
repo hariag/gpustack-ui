@@ -1,4 +1,4 @@
-import { useQueryDataList } from '@gpustack/core-ui';
+import { useQueryDataList } from '@tokenflash/core-ui';
 import { useCallback } from 'react';
 import { queryStorageClass } from '../apis';
 import { StorageClassItem } from '../config/types';

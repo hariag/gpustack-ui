@@ -1,6 +1,6 @@
 import { roleLabel } from '@/pages/llmodels/components/pd/role-status';
 import { convertFileSize } from '@/utils';
-import { AutoTooltip, ThemeTag } from '@gpustack/core-ui';
+import { AutoTooltip, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 

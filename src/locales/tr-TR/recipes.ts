@@ -31,7 +31,7 @@ export default {
   'models.recipe.verification.upstream-supported': 'Üst kaynakta destekleniyor',
   'models.recipe.verification.upstream-provided':
     'Üst kaynak tarafından sağlandı',
-  'models.recipe.verification.gpustack-verified':
+  'models.recipe.verification.tokenflash-verified':
     'TokenFlash tarafından doğrulandı',
   'models.recipe.verification.upstream-verified.by':
     '{upstream} tarafından doğrulandı',
@@ -161,7 +161,7 @@ export default {
   'models.recipe.manage.filter.all': 'Tüm kaynaklar',
   'models.recipe.manage.community': 'Topluluk',
   'models.recipe.manage.source.custom': 'Özel',
-  'models.recipe.manage.source.gpustack-catalog': 'TokenFlash Kataloğu',
+  'models.recipe.manage.source.tokenflash-catalog': 'TokenFlash Kataloğu',
   'models.recipe.manage.source.custom-catalog': 'Özel Katalog',
   'models.recipe.manage.noCard':
     'Bu tarifin modeli katalogda yok, bu yüzden buradan dağıtılamaz.',

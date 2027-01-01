@@ -77,7 +77,7 @@ test('HF mirror opt-in affects only public HF list and detail with no credential
   Object.assign(globalThis, { window: dom.window });
   try {
     const storage = dom.window.localStorage;
-    storage.setItem('gpustack:userInfo', JSON.stringify({ id: 19 }));
+    storage.setItem('tokenflash:userInfo', JSON.stringify({ id: 19 }));
     const endpoint = 'https://hf-mirror.com';
     const mirror = await import('../../components/catalog/hf-endpoint.ts');
     assert.equal(mirror.getPublicHFEndpoint(), '');

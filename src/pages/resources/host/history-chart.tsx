@@ -1,4 +1,4 @@
-import { Chart, type ECOption } from '@gpustack/core-ui/charts';
+import { Chart, type ECOption } from '@tokenflash/core-ui/charts';
 import { Empty, Segmented, theme } from 'antd';
 import { useState } from 'react';
 import type { Item, Kind, Snapshot, Translate } from './host';

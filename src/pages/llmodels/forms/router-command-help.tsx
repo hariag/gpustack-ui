@@ -3,7 +3,7 @@ import {
   HighlightCode,
   TextAttribute,
   useCoreUIContext
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Descriptions, Flex, Modal, Tabs, Typography } from 'antd';
 import { createStyles } from 'antd-style';

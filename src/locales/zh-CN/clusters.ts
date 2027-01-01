@@ -215,7 +215,7 @@ export default {
     'TokenFlash Operator 容器镜像的覆盖值。留空则使用服务端默认值。',
   'clusters.namespace.title': '命名空间',
   'clusters.namespace.tip':
-    '集群清单渲染所使用的 Kubernetes 命名空间。留空则使用 gpustack-system。',
+    '集群清单渲染所使用的 Kubernetes 命名空间。留空则使用 tokenflash-system。',
   'clusters.clusterType.title': '集群类型',
   'clusters.modelService.title': '模型服务',
   'clusters.modelService.tip':

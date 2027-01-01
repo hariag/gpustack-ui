@@ -1,6 +1,6 @@
 import { systemConfigAtom } from '@/atoms/system';
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
-import { GrafanaIcon, IconFont } from '@gpustack/core-ui';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
+import { GrafanaIcon, IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Tooltip } from 'antd';
 import { useAtomValue } from 'jotai';
@@ -33,7 +33,7 @@ const DashboardLink: React.FC<{ id?: number }> = ({ id }) => {
     // Grafana the server redirects to, and without it that page keeps a handle
     // on this one and can navigate it away.
     window.open(
-      `/${GPUSTACK_API_BASE_URL}/benchmarks/${id}/dashboard`,
+      `/${TOKENFLASH_API_BASE_URL}/benchmarks/${id}/dashboard`,
       '_blank',
       'noopener,noreferrer'
     );

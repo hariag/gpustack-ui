@@ -43,7 +43,7 @@ const table = ({ columns, dataSource }: any) =>
       )
     )
   );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { SectionTitle: element, Table: table }
 });
 mock.module('@ant-design/icons', {

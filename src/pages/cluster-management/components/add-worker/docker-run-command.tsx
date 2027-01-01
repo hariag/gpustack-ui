@@ -35,7 +35,7 @@ const DockerRunCommand: React.FC<AddWorkerStepProps> = ({ disabled }) => {
     enable: false,
     name: ''
   };
-  const gpustackDataVolumeConfig = summary.get('gpustackDataVolumeConfig') || {
+  const tokenflashDataVolumeConfig = summary.get('tokenflashDataVolumeConfig') || {
     enable: false,
     path: ''
   };
@@ -85,8 +85,8 @@ const DockerRunCommand: React.FC<AddWorkerStepProps> = ({ disabled }) => {
         containerName={
           containerNameConfig.enable ? containerNameConfig.name : ''
         }
-        gpustackDataVolume={
-          gpustackDataVolumeConfig.enable ? gpustackDataVolumeConfig.path : ''
+        tokenflashDataVolume={
+          tokenflashDataVolumeConfig.enable ? tokenflashDataVolumeConfig.path : ''
         }
         currentGPU={currentGPU}
         dtkVersion={dtkVersion}

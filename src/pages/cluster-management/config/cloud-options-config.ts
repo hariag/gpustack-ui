@@ -1,4 +1,4 @@
-import { type FieldSchema } from '@gpustack/core-ui';
+import { type FieldSchema } from '@tokenflash/core-ui';
 
 export const fields = {
   volumes: {

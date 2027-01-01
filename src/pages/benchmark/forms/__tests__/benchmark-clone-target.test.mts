@@ -21,7 +21,7 @@ const SelectField = (props: any) => {
   );
 };
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Cascader: SelectField,
     Select: SelectField,

@@ -1,5 +1,5 @@
 import { PageAction } from '@/config';
-import { MetadataList, Password, useAppUtils } from '@gpustack/core-ui';
+import { MetadataList, Password, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { useFormContext } from '../config/form-context';

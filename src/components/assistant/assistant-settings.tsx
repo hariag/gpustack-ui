@@ -1,6 +1,6 @@
 // Edit model preferences and test tool calling before saving settings.
 
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Flex, InputNumber, Modal, Typography } from 'antd';
 import { useEffect, useId, useRef, useState } from 'react';

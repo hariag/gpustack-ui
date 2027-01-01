@@ -20,7 +20,7 @@ mock.module('@ant-design/icons', {
       createElement('span', { 'data-warning-icon': true, ...props })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     config: {
       StatusColorMap: {

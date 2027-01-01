@@ -11,7 +11,7 @@ Object.defineProperties(globalThis, {
 });
 after(() => dom.window.close());
 let highlighted: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     GSDrawer: ({ open, children, onClose }: any) =>
       open

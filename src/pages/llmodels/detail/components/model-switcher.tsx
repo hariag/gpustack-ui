@@ -1,4 +1,4 @@
-import { AutoTooltip, BaseSelect } from '@gpustack/core-ui';
+import { AutoTooltip, BaseSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import type { ReactNode } from 'react';
 import useQueryModelList from '../../services/use-query-model-list';

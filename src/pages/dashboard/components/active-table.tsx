@@ -1,7 +1,7 @@
 import { activeModelsAtom } from '@/atoms/dashboard';
 import { modelCategoriesMap } from '@/pages/llmodels/config';
 import { convertFileSize } from '@/utils';
-import { AutoTooltip, PageTools } from '@gpustack/core-ui';
+import { AutoTooltip, PageTools } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Row, Table } from 'antd';
 import { useSetAtom } from 'jotai';

@@ -58,7 +58,7 @@ mock.module('antd', {
     Space: childrenOnly
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: ({ type }: any) => createElement('svg', { 'data-icon': type }),
     useBodyScroll: () => ({

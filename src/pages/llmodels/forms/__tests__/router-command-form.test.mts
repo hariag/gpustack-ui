@@ -17,7 +17,7 @@ mock.module('antd-style', {
     })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     LabelSelector: empty,
     TextAttribute: ({ children }: any) =>
@@ -411,9 +411,9 @@ test('single-router managed mode (vllm-nixl) hides Router Type dropdown and supp
             resolved: {
               backend: 'vLLM Router',
               backend_version: '0.1.17',
-              image_name: 'quay.io/gpustack/vllm-router:0.1.17',
+              image_name: 'quay.io/tokenflash/vllm-router:0.1.17',
               artifact: {
-                image_name: 'quay.io/gpustack/vllm-router:0.1.17',
+                image_name: 'quay.io/tokenflash/vllm-router:0.1.17',
                 platform: 'linux/amd64',
                 dependencies: {}
               }
@@ -436,7 +436,7 @@ test('single-router managed mode (vllm-nixl) hides Router Type dropdown and supp
     assert.ok(summary);
     assert.match(
       summary.textContent || '',
-      /quay\.io\/gpustack\/vllm-router:0\.1\.17/
+      /quay\.io\/tokenflash\/vllm-router:0\.1\.17/
     );
     assert.doesNotMatch(
       summary.textContent || '',

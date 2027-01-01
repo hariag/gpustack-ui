@@ -16,7 +16,7 @@ import {
   HeaderSlotContext,
   useOverlayScroller,
   type HeaderSlotContextValue
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useLocation } from '@umijs/max';
 import { Button, Divider, Flex } from 'antd';
 import classNames from 'classnames';
@@ -32,7 +32,7 @@ import {
 import pageBoxCss from './styles/page-box.less';
 
 // The header-slot bridge (HeaderSlotContext, HeaderLeft, HeaderRight,
-// usePageContentStyle) lives in @gpustack/core-ui so the host and the
+// usePageContentStyle) lives in @tokenflash/core-ui so the host and the
 // enterprise plugin share the SAME context instance and can portal into this
 // layout-owned header bar. Re-exported here so existing host import sites
 // keep working.
@@ -40,7 +40,7 @@ export {
   HeaderLeft,
   HeaderRight,
   usePageContentStyle
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 
 const paddingInlinePageContainerContent = 24;
 const groups: Record<string, string> = {
@@ -126,7 +126,7 @@ export const PageContainerInner: React.FC<
   useEffect(() => {
     if (contentWrapperRef.current) {
       const ins = initialize(contentWrapperRef.current);
-      window.__GPUSTACK_BODY_SCROLLER__ = ins;
+      window.__TOKENFLASH_BODY_SCROLLER__ = ins;
     }
   }, [initialize, contentWrapperRef]);
 

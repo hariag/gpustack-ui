@@ -1,5 +1,5 @@
 import { roleLabel } from '@/pages/llmodels/components/pd/role-status';
-import { AutoTooltip, TextAttribute } from '@gpustack/core-ui';
+import { AutoTooltip, TextAttribute } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Descriptions, Flex } from 'antd';
 import React, { useMemo } from 'react';

@@ -1,6 +1,6 @@
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
 import { StarFilled } from '@ant-design/icons';
-import { StatusTag } from '@gpustack/core-ui';
+import { StatusTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Tooltip } from 'antd';
 import {

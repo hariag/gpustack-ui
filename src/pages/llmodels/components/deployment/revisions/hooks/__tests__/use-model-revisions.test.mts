@@ -18,7 +18,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ formatMessage: ({ id }: { id: string }) => id })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useSubmitLock: () => ({
       loading: false,

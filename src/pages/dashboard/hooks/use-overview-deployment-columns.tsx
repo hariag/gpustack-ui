@@ -1,5 +1,5 @@
 import { convertFileSize } from '@/utils';
-import { AutoTooltip, type TableColumnProps } from '@gpustack/core-ui';
+import { AutoTooltip, type TableColumnProps } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import OverviewLabel from '../components/overview-label';
 import type { DashboardDeployment, DashboardPeriod } from '../config/types';

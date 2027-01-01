@@ -167,7 +167,7 @@ mockModule('../../hooks/use-files-columns.tsx', {
     return [];
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     DeleteModal: forwardRef(() => null),
     FilterBar: empty,

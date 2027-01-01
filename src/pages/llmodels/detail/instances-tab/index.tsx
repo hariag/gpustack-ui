@@ -5,7 +5,7 @@ import {
   IconFont,
   Table as SealTable,
   StatusTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Tooltip, Typography } from 'antd';
 import useGrafanaLink from '../../../resources/hooks/use-grafana-link';

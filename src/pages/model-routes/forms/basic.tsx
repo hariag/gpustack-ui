@@ -3,7 +3,7 @@ import CategorySelect from '@/pages/_components/category-select';
 import DocLink from '@/pages/_components/doc-link';
 import { modelCategoriesMap } from '@/pages/llmodels/config';
 import { normalizeModelCategories } from '@/pages/llmodels/config/categories';
-import { CheckboxField, Input as CInput, useAppUtils } from '@gpustack/core-ui';
+import { CheckboxField, Input as CInput, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Form, Row } from 'antd';
 import { useContext } from 'react';

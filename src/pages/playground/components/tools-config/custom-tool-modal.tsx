@@ -1,6 +1,6 @@
 import useUserSettings from '@/hooks/use-user-settings';
-import { BaseSelect, IconFont, ModalFooter } from '@gpustack/core-ui';
-import { JsonEditor } from '@gpustack/core-ui/json-editor';
+import { BaseSelect, IconFont, ModalFooter } from '@tokenflash/core-ui';
+import { JsonEditor } from '@tokenflash/core-ui/json-editor';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Flex, Modal, Typography } from 'antd';
 import { createStyles } from 'antd-style';

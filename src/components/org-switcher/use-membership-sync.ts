@@ -7,7 +7,7 @@ import {
   TENANT_SCOPE_STORAGE_KEY,
   type TenantScope
 } from '@/tenant/scope-store';
-import { nsKey } from '@gpustack/core-ui/utils';
+import { nsKey } from '@tokenflash/core-ui/utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // A page must never keep one principal's controls while sending the next

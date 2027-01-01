@@ -1,7 +1,7 @@
 import { PasswordReg } from '@/config';
 import { INPUT_WIDTH } from '@/constants';
 import { updatePassword } from '@/pages/login/apis';
-import { Input as CInput, FormButtons } from '@gpustack/core-ui';
+import { Input as CInput, FormButtons } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, message } from 'antd';
 import React from 'react';

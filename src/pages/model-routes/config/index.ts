@@ -1,6 +1,6 @@
 import { StatusMaps } from '@/config';
 import { StatusType } from '@/config/types';
-import { icons } from '@gpustack/core-ui';
+import { icons } from '@tokenflash/core-ui';
 
 export const TargetStatusValueMap: Record<string, string> = {
   Active: 'active',

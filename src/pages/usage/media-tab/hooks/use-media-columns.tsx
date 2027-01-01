@@ -1,6 +1,6 @@
 import { modelCategoriesMap } from '@/pages/llmodels/config/categories';
-import { getGPUStackPlugin } from '@/plugins';
-import { AutoTooltip } from '@gpustack/core-ui';
+import { getTokenFlashPlugin } from '@/plugins';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo } from 'react';
@@ -349,7 +349,7 @@ const useMediaColumns = ({
 
     const pluginColumns: UsageModelsPluginColumn[] =
       dimension === 'route'
-        ? (getGPUStackPlugin()?.usage?.modelsExtraColumns ?? [])
+        ? (getTokenFlashPlugin()?.usage?.modelsExtraColumns ?? [])
         : [];
     const beforeLastActive: ColumnDef[] = pluginColumns
       .filter(

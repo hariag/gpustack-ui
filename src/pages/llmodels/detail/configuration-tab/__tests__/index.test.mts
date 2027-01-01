@@ -18,7 +18,7 @@ let savedPlan: any = null;
 const passthrough = ({ children }: any) =>
   createElement(Fragment, null, children);
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CardWrapper: passthrough,
     CopyButton: ({ text }: any) =>

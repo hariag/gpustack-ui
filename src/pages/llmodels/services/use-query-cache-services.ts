@@ -1,7 +1,7 @@
 import { queryCacheServices } from '@/pages/kv-cache/apis';
 import { ListItem } from '@/pages/kv-cache/config/types';
 import { loadProviders } from '@/pages/kv-cache/services/provider-catalog';
-import { useQueryData } from '@gpustack/core-ui';
+import { useQueryData } from '@tokenflash/core-ui';
 import { useState } from 'react';
 import { backendOptionsMap } from '../constants/backend-parameters';
 

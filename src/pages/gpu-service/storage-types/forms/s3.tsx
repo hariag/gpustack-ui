@@ -4,7 +4,7 @@ import {
   Input as CInput,
   ListInput,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form } from 'antd';
 import { FormData } from '../config/types';

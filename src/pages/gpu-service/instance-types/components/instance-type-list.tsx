@@ -1,4 +1,4 @@
-import { ResizeContainer } from '@gpustack/core-ui';
+import { ResizeContainer } from '@tokenflash/core-ui';
 import { Spin } from 'antd';
 import { ListItem } from '../config/types';
 import InstanceTypeCard from './instance-type-card';

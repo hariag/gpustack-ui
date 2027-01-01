@@ -107,7 +107,7 @@ mock.module('antd', {
     message: { success: empty, error: empty }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     FilterBar: empty,
     IconFont: empty,
@@ -380,7 +380,7 @@ test('Explore opens the enabled HF mirror in the catalog with the existing searc
     IS_REACT_ACT_ENVIRONMENT: true
   });
   dom.window.localStorage.setItem(
-    'gpustack:userInfo',
+    'tokenflash:userInfo',
     JSON.stringify({ id: 19 })
   );
   const root = createRoot(document.getElementById('root')!);
@@ -416,7 +416,7 @@ test('Explore waits for ModelScope even if the user enabled a public HF mirror',
     IS_REACT_ACT_ENVIRONMENT: true
   });
   dom.window.localStorage.setItem(
-    'gpustack:userInfo',
+    'tokenflash:userInfo',
     JSON.stringify({ id: 19 })
   );
   const root = createRoot(document.getElementById('root')!);
@@ -488,7 +488,7 @@ test('switching HF endpoints clears old details and draft, preserves filters and
     IS_REACT_ACT_ENVIRONMENT: true
   });
   dom.window.localStorage.setItem(
-    'gpustack:userInfo',
+    'tokenflash:userInfo',
     JSON.stringify({ id: 19 })
   );
   const root = createRoot(document.getElementById('root')!);

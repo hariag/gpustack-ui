@@ -1,6 +1,6 @@
 import { formatLargeNumber } from '@/utils';
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { AutoTooltip, SimpleSelect } from '@gpustack/core-ui';
+import { AutoTooltip, SimpleSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Segmented, Table, Tooltip } from 'antd';
 import _ from 'lodash';

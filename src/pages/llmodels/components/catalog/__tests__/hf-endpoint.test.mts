@@ -15,10 +15,10 @@ const { getPublicHFEndpoint, setPublicHFEndpoint, usePublicHFEndpoint } =
 after(() => dom.window.close());
 const storage = dom.window.localStorage;
 const user = (id: number) =>
-  storage.setItem('gpustack:userInfo', JSON.stringify({ id }));
+  storage.setItem('tokenflash:userInfo', JSON.stringify({ id }));
 const scope = (id: number, kind = 'organization') =>
   storage.setItem(
-    'gpustack:tenant_scope',
+    'tokenflash:tenant_scope',
     JSON.stringify({ id, kind, role: 'member' })
   );
 const mirror = 'https://hf-mirror.com';
@@ -44,7 +44,7 @@ test('opt-in stays with one user in one scope, including same numeric personal a
   assert.equal(setPublicHFEndpoint(false), true);
   assert.equal(getPublicHFEndpoint(), '');
   storage.setItem(
-    'gpustack:tenant_scope',
+    'tokenflash:tenant_scope',
     JSON.stringify({ kind: 'platform_all' })
   );
   assert.equal(getPublicHFEndpoint(), mirror);
@@ -55,13 +55,13 @@ test('a cleared tenant scope cannot reactivate the global mirror while headers s
     await import('../../../../../tenant/scope-store.ts');
   user(19);
   storage.setItem(
-    'gpustack:tenant_scope',
+    'tokenflash:tenant_scope',
     JSON.stringify({ kind: 'platform_all' })
   );
   setPublicHFEndpoint(true);
   scope(8);
   assert.equal(getCurrentTenantScope().kind, 'organization');
-  storage.removeItem('gpustack:tenant_scope');
+  storage.removeItem('tokenflash:tenant_scope');
   try {
     assert.equal(getPublicHFEndpoint(), '');
     assert.equal(setPublicHFEndpoint(true), false);
@@ -76,16 +76,16 @@ test('storage corruption and malformed identity always fall back to platform', (
   scope(4);
   setPublicHFEndpoint(true);
   for (const key of Object.keys(storage)) {
-    if (key !== 'gpustack:userInfo' && key !== 'gpustack:tenant_scope')
+    if (key !== 'tokenflash:userInfo' && key !== 'tokenflash:tenant_scope')
       storage.setItem(key, 'https://unapproved.invalid');
   }
   assert.equal(getPublicHFEndpoint(), '');
   setPublicHFEndpoint(true);
-  storage.setItem('gpustack:tenant_scope', '{');
+  storage.setItem('tokenflash:tenant_scope', '{');
   assert.equal(getPublicHFEndpoint(), '');
   assert.equal(setPublicHFEndpoint(true), false);
   scope(4);
-  storage.setItem('gpustack:userInfo', '{');
+  storage.setItem('tokenflash:userInfo', '{');
   assert.equal(getPublicHFEndpoint(), '');
   assert.equal(setPublicHFEndpoint(true), false);
 });
@@ -109,20 +109,20 @@ test('mounted consumers react to same-tab updates, cross-tab account and tenant 
     await act(async () => {
       user(21);
       dom.window.dispatchEvent(
-        new dom.window.StorageEvent('storage', { key: 'gpustack:userInfo' })
+        new dom.window.StorageEvent('storage', { key: 'tokenflash:userInfo' })
       );
     });
     assert.equal(element.textContent, 'default');
     await act(async () => {
       user(22);
       dom.window.dispatchEvent(
-        new dom.window.StorageEvent('storage', { key: 'gpustack:userInfo' })
+        new dom.window.StorageEvent('storage', { key: 'tokenflash:userInfo' })
       );
     });
     assert.equal(element.textContent, mirror);
     await act(async () => {
       scope(7);
-      dom.window.dispatchEvent(new dom.window.Event('gpustack:tenant-change'));
+      dom.window.dispatchEvent(new dom.window.Event('tokenflash:tenant-change'));
     });
     assert.equal(element.textContent, 'default');
   } finally {
@@ -158,7 +158,7 @@ test('Manage Sources offers the personal mirror and retains the built-in source 
   mock.module('@umijs/max', {
     namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
   });
-  mock.module('@gpustack/core-ui', {
+  mock.module('@tokenflash/core-ui', {
     namedExports: {
       useBodyScroll: () => ({ saveScrollHeight() {}, restoreScrollHeight() {} })
     }

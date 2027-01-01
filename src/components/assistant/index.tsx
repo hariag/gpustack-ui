@@ -12,8 +12,8 @@ import {
   ReloadOutlined,
   SafetyCertificateFilled
 } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
-import { preloadYamlEditor } from '@gpustack/core-ui/yaml-editor';
+import { IconFont } from '@tokenflash/core-ui';
+import { preloadYamlEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useAccess, useIntl, useLocation, useNavigate } from '@umijs/max';
 import { Button, Flex, Spin, Tooltip } from 'antd';
 import {
@@ -298,12 +298,12 @@ function AssistantWorkspace({
     const update = () => {
       setOtherDrawerOpen(
         !!document.querySelector(
-          '.ant-drawer.ant-drawer-open:not(.gpustack-assistant-drawer)'
+          '.ant-drawer.ant-drawer-open:not(.tokenflash-assistant-drawer)'
         )
       );
     };
     update();
-    const selector = '.ant-drawer:not(.gpustack-assistant-drawer)';
+    const selector = '.ant-drawer:not(.tokenflash-assistant-drawer)';
     const includesDrawer = (node: Node) =>
       node instanceof window.Element &&
       (node.matches(selector) || !!node.querySelector(selector));

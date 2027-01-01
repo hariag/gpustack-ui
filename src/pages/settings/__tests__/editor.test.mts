@@ -167,7 +167,7 @@ const button = ({ onClick, children, disabled, 'aria-label': label }: any) =>
 const input = ({ id, value, onChange, disabled, 'aria-label': label }: any) =>
   h('input', { id, value, onChange, disabled, 'aria-label': label });
 mock.module('ahooks', { namedExports: { useMemoizedFn: (fn: any) => fn } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: ({ type }: any) => h('i', { 'data-icon': type }),
     SectionHeader: ({ icon, title, description, 'data-field': field }: any) =>
@@ -332,7 +332,7 @@ mock.module(new URL('../priority-classes/index.tsx', import.meta.url).href, {
 mock.module(new URL('../../../plugins/index.ts', import.meta.url).href, {
   namedExports: {
     canInitializeConsole: async () => true,
-    getGPUStackPlugin: () => ({
+    getTokenFlashPlugin: () => ({
       settings: {
         sections: [
           { key: 'extension', labelId: 'plugin.section', component: () => null }
@@ -1554,7 +1554,7 @@ test('deployment and upgrade locks are independent, and a reviewed value is expl
     {
       ...address,
       source: 'deployment',
-      locked_by: ['GPUSTACK_SERVER_EXTERNAL_URL']
+      locked_by: ['TOKENFLASH_SERVER_EXTERNAL_URL']
     },
     { ...logging, editable: false, locked_by: [] },
     { ...registry, hint: 'review_required' }
@@ -1566,7 +1566,7 @@ test('deployment and upgrade locks are independent, and a reviewed value is expl
   await click('settings.general.basic');
   assert.match(
     container.textContent!,
-    /settings.managed.*GPUSTACK_SERVER_EXTERNAL_URL/
+    /settings.managed.*TOKENFLASH_SERVER_EXTERNAL_URL/
   );
   assert.match(container.textContent!, /settings.generalReview/);
   assert.equal(blocked, undefined);

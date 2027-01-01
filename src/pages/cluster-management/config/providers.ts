@@ -1,4 +1,4 @@
-import { icons } from '@gpustack/core-ui';
+import { icons } from '@tokenflash/core-ui';
 import React from 'react';
 import { ProviderLabelMap, ProviderValueMap } from '.';
 import ShuihuaIcon from '../components/shuihua-icon';

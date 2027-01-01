@@ -13,7 +13,7 @@ import { RoleValueMap } from '@/pages/llmodels/config';
 import type { PlacementPreview, RoleSpec } from '@/pages/llmodels/config/types';
 import { modelTenantKey } from '@/pages/llmodels/model-changes';
 import { isGPUDeploymentRole } from '@/pages/llmodels/utils/pd-role-backends';
-import { CollapsePanel, OverlayScroller, StatusDot } from '@gpustack/core-ui';
+import { CollapsePanel, OverlayScroller, StatusDot } from '@tokenflash/core-ui';
 import { request, useIntl } from '@umijs/max';
 import { Alert, Card, Col, Flex, Row, Typography } from 'antd';
 import {

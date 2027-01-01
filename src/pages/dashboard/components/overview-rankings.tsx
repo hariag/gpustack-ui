@@ -1,5 +1,5 @@
 import { withDeletedMark } from '@/pages/usage/utils/deleted-label';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { useIntl } from '@umijs/max';
 import { Row, Segmented } from 'antd';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ export default function OverviewRankings({
 }) {
   const intl = useIntl();
   const [category, setCategory] = useState('users');
-  const Layout = getGPUStackPlugin()?.components?.DashboardRankingLayout;
+  const Layout = getTokenFlashPlugin()?.components?.DashboardRankingLayout;
   const deletedLabel = intl.formatMessage({ id: 'usage.table.deleted' });
   const formatApiKeys = (rows?: DashboardApiKey[]) =>
     (rows ?? []).map((row) => ({

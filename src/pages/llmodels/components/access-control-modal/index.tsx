@@ -1,7 +1,7 @@
 import { PageActionType } from '@/config/types';
 import { RouteItem } from '@/pages/model-routes/config/types';
-import { getGPUStackPlugin } from '@/plugins';
-import { AlertBlockInfo, FormDrawer, ModalFooter } from '@gpustack/core-ui';
+import { getTokenFlashPlugin } from '@/plugins';
+import { AlertBlockInfo, FormDrawer, ModalFooter } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { message } from 'antd';
 import _ from 'lodash';
@@ -34,7 +34,7 @@ const AccessControlModal: React.FC<
       //     exist).
       //   * otherwise (authed/public) → send neither, so the server
       //     leaves existing grants untouched.
-      const override = getGPUStackPlugin()?.accessControl?.allowedUsersOverride;
+      const override = getTokenFlashPlugin()?.accessControl?.allowedUsersOverride;
       const usesPrincipals =
         !!override && values.access_policy === override.policyValue;
       const usesUserList =

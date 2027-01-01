@@ -1,6 +1,6 @@
 import useUserSettings from '@/hooks/use-user-settings';
 import { MoonOutlined, SunOutlined } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Dropdown } from 'antd';
 import { createStyles } from 'antd-style';

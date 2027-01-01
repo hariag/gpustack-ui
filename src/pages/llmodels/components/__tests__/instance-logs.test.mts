@@ -114,7 +114,7 @@ mock.module('antd', {
     message: { error: (error: any) => errors.push(error) }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     BaseSelect: ({
@@ -860,7 +860,7 @@ test('handles Escape outside the log body and restores the focus that opened it'
   optionsResponse = response();
   const trigger = document.createElement('button');
   const drawer = document.createElement('div');
-  drawer.className = 'gpustack-assistant-drawer';
+  drawer.className = 'tokenflash-assistant-drawer';
   const assistantInput = document.createElement('input');
   drawer.append(assistantInput);
   document.body.append(trigger, drawer);

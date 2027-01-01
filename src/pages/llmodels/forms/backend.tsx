@@ -12,7 +12,7 @@ import {
   ThemeTag,
   TooltipList,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useNavigate } from '@umijs/max';
 import { Button, Form, Modal, Select } from 'antd';
 import { createStyles } from 'antd-style';

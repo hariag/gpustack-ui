@@ -15,7 +15,7 @@ import {
   Select as SealSelect,
   ThemeTag,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, Input, InputNumber, Segmented } from 'antd';
 import _ from 'lodash';
@@ -201,7 +201,7 @@ const VGPUTypeForm: React.FC<VGPUTypeFormProps> = ({ namePrefix }) => {
   // pool the model filled they therefore read zero, and the gates close on the
   // model's own slice: the percentage input unmounts, the always-rejecting rule
   // below it mounts, and an edit can no longer save anything at all, not even
-  // an unrelated backend parameter (gpustack#6262). Folding the persisted
+  // an unrelated backend parameter (tokenflash#6262). Folding the persisted
   // request back in is what keeps an existing deployment editable. It only ever
   // says "what you already hold stays available to you" — never that there is
   // more room than the ledger reports.

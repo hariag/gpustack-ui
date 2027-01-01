@@ -73,7 +73,7 @@ test('isSensitiveEnvKey flags credential keys without false positives on tuning 
     'CUDA_VISIBLE_DEVICES',
     'TOKENIZERS_PARALLELISM',
     'OMP_NUM_THREADS',
-    'GPUSTACK_MODEL_VRAM_CLAIM'
+    'TOKENFLASH_MODEL_VRAM_CLAIM'
   ]) {
     assert.equal(
       isSensitiveEnvKey(key),

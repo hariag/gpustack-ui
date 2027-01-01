@@ -4,7 +4,7 @@ import {
   IconFont,
   TemplateCard,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Empty, Flex, Spin, Typography } from 'antd';
 import _ from 'lodash';

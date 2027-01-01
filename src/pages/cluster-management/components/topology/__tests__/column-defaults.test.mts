@@ -90,10 +90,10 @@ test('saved column choices can hide defaults and show a custom layer', () => {
     gpus: false,
     source: true
   });
-  storage.set('gpustack.topology.columns.1', saved);
+  storage.set('tokenflash.topology.columns.1', saved);
 
   assert.deepEqual(visibleColumns(1), ['custom-zone']);
-  assert.equal(storage.get('gpustack.topology.columns.1'), saved);
+  assert.equal(storage.get('tokenflash.topology.columns.1'), saved);
   assert.deepEqual(visibleColumns(2), ['builtin-zone', 'builtin-rack']);
 });
 
@@ -140,8 +140,8 @@ test('new layers preserve existing choices and reset restores persisted defaults
     source: true
   };
   const otherCluster = JSON.stringify({ fields: { 'custom-zone': true } });
-  storage.set('gpustack.topology.columns.1', JSON.stringify(existing));
-  storage.set('gpustack.topology.columns.2', otherCluster);
+  storage.set('tokenflash.topology.columns.1', JSON.stringify(existing));
+  storage.set('tokenflash.topology.columns.2', otherCluster);
 
   let prefs: UseColumnPrefs;
   const Probe = ({ clusterId = 1 }: { clusterId?: number }) => {
@@ -157,7 +157,7 @@ test('new layers preserve existing choices and reset restores persisted defaults
   assert.equal(prefs!.isShown(field('custom-zone')), false);
   assert.equal(prefs!.isShown(field('builtin-rack')), false);
   assert.equal(prefs!.isShown(field('custom-visible')), true);
-  const saved = storage.get('gpustack.topology.columns.1')!;
+  const saved = storage.get('tokenflash.topology.columns.1')!;
   assert.deepEqual(JSON.parse(saved), {
     ...existing,
     fields: {
@@ -166,10 +166,10 @@ test('new layers preserve existing choices and reset restores persisted defaults
       'custom-new-b': true
     }
   });
-  assert.equal(storage.get('gpustack.topology.columns.2'), otherCluster);
+  assert.equal(storage.get('tokenflash.topology.columns.2'), otherCluster);
 
   await act(async () => prefs.showFields([]));
-  assert.equal(storage.get('gpustack.topology.columns.1'), saved);
+  assert.equal(storage.get('tokenflash.topology.columns.1'), saved);
 
   const assertDefaults = () => {
     assert.equal(prefs!.isShown(field('builtin-zone')), true);
@@ -182,7 +182,7 @@ test('new layers preserve existing choices and reset restores persisted defaults
   };
   await act(async () => prefs.reset());
   assertDefaults();
-  assert.deepEqual(JSON.parse(storage.get('gpustack.topology.columns.1')!), {
+  assert.deepEqual(JSON.parse(storage.get('tokenflash.topology.columns.1')!), {
     fields: {},
     gpus: true,
     source: false
@@ -190,10 +190,10 @@ test('new layers preserve existing choices and reset restores persisted defaults
 
   await act(async () => root.render(createElement(Probe, { key: 'reloaded' })));
   assertDefaults();
-  assert.equal(storage.get('gpustack.topology.columns.2'), otherCluster);
+  assert.equal(storage.get('tokenflash.topology.columns.2'), otherCluster);
   await act(async () =>
     root.render(createElement(Probe, { key: 'cluster-2', clusterId: 2 }))
   );
   assert.equal(prefs!.isShown(field('custom-zone')), true);
-  assert.equal(storage.get('gpustack.topology.columns.2'), otherCluster);
+  assert.equal(storage.get('tokenflash.topology.columns.2'), otherCluster);
 });

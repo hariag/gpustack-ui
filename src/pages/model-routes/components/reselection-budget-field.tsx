@@ -1,5 +1,5 @@
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { IconFont, InputNumber } from '@gpustack/core-ui';
+import { IconFont, InputNumber } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Form, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

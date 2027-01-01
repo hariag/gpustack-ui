@@ -1,7 +1,7 @@
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
 import useGrafanaLink from '@/pages/resources/hooks/use-grafana-link';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
-import { BaseSelect, GrafanaIcon, SimpleSelect } from '@gpustack/core-ui';
+import { BaseSelect, GrafanaIcon, SimpleSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, ConfigProvider, Flex, Space, Tooltip, Typography } from 'antd';
 import { createStyles } from 'antd-style';

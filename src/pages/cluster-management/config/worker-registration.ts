@@ -1,4 +1,4 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { GPUsConfigs } from '@/pages/resources/config/gpu-driver';
 
 /**
@@ -54,6 +54,6 @@ export const generateK8sRegisterCommand = (params: {
     ...vendors.map((vendor) => `runtime=${vendor}`),
     ...(params.disableCpuWorker ? ['disable_cpu_worker=true'] : [])
   ].join('&');
-  return `curl -k -L '${params.server}/${GPUSTACK_API_BASE_URL}/clusters/${params.clusterId}/manifests${query ? `?${query}` : ''}' \\
+  return `curl -k -L '${params.server}/${TOKENFLASH_API_BASE_URL}/clusters/${params.clusterId}/manifests${query ? `?${query}` : ''}' \\
 --header 'Authorization: Bearer ${params.registrationToken}' | kubectl apply -f -`;
 };

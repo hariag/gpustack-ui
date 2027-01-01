@@ -5,7 +5,7 @@ import {
   CardWrapper,
   IconFont,
   StatusDot
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Col, Flex, Pagination, Row, Tooltip } from 'antd';
 import { useState } from 'react';

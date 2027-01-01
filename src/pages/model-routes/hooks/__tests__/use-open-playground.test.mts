@@ -9,14 +9,14 @@ mock.module('@umijs/max', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { IconFont: () => null, ThemeTag: () => null, icons: {} }
 });
 mock.module(new URL('../../../../atoms/user.ts', import.meta.url).href, {
   namedExports: { getCurrentOrg: () => null, getOrgById: () => null }
 });
 mock.module(new URL('../../../../plugins/index.ts', import.meta.url).href, {
-  namedExports: { getGPUStackPlugin: () => null }
+  namedExports: { getTokenFlashPlugin: () => null }
 });
 
 const { default: useOpenPlayground } = await import('../use-open-playground');

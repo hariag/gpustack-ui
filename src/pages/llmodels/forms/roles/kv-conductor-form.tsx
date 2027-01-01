@@ -2,7 +2,7 @@ import {
   Input as CoreInput,
   TextAttribute,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, Input, Segmented, Typography } from 'antd';
 import { createStyles } from 'antd-style';

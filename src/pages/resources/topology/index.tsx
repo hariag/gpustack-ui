@@ -12,7 +12,7 @@ import {
   ZoomInOutlined,
   ZoomOutOutlined
 } from '@ant-design/icons';
-import { GSDrawer, StatusDot } from '@gpustack/core-ui';
+import { GSDrawer, StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,

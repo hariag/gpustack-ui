@@ -1,5 +1,5 @@
 import { PageActionType } from '@/config/types';
-import { ColumnWrapper, GSDrawer, ModalFooter } from '@gpustack/core-ui';
+import { ColumnWrapper, GSDrawer, ModalFooter } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Typography, message } from 'antd';
 import _ from 'lodash';

@@ -44,7 +44,7 @@ mock.module(
   new URL('../../../../hooks/use-user-settings.ts', import.meta.url).href,
   { defaultExport: () => ({ isDarkTheme: true }) }
 );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     FormDrawer: ({ children, onSubmit }: any) =>
       h(

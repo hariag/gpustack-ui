@@ -1,5 +1,5 @@
 import { systemConfigAtom } from '@/atoms/system';
-import { ThemeTag, useSubmitLock } from '@gpustack/core-ui';
+import { ThemeTag, useSubmitLock } from '@tokenflash/core-ui';
 import { history } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Alert, App, Button, Flex, Spin, Tooltip, Typography } from 'antd';

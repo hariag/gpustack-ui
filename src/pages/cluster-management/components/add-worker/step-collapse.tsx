@@ -1,4 +1,4 @@
-import { CollapseContainer } from '@gpustack/core-ui';
+import { CollapseContainer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button } from 'antd';
 import React from 'react';

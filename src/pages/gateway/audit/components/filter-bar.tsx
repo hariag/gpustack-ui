@@ -17,7 +17,7 @@ import useRangePickerPreset from '@/pages/dashboard/hooks/use-rangepicker-preset
 import type { UsageDetailsStatus } from '@/pages/usage/config/types';
 import FilterBarCss from '@/pages/usage/styles/filter-bar.less';
 import { DownloadOutlined, SyncOutlined } from '@ant-design/icons';
-import { AutoTooltip, Cascader, SimpleSelect } from '@gpustack/core-ui';
+import { AutoTooltip, Cascader, SimpleSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { AutoComplete, Button, DatePicker, Flex, Input } from 'antd';
 import dayjs from 'dayjs';

@@ -1,5 +1,5 @@
 import { SearchOutlined } from '@ant-design/icons';
-import { BaseSelect, ModalFooter, ScrollerModal } from '@gpustack/core-ui';
+import { BaseSelect, ModalFooter, ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Flex, Input, Spin, Tooltip, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';

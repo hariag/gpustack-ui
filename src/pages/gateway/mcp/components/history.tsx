@@ -1,6 +1,6 @@
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
 import { SearchOutlined } from '@ant-design/icons';
-import { BaseSelect, CopyButton, Table } from '@gpustack/core-ui';
+import { BaseSelect, CopyButton, Table } from '@tokenflash/core-ui';
 import { Button, Empty, Flex, Input } from 'antd';
 import { useState } from 'react';
 import type { McpWorkspace } from '../config/types';

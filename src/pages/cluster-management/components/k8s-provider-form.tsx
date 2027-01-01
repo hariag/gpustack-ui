@@ -1,4 +1,4 @@
-import { Select as SealSelect } from '@gpustack/core-ui';
+import { Select as SealSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import React from 'react';

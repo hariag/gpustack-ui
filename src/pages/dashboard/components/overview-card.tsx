@@ -1,4 +1,4 @@
-import { CardWrapper } from '@gpustack/core-ui';
+import { CardWrapper } from '@tokenflash/core-ui';
 import type { CSSProperties, ReactNode } from 'react';
 
 export default function OverviewCard({

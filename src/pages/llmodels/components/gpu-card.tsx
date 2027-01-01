@@ -1,6 +1,6 @@
 import { convertFileSize } from '@/utils';
 import { InfoCircleOutlined } from '@ant-design/icons';
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Tooltip } from 'antd';
 import React from 'react';

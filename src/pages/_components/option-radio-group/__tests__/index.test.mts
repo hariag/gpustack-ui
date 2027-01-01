@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { act, createElement } from 'react';
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     LabelInfo: ({ label, required }: any) =>
       createElement(

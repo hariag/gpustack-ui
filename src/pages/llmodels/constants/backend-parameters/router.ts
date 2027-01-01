@@ -160,7 +160,7 @@ export const getRouterParameterConfig = (router: PDMode['router']) => {
     });
   }
   // Peer flags append extra workers and are rejected by managed-router
-  // admission. GPUStack supplies them from the group's ready members.
+  // admission. TokenFlash supplies them from the group's ready members.
   parameters.delete('--prefill');
   parameters.delete('--decode');
   return {

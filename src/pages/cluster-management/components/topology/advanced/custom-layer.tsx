@@ -1,4 +1,4 @@
-import { Input as CInput, ModalFooter, SubDrawer } from '@gpustack/core-ui';
+import { Input as CInput, ModalFooter, SubDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex } from 'antd';
 import { createStyles } from 'antd-style';

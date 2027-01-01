@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { getGPUStackPlugin } from './index';
+import { getTokenFlashPlugin } from './index';
 
 // Generic per-page "extra columns" seam. Each list page (Models,
 // Model Routes, Clusters, etc.) reads its own slot keyed by a stable
@@ -34,7 +34,7 @@ export type PluginListColumnsEntry =
   | (() => PluginListColumn[]);
 
 const readEntry = (pageKey: string): PluginListColumnsEntry | undefined => {
-  const slots = getGPUStackPlugin()?.listExtraColumns as
+  const slots = getTokenFlashPlugin()?.listExtraColumns as
     | Record<string, PluginListColumnsEntry>
     | undefined;
   return slots?.[pageKey];

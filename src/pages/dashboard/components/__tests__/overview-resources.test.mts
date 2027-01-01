@@ -33,7 +33,7 @@ mock.module('@ant-design/icons', {
   namedExports: { RightOutlined: () => null }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CardWrapper: ({ children }: any) =>
       createElement('section', null, children),

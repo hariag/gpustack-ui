@@ -6,7 +6,7 @@ import {
   FilterBar,
   IconFont,
   InfiniteScrollerProvider
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
 import _ from 'lodash';

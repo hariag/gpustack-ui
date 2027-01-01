@@ -1,7 +1,7 @@
 import { HelpTooltip } from '@/pages/_components/monitoring';
 import { InstanceStatusMapValue, status } from '@/pages/llmodels/config';
 import { convertFileSize } from '@/utils';
-import { AutoTooltip, OverlayScroller, StatusDot } from '@gpustack/core-ui';
+import { AutoTooltip, OverlayScroller, StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Popover, Spin, Typography } from 'antd';
 import { useState } from 'react';

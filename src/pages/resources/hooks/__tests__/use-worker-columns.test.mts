@@ -11,7 +11,7 @@ const empty = () => null;
 const passChildren = ({ children }: any) =>
   createElement(Fragment, null, children);
 
-// Mirrors @gpustack/core-ui's InfoColumn dereferencing data[field.key] directly
+// Mirrors @tokenflash/core-ui's InfoColumn dereferencing data[field.key] directly
 // so any unguarded null/undefined memory object throws the real production error.
 const StrictInfoColumn = ({ fieldList, data }: any) =>
   createElement(
@@ -56,7 +56,7 @@ mock.module('@ant-design/icons', {
     ToolOutlined: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passChildren,
     DropdownButtons: empty,
@@ -96,7 +96,7 @@ mock.module(new URL('../../../../atoms/system.ts', import.meta.url).href, {
   namedExports: { systemConfigAtom: {} }
 });
 mock.module(new URL('../../../../atoms/user.ts', import.meta.url).href, {
-  namedExports: { GPUStackVersionAtom: {} }
+  namedExports: { TokenFlashVersionAtom: {} }
 });
 mock.module(new URL('../../../../config/settings.ts', import.meta.url).href, {
   namedExports: { tableSorter: () => false }

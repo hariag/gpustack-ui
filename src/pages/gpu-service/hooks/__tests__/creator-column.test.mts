@@ -29,7 +29,7 @@ mock.module(new URL('../../../users/apis/index.ts', import.meta.url).href, {
 });
 mock.module(new URL('../../../../plugins/index.ts', import.meta.url).href, {
   namedExports: {
-    getGPUStackPlugin: () =>
+    getTokenFlashPlugin: () =>
       plugin ? { listExtraColumns: { gpuInstances: true } } : null
   }
 });
@@ -39,7 +39,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ formatMessage: () => 'Creator' })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: { children: ReactNode }) => children,
     ThemeTag: ({ children }: { children: ReactNode }) => children

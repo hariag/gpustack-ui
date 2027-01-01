@@ -8,7 +8,7 @@ import type { CacheProviderL2Backend } from '../../config/types';
 // Keep the real Form store; replace presentation controls with native inputs.
 const Input = ({ value, onChange, label }: any) =>
   createElement('input', { value: value ?? '', onChange, 'aria-label': label });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CheckboxField: ({ checked, onChange, label }: any) => {
       assert.equal(typeof checked, 'boolean');

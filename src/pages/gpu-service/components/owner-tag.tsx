@@ -1,5 +1,5 @@
-import { getGPUStackPlugin } from '@/plugins';
-import { ThemeTag } from '@gpustack/core-ui';
+import { getTokenFlashPlugin } from '@/plugins';
+import { ThemeTag } from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import useUserDirectory from '../hooks/use-user-directory';
 
@@ -12,7 +12,7 @@ import useUserDirectory from '../hooks/use-user-directory';
 const OwnerTag: React.FC<{ ownerId?: number | null }> = ({ ownerId }) => {
   const intl = useIntl();
   const access = useAccess();
-  const pluginOwnsTag = !!getGPUStackPlugin()?.components?.OwnerScopeTag;
+  const pluginOwnsTag = !!getTokenFlashPlugin()?.components?.OwnerScopeTag;
   const show = !!access.canSeeAdmin && !pluginOwnsTag;
   const users = useUserDirectory(show, ownerId);
 

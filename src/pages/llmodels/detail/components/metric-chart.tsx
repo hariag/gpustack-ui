@@ -1,12 +1,12 @@
 import ChartViewToggle from '@/pages/_components/monitoring/chart-view-toggle';
 import { UndoOutlined } from '@ant-design/icons';
-import { BaseSelect, TextAttribute } from '@gpustack/core-ui';
+import { BaseSelect, TextAttribute } from '@tokenflash/core-ui';
 import {
   Chart,
   echarts,
   useChartConfig,
   type ECOption
-} from '@gpustack/core-ui/charts';
+} from '@tokenflash/core-ui/charts';
 import { useIntl } from '@umijs/max';
 import { Button, Col, Flex, Row, Space, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';

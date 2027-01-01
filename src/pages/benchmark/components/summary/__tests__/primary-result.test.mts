@@ -36,7 +36,7 @@ const element = ({ children, className, ...props }: any) =>
     },
     children
   );
-mock.module('@gpustack/core-ui', { namedExports: { SectionTitle: element } });
+mock.module('@tokenflash/core-ui', { namedExports: { SectionTitle: element } });
 mock.module('antd-style', {
   namedExports: {
     createStyles: () => () => ({

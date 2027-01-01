@@ -1,4 +1,4 @@
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import React, { useState } from 'react';
 
 // Cache provider definitions reference the server's catalog. Standalone web

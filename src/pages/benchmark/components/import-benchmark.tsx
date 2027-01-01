@@ -6,7 +6,7 @@ import {
   HighlightCode,
   Select,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, App, Button, Flex, Form, Upload } from 'antd';
 import { useState } from 'react';

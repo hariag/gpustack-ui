@@ -15,7 +15,7 @@ mock.module('@umijs/max', {
   }
 });
 mock.module('ahooks', { namedExports: { useMemoizedFn: (fn: any) => fn } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { useOverlayScroller: () => ({ initialize() {} }) }
 });
 mock.module(new URL('../../config/index.ts', import.meta.url).href, {

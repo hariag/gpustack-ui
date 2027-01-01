@@ -223,7 +223,7 @@ export default {
     'TokenFlash Operatör konteyner imajı için geçersiz kılma. Sunucu varsayılanını kullanmak için boş bırakın.',
   'clusters.namespace.title': 'Namespace',
   'clusters.namespace.tip':
-    'Kümenin bildirimlerinin oluşturulacağı Kubernetes ad alanı. gpustack-system kullanmak için boş bırakın.',
+    'Kümenin bildirimlerinin oluşturulacağı Kubernetes ad alanı. tokenflash-system kullanmak için boş bırakın.',
   'clusters.clusterType.title': 'Küme Türü',
   'clusters.modelService.title': 'Model Hizmeti',
   'clusters.modelService.tip':

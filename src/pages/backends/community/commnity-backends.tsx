@@ -6,7 +6,7 @@ import {
   InfiniteScrollerProvider,
   NoResult,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Input, Tooltip } from 'antd';
 import { useAtom } from 'jotai';

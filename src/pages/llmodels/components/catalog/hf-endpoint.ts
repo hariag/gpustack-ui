@@ -7,10 +7,10 @@ import {
 import { useSyncExternalStore } from 'react';
 
 export const PUBLIC_HF_ENDPOINT = 'https://hf-mirror.com';
-const CHANGE_EVENT = 'gpustack:hf-endpoint-change';
+const CHANGE_EVENT = 'tokenflash:hf-endpoint-change';
 // Mirrors the user atom's namespaced USER_INFO_KEY. Read persisted identity
 // directly so an API call also sees a change made in another tab.
-const USER_KEY = 'gpustack:userInfo';
+const USER_KEY = 'tokenflash:userInfo';
 
 function preferenceKey() {
   if (typeof window === 'undefined') return;
@@ -26,7 +26,7 @@ function preferenceKey() {
       getCurrentTenantScope().kind !== 'platform_all')
   )
     return;
-  const prefix = 'gpustack:hf-public-mirror:v1:' + userId + ':';
+  const prefix = 'tokenflash:hf-public-mirror:v1:' + userId + ':';
   if (!scope || scope.kind === 'platform_all') return prefix + 'platform_all';
   if (Number.isSafeInteger(scope.id) && scope.id > 0)
     return prefix + scope.kind + ':' + scope.id;

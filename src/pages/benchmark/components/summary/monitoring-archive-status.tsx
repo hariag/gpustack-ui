@@ -1,4 +1,4 @@
-import { StatusDot } from '@gpustack/core-ui';
+import { StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Tooltip, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';

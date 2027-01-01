@@ -1,5 +1,5 @@
 import { EditOutlined, QuestionCircleOutlined } from '@ant-design/icons';
-import { LabelInfo, ScrollerModal } from '@gpustack/core-ui';
+import { LabelInfo, ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,

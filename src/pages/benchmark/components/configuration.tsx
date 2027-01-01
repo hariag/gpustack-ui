@@ -1,4 +1,4 @@
-import { CardWrapper, SectionTitle } from '@gpustack/core-ui';
+import { CardWrapper, SectionTitle } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import React from 'react';

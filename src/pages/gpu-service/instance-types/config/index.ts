@@ -1,6 +1,6 @@
 import { StatusMaps } from '@/config';
 import { StatusType } from '@/config/types';
-import { icons } from '@gpustack/core-ui';
+import { icons } from '@tokenflash/core-ui';
 
 // os is fixed to lowercase "linux" on the wire; the form only ever shows Linux.
 export const GPU_INSTANCE_TYPE_OS = 'linux';

@@ -1,5 +1,5 @@
 import { PageActionType } from '@/config/types';
-import { FormDrawer, useSubmitLock } from '@gpustack/core-ui';
+import { FormDrawer, useSubmitLock } from '@tokenflash/core-ui';
 import { createStyles } from 'antd-style';
 import React, { useRef } from 'react';
 import { FormData, BenchmarkListItem as ListItem } from '../config/types';

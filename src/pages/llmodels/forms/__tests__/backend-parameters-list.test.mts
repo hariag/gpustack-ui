@@ -13,9 +13,9 @@ const externalBackendLinks: Record<string, string> = {
   SGLang: 'https://docs.sglang.io/docs/advanced_features/server_arguments',
   'llama-box': 'https://www.fanttec.com/',
   operator:
-    'https://docs.gpustack.ai/gpustack-operator/main/docs/operate/migration/'
+    'https://docs.tokenflash.ai/tokenflash-operator/main/docs/operate/migration/'
 };
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoComplete: (props: any) =>
       createElement('input', {
@@ -366,7 +366,7 @@ test('parameter hints follow the router executable while engine roles retain eng
     });
     for (const enabled of ['1', ' TRUE ', 'yes', 'on']) {
       await act(async () => {
-        changeEnv({ GPUSTACK_MANUAL_DP: enabled });
+        changeEnv({ TOKENFLASH_MANUAL_DP: enabled });
       });
       await waitForDependentValidation();
       assert.deepEqual(currentForm.getFieldError('backend_parameters'), []);
@@ -391,7 +391,7 @@ test('parameter hints follow the router executable while engine roles retain eng
     });
     await act(async () => {
       currentForm.setFieldsValue({
-        env: { GPUSTACK_MANUAL_DP: '1' },
+        env: { TOKENFLASH_MANUAL_DP: '1' },
         disaggregation: { mode: 'vllm-nixl' }
       });
     });

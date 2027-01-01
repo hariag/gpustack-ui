@@ -3,7 +3,7 @@ import { mock, test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-mock.module('@gpustack/core-ui', { namedExports: { Table: () => null } });
+mock.module('@tokenflash/core-ui', { namedExports: { Table: () => null } });
 mock.module('antd-style', {
   namedExports: {
     createStyles: () => () => ({ styles: { card: 'chart-card' } })

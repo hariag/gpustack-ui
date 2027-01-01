@@ -13,7 +13,7 @@
  * over a menu item, and reloading the page because of a hover is indefensible.
  */
 
-const KEY = 'gpustack.asset-recovery';
+const KEY = 'tokenflash.asset-recovery';
 
 /**
  * The backstop under the version test in `claimAttempt`: never more than this many
@@ -84,7 +84,7 @@ function parseAttempts(raw: string | null): Attempt[] {
 // `true` — and since the write silently no-ops too, every reload would
 // re-arm the guard and spin an infinite reload loop. The distinction is the
 // whole point of this function, so it keeps its own try/catch. The key is
-// already brand-scoped (`gpustack.asset-recovery`), so it gains nothing
+// already brand-scoped (`tokenflash.asset-recovery`), so it gains nothing
 // from the namespace prefix either.
 function claimAttempt(detail: string): boolean {
   try {

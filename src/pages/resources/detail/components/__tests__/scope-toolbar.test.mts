@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 let data: any;
 let scope: any = { window: '1h' };
 let chart: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { GrafanaIcon: () => null }
 });
 mock.module('@umijs/max', {

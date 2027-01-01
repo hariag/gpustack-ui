@@ -4,7 +4,7 @@ import {
   LabelInfo,
   Select as SealSelect,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex, Form, Modal, Switch, Tooltip, Typography } from 'antd';
 import { createStyles } from 'antd-style';
@@ -159,7 +159,7 @@ export interface PDEffects {
   // Each role owns its parameters under PD. Clear the hidden model-level
   // parameters so they cannot affect every role through role_effective_model.
   clearModelParams?: boolean;
-  // GPUStack does not support LoRA under PD. Clear the hidden adapter field
+  // TokenFlash does not support LoRA under PD. Clear the hidden adapter field
   // so it cannot conflict with the disaggregated deployment on submit.
   clearModelLora?: boolean;
   // Model-level `replicas` is a 0/1 deployment switch under PD, never a group

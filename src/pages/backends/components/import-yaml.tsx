@@ -2,7 +2,7 @@ import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
 import useUserSettings from '@/hooks/use-user-settings';
 import { getYamlParseMessages, parseStrictYamlMapping } from '@/utils/yaml';
-import { YamlEditor } from '@gpustack/core-ui/yaml-editor';
+import { YamlEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import _ from 'lodash';
 import React, {

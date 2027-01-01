@@ -1,7 +1,7 @@
 import { MetricChart } from '@/pages/_components/monitoring';
 import { compactMetricEmpty } from '@/pages/llmodels/detail/utils/metric-state';
 import { RightOutlined } from '@ant-design/icons';
-import { StatusDot, ThemeTag } from '@gpustack/core-ui';
+import { StatusDot, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Col, Empty, Flex, Row, Spin, Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';

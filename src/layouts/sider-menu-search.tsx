@@ -3,7 +3,7 @@ import {
   CloseCircleFilled,
   SearchOutlined
 } from '@ant-design/icons';
-import { IconFont, OverlayScroller } from '@gpustack/core-ui';
+import { IconFont, OverlayScroller } from '@tokenflash/core-ui';
 import { useIntl, useLocation, useNavigate } from '@umijs/max';
 import { Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
@@ -23,7 +23,7 @@ import {
   type SiderMenuItem
 } from './sider-menu-filter';
 
-const RECENT_STORAGE_KEY = 'gpustack:sider-quick-find-recent';
+const RECENT_STORAGE_KEY = 'tokenflash:sider-quick-find-recent';
 const MAX_RECENT_ITEMS = 5;
 
 const isMacPlatform = (): boolean => {

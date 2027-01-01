@@ -47,7 +47,7 @@ mock.module('@umijs/max', {
   }
 });
 const { InputNumber } = await import('antd');
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     InputNumber: ({
       alwaysFocus: _focus,

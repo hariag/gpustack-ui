@@ -40,7 +40,7 @@ test('real Ant Design form rejects stale decision targets on submit and restores
   let errors: any[] = [];
   const FieldRegistrar = () => null;
   const sources = [
-    { value: 12, providerType: 'gpustack-lb-typesafe' },
+    { value: 12, providerType: 'tokenflash-lb-typesafe' },
     { value: 13, providerType: 'openai' }
   ];
   const decision = {

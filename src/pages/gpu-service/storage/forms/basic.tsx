@@ -5,7 +5,7 @@ import {
   InputNumber,
   Select as SealSelect,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form } from 'antd';
 import { useContext } from 'react';

@@ -30,7 +30,7 @@ export default {
   'models.recipe.verification.upstream-verified': 'Проверено в апстриме',
   'models.recipe.verification.upstream-supported': 'Поддерживается в апстриме',
   'models.recipe.verification.upstream-provided': 'Предоставлено апстримом',
-  'models.recipe.verification.gpustack-verified': 'Проверено TokenFlash',
+  'models.recipe.verification.tokenflash-verified': 'Проверено TokenFlash',
   'models.recipe.verification.upstream-verified.by': 'Проверено {upstream}',
   'models.recipe.verification.upstream-supported.by':
     'Поддерживается {upstream}',
@@ -158,7 +158,7 @@ export default {
   'models.recipe.manage.filter.all': 'Все источники',
   'models.recipe.manage.community': 'Сообщество',
   'models.recipe.manage.source.custom': 'Пользовательский',
-  'models.recipe.manage.source.gpustack-catalog': 'Каталог TokenFlash',
+  'models.recipe.manage.source.tokenflash-catalog': 'Каталог TokenFlash',
   'models.recipe.manage.source.custom-catalog': 'Пользовательский каталог',
   'models.recipe.manage.noCard':
     'Модели этого рецепта нет в каталоге, поэтому развернуть её отсюда нельзя.',

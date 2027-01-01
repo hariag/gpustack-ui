@@ -5,7 +5,7 @@ import {
   AutoTooltip,
   Cascader as SealCascader,
   SimpleSelect
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, DatePicker, Tooltip } from 'antd';
 import dayjs from 'dayjs';

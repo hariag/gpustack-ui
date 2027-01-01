@@ -51,7 +51,7 @@ mock.module('react-hotkeys-hook', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useWindowResize: () => ({ size: { width: 1440, height: 900 } }),
     useOverlayScroller: () => ({

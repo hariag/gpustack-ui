@@ -1,4 +1,4 @@
-import { TextAttribute } from '@gpustack/core-ui';
+import { TextAttribute } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Flex, Row, Segmented, Typography } from 'antd';
 import { createStyles } from 'antd-style';

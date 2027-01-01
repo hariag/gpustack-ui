@@ -1,5 +1,5 @@
 import { DeleteOutlined, PaperClipOutlined } from '@ant-design/icons';
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Tooltip } from 'antd';
 import classNames from 'classnames';

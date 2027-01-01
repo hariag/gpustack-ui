@@ -38,7 +38,7 @@ mock.module(
   }
 );
 mock.module(new URL('../../../../../plugins/index.ts', import.meta.url).href, {
-  namedExports: { getGPUStackPlugin: () => undefined }
+  namedExports: { getTokenFlashPlugin: () => undefined }
 });
 
 const { queryHeaderMetadata } = await import('../header-metadata');

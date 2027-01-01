@@ -15,7 +15,7 @@ import {
   NoResult,
   Table as SealTable,
   type TableOrder
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess, useIntl, useNavigate } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Button, message, Modal, Space } from 'antd';

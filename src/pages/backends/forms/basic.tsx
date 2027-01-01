@@ -8,7 +8,7 @@ import {
   Select as SealSelect,
   Textarea as SealTextArea,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { useEffect } from 'react';

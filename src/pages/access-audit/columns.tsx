@@ -7,7 +7,7 @@ import {
   StatusDot,
   ThemeTag,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Descriptions, Flex, Typography } from 'antd';
 import dayjs from 'dayjs';

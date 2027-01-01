@@ -4,7 +4,7 @@ import {
   ThemeTag,
   TooltipOverlayScroller,
   type ColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import { useState } from 'react';

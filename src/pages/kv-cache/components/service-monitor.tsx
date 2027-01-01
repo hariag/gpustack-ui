@@ -4,7 +4,7 @@ import {
   CardWrapper,
   SimpleSelect,
   TemplateCard
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Col, Flex, Row, Segmented } from 'antd';
 import { createStyles } from 'antd-style';

@@ -16,12 +16,12 @@ import {
 const renderDenglinDockerCommand = () =>
   registerAddWokerCommandMap[GPUDriverMap.DENGLIN]({
     gpu: GPUDriverMap.DENGLIN,
-    image: 'gpustack/gpustack:example',
-    server: 'https://gpustack.example',
+    image: 'tokenflash/tokenflash:example',
+    server: 'https://tokenflash.example',
     tag: 'example',
     token: 'fake-token',
     registrationInfo: {
-      env: { GPUSTACK_TOKEN: 'fake-token' }
+      env: { TOKENFLASH_TOKEN: 'fake-token' }
     }
   });
 
@@ -91,7 +91,7 @@ test('Denglin Kubernetes manifest request uses the vendor name', () => {
   const command = generateK8sRegisterCommand({
     currentGPU: GPUDriverMap.DENGLIN,
     disableCpuWorker: true,
-    server: 'https://gpustack.example',
+    server: 'https://tokenflash.example',
     clusterId: 1,
     registrationToken: 'fake-token'
   });

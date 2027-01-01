@@ -6,7 +6,7 @@ import {
   BaseSelect,
   DeleteModal,
   PageBreadcrumb
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Link, useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { useMemoizedFn, useThrottleFn } from 'ahooks';
 import { Flex } from 'antd';

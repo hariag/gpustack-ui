@@ -1,7 +1,7 @@
 import useDownloadInstanceLogs from '@/pages/llmodels/hooks/use-download-instance-logs';
 import { useBenchmarkTargetInstance } from '@/pages/llmodels/hooks/use-run-benchmark';
 import { DeleteOutlined, DownloadOutlined } from '@ant-design/icons';
-import { DropdownButtons, IconFont } from '@gpustack/core-ui';
+import { DropdownButtons, IconFont } from '@tokenflash/core-ui';
 import { useEffect, useState } from 'react';
 import {
   InstanceStatusMap,

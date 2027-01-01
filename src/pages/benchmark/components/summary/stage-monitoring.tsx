@@ -6,7 +6,7 @@ import {
   ReloadOutlined,
   RightOutlined
 } from '@ant-design/icons';
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Space, Tooltip, Typography } from 'antd';
 import { createStyles } from 'antd-style';

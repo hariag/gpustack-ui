@@ -30,7 +30,7 @@ mock.module('@umijs/max', {
   }
 });
 mock.module('antd', { namedExports: { Flex: wrap } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ThemeTag: wrap,
     TooltipOverlayScroller: ({ children, title, toolTipProps }: any) => {

@@ -16,7 +16,7 @@ mock.module('@/config/settings', {
 mock.module('@/plugins/list-extra-columns', {
   namedExports: { usePluginListColumns: () => [] }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: any) => createElement('span', null, children),
     DropdownButtons: ({ items }: any) =>
@@ -53,7 +53,7 @@ mock.module('../../config/index.ts', {
 });
 mock.module('../../config/providers.ts', {
   namedExports: {
-    isDecisionServiceType: (type: unknown) => type === 'gpustack-lb-typesafe',
+    isDecisionServiceType: (type: unknown) => type === 'tokenflash-lb-typesafe',
     maasProviderLabelMap: {}
   }
 });
@@ -78,7 +78,7 @@ const operationsActions = (columns: any[], record: any) => {
   return renderToStaticMarkup(operations.render(undefined, record, 0));
 };
 
-// Regression fixture for gpustack/gpustack#6855: a provider created via REST
+// Regression fixture for tokenflash/tokenflash#6855: a provider created via REST
 // without an API key carries api_tokens: [] — the list must still render.
 const tokenlessProvider: any = {
   id: 1,
@@ -141,7 +141,7 @@ test('provider columns render a tokenless provider without crashing', () => {
 const decisionProvider: any = {
   id: 3,
   name: 'typesafe',
-  config: { type: 'gpustack-lb-typesafe' },
+  config: { type: 'tokenflash-lb-typesafe' },
   models: [{ name: 'jev-1.13.0', category: 'decision', accessible: null }],
   api_tokens: [],
   created_at: '2026-11-20T00:00:00Z'

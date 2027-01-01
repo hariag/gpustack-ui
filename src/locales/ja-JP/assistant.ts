@@ -531,7 +531,7 @@ export default {
   'assistant.questions.readOnly': '質問の受付終了',
   'assistant.tools.enable_capabilities': 'ツールを準備',
   'assistant.tools.get_model_metrics': 'モデルのメトリクスを取得',
-  'assistant.tools.inspect_gpustack_source': 'ソースコードを確認',
+  'assistant.tools.inspect_tokenflash_source': 'ソースコードを確認',
   'assistant.tools.inspect_model_diagnostics': 'デプロイを診断',
   'assistant.tools.inspect_request_trace': 'リクエストのトレースを確認',
   'assistant.tools.inspect_system_health': 'システムの状態を確認',

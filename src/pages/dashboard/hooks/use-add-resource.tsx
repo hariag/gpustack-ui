@@ -2,7 +2,7 @@ import { clusterSessionAtom } from '@/atoms/clusters';
 import { hideModalTemporarilyAtom } from '@/atoms/settings';
 import useUserSettings from '@/hooks/use-user-settings';
 import useClusterList from '@/pages/cluster-management/hooks/use-cluster-list';
-import { IconFont, ScrollerModal } from '@gpustack/core-ui';
+import { IconFont, ScrollerModal } from '@tokenflash/core-ui';
 import { useAccess, useIntl, useNavigate } from '@umijs/max';
 import { Button } from 'antd';
 import { useAtom } from 'jotai';

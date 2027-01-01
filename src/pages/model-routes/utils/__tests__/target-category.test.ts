@@ -7,7 +7,7 @@ import {
 
 const sources = [
   { value: 'deployments', providerType: 'deployments' },
-  { value: 12, providerType: 'gpustack-lb-typesafe' },
+  { value: 12, providerType: 'tokenflash-lb-typesafe' },
   { value: 13, providerType: 'openai' }
 ];
 const decisionTarget = { provider_id: 12, weight: 100 };

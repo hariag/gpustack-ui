@@ -1,4 +1,4 @@
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl, useModel } from '@umijs/max';
 import { createStyles } from 'antd-style';
 import React from 'react';

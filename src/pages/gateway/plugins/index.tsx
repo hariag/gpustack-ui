@@ -35,7 +35,7 @@ import {
   Tag,
   Typography
 } from 'antd';
-import { ThemeTag } from '@gpustack/core-ui';
+import { ThemeTag } from '@tokenflash/core-ui';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveEnforcementBadge } from './enforcement';
 import styles from './index.module.less';

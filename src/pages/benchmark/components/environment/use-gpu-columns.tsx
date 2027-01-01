@@ -1,5 +1,5 @@
 import { convertFileSize } from '@/utils';
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 
 const monoStyle = { fontFamily: 'var(--ant-font-family-code)' };

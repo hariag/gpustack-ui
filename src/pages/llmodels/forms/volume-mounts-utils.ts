@@ -9,8 +9,8 @@ export const FORBIDDEN_CONTAINER_MOUNT_PATHS = [
   '/proc',
   '/sys',
   '/dev',
-  '/gpustack',
-  '/var/lib/gpustack'
+  '/tokenflash',
+  '/var/lib/tokenflash'
 ] as const;
 
 const ISOLATED_CATALOG_ROUTER_BACKENDS = new Set([

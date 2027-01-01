@@ -19,7 +19,7 @@ import {
   useBodyScroll,
   useExpandedRowKeys,
   useTableRowSelection
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Alert, Button, Space, message } from 'antd';

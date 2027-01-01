@@ -21,7 +21,7 @@ const revoked: string[] = [];
 mock.module('ahooks', {
   namedExports: { useMemoizedFn: (fn: (...args: any[]) => any) => fn }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useOverlayScroller: () => ({ initialize() {} })
   }
@@ -663,7 +663,7 @@ test('adapts MiniMax H3 parameters on wire while persisting canonical UI paramet
   let sent: Record<string, unknown> | undefined;
   create = async (data) => {
     sent = data;
-    return { id: 'gpustack_5-12_job', status: 'queued' };
+    return { id: 'tokenflash_5-12_job', status: 'queued' };
   };
   const h = await harness();
   try {
@@ -709,7 +709,7 @@ test('adapts MiniMax H3 parameters on wire while persisting canonical UI paramet
       }
     ]);
     assert.deepEqual(saved.get('a'), {
-      video_id: 'gpustack_5-12_job',
+      video_id: 'tokenflash_5-12_job',
       params: canonical
     });
   } finally {

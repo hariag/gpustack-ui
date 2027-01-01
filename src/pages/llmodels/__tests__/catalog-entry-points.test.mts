@@ -24,7 +24,7 @@ mock.module('ahooks', { namedExports: { useMemoizedFn: (fn: any) => fn } });
 mock.module('@ant-design/icons', {
   namedExports: { ExportOutlined: empty, InfoCircleOutlined: empty }
 });
-mock.module('@gpustack/core-ui', { namedExports: { IconFont: empty } });
+mock.module('@tokenflash/core-ui', { namedExports: { IconFont: empty } });
 mock.module('antd', {
   namedExports: {
     Button: ({ href, children }: any) => createElement('a', { href }, children),

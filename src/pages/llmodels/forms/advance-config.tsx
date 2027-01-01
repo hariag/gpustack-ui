@@ -2,7 +2,7 @@ import { PageAction } from '@/config';
 import CategorySelect from '@/pages/_components/category-select';
 import DocLink from '@/pages/_components/doc-link';
 import { genericReferLink } from '@/pages/model-routes/config';
-import { CheckboxField, LabelSelector } from '@gpustack/core-ui';
+import { CheckboxField, LabelSelector } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Form, Input, InputNumber, Row, Select } from 'antd';
 import _ from 'lodash';

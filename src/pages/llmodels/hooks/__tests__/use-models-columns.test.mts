@@ -11,7 +11,7 @@ const passChildren = ({ children }: any) =>
 mock.module(new URL('../../components/model-mark.tsx', import.meta.url).href, {
   defaultExport: () => null
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passChildren,
     DropdownButtons: passChildren,

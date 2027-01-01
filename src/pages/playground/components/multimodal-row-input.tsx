@@ -1,5 +1,5 @@
 import { DeleteOutlined } from '@ant-design/icons';
-import { ImageURLInput, ThumbImage } from '@gpustack/core-ui';
+import { ImageURLInput, ThumbImage } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Input, Tooltip, message } from 'antd';
 import classNames from 'classnames';

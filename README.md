@@ -1,6 +1,6 @@
-# GPUStack UI
+# TokenFlash UI
 
-UI for [GPUStack](https://github.com/gpustack/gpustack).
+UI for [TokenFlash](https://github.com/tokenflash/tokenflash).
 
 ## Installation
 
@@ -21,13 +21,13 @@ npm install -g pnpm
 3. Setup
 
 ```
-git clone https://github.com/gpustack/gpustack-ui/
+git clone https://github.com/tokenflash/tokenflash-ui/
 ```
 
 4. Install dependencies
 
 ```
-cd gpustack-ui
+cd tokenflash-ui
 pnpm install
 ```
 
@@ -63,9 +63,9 @@ The runner enables import conditions and module mocking only for `*.test.mts`, s
 
 ## Bugs & Issues
 
-- Please submit [bugs and issues](https://github.com/gpustack/gpustack/issues) with a label `ui`
+- Please submit [bugs and issues](https://github.com/tokenflash/tokenflash/issues) with a label `ui`
 
 ## Links
 
-- Official website: https://gpustack.ai/
-- Documents: https://docs.gpustack.ai/latest/overview/
+- Official website: https://tokenflash.ai/
+- Documents: https://docs.tokenflash.ai/latest/overview/

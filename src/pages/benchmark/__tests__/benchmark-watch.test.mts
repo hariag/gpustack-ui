@@ -15,7 +15,7 @@ import { createRoot } from 'react-dom/client';
 const { default: useUpdateChunkedList } = await import(
   new URL(
     './lib/hooks/use-update-chunk-list.es.js',
-    import.meta.resolve('@gpustack/core-ui')
+    import.meta.resolve('@tokenflash/core-ui')
   ).href
 );
 
@@ -104,7 +104,7 @@ mock.module('ahooks', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     DeleteModal: forwardRef(() => null),
     IconFont: empty,

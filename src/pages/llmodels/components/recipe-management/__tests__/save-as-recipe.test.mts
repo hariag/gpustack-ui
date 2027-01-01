@@ -77,7 +77,7 @@ mock.module('antd', {
   }
 });
 let input: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoComplete: (props: any) => {
       input = props;

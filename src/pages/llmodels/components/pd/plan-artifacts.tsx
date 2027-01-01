@@ -1,4 +1,4 @@
-import { ThemeTag } from '@gpustack/core-ui';
+import { ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Typography } from 'antd';
 import type { ReactNode } from 'react';

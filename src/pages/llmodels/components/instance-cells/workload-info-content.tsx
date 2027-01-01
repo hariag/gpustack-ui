@@ -5,7 +5,7 @@ import {
   GrafanaIcon,
   StatusDot,
   TextAttribute
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Typography } from 'antd';
 import { createStyles } from 'antd-style';

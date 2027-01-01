@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { PDPlanSummary } from '../../../config/types';
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ThemeTag: ({ children, color }: any) =>
       createElement('span', { 'data-theme-tag': color || 'default' }, children)
@@ -62,7 +62,7 @@ test('plan artifact summaries show pinned identities and preserve missing histor
           'kv-conductor': {
             backend: 'KV Conductor',
             backend_version: '0.1.0',
-            image_name: 'gpustack/kv-conductor:0.1.0',
+            image_name: 'tokenflash/kv-conductor:0.1.0',
             image_source: 'motor_catalog'
           },
           router: {
@@ -75,7 +75,7 @@ test('plan artifact summaries show pinned identities and preserve missing histor
           encoder: {
             backend: 'vLLM',
             backend_version: '0.34.0',
-            image_name: 'gpustack/runner:cuda13.0-vllm0.34.0',
+            image_name: 'tokenflash/runner:cuda13.0-vllm0.34.0',
             image_source: 'runner',
             platform: 'linux/amd64'
           }

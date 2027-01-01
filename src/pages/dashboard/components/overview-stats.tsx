@@ -1,4 +1,4 @@
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Flex, Row, Tooltip, Typography } from 'antd';
 import type { DashboardOverview } from '../config/types';

@@ -1,7 +1,7 @@
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
 import NumberSelection from '@/pages/_components/number-selection';
-import { Input as CInput, InputNumber, Select } from '@gpustack/core-ui';
+import { Input as CInput, InputNumber, Select } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, Segmented } from 'antd';
 import _ from 'lodash';

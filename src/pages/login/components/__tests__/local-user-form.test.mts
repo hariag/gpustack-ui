@@ -12,7 +12,7 @@ mock.module('@umijs/max', {
     })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     HighlightCode: ({ code, copyValue }: { code: string; copyValue: string }) =>
@@ -39,7 +39,7 @@ function renderLogin(command: string | null | undefined, firstTime = true) {
   return renderToStaticMarkup(createElement(Login));
 }
 
-const docker = 'docker exec gpustack-server cat /data/initial_admin_password';
+const docker = 'docker exec tokenflash-server cat /data/initial_admin_password';
 
 test('the first login explains how to adapt the Compose name without changing the copied command', () => {
   const html = renderLogin(docker);
@@ -49,9 +49,9 @@ test('the first login explains how to adapt the Compose name without changing th
 
 test('other commands and returning users get no Compose instructions', () => {
   for (const command of [
-    'kubectl exec gpustack-server -n default -- cat /data/initial_admin_password',
+    'kubectl exec tokenflash-server -n default -- cat /data/initial_admin_password',
     'cat /data/initial_admin_password',
-    'docker exec gpustack-server-2 cat /data/initial_admin_password'
+    'docker exec tokenflash-server-2 cat /data/initial_admin_password'
   ]) {
     const html = renderLogin(command);
     assert.doesNotMatch(html, /dockerContainerHint/);

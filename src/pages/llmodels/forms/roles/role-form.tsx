@@ -1,4 +1,4 @@
-import { InputNumber, useAppUtils } from '@gpustack/core-ui';
+import { InputNumber, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Input } from 'antd';
 import React from 'react';

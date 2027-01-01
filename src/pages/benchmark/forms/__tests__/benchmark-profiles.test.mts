@@ -114,7 +114,7 @@ const LabelSelector = ({ label, btnText, value, onChange, disabled }: any) => {
     readOnly: true
   });
 };
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ScrollSpyTabs: passChildren,
     CollapsePanel: ({ items }: any) =>

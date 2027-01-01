@@ -10,7 +10,7 @@ import {
   Input as CInput,
   Password,
   Select as SealSelect
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Select } from 'antd';
 import React, { useMemo } from 'react';

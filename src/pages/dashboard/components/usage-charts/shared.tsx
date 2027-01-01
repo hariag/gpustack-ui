@@ -1,4 +1,4 @@
-import { CardWrapper } from '@gpustack/core-ui';
+import { CardWrapper } from '@tokenflash/core-ui';
 import { Spin } from 'antd';
 import React from 'react';
 import styled from 'styled-components';

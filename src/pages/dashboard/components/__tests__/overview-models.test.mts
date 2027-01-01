@@ -37,12 +37,12 @@ mock.module('@ant-design/icons', {
     BarChartOutlined: () => createElement('span', null, 'bar')
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     SectionTitle: ({ children }: any) => createElement('h2', null, children)
   }
 });
-mock.module('@gpustack/core-ui/charts', {
+mock.module('@tokenflash/core-ui/charts', {
   namedExports: {
     Chart: forwardRef(({ options }: any, ref: any) => {
       lastChartOptions = options;

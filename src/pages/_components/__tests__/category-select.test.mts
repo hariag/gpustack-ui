@@ -16,7 +16,7 @@ mock.module('@ant-design/icons', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect: (props: any) => {
       capturedSelectProps.push({ component: 'BaseSelect', ...props });

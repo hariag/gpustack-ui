@@ -18,7 +18,7 @@ const InputField = ({ value, onChange, label, description }: any) =>
       onChange
     })
   );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: any) => createElement(Fragment, null, children),
     Input: {

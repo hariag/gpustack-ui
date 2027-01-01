@@ -1,6 +1,6 @@
 import { PageAction } from '@/config';
 import useTableFetch from '@/hooks/use-table-fetch';
-import { DeleteModal, FilterBar } from '@gpustack/core-ui';
+import { DeleteModal, FilterBar } from '@tokenflash/core-ui';
 import { useIntl, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { message, Table } from 'antd';

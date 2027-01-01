@@ -44,10 +44,10 @@ mock.module('@umijs/max', {
     useModel: () => ({ initialState: { currentUser: { id: 7 } } })
   }
 });
-mock.module('@gpustack/core-ui', { namedExports: { CardWrapper: wrapper } });
+mock.module('@tokenflash/core-ui', { namedExports: { CardWrapper: wrapper } });
 mock.module('antd', { namedExports: { Col: wrapper, Row: wrapper } });
 mock.module(new URL('../../../../plugins/index.ts', import.meta.url).href, {
-  namedExports: { getGPUStackPlugin: () => plugin }
+  namedExports: { getTokenFlashPlugin: () => plugin }
 });
 mock.module(
   new URL('../../../../hooks/use-cool-colors.ts', import.meta.url).href,

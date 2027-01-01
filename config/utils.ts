@@ -14,12 +14,12 @@ export const getBranchInfo = () => {
   } catch {
     // Not a git checkout / git unavailable; rely on env overrides.
   }
-  // Respect explicit GPUSTACK_UI_* overrides so a wrapping build that
+  // Respect explicit TOKENFLASH_UI_* overrides so a wrapping build that
   // checks this source tree out as a sub-package can stamp its own
   // release tag and commit id onto the UI (otherwise the panel reports
   // the host tree's git HEAD, which the wrapper doesn't control).
-  const overrideVersion = process.env.GPUSTACK_UI_VERSION?.trim();
-  const overrideCommitId = process.env.GPUSTACK_UI_COMMIT_ID?.trim();
+  const overrideVersion = process.env.TOKENFLASH_UI_VERSION?.trim();
+  const overrideCommitId = process.env.TOKENFLASH_UI_COMMIT_ID?.trim();
   return {
     version: overrideVersion || versionTag || '',
     commitId: overrideCommitId || latestCommit.slice(0, 7)

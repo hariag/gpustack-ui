@@ -13,7 +13,7 @@ import PluginExtraFields from '@/components/plugin-extra-fields';
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
 import useRangePickerPreset from '@/pages/dashboard/hooks/use-rangepicker-preset';
 import { DownloadOutlined, SyncOutlined } from '@ant-design/icons';
-import { AutoTooltip, IconFont, SimpleSelect } from '@gpustack/core-ui';
+import { AutoTooltip, IconFont, SimpleSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, DatePicker, Dropdown, MenuProps, Tooltip } from 'antd';
 import dayjs from 'dayjs';

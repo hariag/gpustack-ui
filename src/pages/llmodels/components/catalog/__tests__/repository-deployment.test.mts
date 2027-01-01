@@ -27,7 +27,7 @@ const moduleMock = (file: string, exports: any) =>
 mock.module('@umijs/max', {
   namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     GSDrawer: ({ children, footer }: any) =>
       createElement('div', null, children, footer)

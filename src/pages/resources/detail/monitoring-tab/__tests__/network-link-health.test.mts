@@ -65,7 +65,7 @@ mock.module('@umijs/max', {
 });
 
 const wrap = ({ children }: any) => createElement('div', {}, children);
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CollapseContainer: ({ title, children, open }: any) =>
       createElement('section', {}, title, open ? children : null),

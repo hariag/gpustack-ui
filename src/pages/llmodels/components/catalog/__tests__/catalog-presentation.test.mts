@@ -23,7 +23,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ formatMessage: ({ id }: any) => labels[id] || id })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     TemplateCard: ({ header, children, footer }: any) =>
       h('article', null, header, children, footer),

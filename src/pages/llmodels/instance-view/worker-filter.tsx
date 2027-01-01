@@ -1,5 +1,5 @@
 import { queryWorkersList } from '@/pages/resources/apis';
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button } from 'antd';
 import { useEffect, useRef, useState } from 'react';

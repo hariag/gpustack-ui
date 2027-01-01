@@ -1,5 +1,5 @@
 import { RightOutlined } from '@ant-design/icons';
-import { IconFont, StatusDot, type StatusType } from '@gpustack/core-ui';
+import { IconFont, StatusDot, type StatusType } from '@tokenflash/core-ui';
 import { history, useIntl } from '@umijs/max';
 import { Button, Flex, Popover, Tooltip, Typography } from 'antd';
 import type {

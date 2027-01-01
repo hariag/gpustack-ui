@@ -11,7 +11,7 @@ import {
   Select,
   useAppUtils,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess } from '@umijs/max';
 import {
   Alert,

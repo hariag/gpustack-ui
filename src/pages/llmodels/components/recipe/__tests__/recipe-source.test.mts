@@ -22,7 +22,7 @@ const render = (origin: RecipeOrigin, linkOnly = false) =>
 
 test('the list and builder link the username to the reviewed contribution without a tooltip', () => {
   const profile = 'https://github.com/Example-Dev';
-  const issue = 'https://github.com/gpustack/gpustack/issues/1234';
+  const issue = 'https://github.com/tokenflash/tokenflash/issues/1234';
   const report = 'https://example.org/run#metrics';
   for (const [url, expected] of [
     [issue, 'https://www.fanttec.com/'],
@@ -34,7 +34,7 @@ test('the list and builder link the username to the reviewed contribution withou
   ] as const) {
     for (const linkOnly of [false, true]) {
       const html = render(
-        { source: 'gpustack-recipes', contributor: 'Example-Dev', url },
+        { source: 'tokenflash-recipes', contributor: 'Example-Dev', url },
         linkOnly
       );
       assert.match(html, /manage.community .*\(<a .*?>@Example-Dev<\/a>\)/);
@@ -48,9 +48,9 @@ test('uncredited community profiles show only Community in both views', () => {
   for (const linkOnly of [false, true]) {
     const html = render(
       {
-        source: 'gpustack-recipes',
+        source: 'tokenflash-recipes',
         community: true,
-        url: 'https://github.com/gpustack/gpustack/issues/71'
+        url: 'https://github.com/tokenflash/tokenflash/issues/71'
       },
       linkOnly
     );
@@ -60,8 +60,8 @@ test('uncredited community profiles show only Community in both views', () => {
 
 test('the list groups providers while builder links identify the original source', () => {
   for (const [source, label] of [
-    ['gpustack-recipes', 'TokenFlash'],
-    ['gpustack-catalog', 'TokenFlash'],
+    ['tokenflash-recipes', 'TokenFlash'],
+    ['tokenflash-catalog', 'TokenFlash'],
     ['vllm-recipes', 'vLLM Recipes'],
     ['vllm-omni', 'vLLM Recipes'],
     ['sgl-cookbook', 'SGLang Cookbook'],
@@ -82,11 +82,11 @@ test('local, unattributed and upstream configurations retain their own sources',
     /manage.source.custom/
   );
   assert.equal(
-    render({ source: 'gpustack-recipes' }),
+    render({ source: 'tokenflash-recipes' }),
     '<span>TokenFlash</span>'
   );
   assert.equal(
-    render({ source: 'gpustack-recipes', contributor: 'org/repo' }, true),
+    render({ source: 'tokenflash-recipes', contributor: 'org/repo' }, true),
     ''
   );
   assert.equal(

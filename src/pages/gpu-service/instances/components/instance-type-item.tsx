@@ -3,7 +3,7 @@ import {
   queryEffectiveRate,
   type PricingRateItem
 } from '@/services/enterprise/apis';
-import { AutoTooltip, IconFont, ThemeTag } from '@gpustack/core-ui';
+import { AutoTooltip, IconFont, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Tag, Tooltip } from 'antd';
 import _ from 'lodash';

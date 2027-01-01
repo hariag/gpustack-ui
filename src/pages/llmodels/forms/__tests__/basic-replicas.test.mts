@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client';
 const empty = () => null;
 const InputField = ({ value }: any) =>
   createElement('span', null, String(value ?? ''));
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: any) => createElement(Fragment, null, children),
     Input: {

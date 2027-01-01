@@ -51,7 +51,7 @@ mock.module('antd', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     InputNumber: ({ label, value, onChange }: any) =>
       createElement('input', {

@@ -1,5 +1,5 @@
 import { WatchEventType } from '@/config';
-import { useChunkRequest, usePageVisibility } from '@gpustack/core-ui';
+import { useChunkRequest, usePageVisibility } from '@tokenflash/core-ui';
 import { useMemoizedFn } from 'ahooks';
 import { useEffect, useRef } from 'react';
 import { BENCHMARKS_API } from '../apis';

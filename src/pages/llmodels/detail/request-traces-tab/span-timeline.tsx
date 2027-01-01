@@ -1,5 +1,5 @@
 import { CaretDownOutlined } from '@ant-design/icons';
-import { SectionTitle } from '@gpustack/core-ui';
+import { SectionTitle } from '@tokenflash/core-ui';
 import {
   Alert,
   Button,

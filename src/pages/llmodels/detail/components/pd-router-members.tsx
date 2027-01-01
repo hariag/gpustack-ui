@@ -4,7 +4,7 @@ import {
   Table as SealTable,
   StatusDot,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Space, Typography } from 'antd';
 import type {

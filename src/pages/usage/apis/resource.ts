@@ -817,7 +817,7 @@ export async function queryUsageSummary(
     // each by its shape — the same label the Instance Types table uses — rather
     // than by the bare product name: identical labels made the ring show four
     // slices against a two-entry legend, and the raw flavor slug
-    // (``gpustack--generic-linux-amd64``) was what a CPU shape fell back to.
+    // (``tokenflash--generic-linux-amd64``) was what a CPU shape fell back to.
     const merged = new Map<string, number>();
     byType.items.forEach((i) => {
       const value = i.unit_hours || 0;

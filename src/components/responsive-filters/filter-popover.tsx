@@ -1,4 +1,4 @@
-import { FiltersButton, OverlayScroller } from '@gpustack/core-ui';
+import { FiltersButton, OverlayScroller } from '@tokenflash/core-ui';
 import { ConfigProvider, Flex, Popover, theme } from 'antd';
 import { createStyles } from 'antd-style';
 import { Children, useRef, useState, type ReactNode } from 'react';

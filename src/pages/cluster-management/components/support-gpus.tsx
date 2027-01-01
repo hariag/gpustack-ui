@@ -15,7 +15,7 @@ import {
   GPUDriverMap
 } from '@/pages/resources/config/gpu-driver';
 import { getDocumentationUrl } from '@/utils/documentation';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import styled from 'styled-components';
 import ProviderCatalog from './provider-catalog';

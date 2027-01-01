@@ -1,5 +1,5 @@
 import { LoadingOutlined, VideoCameraOutlined } from '@ant-design/icons';
-import { AlertInfo, StatusDot } from '@gpustack/core-ui';
+import { AlertInfo, StatusDot } from '@tokenflash/core-ui';
 import { useIntl, useLocation } from '@umijs/max';
 import { Button, Flex, Spin, Typography } from 'antd';
 import classNames from 'classnames';

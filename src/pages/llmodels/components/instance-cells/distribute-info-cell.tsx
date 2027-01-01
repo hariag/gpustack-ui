@@ -5,7 +5,7 @@ import {
   ThemeTag,
   TooltipOverlayScroller,
   type ColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { createStyles } from 'antd-style';
 import _ from 'lodash';

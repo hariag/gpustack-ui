@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 
-// DigitalOcean-style pages, shaped after the capture in gpustack#6495: page 1
+// DigitalOcean-style pages, shaped after the capture in tokenflash#6495: page 1
 // fills the `per_page=200` cap and points at page 2, while the GPU sizes NYC2
 // actually offers only arrive on page 2.
 const sizesPage1 = {
@@ -25,7 +25,7 @@ const sizesPage2 = {
 const envelopeless = { data: [{ template_id: 1 }] };
 
 // Per-test override for the page a walk lands on; the default serves the
-// gpustack#6495 capture (page 1 links to page 2, page 2 ends the walk).
+// tokenflash#6495 capture (page 1 links to page 2, page 2 ends the walk).
 let sizesRespond: (page?: number) => any = (page) =>
   page === 2 ? sizesPage2 : sizesPage1;
 
@@ -38,7 +38,7 @@ const request = mock.fn(async (url: string, options: any) => {
 mock.module('@umijs/max', { namedExports: { request } });
 // `../config` pulls provider icons from core-ui; the walk under test never
 // touches them.
-mock.module('@gpustack/core-ui', { namedExports: { icons: {} } });
+mock.module('@tokenflash/core-ui', { namedExports: { icons: {} } });
 
 const { queryCloudInstanceTypes, queryCloudOSImages } = await import(
   '../index.ts'

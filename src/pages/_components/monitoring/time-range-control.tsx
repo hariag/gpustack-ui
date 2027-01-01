@@ -11,7 +11,7 @@ import {
   validateTimeRange
 } from '@/pages/llmodels/detail/utils/time-range';
 import { CalendarOutlined } from '@ant-design/icons';
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,

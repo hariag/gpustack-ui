@@ -8,7 +8,7 @@ import {
   EditOutlined,
   MinusCircleOutlined
 } from '@ant-design/icons';
-import { CopyButton, UploadAudio } from '@gpustack/core-ui';
+import { CopyButton, UploadAudio } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Tooltip } from 'antd';
 import classNames from 'classnames';

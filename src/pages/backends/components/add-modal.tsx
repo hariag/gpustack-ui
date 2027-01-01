@@ -8,8 +8,8 @@ import {
   ModalFooter,
   SegmentLine,
   useSubmitLock
-} from '@gpustack/core-ui';
-import { preloadYamlEditor } from '@gpustack/core-ui/yaml-editor';
+} from '@tokenflash/core-ui';
+import { preloadYamlEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Tabs } from 'antd';
 import _ from 'lodash';

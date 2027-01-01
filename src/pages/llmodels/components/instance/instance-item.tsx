@@ -1,4 +1,4 @@
-import { AutoTooltip, ExpandedRowGrid } from '@gpustack/core-ui';
+import { AutoTooltip, ExpandedRowGrid } from '@tokenflash/core-ui';
 import dayjs from 'dayjs';
 import React from 'react';
 import { ModelInstanceListItem } from '../../config/types';

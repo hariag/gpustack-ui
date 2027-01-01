@@ -1,5 +1,5 @@
 import { readResponseError } from '@/utils/download-stream';
-import { useOverlayScroller } from '@gpustack/core-ui';
+import { useOverlayScroller } from '@tokenflash/core-ui';
 import { useMemoizedFn } from 'ahooks';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {

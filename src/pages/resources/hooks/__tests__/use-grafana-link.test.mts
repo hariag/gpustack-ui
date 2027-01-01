@@ -7,9 +7,9 @@ mock.module(new URL('../../../../atoms/system.ts', import.meta.url).href, {
   namedExports: { systemConfigAtom: {} }
 });
 mock.module(new URL('../../../../config/settings.ts', import.meta.url).href, {
-  namedExports: { GPUSTACK_API_BASE_URL: 'v2' }
+  namedExports: { TOKENFLASH_API_BASE_URL: 'v2' }
 });
-mock.module('@gpustack/core-ui', { namedExports: { GrafanaIcon: () => null } });
+mock.module('@tokenflash/core-ui', { namedExports: { GrafanaIcon: () => null } });
 mock.module('@umijs/max', {
   namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
 });

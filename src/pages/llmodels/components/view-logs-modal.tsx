@@ -4,7 +4,7 @@ import {
   usePublishAssistantContext
 } from '@/components/assistant/page-context';
 import { CloseOutlined, QuestionCircleOutlined } from '@ant-design/icons';
-import { BaseSelect, LogsViewer } from '@gpustack/core-ui';
+import { BaseSelect, LogsViewer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Checkbox, Flex, Tooltip } from 'antd';
 import dayjs from 'dayjs';
@@ -116,7 +116,7 @@ const LogSession: React.FC<ViewModalProps> = (props) => {
       const { target } = event;
       if (event.key === 'Escape') {
         const ignoreEscape =
-          '[aria-expanded="true"], .ant-select-dropdown, .gpustack-assistant-drawer, .ant-modal-wrap, .ant-popover, .ant-dropdown';
+          '[aria-expanded="true"], .ant-select-dropdown, .tokenflash-assistant-drawer, .ant-modal-wrap, .ant-popover, .ant-dropdown';
         if (
           target.closest(ignoreEscape) ||
           document.activeElement?.closest(ignoreEscape) ||

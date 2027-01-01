@@ -5,7 +5,7 @@ import {
   ScrollerModal,
   Textarea as SealTextArea,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, Tooltip, message } from 'antd';
 import React from 'react';

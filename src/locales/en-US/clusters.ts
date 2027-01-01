@@ -222,7 +222,7 @@ export default {
     'Override for the TokenFlash Operator container image. Leave empty to use the server default.',
   'clusters.namespace.title': 'Namespace',
   'clusters.namespace.tip':
-    'Kubernetes namespace the cluster’s manifests render into. Leave empty to use gpustack-system.',
+    'Kubernetes namespace the cluster’s manifests render into. Leave empty to use tokenflash-system.',
   'clusters.clusterType.title': 'Cluster Type',
   'clusters.modelService.title': 'Model Service',
   'clusters.modelService.tip':

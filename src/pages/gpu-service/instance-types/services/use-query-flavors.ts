@@ -1,4 +1,4 @@
-import { createAxiosToken } from '@gpustack/core-ui';
+import { createAxiosToken } from '@tokenflash/core-ui';
 import { useRequest } from 'ahooks';
 import { CancelTokenSource } from 'axios';
 import { useEffect, useRef, useState } from 'react';

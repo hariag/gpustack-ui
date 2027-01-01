@@ -1,6 +1,6 @@
 import { tenantScopeAtom } from '@/tenant/atoms';
 import { RightOutlined } from '@ant-design/icons';
-import { IconFont, OverlayScroller } from '@gpustack/core-ui';
+import { IconFont, OverlayScroller } from '@tokenflash/core-ui';
 import { Link, useAppData, useLocation } from '@umijs/max';
 import { useDebounceFn } from 'ahooks';
 import { Popover, Tooltip } from 'antd';

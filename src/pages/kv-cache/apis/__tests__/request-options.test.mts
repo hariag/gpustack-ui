@@ -5,7 +5,7 @@ const request = mock.fn(async (_url: string, _options: any) => ({ items: [] }));
 mock.module('@umijs/max', { namedExports: { request } });
 mock.module('antd', { namedExports: { message: {} } });
 mock.module(new URL('../../../../config/settings.ts', import.meta.url).href, {
-  namedExports: { GPUSTACK_API_BASE_URL: 'v1' }
+  namedExports: { TOKENFLASH_API_BASE_URL: 'v1' }
 });
 mock.module(
   new URL('../../../../utils/download-stream.ts', import.meta.url).href,

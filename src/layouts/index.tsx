@@ -14,7 +14,7 @@ import useTableFetch from '@/hooks/use-table-fetch';
 import useUserSettings from '@/hooks/use-user-settings';
 import useAddResource from '@/pages/dashboard/hooks/use-add-resource';
 import { logout } from '@/pages/login/apis';
-import { canInitializeConsole, getGPUStackPlugin } from '@/plugins';
+import { canInitializeConsole, getTokenFlashPlugin } from '@/plugins';
 import type { AppPlugin } from '@/plugins/types';
 import { didInitialStateProbe, probeAccessFlags } from '@/utils/access-probes';
 import {
@@ -26,7 +26,7 @@ import {
 import { useAccessMarkedRoutes } from '@@/plugin-access';
 import { useModel } from '@@/plugin-model';
 import { ProLayout } from '@ant-design/pro-components';
-import { CoreUIProvider } from '@gpustack/core-ui';
+import { CoreUIProvider } from '@tokenflash/core-ui';
 import {
   Access,
   Outlet,
@@ -398,7 +398,7 @@ export default (props: any) => {
     notFound: NOT_FOUND_FALLBACK
   };
 
-  const ConsoleGuard = getGPUStackPlugin()?.components?.ConsoleGuard;
+  const ConsoleGuard = getTokenFlashPlugin()?.components?.ConsoleGuard;
   const Guard = ConsoleGuard || Fragment;
   const guardProps = ConsoleGuard
     ? { onLogout: runtimeConfig.logout, AccessLayout }
@@ -461,7 +461,7 @@ export default (props: any) => {
     const menuData = filterMenuData(
       menuProps?.menuData,
       hasGpuServiceCluster,
-      getGPUStackPlugin()?.shouldShowMenuItem
+      getTokenFlashPlugin()?.shouldShowMenuItem
     );
     return <SiderMenu {...menuProps} menuData={menuData}></SiderMenu>;
   };

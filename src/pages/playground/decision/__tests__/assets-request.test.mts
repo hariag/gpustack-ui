@@ -39,7 +39,7 @@ mock.module(new URL('../../apis/index.ts', import.meta.url).href, {
     CREAT_IMAGE_API: '/v1-openai/images/generations',
     MODEL_PROXY: '/model/proxy',
     OPENAI_COMPATIBLE: 'v1-openai',
-    GPUSTACK_API_BASE_URL: '/gpustack',
+    TOKENFLASH_API_BASE_URL: '/tokenflash',
     decisionQuery: (payload: any, options?: any) => {
       calls.push({ payload, options });
       return Promise.resolve({
@@ -52,7 +52,7 @@ mock.module(new URL('../../apis/index.ts', import.meta.url).href, {
 });
 // JSDOM does not provide layout; browser checks cover measured Splitter sizes.
 mock.module('ahooks', { namedExports: { useSize: () => undefined } });
-mock.module('@gpustack/core-ui/json-editor', {
+mock.module('@tokenflash/core-ui/json-editor', {
   namedExports: {
     JsonEditor: (props: any) => {
       editors.set(props.path, props);
@@ -60,7 +60,7 @@ mock.module('@gpustack/core-ui/json-editor', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertInfo: ({ message }: { message?: React.ReactNode }) =>
       h('div', { 'data-testid': 'alert' }, message),
@@ -278,7 +278,7 @@ test('image requests carry assets + full data-URL images + the opt-in header', a
 });
 
 test('a declared images-only engine gets images and no assets', async () => {
-  // meta.decision_image_input === 'images' is GPUStack's published engine
+  // meta.decision_image_input === 'images' is TokenFlash's published engine
   // contract (upstream vLLM's systemone schema forbids extra fields, so an
   // `assets` key is a 400 before the model runs). The request must drop
   // `assets` — and the TypeSafe opt-in header, which scopes assets — while

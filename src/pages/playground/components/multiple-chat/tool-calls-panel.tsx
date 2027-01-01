@@ -7,7 +7,7 @@ import {
   SendOutlined,
   ToolOutlined
 } from '@ant-design/icons';
-import { CopyButton, TextAttribute } from '@gpustack/core-ui';
+import { CopyButton, TextAttribute } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Input, Typography } from 'antd';
 import { createStyles } from 'antd-style';

@@ -5,7 +5,7 @@ import {
   type ConfirmModalRef,
   GSDrawer,
   Table
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Alert, Button, Empty, Flex, message } from 'antd';
 import { useRef, useState } from 'react';
 import { revokeClient } from '../apis';

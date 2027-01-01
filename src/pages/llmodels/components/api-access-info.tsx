@@ -14,7 +14,7 @@ import {
   CopyButton,
   IconFont,
   ScrollerModal
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useNavigate } from '@umijs/max';
 import { Button, Flex, Tag } from 'antd';
 import _ from 'lodash';

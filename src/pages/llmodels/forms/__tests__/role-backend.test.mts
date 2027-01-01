@@ -44,7 +44,7 @@ const flatten = (options: any[]): any[] =>
   options.flatMap((option) =>
     option.options ? flatten(option.options) : [option]
   );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CopyButton: ({ text, btnText }: any) =>
       createElement(

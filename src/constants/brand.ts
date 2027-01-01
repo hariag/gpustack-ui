@@ -16,13 +16,13 @@ export function productLink(href: string): string {
     const { hostname, pathname, protocol } = new URL(href);
     if (protocol !== 'http:' && protocol !== 'https:') return href;
     if (
-      /(^|\.)gpustack\.(ai|com)$/i.test(hostname) ||
+      /(^|\.)tokenflash\.(ai|com)$/i.test(hostname) ||
       (/^(?:www\.)?(?:github\.com|raw\.githubusercontent\.com|huggingface\.co|modelscope\.cn)$/i.test(
         hostname
       ) &&
-        /^\/(?:models\/)?gpustack(?:\/|$)/i.test(pathname)) ||
+        /^\/(?:models\/)?tokenflash(?:\/|$)/i.test(pathname)) ||
       (/^(?:www\.)?(?:hub\.docker\.com|pypi\.org|quay\.io)$/i.test(hostname) &&
-        /^\/(?:r|u|project|repository)\/gpustack(?:\/|$)/i.test(pathname)) ||
+        /^\/(?:r|u|project|repository)\/tokenflash(?:\/|$)/i.test(pathname)) ||
       (hostname === 'discord.gg' && pathname === '/VXYJzuaqwD')
     )
       return COMPANY_WEBSITE;
@@ -37,10 +37,10 @@ export function productNotice(text: string): string {
   if (typeof text !== 'string') return text;
   return text
     .replace(/https?:\/\/[^\s<>"'()，。]+/gi, productLink)
-    .replace(/(^|[^\w./@-])GPUStack\.ai\b/gi, '$1范特科技')
+    .replace(/(^|[^\w./@-])TokenFlash\.ai\b/gi, '$1范特科技')
     .replace(/数澈软件/g, '范特科技')
     .replace(
-      /(^|[^\w./@-])(?:GPUStack|AIStack)(?![\w/-])/g,
+      /(^|[^\w./@-])(?:TokenFlash|AIStack)(?![\w/-])/g,
       '$1' + PRODUCT_NAME
     );
 }

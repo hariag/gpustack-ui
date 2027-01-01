@@ -359,7 +359,7 @@ mock.module('../../../pages/playground/components/upload-img.tsx', {
     );
   }
 });
-mock.module('@gpustack/core-ui/json-editor', {
+mock.module('@tokenflash/core-ui/json-editor', {
   namedExports: {
     JsonEditor: ({ value, onChange }: any) =>
       h('textarea', {
@@ -370,7 +370,7 @@ mock.module('@gpustack/core-ui/json-editor', {
   }
 });
 const preloadYamlEditor = mock.fn();
-mock.module('@gpustack/core-ui/yaml-editor', {
+mock.module('@tokenflash/core-ui/yaml-editor', {
   namedExports: { preloadYamlEditor }
 });
 mock.module(new URL('../tool-activity.module.less', import.meta.url).href, {
@@ -449,7 +449,7 @@ type WatchConfig = {
 const watches: (WatchConfig & { cancel: ReturnType<typeof mock.fn> })[] = [];
 const initializeScroller = mock.fn();
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ScrollerModal: ({ title, children, footer }: any) =>
       h('section', { role: 'dialog' }, title, children, footer),
@@ -849,9 +849,9 @@ Object.defineProperties(globalThis, {
   navigator: { configurable: true, value: dom.window.navigator },
   IS_REACT_ACT_ENVIRONMENT: { configurable: true, value: true }
 });
-mock.module('@gpustack/core-ui/utils', {
+mock.module('@tokenflash/core-ui/utils', {
   namedExports: {
-    nsKey: (key: string) => `gpustack:${key}`,
+    nsKey: (key: string) => `tokenflash:${key}`,
     nsLocal: {
       get: (key: string) => window.localStorage.getItem(key),
       set: (key: string, value: string) =>
@@ -943,7 +943,7 @@ mock.module('../../../request.extensions.ts', {
   namedExports: {
     getTenantHeaders: () => {
       const org = window.localStorage.getItem('currentOrganizationId');
-      return org ? { 'X-GPUStack-Organization': org } : {};
+      return org ? { 'X-TokenFlash-Organization': org } : {};
     }
   }
 });
@@ -964,7 +964,7 @@ const { describeDeployment, operationChanged } =
   await import('../deployment-observation.ts');
 const { restartSavedModel } = await import('../model-action.ts');
 const { default: ModelActionCard } = await import('../model-action-card.tsx');
-const { nsLocal } = await import('@gpustack/core-ui/utils');
+const { nsLocal } = await import('@tokenflash/core-ui/utils');
 const scope = JSON.stringify([1, null]);
 const { subscribeModelChanges } =
   await import('../../../pages/llmodels/model-changes.ts');
@@ -1425,7 +1425,7 @@ test('creates one deployment after confirmation and links to its real detail rou
       data: versionedPayload,
       skipErrorHandler: true,
       headers: {
-        'X-GPUStack-Source': 'assistant',
+        'X-TokenFlash-Source': 'assistant',
         'X-TokenFlash-Assistant-Scope': workspaceStamp
       }
     }
@@ -1588,7 +1588,7 @@ test('preserves a benchmark proposal from SSE and posts its full payload', async
       method: 'POST',
       data: benchmarkAction.payload,
       skipErrorHandler: true,
-      headers: { 'X-GPUStack-Source': 'assistant' }
+      headers: { 'X-TokenFlash-Source': 'assistant' }
     }
   ]);
 });
@@ -1632,7 +1632,7 @@ test('shows the auto-tune search, budget and SLO before benchmark confirmation',
       data: payload,
       skipErrorHandler: true,
       headers: {
-        'X-GPUStack-Source': 'assistant',
+        'X-TokenFlash-Source': 'assistant',
         'X-TokenFlash-Assistant-Scope': workspaceStamp
       }
     }
@@ -3205,10 +3205,10 @@ test('sends image-only turns and aborts without rendering a late reply', async (
 });
 
 const dockSlot = () =>
-  document.querySelector<HTMLDivElement>('.gpustack-assistant-dock');
+  document.querySelector<HTMLDivElement>('.tokenflash-assistant-dock');
 const dockHandle = () =>
   document.querySelector<HTMLDivElement>(
-    '.gpustack-assistant-dock-resize-handle'
+    '.tokenflash-assistant-dock-resize-handle'
   );
 
 async function mountDock(t: TestContext, visibleOpen = true) {
@@ -3476,7 +3476,7 @@ test('only a matching workspace can clear the session in a peer tab', async (t) 
     act(async () => {
       window.dispatchEvent(
         new dom.window.StorageEvent('storage', {
-          key: 'gpustack:assistant:invalidate',
+          key: 'tokenflash:assistant:invalidate',
           newValue: JSON.stringify({ scope: stamp, kind: 'clear' })
         })
       );
@@ -3919,12 +3919,12 @@ for (const [type, endpoint, method, after] of [
     assert.equal(mutation.arguments[0], endpoint);
     assert.equal((mutation.arguments[1] as any).method, method);
     const headers = (mutation.arguments[1] as any).headers;
-    assert.equal(headers['X-GPUStack-Source'], 'assistant');
+    assert.equal(headers['X-TokenFlash-Source'], 'assistant');
     assert.equal(headers['X-TokenFlash-Assistant-Scope'], workspaceStamp);
-    assert.equal(headers['X-GPUStack-Correlation-Id'], undefined);
+    assert.equal(headers['X-TokenFlash-Correlation-Id'], undefined);
     if (type === 'restart_model' || type === 'scale_model')
       assert.equal(
-        headers['X-GPUStack-Expected-Configuration-Fingerprint'],
+        headers['X-TokenFlash-Expected-Configuration-Fingerprint'],
         savedFingerprint
       );
     if (type === 'rollback_model') {
@@ -4139,7 +4139,7 @@ for (const create of [true, false]) {
     assert.equal(callsTo('/models/7/restart').length, 0);
     if (!create) {
       assert.equal(
-        options.headers['X-GPUStack-Expected-Updated-At'],
+        options.headers['X-TokenFlash-Expected-Updated-At'],
         'reviewed'
       );
       assert.equal(Object.hasOwn(options.data, 'replicas'), false);
@@ -4766,7 +4766,7 @@ for (const outcome of [
       const scale = writes[1].arguments[1] as any;
       assert.equal(scale.data.replicas, 2);
       assert.equal(
-        scale.headers['X-GPUStack-Expected-Updated-At'],
+        scale.headers['X-TokenFlash-Expected-Updated-At'],
         'after-save'
       );
     }
@@ -5843,7 +5843,7 @@ test('pops out only after streaming and hands off entries, draft attachments and
   ]);
   assert.equal(
     document.querySelector(
-      'aside, .gpustack-assistant-dock, [aria-label="assistant.title"], [aria-label="assistant.close"], [aria-label="assistant.openInNewTab"]'
+      'aside, .tokenflash-assistant-dock, [aria-label="assistant.title"], [aria-label="assistant.close"], [aria-label="assistant.openInNewTab"]'
     ),
     null
   );

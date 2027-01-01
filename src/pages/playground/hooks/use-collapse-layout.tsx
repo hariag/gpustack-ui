@@ -1,5 +1,5 @@
 import breakpoints from '@/config/breakpoints';
-import { useWindowResize } from '@gpustack/core-ui';
+import { useWindowResize } from '@tokenflash/core-ui';
 import { useEffect } from 'react';
 
 export default function useCollapseLayout(options: {

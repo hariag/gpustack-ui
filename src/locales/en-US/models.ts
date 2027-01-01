@@ -745,7 +745,7 @@ export default {
   'models.form.scaling.enable.tips':
     'Scale replicas within recurring time windows (e.g. more by day, fewer at night). Outside every window the model falls back to the configured replica count as its baseline.',
   'models.form.scaling.tz.note':
-    'Schedule times use the server-wide timezone (GPUSTACK_TIMEZONE, defaults to the server timezone).',
+    'Schedule times use the server-wide timezone (TOKENFLASH_TIMEZONE, defaults to the server timezone).',
   'models.form.scaling.rules': 'Rules',
   'models.form.scaling.cron': 'Cron Expression',
   'models.form.scaling.useCron': 'Use CRON expression',

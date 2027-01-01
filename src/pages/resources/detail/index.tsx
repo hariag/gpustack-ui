@@ -7,7 +7,7 @@ import {
   useMonitoringTenant
 } from '@/pages/llmodels/detail/hooks/use-monitoring-data';
 import { gpuDeviceLabel } from '@/pages/llmodels/detail/utils/resources';
-import { HeaderLeft } from '@gpustack/core-ui';
+import { HeaderLeft } from '@tokenflash/core-ui';
 import { useIntl, useLocation, useSearchParams } from '@umijs/max';
 import { Button, Flex, Result, Skeleton, Tabs } from 'antd';
 import { useCallback, useState } from 'react';

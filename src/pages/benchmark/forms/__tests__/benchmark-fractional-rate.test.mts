@@ -48,7 +48,7 @@ const NumberField = ({ label, checkStatus: _checkStatus, ...props }: any) => {
     'aria-label': typeof label === 'string' ? label : undefined
   });
 };
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     InputNumber: NumberField,
     Select: empty,

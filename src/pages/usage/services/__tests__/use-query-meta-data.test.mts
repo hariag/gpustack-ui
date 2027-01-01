@@ -84,7 +84,7 @@ mock.module('@umijs/max', {
     useModel: () => ({ initialState: { currentUser: { id: 7 } } })
   }
 });
-mock.module('@gpustack/core-ui/excel', {
+mock.module('@tokenflash/core-ui/excel', {
   namedExports: { exportJsonToExcel() {} }
 });
 

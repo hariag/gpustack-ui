@@ -14,7 +14,7 @@ mock.module('@umijs/max', {
 mock.module('antd-style', {
   namedExports: { createStyles: () => () => ({ styles: {} }) }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Cascader: ({ required }: { required: boolean }) =>
       createElement('input', { 'data-gpu-selector': '', required }),

@@ -1,7 +1,7 @@
 import useCoolColors from '@/hooks/use-cool-colors';
 import useUserSettings from '@/hooks/use-user-settings';
-import { SectionTitle } from '@gpustack/core-ui';
-import { Chart, type ECOption, useChartConfig } from '@gpustack/core-ui/charts';
+import { SectionTitle } from '@tokenflash/core-ui';
+import { Chart, type ECOption, useChartConfig } from '@tokenflash/core-ui/charts';
 import { useIntl } from '@umijs/max';
 import { Col, Flex, Row, Segmented, theme } from 'antd';
 import { useState } from 'react';

@@ -1,4 +1,4 @@
-import { StatusDot } from '@gpustack/core-ui';
+import { StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import classNames from 'classnames';

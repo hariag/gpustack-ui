@@ -6,7 +6,7 @@ import {
   LoadingOutlined,
   WarningFilled
 } from '@ant-design/icons';
-import { AutoComplete } from '@gpustack/core-ui';
+import { AutoComplete } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Form, message, Tooltip } from 'antd';
 import React, { useMemo } from 'react';

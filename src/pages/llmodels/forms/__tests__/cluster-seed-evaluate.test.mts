@@ -19,7 +19,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ formatMessage: ({ id }: any) => id })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: any) => h(Fragment, null, children),
     CollapsePanel: ({ items }: any) =>

@@ -1,5 +1,5 @@
 import { ExclamationCircleFilled } from '@ant-design/icons';
-import { AlertBlockInfo } from '@gpustack/core-ui';
+import { AlertBlockInfo } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useAddWorkerContext } from './add-worker-context';
 import { NotesWrapper } from './constainers';

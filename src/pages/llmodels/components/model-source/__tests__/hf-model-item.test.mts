@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 let locale = 'en-US';
 mock.module('@umijs/max', { namedExports: { useIntl: () => ({ locale }) } });
 mock.module('@/utils', { namedExports: { formatNumber: String } });
-mock.module('@gpustack/core-ui', { namedExports: { IconFont: () => null } });
+mock.module('@tokenflash/core-ui', { namedExports: { IconFont: () => null } });
 mock.module('@ant-design/icons', {
   namedExports: { DownloadOutlined: () => null, HeartOutlined: () => null }
 });

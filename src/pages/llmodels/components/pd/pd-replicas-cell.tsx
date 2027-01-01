@@ -8,7 +8,7 @@ import {
   UndoOutlined,
   WarningOutlined
 } from '@ant-design/icons';
-import { config as coreConfig, StatusDot } from '@gpustack/core-ui';
+import { config as coreConfig, StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, InputNumber, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

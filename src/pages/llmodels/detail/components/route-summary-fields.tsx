@@ -1,4 +1,4 @@
-import { icons, StatusDot, TextAttribute, ThemeTag } from '@gpustack/core-ui';
+import { icons, StatusDot, TextAttribute, ThemeTag } from '@tokenflash/core-ui';
 import { Link, useIntl } from '@umijs/max';
 import { Button, Flex, Popover, Typography } from 'antd';
 import {

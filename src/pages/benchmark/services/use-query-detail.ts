@@ -1,4 +1,4 @@
-import { useQueryData } from '@gpustack/core-ui';
+import { useQueryData } from '@tokenflash/core-ui';
 import { queryBenchmarkDetail } from '../apis';
 import { BenchmarkDetail } from '../config/detail-types';
 

@@ -1,5 +1,5 @@
 import { categoryConfig } from '@/pages/_components/model-tag';
-import { ThemeTag } from '@gpustack/core-ui';
+import { ThemeTag } from '@tokenflash/core-ui';
 import React from 'react';
 
 interface MediaCategoryTagProps {

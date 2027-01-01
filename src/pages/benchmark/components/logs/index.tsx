@@ -1,4 +1,4 @@
-import { LogsViewer } from '@gpustack/core-ui';
+import { LogsViewer } from '@tokenflash/core-ui';
 import React, { useRef } from 'react';
 import { BENCHMARKS_API } from '../../apis';
 import { useDetailContext } from '../../config/detail-context';

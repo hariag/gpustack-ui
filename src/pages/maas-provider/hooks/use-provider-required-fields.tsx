@@ -1,5 +1,5 @@
 import { isAbsoluteHttpUrl } from '@/utils';
-import { useAppUtils } from '@gpustack/core-ui';
+import { useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { ProviderEnum } from '../config/providers';
 import { RequiredFields } from '../config/types';

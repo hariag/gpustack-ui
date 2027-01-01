@@ -1,5 +1,5 @@
 import { WarningOutlined } from '@ant-design/icons';
-import { ModalFooter, Select, useSubmitLock } from '@gpustack/core-ui';
+import { ModalFooter, Select, useSubmitLock } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Modal, SelectProps, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

@@ -7,13 +7,13 @@ import {
   formatUserOption,
   matchesUserOption
 } from '@/pages/users/utils/format-user-option';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { DownOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import {
   AlertBlockInfo,
   CardRadioGroup,
   Transfer as TransferInner
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Checkbox,
@@ -141,7 +141,7 @@ const AccessControlForm = forwardRef((props: AccessControlFormProps, ref) => {
   const intl = useIntl();
   const [form] = Form.useForm();
   const accessPolicy = Form.useWatch('access_policy', form);
-  const pluginAccessControl = getGPUStackPlugin()?.accessControl;
+  const pluginAccessControl = getTokenFlashPlugin()?.accessControl;
   const allowedUsersOverride: AllowedUsersOverride | undefined =
     pluginAccessControl?.allowedUsersOverride;
   const overridePolicyValue = allowedUsersOverride?.policyValue;

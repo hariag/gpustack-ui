@@ -29,7 +29,7 @@ mock.module('jotai', {
 });
 mock.module('../../config/providers.ts', {
   namedExports: {
-    isDecisionServiceType: (type: unknown) => type === 'gpustack-lb-typesafe'
+    isDecisionServiceType: (type: unknown) => type === 'tokenflash-lb-typesafe'
   }
 });
 
@@ -55,7 +55,7 @@ const run = (record: any) => {
 test('a decision service seeds a decision-category route', () => {
   const config = run({
     id: 7,
-    config: { type: 'gpustack-lb-typesafe' },
+    config: { type: 'tokenflash-lb-typesafe' },
     models: [{ name: 'jev-1.13.0', category: 'llm' }]
   });
   assert.deepEqual(config, {

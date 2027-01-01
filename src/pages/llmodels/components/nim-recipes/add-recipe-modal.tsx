@@ -6,7 +6,7 @@ import {
   Select,
   useAppUtils,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Alert, Col, Flex, Form, Row, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { publishRecipe, validateRecipe } from '../../apis/nim-recipes';

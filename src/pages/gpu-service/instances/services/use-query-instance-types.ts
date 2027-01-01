@@ -1,4 +1,4 @@
-import { useQueryData } from '@gpustack/core-ui';
+import { useQueryData } from '@tokenflash/core-ui';
 import React from 'react';
 import { ceilMilliToCore, parseQuantityToGi } from '../../utils';
 import { queryGPUServiceInstanceTypes } from '../apis';

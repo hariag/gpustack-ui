@@ -1,7 +1,7 @@
 import { usePublishAssistantContext } from '@/components/assistant/page-context';
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
-import { ColumnWrapper, GSDrawer, ModalFooter } from '@gpustack/core-ui';
+import { ColumnWrapper, GSDrawer, ModalFooter } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { message } from 'antd';
 import { isAxiosError } from 'axios';

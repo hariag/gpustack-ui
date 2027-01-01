@@ -1,4 +1,4 @@
-import { AutoComplete as SealAutoComplete } from '@gpustack/core-ui';
+import { AutoComplete as SealAutoComplete } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form } from 'antd';
 import { createStyles } from 'antd-style';

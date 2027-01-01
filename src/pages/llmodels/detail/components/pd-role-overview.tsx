@@ -3,7 +3,7 @@ import {
   AutoTooltip,
   Table as SealTable,
   SectionTitle
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Col, Flex, Row, Typography } from 'antd';
 import { createStyles } from 'antd-style';

@@ -1,6 +1,6 @@
 // columns.ts
-import { getGPUStackPlugin } from '@/plugins';
-import { AutoTooltip } from '@gpustack/core-ui';
+import { getTokenFlashPlugin } from '@/plugins';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemo } from 'react';
 import DeletedTag from '../components/deleted-tag';
@@ -37,7 +37,7 @@ const useModelsColumns = (): ColumnDef[] => {
 
   return useMemo(() => {
     const pluginColumns: UsageModelsPluginColumn[] =
-      getGPUStackPlugin()?.usage?.modelsExtraColumns ?? [];
+      getTokenFlashPlugin()?.usage?.modelsExtraColumns ?? [];
 
     const pluginCols: ColumnDef[] = pluginColumns.map((c) => ({
       title: intl.formatMessage({ id: c.titleId }),

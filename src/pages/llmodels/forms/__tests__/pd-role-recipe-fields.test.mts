@@ -5,7 +5,7 @@ import { act, createElement, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const empty = () => null;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     InputNumber: empty,
     useAppUtils: () => ({ getRuleMessage: () => '' })

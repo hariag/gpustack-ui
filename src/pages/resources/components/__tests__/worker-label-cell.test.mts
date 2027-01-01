@@ -5,7 +5,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const tooltips: any[] = [];
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ maxWidth, title, children, showTitle, ...props }: any) => {
       tooltips.push({ maxWidth, title, showTitle });

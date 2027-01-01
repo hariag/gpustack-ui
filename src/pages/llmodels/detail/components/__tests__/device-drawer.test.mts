@@ -3,7 +3,7 @@ import { mock, test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 let resources: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     GSDrawer: ({ open, title, children }: any) =>
       open

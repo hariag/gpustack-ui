@@ -16,7 +16,7 @@ import {
   Select as SealSelect,
   useAppUtils,
   type CollapseContainerProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Button, Form } from 'antd';

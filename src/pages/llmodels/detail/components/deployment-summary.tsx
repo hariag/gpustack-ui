@@ -1,5 +1,5 @@
 import type { StatusType } from '@/config/types';
-import { CardWrapper, StatusDot } from '@gpustack/core-ui';
+import { CardWrapper, StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Col, Descriptions, Flex, Row } from 'antd';
 import dayjs from 'dayjs';

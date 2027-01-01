@@ -54,7 +54,7 @@ mock.module(
     defaultExport: {}
   }
 );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ message }: any) => createElement('div', null, message),
     CollapsePanel: ({ items }: any) =>
@@ -635,7 +635,7 @@ test('a PD round trip restores the original ordinary model cache', async () => {
   }
 });
 
-const skipEvaluationEnv = { GPUSTACK_SKIP_MODEL_EVALUATION: '1' };
+const skipEvaluationEnv = { TOKENFLASH_SKIP_MODEL_EVALUATION: '1' };
 
 test('switching PD on preserves deployment variables and switching off keeps edits', async () => {
   const env = { ...skipEvaluationEnv, VLLM_LOGGING_LEVEL: 'INFO' };
@@ -824,7 +824,7 @@ test('editing the log level does not keep a backend version opt-out across specs
     assert.deepEqual(form.values().env, specB.env);
     assert.deepEqual((await form.submit()).env, specB.env);
 
-    const specEnv = { ...specB.env, GPUSTACK_SKIP_MODEL_EVALUATION: '0' };
+    const specEnv = { ...specB.env, TOKENFLASH_SKIP_MODEL_EVALUATION: '0' };
     await form.applyCatalogSpec({ ...specB, env: specEnv });
     assert.deepEqual(form.values().env, specEnv);
     assert.deepEqual((await form.submit()).env, specEnv);
@@ -891,7 +891,7 @@ test('changing the catalog spec in PD retains the manually entered opt-out', asy
 
     await form.applyCatalogSpec({
       ...specB,
-      env: { ...specB.env, GPUSTACK_SKIP_MODEL_EVALUATION: '0' }
+      env: { ...specB.env, TOKENFLASH_SKIP_MODEL_EVALUATION: '0' }
     });
     assert.deepEqual((await form.submit()).env, skipEvaluationEnv);
     await form.toggle();

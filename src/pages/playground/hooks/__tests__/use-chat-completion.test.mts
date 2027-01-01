@@ -8,7 +8,7 @@ mock.module('@umijs/max', {
     request: async () => ({})
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useOverlayScroller: () => ({
       initialize() {},

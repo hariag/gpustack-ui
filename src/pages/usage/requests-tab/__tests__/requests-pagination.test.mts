@@ -28,7 +28,7 @@ mock.module('antd', {
     Tooltip: passChildren
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passChildren,
     CopyButton: empty,

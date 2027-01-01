@@ -33,7 +33,7 @@ mock.module('@umijs/max', {
     })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: wrap,
     IconFont: () => null,

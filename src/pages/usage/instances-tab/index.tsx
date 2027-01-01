@@ -10,7 +10,7 @@
  * Talks to the new ``/usage/gpu-instances/{meta,breakdown}`` endpoints.
  */
 import useCoolColors from '@/hooks/use-cool-colors';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { useAccess, useIntl } from '@umijs/max';
 import { Tabs } from 'antd';
 import dayjs from 'dayjs';
@@ -152,7 +152,7 @@ const GpuInstancesTab: React.FC = () => {
   // Visibility is a plain ``isVisible(ctx)`` function, evaluated at render —
   // no hooks in a loop.
   const extraBreakdownTabs: ResourceBreakdownExtraTab[] =
-    getGPUStackPlugin()?.usage?.resourceBreakdownExtraTabs ?? [];
+    getTokenFlashPlugin()?.usage?.resourceBreakdownExtraTabs ?? [];
 
   // The daily chart fetches group_by=date here; each bottom table owns its own
   // fetch (group_by=tab key) inside InstancesBreakdownTable. Bumped on any

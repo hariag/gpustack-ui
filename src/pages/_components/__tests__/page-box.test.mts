@@ -26,7 +26,7 @@ mock.module('@ant-design/pro-components', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     HeaderSlotContext,
     HeaderLeft: () => null,

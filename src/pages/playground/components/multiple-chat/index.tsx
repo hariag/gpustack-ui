@@ -1,4 +1,4 @@
-import { useOverlayScroller } from '@gpustack/core-ui';
+import { useOverlayScroller } from '@tokenflash/core-ui';
 import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CompareContext from '../../config/compare-context';

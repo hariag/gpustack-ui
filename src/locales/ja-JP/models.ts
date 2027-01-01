@@ -754,7 +754,7 @@ export default {
   'models.form.scaling.enable.tips':
     '繰り返しの時間ウィンドウ内でレプリカ数を調整します（例：昼は多く、夜は少なく）。どのウィンドウにも該当しない場合、モデルは設定されたレプリカ数をベースラインとして使用します。',
   'models.form.scaling.tz.note':
-    'スケジュール時刻はサーバー全体のタイムゾーン（GPUSTACK_TIMEZONE、既定ではサーバーのタイムゾーン）を使用します。',
+    'スケジュール時刻はサーバー全体のタイムゾーン（TOKENFLASH_TIMEZONE、既定ではサーバーのタイムゾーン）を使用します。',
   'models.form.scaling.rules': 'ルール',
   'models.form.scaling.cron': 'Cron 式',
   'models.form.scaling.useCron': 'CRON 式を使用',

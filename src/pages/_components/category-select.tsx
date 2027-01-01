@@ -1,5 +1,5 @@
 import { QuestionCircleOutlined, ScanOutlined } from '@ant-design/icons';
-import { BaseSelect, IconFont, Select as SealSelect } from '@gpustack/core-ui';
+import { BaseSelect, IconFont, Select as SealSelect } from '@tokenflash/core-ui';
 import { Space } from 'antd';
 import type { ComponentProps, ReactNode } from 'react';
 import {

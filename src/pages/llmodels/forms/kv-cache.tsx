@@ -2,7 +2,7 @@ import {
   CheckboxField,
   InputNumber as CInputNumber,
   Select as SealSelect
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Form, Input, Switch, Tooltip } from 'antd';
 import _ from 'lodash';

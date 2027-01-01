@@ -11,7 +11,7 @@
  * the same component backs both the "Export Chart Data" (by-date trend) and
  * "Export Table Data" (active group-by) entries on either tab.
  */
-import { ModalFooter, ScrollerModal } from '@gpustack/core-ui';
+import { ModalFooter, ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex, Table } from 'antd';
 import dayjs from 'dayjs';

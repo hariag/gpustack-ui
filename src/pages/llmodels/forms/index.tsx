@@ -10,7 +10,7 @@ import {
   IconFont,
   ScrollSpyTabs,
   useWrapperContext
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, message } from 'antd';
 import { useAtomValue, useStore } from 'jotai';

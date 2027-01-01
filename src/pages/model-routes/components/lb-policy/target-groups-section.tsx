@@ -7,7 +7,7 @@ import {
   ThunderboltOutlined,
   VerticalAlignBottomOutlined
 } from '@ant-design/icons';
-import { ScrollerModal } from '@gpustack/core-ui';
+import { ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,

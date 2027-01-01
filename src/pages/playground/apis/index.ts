@@ -1,8 +1,8 @@
-import { GPUSTACK_API_BASE_URL, OPENAI_COMPATIBLE } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL, OPENAI_COMPATIBLE } from '@/config/settings';
 import { createFormData, errorHandler } from '@/utils/fetch-chunk-data';
 import { request } from '@umijs/max';
 
-export { GPUSTACK_API_BASE_URL, OPENAI_COMPATIBLE };
+export { TOKENFLASH_API_BASE_URL, OPENAI_COMPATIBLE };
 
 export const CHAT_API = `/${OPENAI_COMPATIBLE}/chat/completions`;
 export const CREATE_VIDEO_API = `/${OPENAI_COMPATIBLE}/videos`;
@@ -17,7 +17,7 @@ export const OPENAI_MODELS = `/${OPENAI_COMPATIBLE}/models`;
 export const RERANKER_API = `/${OPENAI_COMPATIBLE}/rerank`;
 
 // System One / Jev decision inference. Unlike the OpenAI-shaped endpoints
-// above, the `model` field in the body is REQUIRED (GPUStack resolves the
+// above, the `model` field in the body is REQUIRED (TokenFlash resolves the
 // target route from it, like chat/completions).
 export const SYSTEMONE_API = `/${OPENAI_COMPATIBLE}/systemone`;
 
@@ -59,8 +59,8 @@ export const rerankerQuery = async (
 };
 
 // One decision round-trip: the systemone body with `model` resolved by the
-// caller (GPUStack requires it — the target route is looked up from it).
-// Responses and error bodies pass through verbatim — GPUStack does not
+// caller (TokenFlash requires it — the target route is looked up from it).
+// Responses and error bodies pass through verbatim — TokenFlash does not
 // validate the request shape beyond `model`, and neither does this call.
 export const decisionQuery = async (
   params: {

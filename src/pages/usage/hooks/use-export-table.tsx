@@ -1,4 +1,4 @@
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { useIntl } from '@umijs/max';
 import type {
   BreakdownExtraTab,
@@ -43,7 +43,7 @@ const useExportTable = () => {
     // uses, so the workbook always contains exactly the tables on screen —
     // previously they were missing from the export entirely.
     const extraTabs: BreakdownExtraTab[] =
-      getGPUStackPlugin()?.usage?.breakdownExtraTabs ?? [];
+      getTokenFlashPlugin()?.usage?.breakdownExtraTabs ?? [];
 
     const sheets: UsageExportSheet[] = [
       ...BUILT_IN_SHEETS.filter(

@@ -51,7 +51,7 @@ function guardedWriteOptions(fingerprint: string, scope?: string) {
     ...assistantWriteOptions(scope),
     headers: {
       ...assistantWriteOptions(scope).headers,
-      'X-GPUStack-Expected-Configuration-Fingerprint': fingerprint
+      'X-TokenFlash-Expected-Configuration-Fingerprint': fingerprint
     }
   };
 }

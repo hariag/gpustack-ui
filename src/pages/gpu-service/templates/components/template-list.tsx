@@ -3,7 +3,7 @@ import {
   ResizeContainer,
   TemplateCardSkeleton,
   useScrollerContext
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Spin } from 'antd';
 import React from 'react';
 import backendListCss from '../../../backends/styles/backend-list.less';

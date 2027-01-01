@@ -1,4 +1,4 @@
-import { Input as CInput, TooltipList, useAppUtils } from '@gpustack/core-ui';
+import { Input as CInput, TooltipList, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import _ from 'lodash';

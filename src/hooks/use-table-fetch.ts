@@ -15,7 +15,7 @@ import {
   useTableMultiSort,
   useTableRowSelection,
   useUpdateChunkedList
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useDebounceFn, useMemoizedFn } from 'ahooks';
 import _ from 'lodash';
 import qs from 'query-string';

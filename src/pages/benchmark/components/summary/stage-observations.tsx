@@ -1,5 +1,5 @@
 import { displayMetricValue } from '@/pages/llmodels/detail/utils/metrics';
-import { Table as SealTable } from '@gpustack/core-ui';
+import { Table as SealTable } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';

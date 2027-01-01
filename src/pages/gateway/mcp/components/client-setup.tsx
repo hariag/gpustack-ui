@@ -1,4 +1,4 @@
-import { CommandViewer, CopyButton, SectionTitle } from '@gpustack/core-ui';
+import { CommandViewer, CopyButton, SectionTitle } from '@tokenflash/core-ui';
 import { Alert, Flex, Tabs } from 'antd';
 import { useState } from 'react';
 import { clientConfig } from '../config/access';

@@ -1,5 +1,5 @@
 import { brandingAtom } from '@/atoms/branding';
-import { GPUStackVersionAtom, UpdateCheckAtom } from '@/atoms/user';
+import { TokenFlashVersionAtom, UpdateCheckAtom } from '@/atoms/user';
 import AlertBell from '@/components/alert-bell';
 import OrgSwitcher from '@/components/org-switcher';
 import PluginExtraField from '@/components/plugin-extra-fields';
@@ -8,7 +8,7 @@ import VersionInfo, { modalConfig } from '@/components/version-info';
 import { COMPANY_WEBSITE } from '@/constants/brand';
 import { documentationPaths } from '@/constants/documentation';
 import { logout } from '@/pages/login/apis';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { getDocumentationUrl } from '@/utils/documentation';
 import { useModel } from '@@/plugin-model';
 import {
@@ -17,7 +17,7 @@ import {
   UpOutlined,
   UserOutlined
 } from '@ant-design/icons';
-import { DropdownActions, IconFont, useBodyScroll } from '@gpustack/core-ui';
+import { DropdownActions, IconFont, useBodyScroll } from '@tokenflash/core-ui';
 import { history, useIntl, useNavigate } from '@umijs/max';
 import { Avatar, Button, Dropdown, Flex, Modal } from 'antd';
 import { useAtom, useAtomValue } from 'jotai';
@@ -181,10 +181,10 @@ export function AccountMenu({ collapsed }: { collapsed?: boolean }) {
 }
 
 export const ExtraContent = ({ isDarkTheme }: { isDarkTheme?: boolean }) => {
-  const plugin = getGPUStackPlugin();
+  const plugin = getTokenFlashPlugin();
   const { saveScrollHeight, restoreScrollHeight } = useBodyScroll();
   const [modal, contextHolder] = Modal.useModal();
-  const [version] = useAtom(GPUStackVersionAtom);
+  const [version] = useAtom(TokenFlashVersionAtom);
   const [updateCheck] = useAtom(UpdateCheckAtom);
   const intl = useIntl();
   const branding = useAtomValue(brandingAtom);

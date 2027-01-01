@@ -1,4 +1,4 @@
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import { isFilterableLabelKey } from '../utils/worker-labels';

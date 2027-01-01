@@ -1,4 +1,4 @@
-import { SectionTitle } from '@gpustack/core-ui';
+import { SectionTitle } from '@tokenflash/core-ui';
 import { createStyles } from 'antd-style';
 import React from 'react';
 import { BenchmarkResultItem } from '../../config/types';

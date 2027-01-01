@@ -34,7 +34,7 @@ mock.module('antd', {
     Typography: { Text: passthrough }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passthrough,
     SectionTitle: passthrough,

@@ -9,7 +9,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ locale, formatMessage: ({ id }: any) => id })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { IconFont: () => null }
 });
 mock.module('antd', {

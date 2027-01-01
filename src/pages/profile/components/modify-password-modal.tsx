@@ -1,5 +1,5 @@
 import { updatePassword } from '@/pages/login/apis';
-import { ModalFooter, useSubmitLock } from '@gpustack/core-ui';
+import { ModalFooter, useSubmitLock } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Modal, message } from 'antd';
 import React, { useRef } from 'react';

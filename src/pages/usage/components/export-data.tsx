@@ -1,4 +1,4 @@
-import { ModalFooter, ScrollerModal } from '@gpustack/core-ui';
+import { ModalFooter, ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex, Table } from 'antd';
 import dayjs from 'dayjs';

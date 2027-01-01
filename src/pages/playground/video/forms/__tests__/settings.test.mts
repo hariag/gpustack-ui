@@ -22,11 +22,11 @@ mock.module(
 
 let changeReference: (event: { target: { value: string } }) => void;
 let changeAdvanced: (value: string) => void;
-let editorProps: import('@gpustack/core-ui/json-editor').JsonEditorProps;
+let editorProps: import('@tokenflash/core-ui/json-editor').JsonEditorProps;
 let darkTheme = false;
 const mediaChanges: Record<string, (value: string) => void> = {};
 let AntForm: (typeof import('antd'))['Form'];
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     LabelInfo: ({ label, required }: any) =>
@@ -96,7 +96,7 @@ mock.module('@gpustack/core-ui', {
       )
   }
 });
-mock.module('@gpustack/core-ui/json-editor', {
+mock.module('@tokenflash/core-ui/json-editor', {
   namedExports: {
     JsonEditor: (props: typeof editorProps) => {
       editorProps = props;

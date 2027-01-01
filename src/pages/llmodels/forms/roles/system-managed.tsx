@@ -1,4 +1,4 @@
-import { LabelInfo } from '@gpustack/core-ui';
+import { LabelInfo } from '@tokenflash/core-ui';
 import { Flex } from 'antd';
 import { createStyles } from 'antd-style';
 import React from 'react';

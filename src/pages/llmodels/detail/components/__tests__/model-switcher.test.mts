@@ -12,7 +12,7 @@ const dataList = [
   { id: 8, value: 8, label: 'Other model' }
 ];
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: () => null,
     BaseSelect: (props: any) => {

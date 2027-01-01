@@ -103,7 +103,7 @@ for (const file of [
 mock.module(new URL('../trace-table.module.less', import.meta.url).href, {
   defaultExport: { scrollClass: 'seal-table-scroll-y' }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: { children: ReactNode }) =>
       createElement('span', { 'data-auto-tooltip': true }, children),

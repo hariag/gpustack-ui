@@ -1,4 +1,4 @@
-import { exportJsonToExcel } from '@gpustack/core-ui/excel';
+import { exportJsonToExcel } from '@tokenflash/core-ui/excel';
 
 const useExportData = (params: { columns: any[] }) => {
   const { columns } = params;

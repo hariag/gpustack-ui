@@ -1,6 +1,6 @@
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
-import { IconFont, ScrollSpyTabs, useWrapperContext } from '@gpustack/core-ui';
+import { IconFont, ScrollSpyTabs, useWrapperContext } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { createStyles } from 'antd-style';

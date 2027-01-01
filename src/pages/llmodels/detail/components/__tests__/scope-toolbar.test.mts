@@ -62,7 +62,7 @@ mock.module('antd-style', {
 });
 
 const { Select } = await import('antd');
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect: Select,
     GrafanaIcon: () => null,

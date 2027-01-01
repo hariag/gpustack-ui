@@ -1,6 +1,6 @@
 import { systemConfigAtom } from '@/atoms/system';
 import { useArchiveStorage } from '@/pages/benchmark/components/archive-storage-settings';
-import { useSubmitLock } from '@gpustack/core-ui';
+import { useSubmitLock } from '@tokenflash/core-ui';
 import {
   Alert,
   Button,

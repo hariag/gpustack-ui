@@ -1,4 +1,4 @@
-import { useSubmitLock } from '@gpustack/core-ui';
+import { useSubmitLock } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useEffect, useRef, useState } from 'react';
 import type { ListItem } from '../../../../config/types';

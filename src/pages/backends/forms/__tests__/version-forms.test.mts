@@ -43,7 +43,7 @@ for (const logo of ['ascend', 'sglang', 'vllm', 'voxbox']) {
     { defaultExport: logo }
   );
 }
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     icons: {},
     AutoTooltip: box,

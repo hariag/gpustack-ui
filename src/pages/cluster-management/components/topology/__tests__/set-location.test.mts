@@ -15,12 +15,12 @@ mock.module('ahooks', {
 const { default: useSubmitLock } = await import(
   new URL(
     'lib/hooks/use-submit-lock.es.js',
-    pathToFileURL(require.resolve('@gpustack/core-ui'))
+    pathToFileURL(require.resolve('@tokenflash/core-ui'))
   ).href
 );
 const empty = () => null;
 let finishOpenAnimation: (() => void) | undefined;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Select: ({ label, value, options, onChange, disabled }: any) =>
       createElement(

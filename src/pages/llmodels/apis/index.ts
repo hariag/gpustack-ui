@@ -165,7 +165,7 @@ export async function updateModel(
     ...(expectedUpdatedAt && {
       headers: {
         ...requestOptions.headers,
-        'X-GPUStack-Expected-Updated-At': expectedUpdatedAt
+        'X-TokenFlash-Expected-Updated-At': expectedUpdatedAt
       }
     })
   });

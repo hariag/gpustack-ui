@@ -3,7 +3,7 @@ import {
   SectionTitle,
   TextAttribute,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Descriptions, Flex, Row, Typography } from 'antd';
 import type { ListItem, PDPlanSummary, RoleSpec } from '../../../config/types';

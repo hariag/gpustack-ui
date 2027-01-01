@@ -73,7 +73,7 @@ mock.module('@umijs/max', {
 mock.module('jotai', {
   namedExports: { useAtomValue: () => ({ isDarkTheme: false }) }
 });
-mock.module('@gpustack/core-ui/json-editor', {
+mock.module('@tokenflash/core-ui/json-editor', {
   namedExports: { JsonEditor: () => null }
 });
 mock.module('antd', {
@@ -251,8 +251,8 @@ test('evaluates a replacement and saves the same edited configuration without re
   const write = request.mock.calls.find(
     ({ arguments: [, options] }) => options.method === 'PUT'
   )!.arguments[1];
-  assert.equal(write.headers['X-GPUStack-Expected-Updated-At'], 'expected');
-  assert.equal(write.headers['X-GPUStack-Source'], 'assistant');
+  assert.equal(write.headers['X-TokenFlash-Expected-Updated-At'], 'expected');
+  assert.equal(write.headers['X-TokenFlash-Source'], 'assistant');
   assert.deepEqual(write.data.env, { HF_TOKEN: 'unchanged-token' });
   assert.deepEqual(write.data.backend_parameters, ['--max-model-len=16384']);
   assert.equal(Object.hasOwn(write.data, 'replicas'), false);
@@ -483,7 +483,7 @@ test('checks an edited versioned role against the sparse save and resumes only o
   assert.deepEqual(write.data.roles, roles);
   assert.equal(Object.hasOwn(write.data, 'replicas'), false);
   assert.equal(Object.hasOwn(write.data, 'cluster_id'), false);
-  assert.equal(write.headers['X-GPUStack-Expected-Updated-At'], 'expected');
+  assert.equal(write.headers['X-TokenFlash-Expected-Updated-At'], 'expected');
   assert.equal(write.skipErrorHandler, true);
   assert.deepEqual(write.data.pd_plan_commit, {
     ...commitContext,
@@ -511,7 +511,7 @@ test('checks an edited versioned role against the sparse save and resumes only o
   );
   const resume = pdCalls('/models/11').at(-1);
   assert.equal(resume.data.replicas, 1);
-  assert.equal(resume.headers['X-GPUStack-Source'], 'assistant');
+  assert.equal(resume.headers['X-TokenFlash-Source'], 'assistant');
   assert.equal(Object.hasOwn(resume.data, 'pd_plan_commit'), false);
   assert.equal(Object.hasOwn(resume.data, 'roles'), false);
 });
@@ -559,7 +559,7 @@ test('edited creation discards expired, blocked or mismatched PD previews withou
   assert.deepEqual(pdCalls('/models')[0], {
     method: 'POST',
     skipErrorHandler: true,
-    headers: { 'X-GPUStack-Source': 'assistant' },
+    headers: { 'X-TokenFlash-Source': 'assistant' },
     data: {
       ...config,
       pd_plan_commit: { ...commitContext, preview_token: 'reviewed-token' }
@@ -611,8 +611,8 @@ const proposal = {
   configuration_fingerprint: 'a'.repeat(64)
 };
 const expectedHeaders = {
-  'X-GPUStack-Source': 'assistant',
-  'X-GPUStack-Expected-Configuration-Fingerprint':
+  'X-TokenFlash-Source': 'assistant',
+  'X-TokenFlash-Expected-Configuration-Fingerprint':
     proposal.configuration_fingerprint
 };
 
@@ -727,7 +727,7 @@ test('delete requires the same identity, independent of status and configuration
     ({ method }) => method === 'DELETE'
   );
   assert.equal(writes.length, 1);
-  assert.deepEqual(writes[0].headers, { 'X-GPUStack-Source': 'assistant' });
+  assert.deepEqual(writes[0].headers, { 'X-TokenFlash-Source': 'assistant' });
 });
 
 test('masks nested credentials and commands without mutating the executable payload', () => {

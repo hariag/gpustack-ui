@@ -1,4 +1,4 @@
-import { LabelInfo } from '@gpustack/core-ui';
+import { LabelInfo } from '@tokenflash/core-ui';
 import type { RadioGroupProps } from 'antd';
 import { Col, ConfigProvider, Flex, Radio, Row, Tooltip, theme } from 'antd';
 import classNames from 'classnames';

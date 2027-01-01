@@ -90,7 +90,7 @@ export function publicQuery(raw: string) {
   const query = raw.trim();
   if (
     !/^[\p{L}\p{N}_ .+#?(),，。？、（）'-]{1,256}$/u.test(query) ||
-    /\b(?:sk|ghp|tfm|gpustack|github_pat)[_-]|bearer\s|private[ _-]?key|password|passwd|secret|密码|密钥|令牌|[a-zA-Z0-9_-]{36,}|\d{8,}|(?:\d{1,3}\.){3}\d{1,3}|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}\b|AKIA[A-Z0-9]{16}/i.test(
+    /\b(?:sk|ghp|tfm|tokenflash|github_pat)[_-]|bearer\s|private[ _-]?key|password|passwd|secret|密码|密钥|令牌|[a-zA-Z0-9_-]{36,}|\d{8,}|(?:\d{1,3}\.){3}\d{1,3}|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}\b|AKIA[A-Z0-9]{16}/i.test(
       query
     )
   ) {

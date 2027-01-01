@@ -1,6 +1,6 @@
 // Handle drawer sizing, docking and standalone layout for the shared workspace.
 
-import { GSDrawer, HeaderLeft } from '@gpustack/core-ui';
+import { GSDrawer, HeaderLeft } from '@tokenflash/core-ui';
 import { Drawer, Flex } from 'antd';
 import {
   useLayoutEffect,
@@ -199,7 +199,7 @@ function AssistantDrawer({
 
   return (
     <div
-      className="gpustack-assistant-dock"
+      className="tokenflash-assistant-dock"
       ref={containerRef}
       style={{
         position: 'relative',
@@ -215,7 +215,7 @@ function AssistantDrawer({
     >
       {insetActive && (
         <div
-          className={`gpustack-assistant-dock-resize-handle ${styles.resizeHandle}`}
+          className={`tokenflash-assistant-dock-resize-handle ${styles.resizeHandle}`}
           aria-hidden
           style={{ zIndex: 601 }}
           onPointerDown={startResize}
@@ -228,8 +228,8 @@ function AssistantDrawer({
       <DrawerComponent
         rootClassName={
           docked
-            ? `gpustack-assistant-drawer ${styles.dockedDrawer}`
-            : `gpustack-assistant-drawer ${styles.floatingDrawer}`
+            ? `tokenflash-assistant-drawer ${styles.dockedDrawer}`
+            : `tokenflash-assistant-drawer ${styles.floatingDrawer}`
         }
         open={visibleOpen}
         closable={false}

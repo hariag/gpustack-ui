@@ -1,5 +1,5 @@
 import { HolderOutlined, LockOutlined, PlusOutlined } from '@ant-design/icons';
-import { ThemeTag } from '@gpustack/core-ui';
+import { ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

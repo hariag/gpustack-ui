@@ -1,4 +1,4 @@
-import { LabelInfo } from '@gpustack/core-ui';
+import { LabelInfo } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Checkbox, Col, Flex, Form, Row, Switch } from 'antd';
 import { useState } from 'react';

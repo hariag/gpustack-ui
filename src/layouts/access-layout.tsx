@@ -3,7 +3,7 @@ import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
 import { PRODUCT_NAME, brandArtwork } from '@/constants/brand';
 import useUserSettings from '@/hooks/use-user-settings';
 import Background from '@/pages/login/components/background';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Dropdown, Flex, Tooltip, theme } from 'antd';
 import type { ReactNode } from 'react';

@@ -3,7 +3,7 @@ import { StatusMaps } from '@/config';
 import { tableSorter } from '@/config/settings';
 import { formatPriorityClassName } from '@/hooks/use-request-priority-classes';
 import ColumnTitleWithTip from '@/pages/_components/column-title-with-tip';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import {
   AutoTooltip,
   DropdownButtons,
@@ -13,7 +13,7 @@ import {
   ThemeTag,
   icons,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useModel } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import dayjs from 'dayjs';
@@ -77,7 +77,7 @@ const useUsersColumns = ({
   const intl = useIntl();
   const { initialState } = useModel('@@initialState') || {};
   const pluginRowActions: PluginRowAction[] =
-    getGPUStackPlugin()?.users?.rowActions ?? [];
+    getTokenFlashPlugin()?.users?.rowActions ?? [];
 
   const setActions = useMemoizedFn((record: ListItem) => {
     const builtIn = actionList.filter((action) => {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import messages from '../../../../../locales/en-US/benchmark';
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { SectionTitle: () => null }
 });
 mock.module('@ant-design/icons', {

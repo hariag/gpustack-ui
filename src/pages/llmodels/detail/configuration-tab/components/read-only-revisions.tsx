@@ -1,6 +1,6 @@
 import useUserSettings from '@/hooks/use-user-settings';
 import { ReloadOutlined } from '@ant-design/icons';
-import { GSDrawer, HighlightCode, useBodyScroll } from '@gpustack/core-ui';
+import { GSDrawer, HighlightCode, useBodyScroll } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,

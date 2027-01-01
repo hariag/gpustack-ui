@@ -101,7 +101,7 @@ const LabelSelector = ({ label, btnText, value, onChange, disabled }: any) => {
   });
 };
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ScrollSpyTabs: passChildren,
     CollapsePanel: ({ items }: any) =>
@@ -350,8 +350,8 @@ test('validateBenchmarkEnv and form validator reject invalid, reserved, and NUL 
     });
   }
   for (const reserved of [
-    'GPUSTACK_TOKEN',
-    'GPUSTACK_INSECURE_TLS',
+    'TOKENFLASH_TOKEN',
+    'TOKENFLASH_INSECURE_TLS',
     'SSL_CERT_FILE',
     'REQUESTS_CA_BUNDLE',
     'CURL_CA_BUNDLE'
@@ -387,7 +387,7 @@ test('validateBenchmarkEnv and form validator reject invalid, reserved, and NUL 
     );
 
     await act(async () => {
-      controls.get('models.form.env').onChange({ GPUSTACK_TOKEN: 'secret' });
+      controls.get('models.form.env').onChange({ TOKENFLASH_TOKEN: 'secret' });
     });
     await assert.rejects(
       () => form.validateFields(['env']),

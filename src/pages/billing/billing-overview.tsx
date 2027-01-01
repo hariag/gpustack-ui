@@ -20,8 +20,8 @@ import {
   ReloadOutlined,
   WalletOutlined
 } from '@ant-design/icons';
-import { HeaderRight, Table as SealTable } from '@gpustack/core-ui';
-import { Chart, useChartConfig, type ECOption } from '@gpustack/core-ui/charts';
+import { HeaderRight, Table as SealTable } from '@tokenflash/core-ui';
+import { Chart, useChartConfig, type ECOption } from '@tokenflash/core-ui/charts';
 import { useIntl } from '@umijs/max';
 import {
   App,

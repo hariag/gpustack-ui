@@ -1,4 +1,4 @@
-import { echarts } from '@gpustack/core-ui/charts';
+import { echarts } from '@tokenflash/core-ui/charts';
 
 /**
  * The echarts instance the benchmark charts render through — core-ui's, shared

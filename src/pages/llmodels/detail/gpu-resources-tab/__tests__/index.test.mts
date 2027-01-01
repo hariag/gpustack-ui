@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 let context: any;
 const tables: any[] = [];
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: any) => createElement('span', null, children),
     SectionTitle: ({ children }: any) =>

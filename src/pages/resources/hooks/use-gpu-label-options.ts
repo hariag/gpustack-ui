@@ -1,4 +1,4 @@
-import { useQueryData } from '@gpustack/core-ui';
+import { useQueryData } from '@tokenflash/core-ui';
 import { useMemoizedFn } from 'ahooks';
 import { queryGPULabelOptions } from '../apis';
 import { buildWorkerLabelOptions } from '../utils/worker-labels';

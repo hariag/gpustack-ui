@@ -12,7 +12,7 @@ import {
   ReloadOutlined,
   TagsOutlined
 } from '@ant-design/icons';
-import { HeaderLeft, HeaderRight } from '@gpustack/core-ui';
+import { HeaderLeft, HeaderRight } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,

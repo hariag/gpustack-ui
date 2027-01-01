@@ -1,4 +1,4 @@
-import { createAxiosToken, usePageVisibility } from '@gpustack/core-ui';
+import { createAxiosToken, usePageVisibility } from '@tokenflash/core-ui';
 import { useMemoizedFn } from 'ahooks';
 import { CancelTokenSource } from 'axios';
 import _ from 'lodash';

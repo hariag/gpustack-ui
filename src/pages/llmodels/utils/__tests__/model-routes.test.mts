@@ -13,7 +13,7 @@ mock.module(
 );
 mock.module(new URL('../../../../plugins/index.ts', import.meta.url).href, {
   namedExports: {
-    getGPUStackPlugin: () => plugin
+    getTokenFlashPlugin: () => plugin
   }
 });
 

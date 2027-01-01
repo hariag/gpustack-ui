@@ -1,6 +1,6 @@
 import { registerMessages } from '@/locales/registry';
 import { getLocale } from '@umijs/max';
-import { getGPUStackPlugin } from './index';
+import { getTokenFlashPlugin } from './index';
 
 /**
  * Fetches the plugin's pack for `locale` when the plugin keeps that language out
@@ -18,7 +18,7 @@ import { getGPUStackPlugin } from './index';
  * same way it did for the eager merge below.
  */
 export async function ensurePluginLocale(locale: string): Promise<boolean> {
-  const loader = getGPUStackPlugin()?.localeLoaders?.[locale];
+  const loader = getTokenFlashPlugin()?.localeLoaders?.[locale];
   if (!loader) {
     return true;
   }

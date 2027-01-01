@@ -4,7 +4,7 @@ import {
   CollapsePanel,
   InputNumber,
   Select as SealSelect
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { getLocale, useIntl, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Form } from 'antd';

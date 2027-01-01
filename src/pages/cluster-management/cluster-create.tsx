@@ -2,7 +2,7 @@ import { systemConfigAtom } from '@/atoms/system';
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
 import { refreshGpuServiceClusterAccess } from '@/utils/access-probes';
-import { ColumnWrapper } from '@gpustack/core-ui';
+import { ColumnWrapper } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useAtom } from 'jotai';
 import _ from 'lodash';

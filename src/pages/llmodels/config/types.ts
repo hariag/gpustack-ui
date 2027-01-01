@@ -469,7 +469,7 @@ export interface PDMode {
     inject_to?: string | null;
     settable?: boolean;
     engine_default?: number | null;
-    gpustack_default?: number | null;
+    tokenflash_default?: number | null;
     expired_metric?: string | null;
     description?: string | null;
   } | null;
@@ -515,7 +515,7 @@ export interface DeploymentImportResult {
 }
 
 // vGPU scheduling (issue #5192): deploy onto a GPU provided by a
-// gpustack-operator InstanceType. Mutually exclusive with `gpu_selector`.
+// tokenflash-operator InstanceType. Mutually exclusive with `gpu_selector`.
 // Percentages 1-100 request a soft slice; both 0 request a whole card from
 // the type pool; `accelerator_partitioned_profile` requests a hardware
 // partition (e.g. MIG) and is mutually exclusive with the percentages.

@@ -1,5 +1,5 @@
 import { PageActionType } from '@/config/types';
-import { FormDrawer } from '@gpustack/core-ui';
+import { FormDrawer } from '@tokenflash/core-ui';
 import React, { useEffect, useRef } from 'react';
 import { ProviderType } from '../config';
 import {

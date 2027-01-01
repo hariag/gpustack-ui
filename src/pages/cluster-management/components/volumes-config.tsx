@@ -1,4 +1,4 @@
-import { ListMap, type statusType, useValidateFields } from '@gpustack/core-ui';
+import { ListMap, type statusType, useValidateFields } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import React, { forwardRef, useState } from 'react';

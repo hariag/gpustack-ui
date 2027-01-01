@@ -18,7 +18,7 @@ import {
   IconFont,
   NoResult,
   OverlayScroller
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import type { MenuProps } from 'antd';
 import {

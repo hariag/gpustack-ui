@@ -1,8 +1,8 @@
 import useUserSettings from '@/hooks/use-user-settings';
 import { withDeletedMark } from '@/pages/usage/utils/deleted-label';
 import { BarChartOutlined, PieChartOutlined } from '@ant-design/icons';
-import { SectionTitle } from '@gpustack/core-ui';
-import { Chart, type ECOption, useChartConfig } from '@gpustack/core-ui/charts';
+import { SectionTitle } from '@tokenflash/core-ui';
+import { Chart, type ECOption, useChartConfig } from '@tokenflash/core-ui/charts';
 import { useIntl } from '@umijs/max';
 import { Empty, Flex, Segmented, theme, Tooltip, Typography } from 'antd';
 import { useRef, useState } from 'react';

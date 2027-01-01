@@ -14,7 +14,7 @@ mock.module('@umijs/max', {
   namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
 });
 mock.module(new URL('../../../../config/settings.ts', import.meta.url).href, {
-  namedExports: { GPUSTACK_API_BASE_URL: '/v2' }
+  namedExports: { TOKENFLASH_API_BASE_URL: '/v2' }
 });
 mock.module(new URL('../../apis/index.ts', import.meta.url).href, {
   namedExports: {

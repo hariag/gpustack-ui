@@ -13,7 +13,7 @@ const {
   isSavedTokenless
 } = await import('../serialize-api-tokens.ts');
 
-// Regression fixture for gpustack/gpustack#6855: a tokenless provider
+// Regression fixture for tokenflash/tokenflash#6855: a tokenless provider
 // (self-hosted, no-auth endpoint) must omit api_tokens on submit — the
 // backend validator rejects an explicit empty array.
 const tokenlessValues: any = {

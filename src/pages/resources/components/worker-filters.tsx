@@ -1,5 +1,5 @@
 import { SearchOutlined, SyncOutlined } from '@ant-design/icons';
-import { BaseSelect, SimpleSelect } from '@gpustack/core-ui';
+import { BaseSelect, SimpleSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Input } from 'antd';
 import type { ChangeEvent } from 'react';

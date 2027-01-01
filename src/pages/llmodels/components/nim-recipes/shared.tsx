@@ -1,7 +1,7 @@
 import useUserSettings from '@/hooks/use-user-settings';
 import { readResponseError } from '@/utils/download-stream';
-import { Input } from '@gpustack/core-ui';
-import { YamlEditor } from '@gpustack/core-ui/yaml-editor';
+import { Input } from '@tokenflash/core-ui';
+import { YamlEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Flex, Typography, Upload } from 'antd';
 import { createStyles } from 'antd-style';

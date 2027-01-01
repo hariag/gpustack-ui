@@ -7,7 +7,7 @@ import {
   MetadataList,
   Cascader as SealCascader,
   Textarea
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Form, Tag, Tooltip, Typography } from 'antd';
 import { useState } from 'react';
@@ -138,7 +138,7 @@ const DecisionServiceRegistrar = ({ editing }: { editing: boolean }) => {
   // exactly-one rule, PLUS the derived engine alias. A persisted id without
   // its alias would otherwise pass, omit decisionModel from the payload, and
   // the route would save while silently skipping JEV routing
-  // (gpustack/gpustack#6353); a persisted BOTH-ids state would serialize
+  // (tokenflash/tokenflash#6353); a persisted BOTH-ids state would serialize
   // both and 422 on resubmit. Either way the source error makes the user
   // re-pick the child row, which writes all three values atomically.
   // Registered on the hidden providerId field; its error is surfaced

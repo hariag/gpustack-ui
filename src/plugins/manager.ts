@@ -79,4 +79,4 @@ class PluginManager implements IPluginManager {
   }
 }
 
-export const GPUStackPluginManager = new PluginManager();
+export const TokenFlashPluginManager = new PluginManager();

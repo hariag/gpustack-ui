@@ -1,4 +1,4 @@
-import { LabelSelector } from '@gpustack/core-ui';
+import { LabelSelector } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Input, Segmented } from 'antd';
 import { RestoreDefaults, useDefaultSuppressions } from './optional-defaults';

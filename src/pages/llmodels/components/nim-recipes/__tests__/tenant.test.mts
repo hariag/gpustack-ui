@@ -64,7 +64,7 @@ mock.module('@ant-design/icons', {
     SearchOutlined: noop
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CommandViewer: noop,
     FormDrawer: pass,
@@ -121,7 +121,7 @@ test('a confirmation or validated recipe cannot write to another tab’s new org
   const root = createRoot(dom.window.document.querySelector('main')!);
   const change = (id: number) =>
     dom.window.localStorage.setItem(
-      'gpustack:tenant_scope',
+      'tokenflash:tenant_scope',
       JSON.stringify({ kind: 'organization', role: 'owner', id })
     );
   try {

@@ -4,7 +4,7 @@ import {
   ReloadOutlined,
   SearchOutlined
 } from '@ant-design/icons';
-import { NoResult } from '@gpustack/core-ui';
+import { NoResult } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import type { ComponentProps } from 'react';
 import FeatureFigure from './feature-figure';

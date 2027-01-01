@@ -1,5 +1,5 @@
-import { getGPUStackPlugin } from '@/plugins';
-import { AutoTooltip } from '@gpustack/core-ui';
+import { getTokenFlashPlugin } from '@/plugins';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import { useMemo } from 'react';
 import useUserDirectory from './use-user-directory';
@@ -62,7 +62,7 @@ const useCreatorColumn = <T extends CreatorAware>(
   const intl = useIntl();
   const access = useAccess();
   const pluginOwnsSlot = !!(
-    getGPUStackPlugin()?.listExtraColumns as Record<string, unknown> | undefined
+    getTokenFlashPlugin()?.listExtraColumns as Record<string, unknown> | undefined
   )?.[pageKey];
   const show = !!access.canSeeAdmin && !pluginOwnsSlot;
   return useMemo(() => {

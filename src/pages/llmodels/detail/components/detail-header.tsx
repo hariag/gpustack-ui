@@ -1,6 +1,6 @@
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
 import { ApiOutlined, ExperimentOutlined } from '@ant-design/icons';
-import { IconFont, StatusTag } from '@gpustack/core-ui';
+import { IconFont, StatusTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';

@@ -3,7 +3,7 @@ import {
   IconFont,
   SegmentLine,
   TextAttribute
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Tabs } from 'antd';
 import { createStyles } from 'antd-style';

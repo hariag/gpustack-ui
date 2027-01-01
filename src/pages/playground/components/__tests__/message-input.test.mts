@@ -20,7 +20,7 @@ mock.module('react-hotkeys-hook', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     SimpleAudio: () => null,

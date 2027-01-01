@@ -1,4 +1,4 @@
-import { useQueryDataList } from '@gpustack/core-ui';
+import { useQueryDataList } from '@tokenflash/core-ui';
 import { queryRouteTargets } from '../apis';
 import { RouteTarget as ListItem } from '../config/types';
 

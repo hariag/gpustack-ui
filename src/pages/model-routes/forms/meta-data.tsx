@@ -4,7 +4,7 @@ import {
   InputNumber as CInputNumber,
   ListInput,
   SingleImage
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Form } from 'antd';
 import styled from 'styled-components';

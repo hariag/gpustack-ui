@@ -9,7 +9,7 @@ import {
   IconFont,
   TextAttribute,
   useWindowResize
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useSize } from 'ahooks';
 import { Alert, Button, Flex, Input, Segmented, Spin, message } from 'antd';

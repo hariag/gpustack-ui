@@ -7,15 +7,15 @@ import { brandArtwork } from '@/constants/brand';
 import { documentationPaths } from '@/constants/documentation';
 import useUserSettings from '@/hooks/use-user-settings';
 import useUserSettingsStorage from '@/hooks/use-user-settings-storage';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { getDocumentationUrl } from '@/utils/documentation';
 import {
   CRYPT_TEXT,
   IS_FIRST_LOGIN,
   writeState
 } from '@/utils/localstore/index';
-import { CoreUIProvider } from '@gpustack/core-ui';
-import { nsKey } from '@gpustack/core-ui/utils';
+import { CoreUIProvider } from '@tokenflash/core-ui';
+import { nsKey } from '@tokenflash/core-ui/utils';
 import { request, useIntl, useModel, useNavigate } from '@umijs/max';
 import { ConfigProvider } from 'antd';
 import CryptoJS from 'crypto-js';
@@ -58,7 +58,7 @@ const Login = () => {
   // the logout clears.
   const credentialLost = useInitialPasswordGuard();
 
-  const plugin = getGPUStackPlugin();
+  const plugin = getTokenFlashPlugin();
 
   const CustomLoginComponent = plugin?.login?.CustomLoginComponent;
   const shouldUseCustomLogin = plugin?.login?.shouldUseCustomLogin;

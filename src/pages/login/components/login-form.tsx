@@ -131,7 +131,7 @@ const LoginForm = () => {
     },
 
     onError: (error) => {
-      // gpustack handle in the interceptor
+      // tokenflash handle in the interceptor
     }
   });
 

@@ -6,7 +6,7 @@ import {
   Select,
   Switch,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Alert, Button, Flex, message, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 import { loadMembers, updateAccess } from '../apis';

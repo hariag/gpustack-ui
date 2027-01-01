@@ -1,14 +1,14 @@
 // columns.ts
 import { tableSorter } from '@/config/settings';
 import ModelTag from '@/pages/_components/model-tag';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
 import {
   AutoTooltip,
   DropdownButtons,
   icons,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { MenuProps, Tooltip } from 'antd';
@@ -82,7 +82,7 @@ const useAccessColumns = ({
   const genericCols = usePluginListColumns('modelRoutes');
   const pluginColumns = useMemo<PluginColumn[]>(
     () => [
-      ...(getGPUStackPlugin()?.modelRoutes?.extraColumns ?? []),
+      ...(getTokenFlashPlugin()?.modelRoutes?.extraColumns ?? []),
       ...(genericCols as unknown as PluginColumn[])
     ],
     [genericCols]

@@ -7,7 +7,7 @@ import {
   Select as SealSelect,
   TooltipList,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, InputNumber, Segmented } from 'antd';
 import { createStyles } from 'antd-style';

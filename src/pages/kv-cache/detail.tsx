@@ -1,6 +1,6 @@
 import modelSurface from '@/pages/llmodels/style/model-surface.module.less';
 import { localize } from '@/utils/localize';
-import { BaseSelect, DeleteModal, useQueryDataList } from '@gpustack/core-ui';
+import { BaseSelect, DeleteModal, useQueryDataList } from '@tokenflash/core-ui';
 import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Flex } from 'antd';

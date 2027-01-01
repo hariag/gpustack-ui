@@ -2,7 +2,7 @@ import breakpoints from '@/config/breakpoints';
 import HotKeys from '@/config/hotkeys';
 import { modelCategoriesMap } from '@/pages/llmodels/config';
 import { AudioOutlined } from '@ant-design/icons';
-import { IconFont, useWindowResize } from '@gpustack/core-ui';
+import { IconFont, useWindowResize } from '@tokenflash/core-ui';
 import { useIntl, useSearchParams } from '@umijs/max';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
 import { Segmented, Tabs, TabsProps } from 'antd';

@@ -4,14 +4,14 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 let plugin: any;
-mock.module('@/plugins', { namedExports: { getGPUStackPlugin: () => plugin } });
+mock.module('@/plugins', { namedExports: { getTokenFlashPlugin: () => plugin } });
 mock.module('@umijs/max', {
   namedExports: { useIntl: () => ({ formatMessage: ({ id }) => id }) }
 });
 mock.module('@ant-design/icons', {
   namedExports: { DeleteOutlined: () => null, PlusOutlined: () => null }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { IconFont: () => null }
 });
 mock.module('antd', {

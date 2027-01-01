@@ -12,12 +12,12 @@ import {
 const renderIntelDockerCommand = () =>
   registerAddWokerCommandMap[GPUDriverMap.INTEL]({
     gpu: GPUDriverMap.INTEL,
-    image: 'gpustack/gpustack:example',
-    server: 'https://gpustack.example',
+    image: 'tokenflash/tokenflash:example',
+    server: 'https://tokenflash.example',
     tag: 'example',
     token: 'fake-token',
     registrationInfo: {
-      env: { GPUSTACK_TOKEN: 'fake-token' }
+      env: { TOKENFLASH_TOKEN: 'fake-token' }
     }
   });
 
@@ -35,7 +35,7 @@ const parseDockerArgs = (command: string) => {
 test('Intel Docker worker registration enables CDI policy and mounts /var/run/cdi', () => {
   const args = parseDockerArgs(renderIntelDockerCommand());
   assert.ok(
-    args.includes('GPUSTACK_RUNTIME_DOCKER_RESOURCE_INJECTION_POLICY=CDI')
+    args.includes('TOKENFLASH_RUNTIME_DOCKER_RESOURCE_INJECTION_POLICY=CDI')
   );
   assert.ok(args.includes('/var/run/cdi:/var/run/cdi'));
   assert.ok(!args.includes('--runtime'));
@@ -50,7 +50,7 @@ test('Intel Docker env check probes the DRM render node and notes discrete GPUs 
 
 test('Intel Kubernetes env check looks for operator and NFD Intel GPU labels, not a RuntimeClass', () => {
   const cmd = generateKubernetesEnvCommand(GPUDriverMap.INTEL);
-  assert.ok(cmd.includes('feature.gpustack.ai/pci-intel.present=true'));
+  assert.ok(cmd.includes('feature.tokenflash.ai/pci-intel.present=true'));
   assert.ok(
     cmd.includes('feature.node.kubernetes.io/pci-03_8086.present=true')
   );
@@ -70,7 +70,7 @@ const runKubernetesEnvCheck = (kubectlBody: string) =>
 
 test('Intel Kubernetes env check passes when any supported Intel GPU label matches', () => {
   for (const label of [
-    'feature.gpustack.ai/pci-intel.present=true',
+    'feature.tokenflash.ai/pci-intel.present=true',
     'feature.node.kubernetes.io/pci-03_8086.present=true',
     'intel.feature.node.kubernetes.io/gpu=true'
   ]) {

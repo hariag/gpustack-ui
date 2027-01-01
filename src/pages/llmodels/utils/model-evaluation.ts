@@ -7,7 +7,7 @@ import {
   isEngineValidationWarning
 } from './pd-resolution-reason';
 
-export const SKIP_MODEL_EVALUATION_ENV = 'GPUSTACK_SKIP_MODEL_EVALUATION';
+export const SKIP_MODEL_EVALUATION_ENV = 'TOKENFLASH_SKIP_MODEL_EVALUATION';
 
 export type EvaluationChangeOptions = {
   debounce?: boolean;

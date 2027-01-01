@@ -39,7 +39,7 @@ mock.module('@ant-design/icons', {
 mock.module('ahooks', {
   namedExports: { useMemoizedFn: (fn: unknown) => fn }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ThemeTag: ({ children, onClose }: any) =>
       createElement('button', { onClick: onClose }, children),

@@ -6,7 +6,7 @@ import {
   GSDrawer,
   SectionTitle,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Flex, Input } from 'antd';
 import { useState } from 'react';

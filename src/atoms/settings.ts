@@ -1,6 +1,6 @@
 import type { AssistantModel } from '@/components/assistant/api';
 import { COLOR_PRIMARY } from '@/config/theme';
-import { nsLocal, nsLocalJSONStorage } from '@gpustack/core-ui/utils';
+import { nsLocal, nsLocalJSONStorage } from '@tokenflash/core-ui/utils';
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { resolveUserSettings, type UserSettings } from './user-preferences';

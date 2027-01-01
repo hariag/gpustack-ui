@@ -7,7 +7,7 @@ import {
 } from '@/services/enterprise/apis';
 import { tenantScopeAtom } from '@/tenant/atoms';
 import { CheckOutlined } from '@ant-design/icons';
-import { IconFont, StatusDot } from '@gpustack/core-ui';
+import { IconFont, StatusDot } from '@tokenflash/core-ui';
 import { history, request, useAccess, useIntl } from '@umijs/max';
 import {
   App,

@@ -19,7 +19,7 @@ mock.module('react-router-dom', {
   namedExports: { matchRoutes: runtimeRouter.matchRoutes }
 });
 
-const { GPUStackPluginManager: originalManager } =
+const { TokenFlashPluginManager: originalManager } =
   await import('../plugins/manager.ts');
 // The production module exports a singleton. Use its real constructor so each
 // scenario exercises initialization caching without sharing state with others.
@@ -72,7 +72,7 @@ const mockSource = (path: string, namedExports: Record<string, unknown>) =>
 
 mockSource('../atoms/settings.ts', { userSettingsHelperAtom: settingsAtom });
 mockSource('../atoms/user.ts', {
-  GPUStackVersionAtom: versionAtom,
+  TokenFlashVersionAtom: versionAtom,
   UpdateCheckAtom: updateAtom,
   userAtom
 });
@@ -101,7 +101,7 @@ mockSource('../plugins/enterprise-ready.ts', {
   }
 });
 mockSource('../plugins/manager.ts', {
-  GPUStackPluginManager: {
+  TokenFlashPluginManager: {
     get: (name: string) => (name === 'enterprise' ? plugin : manager.get(name)),
     getAll: () => manager.getAll(),
     initialize: (context: AppPluginContext) => {
@@ -155,7 +155,7 @@ mockSource('../utils/localstore/index.ts', {
   },
   writeState: () => {}
 });
-mock.module('@gpustack/core-ui/style.css', { defaultExport: {} });
+mock.module('@tokenflash/core-ui/style.css', { defaultExport: {} });
 mock.module('@umijs/max', {
   namedExports: {
     history,

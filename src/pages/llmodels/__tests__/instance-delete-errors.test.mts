@@ -94,7 +94,7 @@ mock.module('@ant-design/icons', {
   namedExports: { DownOutlined: empty }
 });
 mock.module('@/pages/_components/inventory-empty', { defaultExport: empty });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     DeleteModal: forwardRef((_props, ref: any) => {
       if (ref) ref.current = { show: confirmDelete };

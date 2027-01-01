@@ -29,9 +29,9 @@ import { useCoolAccents } from '@/hooks/use-cool-colors';
 import useUserSettings from '@/hooks/use-user-settings';
 import BarChart, { type BarSeriesItem } from '@/pages/_components/bar-chart';
 import PieChart from '@/pages/_components/pie-chart';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { formatLargeNumber } from '@/utils';
-import { CardWrapper } from '@gpustack/core-ui';
+import { CardWrapper } from '@tokenflash/core-ui';
 import { useAccess, useIntl, useModel } from '@umijs/max';
 import { Col, Row } from 'antd';
 import dayjs from 'dayjs';
@@ -319,7 +319,7 @@ const SummaryTab: React.FC<{ usageMeta?: UsageMetaData }> = ({
 
   // Plugins can combine the available domains for their filter options.
   const pluginFilterOptions =
-    getGPUStackPlugin()?.usage?.summaryFilterOptions?.({
+    getTokenFlashPlugin()?.usage?.summaryFilterOptions?.({
       resourceMeta,
       tokenMeta
     });
@@ -424,7 +424,7 @@ const SummaryTab: React.FC<{ usageMeta?: UsageMetaData }> = ({
         : {};
       return {
         ...tokenUserFilter,
-        ...getGPUStackPlugin()?.usage?.summaryTokenFilters?.({
+        ...getTokenFlashPlugin()?.usage?.summaryTokenFilters?.({
           selectedOrganizations: params.selectedOrganizations,
           selectedUserGroups: params.selectedUserGroups
         })

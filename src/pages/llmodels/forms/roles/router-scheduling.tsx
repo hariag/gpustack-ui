@@ -4,7 +4,7 @@ import {
   LabelSelectorProvider,
   Select as SealSelect,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form } from 'antd';
 import { createStyles } from 'antd-style';

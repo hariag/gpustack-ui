@@ -6,7 +6,7 @@ import {
   DropdownButtons,
   ExpandedRowGrid,
   StatusTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Tag } from 'antd';
 import dayjs from 'dayjs';

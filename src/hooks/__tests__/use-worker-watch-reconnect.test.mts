@@ -23,7 +23,7 @@ after(() => dom.window.close());
 const requests: { options: any; reject: (reason: any) => void }[] = [];
 const transportURL = new URL(
   './lib/hooks/use-chunk-request.es.js',
-  import.meta.resolve('@gpustack/core-ui')
+  import.meta.resolve('@tokenflash/core-ui')
 );
 mock.module(new URL('useCoreUIContext.es.js', transportURL).href, {
   defaultExport: () => ({

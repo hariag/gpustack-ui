@@ -10,7 +10,7 @@ import {
   DropdownButtons,
   Table as SealTable,
   SectionTitle
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Empty, Flex, Typography } from 'antd';
 import styles from '../../components/detail.module.less';
 import { useResource } from '../../config/context';

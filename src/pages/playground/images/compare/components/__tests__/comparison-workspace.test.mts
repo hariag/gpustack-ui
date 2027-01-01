@@ -10,7 +10,7 @@ const initialize = (element: HTMLElement) => {
   while (element.firstChild) viewport.appendChild(element.firstChild);
   element.appendChild(viewport);
 };
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { useOverlayScroller: () => ({ initialize }) }
 });
 mock.module('@umijs/max', {

@@ -13,7 +13,7 @@ const StubInput = (props: any) => {
   inputProps.push(props);
   return createElement('span', { className: 'stub-input' }, props.label);
 };
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     InputNumber: StubInput,
     IconFont: () => createElement('i', null)

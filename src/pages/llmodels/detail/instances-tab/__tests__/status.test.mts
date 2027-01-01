@@ -24,7 +24,7 @@ const statusTagProps: any[] = [];
 const calls: string[] = [];
 const passthrough = ({ children }: any) =>
   createElement(Fragment, null, children);
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passthrough,
     IconFont: () => null,

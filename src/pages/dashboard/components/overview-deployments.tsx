@@ -1,4 +1,4 @@
-import { Table as SealTable, SectionTitle } from '@gpustack/core-ui';
+import { Table as SealTable, SectionTitle } from '@tokenflash/core-ui';
 import { history, useIntl } from '@umijs/max';
 import { Button, Flex } from 'antd';
 import type { DashboardDeployment, DashboardPeriod } from '../config/types';

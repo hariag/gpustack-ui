@@ -5,7 +5,7 @@ import {
   TopologyLayerView,
   TopologyView
 } from '@/pages/cluster-management/config/types';
-import { LabelInfo, Select as SealSelect } from '@gpustack/core-ui';
+import { LabelInfo, Select as SealSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, Segmented } from 'antd';
 import { createStyles } from 'antd-style';

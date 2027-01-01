@@ -38,7 +38,7 @@ let footer: any;
 let results: any;
 let requestId = 0;
 let deferSelection = false;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect: empty,
     ColumnWrapper: ({ children, footer }: any) =>
@@ -186,7 +186,7 @@ async function mount(t: TestContext) {
 
 test('a repository preview cannot be submitted under a different tab’s organization', async (t) => {
   const storage = dom.window.localStorage;
-  const key = 'gpustack:tenant_scope';
+  const key = 'tokenflash:tenant_scope';
   const tenant = (id: number) =>
     JSON.stringify({ kind: 'organization', id, role: 'owner' });
   storage.setItem(key, tenant(4));

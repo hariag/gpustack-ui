@@ -1,8 +1,8 @@
 import useCoolColors from '@/hooks/use-cool-colors';
 import useUserSettings from '@/hooks/use-user-settings';
 import BarChart from '@/pages/_components/bar-chart';
-import { BaseSelect, CardWrapper } from '@gpustack/core-ui';
-import { formatLargeNumber } from '@gpustack/core-ui/utils';
+import { BaseSelect, CardWrapper } from '@tokenflash/core-ui';
+import { formatLargeNumber } from '@tokenflash/core-ui/utils';
 import { useAccess, useIntl } from '@umijs/max';
 import { Divider, Segmented } from 'antd';
 import dayjs from 'dayjs';

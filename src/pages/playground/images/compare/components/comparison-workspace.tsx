@@ -1,4 +1,4 @@
-import { useOverlayScroller } from '@gpustack/core-ui';
+import { useOverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Empty, Flex, Row } from 'antd';
 import classNames from 'classnames';

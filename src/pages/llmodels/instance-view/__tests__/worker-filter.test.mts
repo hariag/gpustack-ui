@@ -13,7 +13,7 @@ const pages: {
   reject: () => void;
 }[] = [];
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect: (props: any) => {
       select = props;

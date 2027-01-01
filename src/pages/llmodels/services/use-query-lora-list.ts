@@ -1,4 +1,4 @@
-import { useQueryData } from '@gpustack/core-ui';
+import { useQueryData } from '@tokenflash/core-ui';
 import { useState } from 'react';
 import { queryModelLoraAdapter } from '../apis';
 import { modelSourceMap } from '../config';

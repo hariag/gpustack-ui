@@ -1,5 +1,5 @@
 import { PageAction } from '@/config';
-import { MetadataList } from '@gpustack/core-ui';
+import { MetadataList } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, message } from 'antd';
 import _ from 'lodash';

@@ -1,4 +1,4 @@
-import { AutoComplete, Input as CInput } from '@gpustack/core-ui';
+import { AutoComplete, Input as CInput } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import React from 'react';

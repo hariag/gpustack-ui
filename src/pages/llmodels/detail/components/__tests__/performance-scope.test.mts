@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 let context: any;
 const passthrough = ({ children }: any) =>
   createElement(Fragment, null, children);
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     TextAttribute: ({ children, className }: any) =>
       createElement('span', { className }, children)

@@ -1,5 +1,5 @@
 import HotKeys from '@/config/hotkeys';
-import { IconFont, icons } from '@gpustack/core-ui';
+import { IconFont, icons } from '@tokenflash/core-ui';
 import React from 'react';
 import {
   modelCategoriesMap,

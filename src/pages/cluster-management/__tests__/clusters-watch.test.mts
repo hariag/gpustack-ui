@@ -16,7 +16,7 @@ import { createRoot } from 'react-dom/client';
 const { default: useUpdateChunkedList } = await import(
   new URL(
     './lib/hooks/use-update-chunk-list.es.js',
-    import.meta.resolve('@gpustack/core-ui')
+    import.meta.resolve('@tokenflash/core-ui')
   ).href
 );
 
@@ -94,7 +94,7 @@ mock.module('@/config/settings', {
   }
 });
 mock.module('@/plugins', {
-  namedExports: { getGPUStackPlugin: () => null }
+  namedExports: { getTokenFlashPlugin: () => null }
 });
 mock.module('@/utils', {
   namedExports: { handleBatchRequest() {} }
@@ -121,7 +121,7 @@ mock.module('ahooks', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     DeleteModal: forwardRef(() => null),
     FilterBar: empty,

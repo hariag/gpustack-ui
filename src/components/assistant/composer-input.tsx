@@ -9,7 +9,7 @@ import {
   PictureOutlined,
   SendOutlined
 } from '@ant-design/icons';
-import { OverlayScroller } from '@gpustack/core-ui';
+import { OverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,

@@ -1,5 +1,5 @@
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { LabelInfo } from '@gpustack/core-ui';
+import { LabelInfo } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, InputNumber, Tooltip } from 'antd';
 import classNames from 'classnames';

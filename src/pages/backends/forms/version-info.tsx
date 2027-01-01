@@ -3,7 +3,7 @@ import {
   BaseSelect,
   CopyButton,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Empty, Typography } from 'antd';
 import { useState } from 'react';

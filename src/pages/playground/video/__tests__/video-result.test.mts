@@ -12,7 +12,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ locale: 'en-US', formatMessage: ({ id }: any) => id })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertInfo: ({ message }: any) => h('span', { role: 'alert' }, message),
     StatusDot: ({ statusValue }: any) => h('span', null, statusValue.text)

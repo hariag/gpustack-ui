@@ -44,7 +44,7 @@ function application(
           login: { onUserFetched: async () => {} }
         };
   const plugins = loadSource('../plugins/index.ts', {
-    './manager': { GPUStackPluginManager: { get: () => plugin } }
+    './manager': { TokenFlashPluginManager: { get: () => plugin } }
   });
   const exports = loadSource('../app.tsx', {
     '@/atoms/branding': {
@@ -76,7 +76,7 @@ function application(
     '@/plugins': plugins,
     '@/plugins/enterprise-ready': { enterprisePluginReady: Promise.resolve() },
     '@/plugins/manager': {
-      GPUStackPluginManager: {
+      TokenFlashPluginManager: {
         initialize: async () => ({}),
         getAll: () => new Map()
       }

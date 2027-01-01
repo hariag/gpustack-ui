@@ -6,12 +6,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 mock.module('@/hooks/use-user-settings', {
   defaultExport: () => ({ isDarkTheme: false })
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ThemeTag: ({ children }: any) => createElement('span', null, children)
   }
 });
-mock.module('@gpustack/core-ui/yaml-editor', {
+mock.module('@tokenflash/core-ui/yaml-editor', {
   namedExports: { YamlDiffEditor: () => null }
 });
 mock.module('@umijs/max', {

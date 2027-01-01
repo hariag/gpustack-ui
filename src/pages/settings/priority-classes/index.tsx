@@ -10,7 +10,7 @@ import {
   Table as SealTable,
   useAccess,
   type TableOrder
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Button, Divider, Flex, message, Typography } from 'antd';

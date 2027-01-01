@@ -77,7 +77,7 @@ export default {
     'Kimlik sağlayıcınızda kayıtlı HTTPS geri çağırma URL’sini girin. Geri döngü adresi yerine sitenin alan adını kullanın.',
   'settings.registerCallback': 'Bu URL’yi kimlik sağlayıcınıza kaydedin.',
   'settings.casCallback':
-    'Bu geri çağırma URL’sini kaydedin ve dinamik gpustack_cas_state parametresine izin verin. CAS girişini aynı ana bilgisayarda HTTPS üzerinden başlatın.',
+    'Bu geri çağırma URL’sini kaydedin ve dinamik tokenflash_cas_state parametresine izin verin. CAS girişini aynı ana bilgisayarda HTTPS üzerinden başlatın.',
   'settings.username': 'Kullanıcı adı',
   'settings.fullName': 'Tam ad',
   'settings.avatar': 'Avatar URL’si',
@@ -113,7 +113,7 @@ export default {
   'settings.upgradeReadOnly':
     'Bu Server üzerindeki sistem ayarları salt okunur. Yükseltme sürüyorsa tamamlanmasını ve yazma izninin yeniden verilmesini bekleyin.',
   'settings.keyRequired':
-    'Bu Server üzerinde geçerli bir şifreleme anahtarı yok. Taslakları test edebilir ve kimlik bilgisi içermeyen ayarları kaydedebilirsiniz. Kimlik bilgilerini kaydetmek için tüm Server örneklerinde aynı GPUSTACK_SYSTEM_SETTINGS_KEY değerini veya Helm’de server.settingsKeySecretName ayarını kullanın.',
+    'Bu Server üzerinde geçerli bir şifreleme anahtarı yok. Taslakları test edebilir ve kimlik bilgisi içermeyen ayarları kaydedebilirsiniz. Kimlik bilgilerini kaydetmek için tüm Server örneklerinde aynı TOKENFLASH_SYSTEM_SETTINGS_KEY değerini veya Helm’de server.settingsKeySecretName ayarını kullanın.',
   'settings.keyUnavailable':
     'Ayarların şifreleme anahtarı kullanılamıyor veya kayıtlı kimlik bilgilerinin şifresini çözemiyor. Tüm Server örneklerinde ilk anahtarı geri yükleyip yeniden deneyin. Yeni bir anahtar mevcut kimlik bilgilerini kurtaramaz.',
   'settings.readOnly': 'Salt okunur',
@@ -164,9 +164,9 @@ export default {
   'settings.review_required':
     'Dağıtım yönetimi sona erdi. Önceki ayarlar duraklatıldı. Devam etmek için ayarları gözden geçirin, etkinleştirin ve kaydedin.',
   'settings.trace_export.setup_required':
-    'Dışa aktarmadan önce yönetilen izlemeyi etkinleştirin. Docker için GPUSTACK_MANAGED_TRACE_EXPORT=true ayarını yapıp Server kapsayıcısını yeniden oluşturun. Helm için Server sürümünü tracing.managedExport=true ile yükseltin.',
+    'Dışa aktarmadan önce yönetilen izlemeyi etkinleştirin. Docker için TOKENFLASH_MANAGED_TRACE_EXPORT=true ayarını yapıp Server kapsayıcısını yeniden oluşturun. Helm için Server sürümünü tracing.managedExport=true ile yükseltin.',
   'settings.log_export.setup_required':
-    'Yönetilen günlük toplamayı etkinleştirin ve günlük kaynaklarına erişim izni verin. Docker için GPUSTACK_MANAGED_LOG_EXPORT=true ayarını yapıp Server kapsayıcısını yeniden oluşturun. Helm için Server sürümünü logging.managedExport=true ile yükseltin.',
+    'Yönetilen günlük toplamayı etkinleştirin ve günlük kaynaklarına erişim izni verin. Docker için TOKENFLASH_MANAGED_LOG_EXPORT=true ayarını yapıp Server kapsayıcısını yeniden oluşturun. Helm için Server sürümünü logging.managedExport=true ile yükseltin.',
   'settings.trace_export.forwarder_unavailable':
     'Yönetilen izleme etkin ancak yerel iz ileticisi kullanılamıyor. Server başlangıç günlüklerini ve iz iletme ayarlarını kontrol edin.',
   'settings.log_export.forwarder_unavailable':

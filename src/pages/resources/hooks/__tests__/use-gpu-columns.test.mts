@@ -10,7 +10,7 @@ mock.module(
 const passChildren = ({ children }: any) =>
   createElement(Fragment, null, children);
 
-// Mirrors @gpustack/core-ui's InfoColumn dereferencing data[field.key] directly
+// Mirrors @tokenflash/core-ui's InfoColumn dereferencing data[field.key] directly
 // so any unguarded null/undefined memory object throws the real production error.
 const StrictInfoColumn = ({ fieldList, data }: any) =>
   createElement(
@@ -71,7 +71,7 @@ mock.module('antd', {
 mock.module('@/utils', {
   namedExports: { convertFileSize: (n: number) => String(n) }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     DropdownButtons: TestDropdownButtons,

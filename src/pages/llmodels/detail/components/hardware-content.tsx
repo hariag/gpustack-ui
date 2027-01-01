@@ -1,5 +1,5 @@
 import { resourceHref } from '@/pages/resources/detail/utils/navigation';
-import { GSDrawer, SectionTitle, useBodyScroll } from '@gpustack/core-ui';
+import { GSDrawer, SectionTitle, useBodyScroll } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,

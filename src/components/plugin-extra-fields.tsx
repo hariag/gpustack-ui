@@ -1,4 +1,4 @@
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import React from 'react';
 
 // Render a plugin-provided component registered under
@@ -18,7 +18,7 @@ const PluginExtraFields: React.FC<{
   context?: Record<string, any>;
   [key: string]: any;
 }> = ({ name, context, ...rest }) => {
-  const Slot = getGPUStackPlugin()?.components?.[name];
+  const Slot = getTokenFlashPlugin()?.components?.[name];
   if (!Slot) {
     return null;
   }

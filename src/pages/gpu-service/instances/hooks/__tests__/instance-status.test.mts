@@ -8,7 +8,7 @@ const empty = () => null;
 const passChildren = ({ children }: any) =>
   createElement(Fragment, null, children);
 let statusValue: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passChildren,
     CopyButton: empty,

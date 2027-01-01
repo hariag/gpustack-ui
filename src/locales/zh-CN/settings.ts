@@ -72,7 +72,7 @@ export default {
     '请填写在身份提供商登记的 HTTPS 回调地址，使用站点域名，避免使用回环地址。',
   'settings.registerCallback': '请将此地址登记到身份提供商。',
   'settings.casCallback':
-    '请登记此回调地址并允许动态参数 gpustack_cas_state。从与回调地址同域的 HTTPS 控制台发起 CAS 登录。',
+    '请登记此回调地址并允许动态参数 tokenflash_cas_state。从与回调地址同域的 HTTPS 控制台发起 CAS 登录。',
   'settings.username': '用户名',
   'settings.fullName': '姓名',
   'settings.avatar': '头像地址',
@@ -107,7 +107,7 @@ export default {
   'settings.upgradeReadOnly':
     '此 Server 已将系统配置设为只读。如正在升级，请等待升级完成并解除只读限制。',
   'settings.keyRequired':
-    '当前 Server 缺少有效的加密密钥。仍可测试草稿和保存不含凭据的配置。要保存凭据，请为所有 Server 配置相同的 GPUSTACK_SYSTEM_SETTINGS_KEY，使用 Helm 时请设置 server.settingsKeySecretName。',
+    '当前 Server 缺少有效的加密密钥。仍可测试草稿和保存不含凭据的配置。要保存凭据，请为所有 Server 配置相同的 TOKENFLASH_SYSTEM_SETTINGS_KEY，使用 Helm 时请设置 server.settingsKeySecretName。',
   'settings.keyUnavailable':
     '系统配置密钥不可用或无法解密已保存的凭据。请在所有 Server 上恢复原密钥后重试。新密钥无法恢复已有凭据。',
   'settings.readOnly': '只读',
@@ -150,9 +150,9 @@ export default {
   'settings.review_required':
     '部署已解除接管，原配置已暂停。请核对配置，确认后重新启用并保存。',
   'settings.trace_export.setup_required':
-    '开始导出前，请启用托管链路追踪。Docker 请设置 GPUSTACK_MANAGED_TRACE_EXPORT=true 并重建 Server 容器。Helm 请设置 tracing.managedExport=true 并升级 Server release。',
+    '开始导出前，请启用托管链路追踪。Docker 请设置 TOKENFLASH_MANAGED_TRACE_EXPORT=true 并重建 Server 容器。Helm 请设置 tracing.managedExport=true 并升级 Server release。',
   'settings.log_export.setup_required':
-    '开始导出前，请启用托管日志采集并授予日志读取权限。Docker 请设置 GPUSTACK_MANAGED_LOG_EXPORT=true 并重建 Server 容器。Helm 请设置 logging.managedExport=true 并升级 Server release。',
+    '开始导出前，请启用托管日志采集并授予日志读取权限。Docker 请设置 TOKENFLASH_MANAGED_LOG_EXPORT=true 并重建 Server 容器。Helm 请设置 logging.managedExport=true 并升级 Server release。',
   'settings.trace_export.forwarder_unavailable':
     '已启用托管链路追踪，但本机 Trace 转发服务不可用。请检查 Server 启动日志和追踪转发配置。',
   'settings.log_export.forwarder_unavailable':

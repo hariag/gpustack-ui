@@ -15,7 +15,7 @@ import {
   MetadataList,
   Select as SealSelect,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,

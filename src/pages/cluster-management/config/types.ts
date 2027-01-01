@@ -90,8 +90,8 @@ export interface GpuInstanceOptions {
   // "GPU instances enabled" for the cluster — absence opts the cluster out,
   // so there's no separate boolean flag on the wire.
   //
-  // Every knob mirrors a GPUStack Operator setting of the same name and is
-  // tri-state: absent (or `null`) means GPUStack does not manage that setting
+  // Every knob mirrors a TokenFlash Operator setting of the same name and is
+  // tri-state: absent (or `null`) means TokenFlash does not manage that setting
   // and the cluster keeps its own value — a different instruction from an
   // explicit `false`. The backend drops nulls when persisting, so `null` is
   // how the form says "not managed".
@@ -116,15 +116,15 @@ export interface K8sOptions {
   // DaemonSet additionally gets a vendor PCI-presence label merged on top at
   // render time, so per-vendor overrides are no longer configured here.
   nodeSelector?: Record<string, string>;
-  // Override for the gpustack-operator container image. Falls back to the
+  // Override for the tokenflash-operator container image. Falls back to the
   // server's default when unset.
   operatorImage?: string | null;
   // GPU-instance support knobs; presence enables GPU instance handling.
   gpuInstanceOptions?: GpuInstanceOptions;
   // Kubernetes namespace the cluster's manifests render into. Falls back to
-  // `gpustack-system` at render time when unset.
+  // `tokenflash-system` at render time when unset.
   namespace?: string | null;
-  // Raw GPUStack Helm chart values, keyed exactly as the chart keys them and
+  // Raw TokenFlash Helm chart values, keyed exactly as the chart keys them and
   // passed through untranslated — the escape hatch for anything the chart and
   // its subcharts expose that has no dedicated option here. Merged key-by-key
   // over the values the server derives, so the other options still apply
@@ -162,7 +162,7 @@ export interface ClusterListItem {
   // a top-level column on the backend (image resolution / registration token
   // read it directly). Falls back to the server default when unset.
   system_default_container_registry?: string | null;
-  // Externally reachable GPUStack Server URL the workers register against.
+  // Externally reachable TokenFlash Server URL the workers register against.
   // Unset means the platform's `server_external_url` is used instead.
   server_url?: string | null;
   provider: ProviderType;
@@ -216,7 +216,7 @@ export interface SystemConfig {
   server_external_url: string | null;
   system_default_container_registry: string | null;
   showMonitoring?: boolean;
-  // Platform-wide business timezone (IANA name) resolved from GPUSTACK_TIMEZONE.
+  // Platform-wide business timezone (IANA name) resolved from TOKENFLASH_TIMEZONE.
   timezone?: string;
 }
 

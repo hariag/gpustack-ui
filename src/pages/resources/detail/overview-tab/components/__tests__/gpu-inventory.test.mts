@@ -15,7 +15,7 @@ const wrap = ({ children }: any) => createElement('div', {}, children);
 mock.module('@umijs/max', {
   namedExports: { useIntl: () => ({ formatMessage: ({ id }: any) => id }) }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: wrap,
     DropdownButtons: ({ items, onSelect }: any) =>

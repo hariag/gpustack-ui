@@ -5,7 +5,7 @@ import {
   ModalFooter,
   Select,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Alert, Flex, Form, message } from 'antd';
 import { useState } from 'react';
 import { createClient } from '../apis';

@@ -1,5 +1,5 @@
 import { DownloadOutlined } from '@ant-design/icons';
-import { HighlightCode, ModalFooter, ScrollerModal } from '@gpustack/core-ui';
+import { HighlightCode, ModalFooter, ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Descriptions, type DescriptionsProps } from 'antd';
 import React from 'react';

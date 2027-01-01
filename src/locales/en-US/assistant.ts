@@ -543,7 +543,7 @@ export default {
   'assistant.questions.readOnly': 'Questions closed',
   'assistant.tools.enable_capabilities': 'Prepare tools',
   'assistant.tools.get_model_metrics': 'Read model metrics',
-  'assistant.tools.inspect_gpustack_source': 'Inspect TokenFlash source',
+  'assistant.tools.inspect_tokenflash_source': 'Inspect TokenFlash source',
   'assistant.tools.inspect_model_diagnostics': 'Diagnose deployment',
   'assistant.tools.inspect_request_trace': 'Inspect request trace',
   'assistant.tools.inspect_system_health': 'Check system health',

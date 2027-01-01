@@ -1,5 +1,5 @@
 import { StatusMaps } from '@/config';
-import { StatusTag } from '@gpustack/core-ui';
+import { StatusTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button } from 'antd';
 import React from 'react';

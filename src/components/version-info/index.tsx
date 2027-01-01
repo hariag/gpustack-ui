@@ -1,4 +1,4 @@
-import { GPUStackVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
+import { TokenFlashVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
 import {
   COMPANY_WEBSITE,
   PRODUCT_NAME,
@@ -11,7 +11,7 @@ import React from 'react';
 import './index.less';
 
 const VersionInfo: React.FC<{ intl: any }> = ({ intl }) => {
-  const [gpuStackVersionAtom] = useAtom(GPUStackVersionAtom);
+  const [tokenFlashVersionAtom] = useAtom(TokenFlashVersionAtom);
   const [userDataAtom] = useAtom(userAtom);
   const [updateCheck] = useAtom(UpdateCheckAtom);
 
@@ -21,7 +21,7 @@ const VersionInfo: React.FC<{ intl: any }> = ({ intl }) => {
     git_commit,
     isProd,
     isDev
-  } = gpuStackVersionAtom;
+  } = tokenFlashVersionAtom;
   const { sidebarLogo, customWordmark } = useLogo();
   // user info
   const { is_admin } = userDataAtom || {};

@@ -2,7 +2,7 @@ import { clusterSessionAtom } from '@/atoms/clusters';
 import InventoryEmpty, {
   type EmptyActions
 } from '@/pages/_components/inventory-empty';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl, useNavigate } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { useAtom } from 'jotai';

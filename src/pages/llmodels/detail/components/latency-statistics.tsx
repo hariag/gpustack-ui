@@ -1,4 +1,4 @@
-import { SimpleSelect } from '@gpustack/core-ui';
+import { SimpleSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Typography } from 'antd';
 import { useId } from 'react';

@@ -1,4 +1,4 @@
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { TargetStatusValueMap } from '../../model-routes/config';
 import type { RouteItem, RouteTarget } from '../../model-routes/config/types';
 
@@ -38,7 +38,7 @@ export const formatAccessPolicy = (
 ): string => {
   const normalized = normalizeAccessPolicy(policy);
   if (!normalized) return '';
-  const pluginAccessControl = getGPUStackPlugin()?.accessControl;
+  const pluginAccessControl = getTokenFlashPlugin()?.accessControl;
   const prependedMatch = (pluginAccessControl?.prependedPolicies ?? []).find(
     (entry: { policyValue?: string; labelId?: string }) =>
       entry?.policyValue === normalized && typeof entry?.labelId === 'string'

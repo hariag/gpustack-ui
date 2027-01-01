@@ -42,7 +42,7 @@ export interface InstancesData {
   image_name: any;
   run_command: any;
   env: any;
-  // What GPUStack set on top of `env` when it launched the member;
+  // What TokenFlash set on top of `env` when it launched the member;
   // credential values arrive masked. Absent on reports that predate it.
   injected_env?: Record<string, string> | null;
   extended_kv_cache: any;

@@ -6,7 +6,7 @@ import ThemeDropActions from '@/components/theme-toggle/theme-drop-actions';
 import { PRODUCT_NAME, PRODUCT_TAGLINE, brandArtwork } from '@/constants/brand';
 import langConfigMap from '@/locales/lang-config-map';
 import { DownOutlined } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Divider, Flex, Row } from 'antd';
 import { useAtomValue } from 'jotai';

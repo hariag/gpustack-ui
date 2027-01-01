@@ -4,7 +4,7 @@ import {
   AutoTooltip,
   ScrollerModal,
   StatusTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Table, Tabs, TabsProps } from 'antd';
 import type { ColumnsType } from 'antd/lib/table';

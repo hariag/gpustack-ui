@@ -1,4 +1,4 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import type { MonitoringCapabilities } from '@/pages/llmodels/detail/config/types';
 import { resourceTimeParams } from '@/pages/resources/detail/utils/navigation';
 import { request } from '@umijs/max';
@@ -64,5 +64,5 @@ export const clusterGrafanaHref = (clusterId: number, scope: TimeScope) => {
   Object.entries(resourceTimeParams(scope)).forEach(([key, value]) =>
     params.set(key, String(value))
   );
-  return `/${GPUSTACK_API_BASE_URL}${CLUSTERS_API}/${clusterId}/monitoring-dashboard?${params}`;
+  return `/${TOKENFLASH_API_BASE_URL}${CLUSTERS_API}/${clusterId}/monitoring-dashboard?${params}`;
 };

@@ -1,4 +1,4 @@
-import { AutoTooltip, ThemeTag } from '@gpustack/core-ui';
+import { AutoTooltip, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import React from 'react';
@@ -40,7 +40,7 @@ const tableConfigStyle = {
 };
 
 // A member's launch setting in two parts: what the user configured and what
-// GPUStack added on top. Label injected settings so rows with one source retain
+// TokenFlash added on top. Label injected settings so rows with one source retain
 // their provenance.
 const LaunchConfig: React.FC<{
   configured: string[];

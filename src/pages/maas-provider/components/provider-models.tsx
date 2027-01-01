@@ -1,5 +1,5 @@
 import { CheckCircleOutlined } from '@ant-design/icons';
-import { AutoTooltip, OverlayScroller } from '@gpustack/core-ui';
+import { AutoTooltip, OverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Popover, Tag } from 'antd';
 import _ from 'lodash';

@@ -1,4 +1,4 @@
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Spin, Typography } from 'antd';
 import { useEffect, useState } from 'react';

@@ -3,7 +3,7 @@ import {
   Table as SealTable,
   TableProvider,
   useExpandedRowKeys
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
 import { Col, Row } from 'antd';
 import _ from 'lodash';

@@ -2,7 +2,7 @@ import SourceConfigDrawer from '@/pages/_components/source-config/drawer';
 import { querySourceProbe } from '@/pages/_components/source-config/probe';
 import type { SourceScopeConfig } from '@/pages/_components/source-config/types';
 import { SettingOutlined } from '@ant-design/icons';
-import { useBodyScroll } from '@gpustack/core-ui';
+import { useBodyScroll } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Popover } from 'antd';
 import React, { useState } from 'react';

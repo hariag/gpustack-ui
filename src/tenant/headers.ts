@@ -11,7 +11,7 @@ export const getTenantRequestHeaders = (
     const value = String(scope.id);
     return {
       'X-Organization-Id': value,
-      'X-GPUStack-Organization-Id': value
+      'X-TokenFlash-Organization-Id': value
     };
   }
   return {};

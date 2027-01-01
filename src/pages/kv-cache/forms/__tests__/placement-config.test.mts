@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import type { CacheProviderItem, FormData } from '../../config/types';
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { IconFont: () => null, GrafanaIcon: () => null, icons: {} }
 });
 

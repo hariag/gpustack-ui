@@ -1,4 +1,4 @@
-import { LogsViewer } from '@gpustack/core-ui';
+import { LogsViewer } from '@tokenflash/core-ui';
 import { useMemoizedFn } from 'ahooks';
 import { Modal } from 'antd';
 import React, { useEffect, useMemo } from 'react';

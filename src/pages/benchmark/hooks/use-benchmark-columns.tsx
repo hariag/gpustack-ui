@@ -1,7 +1,7 @@
 // columns.ts
 import { tableSorter } from '@/config/settings';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
-import { AutoTooltip, type TableColumnProps } from '@gpustack/core-ui';
+import { AutoTooltip, type TableColumnProps } from '@tokenflash/core-ui';
 import { Link, useIntl } from '@umijs/max';
 import { Typography } from 'antd';
 import { useMemo } from 'react';

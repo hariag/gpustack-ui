@@ -1,4 +1,4 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import _ from 'lodash';
 import { CREAT_IMAGE_API } from '../apis';
 import { AudioData, MessageItem, ToolCallItem } from './types';
@@ -221,7 +221,7 @@ export const OpenAIViewCode = {
     }
   },
   rerank: {
-    api: `/${GPUSTACK_API_BASE_URL}/rerank`,
+    api: `/${TOKENFLASH_API_BASE_URL}/rerank`,
     logcommand: {
       python: 'json()',
       node: 'data'

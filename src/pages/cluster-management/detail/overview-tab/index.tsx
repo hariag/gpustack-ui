@@ -4,7 +4,7 @@ import { scopeTimeLabel } from '@/pages/llmodels/detail/utils/time-range';
 import WorkerMap from '@/pages/resources/components/worker-map';
 import { convertFileSize } from '@/utils';
 import { ReloadOutlined } from '@ant-design/icons';
-import { TextAttribute } from '@gpustack/core-ui';
+import { TextAttribute } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Col, Flex, Row, Typography } from 'antd';
 import ClusterChartHelp from '../components/cluster-chart-help';

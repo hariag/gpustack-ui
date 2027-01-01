@@ -6,7 +6,7 @@ import { act, createElement, Fragment } from 'react';
 const empty = () => null;
 const childrenOnly = ({ children }: any) => children;
 mock.module('@ant-design/icons', { namedExports: { SettingOutlined: empty } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useBodyScroll: () => ({ saveScrollHeight() {}, restoreScrollHeight() {} }),
     FormDrawer: ({ open, children }: any) => (open ? children : null),

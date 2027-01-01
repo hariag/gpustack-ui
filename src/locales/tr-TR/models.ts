@@ -751,7 +751,7 @@ export default {
   'models.form.scaling.enable.tips':
     'Kopya sayısını yinelenen zaman pencerelerinde ölçekleyin (ör. gündüz daha fazla, gece daha az). Hiçbir pencerede değilken model, yapılandırılan kopya sayısını taban değer olarak kullanır.',
   'models.form.scaling.tz.note':
-    'Zamanlama saatleri sunucu genelindeki saat dilimini kullanır (GPUSTACK_TIMEZONE, varsayılan olarak sunucunun saat dilimi).',
+    'Zamanlama saatleri sunucu genelindeki saat dilimini kullanır (TOKENFLASH_TIMEZONE, varsayılan olarak sunucunun saat dilimi).',
   'models.form.scaling.rules': 'Kurallar',
   'models.form.scaling.cron': 'Cron İfadesi',
   'models.form.scaling.useCron': 'CRON ifadesi kullan',

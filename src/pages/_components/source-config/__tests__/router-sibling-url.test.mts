@@ -95,7 +95,7 @@ mock.module('@ant-design/icons', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ message }: any) =>
       createElement('div', { 'data-alert-block': 'true' }, message),
@@ -164,7 +164,7 @@ mock.module('@gpustack/core-ui', {
   }
 });
 
-mock.module('@gpustack/core-ui/yaml-editor', {
+mock.module('@tokenflash/core-ui/yaml-editor', {
   namedExports: {
     YamlEditor: empty
   }
@@ -460,7 +460,7 @@ test('router tab shows sibling hint and fills {dir}/router.py.json on click when
   sourceConfigsByKind['router'] = makeOfficialConfig();
 
   const scope = makeBackendScope({
-    ota_server_url: 'https://ota.gpustack.ai/latest',
+    ota_server_url: 'https://ota.tokenflash.ai/latest',
     refreshing_on_this_server: true,
     kinds: {
       'built-in-backend': {
@@ -520,7 +520,7 @@ test('router tab shows sibling hint and fills {dir}/router.py.json on click when
   )!;
   assert.equal(
     routerInput.value,
-    'https://ota.gpustack.ai/latest/router.py.json'
+    'https://ota.tokenflash.ai/latest/router.py.json'
   );
 
   // Click Fill
@@ -550,7 +550,7 @@ test('router tab does NOT show sibling hint when built-in-backend uses official 
   sourceConfigsByKind['router'] = makeOfficialConfig();
 
   const scope = makeBackendScope({
-    ota_server_url: 'https://ota.gpustack.ai/latest',
+    ota_server_url: 'https://ota.tokenflash.ai/latest',
     refreshing_on_this_server: true,
     kinds: {
       'built-in-backend': {
@@ -603,7 +603,7 @@ test('router tab does NOT show sibling hint when router already has a custom URL
   );
 
   const scope = makeBackendScope({
-    ota_server_url: 'https://ota.gpustack.ai/latest',
+    ota_server_url: 'https://ota.tokenflash.ai/latest',
     refreshing_on_this_server: true,
     kinds: {
       'built-in-backend': {
@@ -707,7 +707,7 @@ test('single-slot drawers (catalog, cache-provider) never render the router sibl
   const catalogScope: SourceScopeConfig = {
     titleKey: 'models.catalog.source.title',
     probe: async () => ({
-      ota_server_url: 'https://ota.gpustack.ai/latest',
+      ota_server_url: 'https://ota.tokenflash.ai/latest',
       refreshing_on_this_server: true,
       kinds: {
         'built-in-backend': {

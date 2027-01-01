@@ -4,7 +4,7 @@ import {
   SectionTitle,
   StatusDot,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Descriptions, Flex, Row } from 'antd';
 import type { ReactNode } from 'react';

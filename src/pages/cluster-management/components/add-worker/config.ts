@@ -65,7 +65,7 @@ export interface SummaryDataKeys {
     enabled: boolean;
     name: string;
   };
-  gpustackDataVolumeConfig: {
+  tokenflashDataVolumeConfig: {
     enabled: boolean;
     path: string;
   };

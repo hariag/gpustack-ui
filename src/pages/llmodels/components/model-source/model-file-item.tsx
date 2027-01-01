@@ -4,7 +4,7 @@ import {
   FileOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
-import { ThemeTag, TooltipOverlayScroller } from '@gpustack/core-ui';
+import { ThemeTag, TooltipOverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import classNames from 'classnames';
 import _ from 'lodash';

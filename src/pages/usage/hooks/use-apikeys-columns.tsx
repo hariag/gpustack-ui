@@ -1,5 +1,5 @@
 // columns.ts
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemo } from 'react';
 import DeletedTag from '../components/deleted-tag';

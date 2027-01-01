@@ -3,7 +3,7 @@ import {
   DeleteOutlined,
   FileImageOutlined
 } from '@ant-design/icons';
-import { AlertInfo, IconFont } from '@gpustack/core-ui';
+import { AlertInfo, IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Checkbox, Flex, MenuProps } from 'antd';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';

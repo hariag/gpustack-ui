@@ -8,7 +8,7 @@ import messages from '../../../../../locales/en-US/benchmark';
 const translations = (messages as any).default ?? messages;
 const element = ({ children }: any) => createElement('div', null, children);
 const empty = () => null;
-mock.module('@gpustack/core-ui', { namedExports: { SectionTitle: element } });
+mock.module('@tokenflash/core-ui', { namedExports: { SectionTitle: element } });
 mock.module('@ant-design/icons', {
   namedExports: { DownOutlined: empty, RightOutlined: empty }
 });

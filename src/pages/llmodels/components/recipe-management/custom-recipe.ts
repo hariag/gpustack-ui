@@ -65,7 +65,7 @@ export interface VariantFormValues {
   'kv-conductor'?: RouterFormValues;
   prefill: RoleFormValues;
   decode: RoleFormValues;
-  // What it adds to the router GPUStack runs for the PD mode.
+  // What it adds to the router TokenFlash runs for the PD mode.
   router: RouterFormValues;
 }
 
@@ -536,7 +536,7 @@ export interface SpeculativeShape {
   ngram_max_match_length?: number | null;
 }
 
-// GPUStack's algorithm names as SGLang's; any other is SGLang's own.
+// TokenFlash's algorithm names as SGLang's; any other is SGLang's own.
 const SGLANG_ALGORITHMS: Record<string, string> = {
   eagle3: 'EAGLE3',
   mtp: 'EAGLE',

@@ -1,6 +1,6 @@
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Space } from 'antd';
 import React from 'react';
@@ -26,8 +26,8 @@ const RightActions: React.FC<RightActionsProps> = ({
   MonitorButton
 }) => {
   const intl = useIntl();
-  const ListActions = getGPUStackPlugin()?.clusterDetail?.ListActions;
-  const BeforeAddActions = getGPUStackPlugin()?.clusterDetail?.BeforeAddActions;
+  const ListActions = getTokenFlashPlugin()?.clusterDetail?.ListActions;
+  const BeforeAddActions = getTokenFlashPlugin()?.clusterDetail?.BeforeAddActions;
 
   return (
     <Space size={12}>

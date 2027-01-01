@@ -1,5 +1,5 @@
 import { DownOutlined, RightOutlined } from '@ant-design/icons';
-import { HeadlessCollapse } from '@gpustack/core-ui';
+import { HeadlessCollapse } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Col, Flex, Row, Segmented, Typography } from 'antd';
 import { createStyles } from 'antd-style';

@@ -1,4 +1,4 @@
-import { useBodyScroll } from '@gpustack/core-ui';
+import { useBodyScroll } from '@tokenflash/core-ui';
 import { useState } from 'react';
 
 const useCreateInstanceTypeModal = () => {

@@ -67,7 +67,7 @@ mock.module(
     defaultExport: {}
   }
 );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ message }: any) => createElement('div', null, message),
     CheckboxField: ({ label, checked, onChange }: any) =>
@@ -863,12 +863,12 @@ test('switching top-level PD backend clears inherited role engine parameters whi
 
 test('leaving PD for another engine applies its ordinary environment defaults and keeps the explicit opt-out', async () => {
   const { root, ref, changeBackend } = await renderForm(true);
-  const env = { GPUSTACK_SKIP_MODEL_EVALUATION: '1' };
+  const env = { TOKENFLASH_SKIP_MODEL_EVALUATION: '1' };
   try {
     await act(async () => ref.current.form.setFieldValue('env', env));
     await changeBackend('llama-box', {
       LLAMA_BOX_LOG_LEVEL: 'info',
-      GPUSTACK_SKIP_MODEL_EVALUATION: '0'
+      TOKENFLASH_SKIP_MODEL_EVALUATION: '0'
     });
     assert.equal(ref.current.form.getFieldValue('roles'), null);
     assert.deepEqual(ref.current.form.getFieldValue('env'), {

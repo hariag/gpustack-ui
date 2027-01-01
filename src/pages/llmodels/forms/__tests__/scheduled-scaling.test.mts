@@ -17,7 +17,7 @@ const Field = ({ label, value, status }: any) =>
     { 'data-field': label, 'data-status': status ?? '' },
     String(value ?? '')
   );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input: {
       Input: (props: any) => {

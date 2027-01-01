@@ -1,8 +1,8 @@
 ---
 name: form-patterns
 description: >-
-  Patterns for forms with cascading/dependent selections in gpustack-ui and
-  adopting GPUStack UI packages. Use when building a form where picking one field
+  Patterns for forms with cascading/dependent selections in tokenflash-ui and
+  adopting TokenFlash UI packages. Use when building a form where picking one field
   derives another (pick A -> auto-pick B -> write form), handling async option
   loading on modal/drawer open, or protecting against stale async results.
 ---
@@ -130,4 +130,4 @@ const applyDefaults = (item) => commitRatio(Math.min(10, item.maxRatio) || 10);
 ## Related
 
 - Module structure and required-field validation (`getRuleMessage`) live in **create-crud-page** (`../create-crud-page/SKILL.md`).
-- Schema-matched dynamic list fields (`LabelSelector`, `ListInput`, `MetadataList`) live in **gpustack-ui-review** (`../gpustack-ui-review/references/component-catalog.yaml`).
+- Schema-matched dynamic list fields (`LabelSelector`, `ListInput`, `MetadataList`) live in **tokenflash-ui-review** (`../tokenflash-ui-review/references/component-catalog.yaml`).

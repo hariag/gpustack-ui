@@ -1,6 +1,6 @@
 import useUserSettings from '@/hooks/use-user-settings';
-import { HighlightCode } from '@gpustack/core-ui';
-import { YamlDiffEditor } from '@gpustack/core-ui/yaml-editor';
+import { HighlightCode } from '@tokenflash/core-ui';
+import { YamlDiffEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import classNames from 'classnames';

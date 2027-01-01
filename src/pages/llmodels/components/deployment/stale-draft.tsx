@@ -1,4 +1,4 @@
-import { GSDrawer } from '@gpustack/core-ui';
+import { GSDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 
 export default function StaleDraft({ onCancel }: { onCancel: () => void }) {

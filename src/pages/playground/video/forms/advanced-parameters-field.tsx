@@ -1,6 +1,6 @@
 import { userSettingsHelperAtom } from '@/atoms/settings';
 import { ClearOutlined, LoadingOutlined } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Form, Tooltip } from 'antd';
 import { useAtomValue } from 'jotai';
@@ -9,7 +9,7 @@ import { parseVideoAdvancedParameters } from '../advanced-parameters';
 import styles from './advanced-parameters-field.module.less';
 
 const JsonEditor = lazy(() =>
-  import('@gpustack/core-ui/json-editor').then(({ JsonEditor }) => ({
+  import('@tokenflash/core-ui/json-editor').then(({ JsonEditor }) => ({
     default: JsonEditor
   }))
 );

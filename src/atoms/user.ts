@@ -1,5 +1,5 @@
 import { nsSessionJSONStorage } from '@/atoms/utils';
-import { nsLocal, nsLocalJSONStorage } from '@gpustack/core-ui/utils';
+import { nsLocal, nsLocalJSONStorage } from '@tokenflash/core-ui/utils';
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 
@@ -25,7 +25,7 @@ export const currentOrganizationIdAtom = atomWithStorage<number | null>(
   nsLocalJSONStorage
 );
 
-export const GPUStackVersionAtom = atom<{
+export const TokenFlashVersionAtom = atom<{
   version: string;
   git_commit: string;
   isProd: boolean;
@@ -74,8 +74,8 @@ export const initialPasswordAtom = atomWithStorage<string>(
 
 // Namespace the server creates for an Org's resources on each Kubernetes
 // cluster. The format must match the backend's ``get_namespace_name``
-// helper — ``gpustack-{name}`` — because the GPU-instance / storage CRDs
-// (worker.gpustack.ai/v1) are namespaced and the server-side admission
+// helper — ``tokenflash-{name}`` — because the GPU-instance / storage CRDs
+// (worker.tokenflash.ai/v1) are namespaced and the server-side admission
 // keys off this exact name. The identifier column on the unified
 // Principal table is now ``name`` (post identity-consolidation rename
 // of the legacy ``slug``); the namespace prefix is unchanged.
@@ -87,7 +87,7 @@ export const initialPasswordAtom = atomWithStorage<string>(
 //   2. The cluster's own owner Org — used in the platform-admin "All"
 //      view, where the caller has no Org context but the resource still
 //      has to land in *some* Org's namespace.
-//   3. ``gpustack-default`` as a last resort (first load before any
+//   3. ``tokenflash-default`` as a last resort (first load before any
 //      cache is hydrated, or a cluster whose owner Org is missing from
 //      both caches).
 //
@@ -102,7 +102,7 @@ export const getCurrentOrgNamespace = (
   return (
     lookupOrgNamespace(getStoredCurrentOrgId()) ??
     lookupOrgNamespace(clusterOwnerPrincipalId ?? null) ??
-    'gpustack-default'
+    'tokenflash-default'
   );
 };
 
@@ -168,7 +168,7 @@ export const getOrgNameById = (
 
 const lookupOrgNamespace = (id: number | null): string | null => {
   const name = getOrgNameById(id);
-  return name ? `gpustack-${name}` : null;
+  return name ? `tokenflash-${name}` : null;
 };
 
 // The Org the caller is currently acting under, or null in the admin-"All"

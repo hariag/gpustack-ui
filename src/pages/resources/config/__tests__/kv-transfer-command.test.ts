@@ -3,16 +3,16 @@ import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { GPUDriverMap, registerAddWokerCommandMap } from '../gpu-driver';
 
-const envKey = 'GPUSTACK_KV_TRANSFER_IFNAME';
+const envKey = 'TOKENFLASH_KV_TRANSFER_IFNAME';
 const renderCommand = (kvTransferIfname?: string) =>
   registerAddWokerCommandMap[GPUDriverMap.NVIDIA]({
     gpu: GPUDriverMap.NVIDIA,
-    image: 'gpustack/gpustack:example',
-    server: 'https://gpustack.example',
+    image: 'tokenflash/tokenflash:example',
+    server: 'https://tokenflash.example',
     tag: 'example',
     token: 'fake-token',
     registrationInfo: {
-      env: { [envKey]: 'cluster-default', GPUSTACK_TOKEN: 'fake-token' }
+      env: { [envKey]: 'cluster-default', TOKENFLASH_TOKEN: 'fake-token' }
     },
     kvTransferIfname
   });
@@ -45,7 +45,7 @@ test('Docker registration preserves an interface list and its original spaces', 
     [environment]
   );
   assert.equal(args[args.indexOf(environment) - 1], '-e');
-  assert.equal(args[args.indexOf('GPUSTACK_TOKEN=fake-token') - 1], '-e');
+  assert.equal(args[args.indexOf('TOKENFLASH_TOKEN=fake-token') - 1], '-e');
   assert.equal(args[args.indexOf('--runtime') + 1], 'nvidia');
 });
 
@@ -61,7 +61,7 @@ test('shell metacharacters stay in one literal environment argument', () => {
   assert.equal(args[args.indexOf(environment) - 1], '-e');
 });
 
-test('an explicit value passes GPUSTACK_KV_TRANSFER_IFNAME without adding --device=/dev/infiniband', () => {
+test('an explicit value passes TOKENFLASH_KV_TRANSFER_IFNAME without adding --device=/dev/infiniband', () => {
   const value = 'all';
   const command = renderCommand(value);
   const args = runCommand(value);

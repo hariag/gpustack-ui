@@ -361,7 +361,7 @@ test('the video Node.js example creates, polls and downloads through the video e
   assert.deepEqual(errors, []);
   for (const call of calls.slice(1)) {
     assert.equal(
-      new Headers(call.options?.headers).get('X-GPUStack-Model'),
+      new Headers(call.options?.headers).get('X-TokenFlash-Model'),
       null
     );
   }
@@ -454,7 +454,7 @@ test('MiniMax H3 code examples emit native engine fields and inline base64 uploa
       if (options?.method === 'POST') submitted = options.body as FormData;
       return {
         ok: true,
-        json: async () => ({ id: 'gpustack_5-12_job', status: 'completed' }),
+        json: async () => ({ id: 'tokenflash_5-12_job', status: 'completed' }),
         arrayBuffer: async () => new ArrayBuffer(1)
       };
     },

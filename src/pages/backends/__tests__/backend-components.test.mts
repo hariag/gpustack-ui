@@ -45,7 +45,7 @@ mock.module('@ant-design/icons', {
   namedExports: { MinusOutlined: box, PlusOutlined: box }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ title, children }: any) =>
       createElement('span', { 'data-tooltip': String(title) }, children),

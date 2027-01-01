@@ -5,7 +5,7 @@ import {
   CardWrapper,
   IconFont,
   StatusTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import type { DescriptionsProps } from 'antd';
 import { Button, Descriptions, Flex, Space, Tooltip, Typography } from 'antd';

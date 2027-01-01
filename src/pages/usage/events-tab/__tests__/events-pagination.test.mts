@@ -30,7 +30,7 @@ mock.module('antd', {
     Input: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passChildren,
     BaseSelect: empty,

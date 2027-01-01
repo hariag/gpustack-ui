@@ -8,8 +8,8 @@ import {
 import GPUList from '@/pages/resources/components/gpus';
 import WorkerList from '@/pages/resources/components/workers';
 import { timeScopeFromParams } from '@/pages/resources/detail/utils/navigation';
-import { getGPUStackPlugin } from '@/plugins';
-import { AutoTooltip, BaseSelect, HeaderLeft } from '@gpustack/core-ui';
+import { getTokenFlashPlugin } from '@/plugins';
+import { AutoTooltip, BaseSelect, HeaderLeft } from '@tokenflash/core-ui';
 import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import {
   Button,
@@ -134,7 +134,7 @@ const ClusterDetailContent = ({
   type TabItem = NonNullable<TabsProps['items']>[number];
   const extraTabs = (
     current
-      ? (getGPUStackPlugin()?.clusterDetail?.extraTabs?.(
+      ? (getTokenFlashPlugin()?.clusterDetail?.extraTabs?.(
           clusterId,
           intl,
           current

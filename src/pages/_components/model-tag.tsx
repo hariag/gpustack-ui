@@ -4,7 +4,7 @@ import {
   VideoCameraOutlined,
   WechatWorkOutlined
 } from '@ant-design/icons';
-import { IconFont, ThemeTag } from '@gpustack/core-ui';
+import { IconFont, ThemeTag } from '@tokenflash/core-ui';
 import { Flex } from 'antd';
 import {
   categoryOptions,

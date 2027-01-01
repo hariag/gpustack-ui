@@ -11,7 +11,7 @@ from lxml import html
 BRAND = runpy.run_path(str(Path(__file__).with_name("brand-help.py")))
 
 PAGE = b"""<!doctype html><html><head><title>Selector</title></head>
-<body><img class="logo-wide" src="assets/logo-white.png" alt="GPUStack">
+<body><img class="logo-wide" src="assets/logo-white.png" alt="TokenFlash">
 <img src="assets/logo-white.png" class="another-brand">
 <script src="assets/app.js"></script></body></html>"""
 
@@ -20,17 +20,17 @@ SCRIPT = """const CONFIG = {
         'en': {
             'title': 'Container images',
             'subtitle': 'Image Selector',
-            'notes': 'GPUStack Server',
+            'notes': 'TokenFlash Server',
         }
     }
 };
 CONFIG.i18n.ja = {
     "title": "コンテナイメージ",
-    "notes": "GPUStack のイメージ"
+    "notes": "TokenFlash のイメージ"
 };
-const GPUStackVersion = getVersion();
-const cmd = "docker pull quay.io/gpustack/gpustack:latest";
-const extra = "GPUStack Operator";
+const TokenFlashVersion = getVersion();
+const cmd = "docker pull quay.io/tokenflash/tokenflash:latest";
+const extra = "TokenFlash Operator";
 """
 
 
@@ -39,8 +39,8 @@ class HelpBrandTest(unittest.TestCase):
         result = BRAND["selector_script"](SCRIPT.encode()).decode()
         self.assertEqual(result, SCRIPT.replace("'Container images'", "'Container images - TokenFlash'")
                          .replace('"コンテナイメージ"', '"コンテナイメージ - TokenFlash"')
-                         .replace("GPUStack Server", "TokenFlash Server")
-                         .replace("GPUStack の", "TokenFlash の"))
+                         .replace("TokenFlash Server", "TokenFlash Server")
+                         .replace("TokenFlash の", "TokenFlash の"))
         self.assertEqual(BRAND["selector_script"](result.encode()), result.encode())
 
     def test_both_default_and_localized_selectors_have_an_overlay(self):

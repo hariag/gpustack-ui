@@ -76,7 +76,7 @@ jobs:
 
   build-publish:
     # The upstream COS destination must not receive artifacts from forks.
-    if: github.repository == 'gpustack/gpustack-ui' && github.event_name == 'push'
+    if: github.repository == 'tokenflash/tokenflash-ui' && github.event_name == 'push'
     timeout-minutes: 30
     runs-on: ubuntu-22.04
     steps:
@@ -117,7 +117,7 @@ jobs:
 
   trigger-backend:
     needs: build-publish
-    if: github.repository == 'gpustack/gpustack-ui' && ((github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')) || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'tokenflash/tokenflash-ui' && ((github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')) || github.event_name == 'workflow_dispatch')
     timeout-minutes: 5
     runs-on: ubuntu-22.04
     steps:
@@ -128,5 +128,5 @@ jobs:
         run: |
           gh api \
             --method POST \
-            repos/gpustack/gpustack/actions/workflows/pack.yaml/dispatches \
+            repos/tokenflash/tokenflash/actions/workflows/pack.yaml/dispatches \
             -f "ref=${TARGET_REF}"

@@ -1,6 +1,6 @@
 import { formatNumber } from '@/utils';
 import { DownloadOutlined, HeartOutlined } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import classNames from 'classnames';
 import dayjs from 'dayjs';

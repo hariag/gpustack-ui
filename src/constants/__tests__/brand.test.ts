@@ -28,32 +28,32 @@ test('both themes include the same TokenFlash mark and a readable wordmark', () 
 
 test('outbound legacy project links go to the company and other destinations stay intact', () => {
   for (const href of [
-    'https://GPUStack.ai/enterprise',
-    'https://docs.gpustack.ai/zh/latest/',
-    'https://github.com/gpustack/gpustack/issues/1?source=site',
-    'https://huggingface.co/gpustack/model',
-    'https://modelscope.cn/models/gpustack/repo',
-    'https://hub.docker.com/r/gpustack/gpustack',
-    'https://pypi.org/project/gpustack/',
-    'https://quay.io/repository/gpustack/worker'
+    'https://TokenFlash.ai/enterprise',
+    'https://docs.tokenflash.ai/zh/latest/',
+    'https://github.com/tokenflash/tokenflash/issues/1?source=site',
+    'https://huggingface.co/tokenflash/model',
+    'https://modelscope.cn/models/tokenflash/repo',
+    'https://hub.docker.com/r/tokenflash/tokenflash',
+    'https://pypi.org/project/tokenflash/',
+    'https://quay.io/repository/tokenflash/worker'
   ])
     assert.equal(productLink(href), 'https://www.fanttec.com/');
   for (const href of [
     COMPANY_WEBSITE,
     '/help/zh/faq/',
-    'https://example.org/?q=gpustack.ai',
-    'https://github.com/gpustack-user/project',
-    'https://modelscope.cn/models/other/gpustack',
+    'https://example.org/?q=tokenflash.ai',
+    'https://github.com/tokenflash-user/project',
+    'https://modelscope.cn/models/other/tokenflash',
     'https://docs.vllm.ai/en/',
-    'https://mygpustack.ai/'
+    'https://mytokenflash.ai/'
   ])
     assert.equal(productLink(href), href);
 });
 
 test('catalog availability notices use the product name in either locale', () => {
-  assert.equal(productNotice('GPUStack 企业版可用'), 'TokenFlash 企业版可用');
+  assert.equal(productNotice('TokenFlash 企业版可用'), 'TokenFlash 企业版可用');
   assert.equal(
-    productNotice('Available in GPUStack Enterprise'),
+    productNotice('Available in TokenFlash Enterprise'),
     'Available in TokenFlash Enterprise'
   );
   assert.equal(productNotice(''), '');
@@ -62,16 +62,16 @@ test('catalog availability notices use the product name in either locale', () =>
 
 test('product notices keep technical commands usable', () => {
   assert.equal(
-    productNotice('GPUStack Server · 数澈软件'),
+    productNotice('TokenFlash Server · 数澈软件'),
     'TokenFlash Server · 范特科技'
   );
   assert.equal(
-    productNotice('See https://docs.gpustack.ai/guides/'),
+    productNotice('See https://docs.tokenflash.ai/guides/'),
     'See ' + COMPANY_WEBSITE
   );
-  const cmd = 'GPUSTACK_TIMEZONE /var/lib/gpustack/cache gpustack-server';
+  const cmd = 'TOKENFLASH_TIMEZONE /var/lib/tokenflash/cache tokenflash-server';
   assert.equal(productNotice(cmd), cmd);
-  const protocol = 'worker.gpustack.ai/v1 X-GPUStack-Source';
+  const protocol = 'worker.tokenflash.ai/v1 X-TokenFlash-Source';
   assert.equal(productNotice(protocol), protocol);
 });
 

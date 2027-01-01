@@ -1,5 +1,5 @@
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { Table as SealTable } from '@gpustack/core-ui';
+import { Table as SealTable } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

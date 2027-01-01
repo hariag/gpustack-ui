@@ -1,7 +1,7 @@
 import OptionRadioGroup, {
   type OptionRadioGroupOption
 } from '@/pages/_components/option-radio-group';
-import { LabelInfo } from '@gpustack/core-ui';
+import { LabelInfo } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form } from 'antd';
 import ParamsFields from '../../components/params-fields';

@@ -3,7 +3,7 @@ import {
   renderInstanceType
 } from '@/pages/gpu-service/instances/utils/render-instance-type';
 import { InfoCircleOutlined } from '@ant-design/icons';
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Tag, Tooltip } from 'antd';
 import React, { useMemo } from 'react';

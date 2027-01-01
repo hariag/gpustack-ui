@@ -1,8 +1,8 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { ReloadOutlined } from '@ant-design/icons';
-import { BaseSelect, HeaderLeft, HeaderRight } from '@gpustack/core-ui';
+import { BaseSelect, HeaderLeft, HeaderRight } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,
@@ -60,7 +60,7 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
   const chinese = intl.locale?.startsWith('zh');
   const showCompute = compute && !requestOverview;
   const customRankings =
-    !!getGPUStackPlugin()?.components?.DashboardRankingLayout;
+    !!getTokenFlashPlugin()?.components?.DashboardRankingLayout;
   const screens = Grid.useBreakpoint();
   const t = (key: string) =>
     intl.formatMessage({ id: `dashboard.overview.${key}` });
@@ -282,6 +282,6 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
 }
 
 export default function Dashboard() {
-  const Page = getGPUStackPlugin()?.components?.DashboardPage;
+  const Page = getTokenFlashPlugin()?.components?.DashboardPage;
   return Page ? <Page DashboardPage={DashboardPage} /> : <DashboardPage />;
 }

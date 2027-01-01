@@ -1,4 +1,4 @@
-import { exportJsonToExcel } from '@gpustack/core-ui/excel';
+import { exportJsonToExcel } from '@tokenflash/core-ui/excel';
 import { useIntl } from '@umijs/max';
 import dayjs from 'dayjs';
 import _ from 'lodash';

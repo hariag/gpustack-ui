@@ -1,4 +1,4 @@
-import { SimpleTable, StatusTag, type ColumnProps } from '@gpustack/core-ui';
+import { SimpleTable, StatusTag, type ColumnProps } from '@tokenflash/core-ui';
 import { Progress, Tooltip } from 'antd';
 import _ from 'lodash';
 import { InstanceStatusMap, status } from '../../config';

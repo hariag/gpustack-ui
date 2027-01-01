@@ -13,7 +13,7 @@ mock.module('@umijs/max', {
   }
 });
 mock.module(new URL('../../../../config/settings.ts', import.meta.url).href, {
-  namedExports: { GPUSTACK_API_BASE_URL: '/v2', OPENAI_COMPATIBLE: 'v1' }
+  namedExports: { TOKENFLASH_API_BASE_URL: '/v2', OPENAI_COMPATIBLE: 'v1' }
 });
 mock.module(
   new URL('../../../../utils/fetch-chunk-data.ts', import.meta.url).href,
@@ -33,7 +33,7 @@ test('cancel uses the public video ID without model headers or history flags', a
   assert.equal(calls[0].options.params, undefined);
 });
 
-test('cancel errors never fall back to a GPUStack task-history endpoint', async () => {
+test('cancel errors never fall back to a TokenFlash task-history endpoint', async () => {
   calls.length = 0;
   requestError = new Error('Engine unavailable');
   try {

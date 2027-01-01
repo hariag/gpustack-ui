@@ -1,4 +1,4 @@
-import { CheckboxField, Input as CInput, useAppUtils } from '@gpustack/core-ui';
+import { CheckboxField, Input as CInput, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import React from 'react';

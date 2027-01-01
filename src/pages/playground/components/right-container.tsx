@@ -1,4 +1,4 @@
-import { useOverlayScroller } from '@gpustack/core-ui';
+import { useOverlayScroller } from '@tokenflash/core-ui';
 import classNames from 'classnames';
 import React, { useEffect } from 'react';
 import s from '../style/params-container.module.less';

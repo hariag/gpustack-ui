@@ -77,7 +77,7 @@ export default {
   'settings.registerCallback':
     'この URL を ID プロバイダーに登録してください。',
   'settings.casCallback':
-    'このコールバック URL を登録し、動的な gpustack_cas_state パラメーターを許可してください。CAS ログインは同じホストに HTTPS でアクセスして開始してください。',
+    'このコールバック URL を登録し、動的な tokenflash_cas_state パラメーターを許可してください。CAS ログインは同じホストに HTTPS でアクセスして開始してください。',
   'settings.username': 'ユーザー名',
   'settings.fullName': '氏名',
   'settings.avatar': 'アバター URL',
@@ -113,7 +113,7 @@ export default {
   'settings.upgradeReadOnly':
     'この Server のシステム設定は読み取り専用です。アップグレード中の場合は、完了後に書き込みが許可されるまでお待ちください。',
   'settings.keyRequired':
-    'この Server に有効な暗号化キーがありません。下書きのテストと認証情報を含まない設定の保存は可能です。認証情報を保存するには、すべての Server に同じ GPUSTACK_SYSTEM_SETTINGS_KEY を設定するか、Helm で server.settingsKeySecretName を指定してください。',
+    'この Server に有効な暗号化キーがありません。下書きのテストと認証情報を含まない設定の保存は可能です。認証情報を保存するには、すべての Server に同じ TOKENFLASH_SYSTEM_SETTINGS_KEY を設定するか、Helm で server.settingsKeySecretName を指定してください。',
   'settings.keyUnavailable':
     '設定の暗号化キーが利用できないか、保存済みの認証情報を復号できません。すべての Server で元のキーを復元して再試行してください。新しいキーでは既存の認証情報を復元できません。',
   'settings.readOnly': '読み取り専用',
@@ -164,9 +164,9 @@ export default {
   'settings.review_required':
     'デプロイによる管理が解除され、以前の設定は一時停止中です。内容を確認し、再度有効にして保存してください。',
   'settings.trace_export.setup_required':
-    'エクスポートにはマネージドトレースが必要です。Docker では GPUSTACK_MANAGED_TRACE_EXPORT=true を設定し、Server コンテナを再作成します。Helm では tracing.managedExport=true を設定し、Server リリースをアップグレードします。',
+    'エクスポートにはマネージドトレースが必要です。Docker では TOKENFLASH_MANAGED_TRACE_EXPORT=true を設定し、Server コンテナを再作成します。Helm では tracing.managedExport=true を設定し、Server リリースをアップグレードします。',
   'settings.log_export.setup_required':
-    'マネージドログ収集を有効にしてログの読み取りを許可してください。Docker では GPUSTACK_MANAGED_LOG_EXPORT=true を設定し、Server コンテナを再作成します。Helm では logging.managedExport=true を設定し、Server リリースをアップグレードします。',
+    'マネージドログ収集を有効にしてログの読み取りを許可してください。Docker では TOKENFLASH_MANAGED_LOG_EXPORT=true を設定し、Server コンテナを再作成します。Helm では logging.managedExport=true を設定し、Server リリースをアップグレードします。',
   'settings.trace_export.forwarder_unavailable':
     'マネージドトレースは有効ですが、ローカルのトレース転送機能を利用できません。Server の起動ログとトレース転送設定を確認してください。',
   'settings.log_export.forwarder_unavailable':

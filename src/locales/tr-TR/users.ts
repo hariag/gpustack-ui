@@ -63,7 +63,7 @@ export default {
   'users.login.getInitialPassword':
     'Başlangıç yönetici şifresini almak için TokenFlash Sunucunuzda aşağıdaki komutu çalıştırın.',
   'users.login.dockerContainerHint':
-    'Hızlı başlangıç için gpustack-server yerine gpustack yazın. Özel ad kullandıysanız docker ps çıktısındaki sunucu konteynerinin adını veya kimliğini girin.',
+    'Hızlı başlangıç için tokenflash-server yerine tokenflash yazın. Özel ad kullandıysanız docker ps çıktısındaki sunucu konteynerinin adını veya kimliğini girin.',
   'requestPriority.policy.decrease_only': 'Yalnızca düşür',
   'requestPriority.policy.ceiling': 'Tavan içinde seç',
   'requestPriority.policy.fixed': 'Sabit',

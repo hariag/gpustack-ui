@@ -28,7 +28,7 @@ export default function RecipeSource({ origin, linkOnly, className }: Props) {
   const { source, contributor } = origin;
   const url = sourceLink(origin.url);
   const showName = contributor && /^[a-z0-9]+(-[a-z0-9]+)*$/i.test(contributor);
-  if (source === 'gpustack-recipes' && (origin.community || showName)) {
+  if (source === 'tokenflash-recipes' && (origin.community || showName)) {
     return (
       <span className={className}>
         {recipeSourceLabel('community', intl.formatMessage)}

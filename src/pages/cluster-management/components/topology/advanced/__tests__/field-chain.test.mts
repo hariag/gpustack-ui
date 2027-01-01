@@ -19,7 +19,7 @@ mock.module('@ant-design/icons', {
     ].map((name) => [name, empty])
   )
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: ({ type, className, 'aria-hidden': ariaHidden }: any) =>
       createElement('span', {

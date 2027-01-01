@@ -11,7 +11,7 @@ const useExportDeployments = () => {
   const intl = useIntl();
 
   // The server owns the filename: `<name>.yaml` for one deployment,
-  // `gpustack-deployments-<timestamp>.yaml` for several.
+  // `tokenflash-deployments-<timestamp>.yaml` for several.
   const exportDeployments = async (ids: number[]) => {
     try {
       const { data, headers } = await exportModels({ ids });

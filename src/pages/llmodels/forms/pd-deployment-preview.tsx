@@ -6,7 +6,7 @@ import {
   backendDisplayName,
   mindieMotorBackend
 } from '@/pages/backends/config/backend-kind';
-import { LabelInfo, Select as SealSelect } from '@gpustack/core-ui';
+import { LabelInfo, Select as SealSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, Modal, Switch, Typography } from 'antd';
 import { createStyles } from 'antd-style';

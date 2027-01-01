@@ -1,0 +1,11 @@
+export { default as BarChart } from './lib/components/echarts/bar-chart';
+export { default as Chart } from './lib/components/echarts/chart';
+export { default as GaugeChart } from './lib/components/echarts/gauge';
+export { default as HBarChart } from './lib/components/echarts/h-bar';
+export { default as LineChart } from './lib/components/echarts/line-chart';
+export { default as MixLineBarChart } from './lib/components/echarts/mix-line-bar';
+export { default as ScatterChart } from './lib/components/echarts/scatter';
+export { default as echarts } from './lib/components/echarts';
+export type { ECOption } from './lib/components/echarts';
+export { default as useChartConfig } from './lib/components/echarts/config';
+export type { AreaChartItemProps, ChartProps } from './lib/components/echarts/types';

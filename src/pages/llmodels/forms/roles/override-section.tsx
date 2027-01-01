@@ -1,5 +1,5 @@
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
-import { AutoTooltip, LabelInfo } from '@gpustack/core-ui';
+import { AutoTooltip, LabelInfo } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Form, Segmented, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

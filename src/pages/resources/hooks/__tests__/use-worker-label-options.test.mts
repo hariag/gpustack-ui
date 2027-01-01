@@ -7,7 +7,7 @@ const requestOptions = { token: {} };
 const fetchData = mock.fn(async (query: any) => {
   detailData = await requestConfig.fetchDetail(query, requestOptions);
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useQueryData: (config: any) => {
       requestConfig = config;

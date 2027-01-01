@@ -1,4 +1,4 @@
-import { AutoTooltip, StatusDot, ThemeTag } from '@gpustack/core-ui';
+import { AutoTooltip, StatusDot, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Descriptions, Flex } from 'antd';
 import { createStyles } from 'antd-style';

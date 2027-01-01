@@ -3,7 +3,7 @@ import {
   LoadingOutlined,
   WarningOutlined
 } from '@ant-design/icons';
-import { IconFont, Select as SealSelect } from '@gpustack/core-ui';
+import { IconFont, Select as SealSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Tooltip, Typography } from 'antd';
 import { createStyles } from 'antd-style';
@@ -69,7 +69,7 @@ const useStyles = createStyles(({ css, token }) => ({
   `
 }));
 
-const VERIFIED = new Set(['upstream-verified', 'gpustack-verified']);
+const VERIFIED = new Set(['upstream-verified', 'tokenflash-verified']);
 
 /**
  * The recipe configuration a deployment uses, chosen by name like the form's

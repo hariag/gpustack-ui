@@ -4,7 +4,7 @@ import {
   OverlayScroller,
   SectionTitle,
   StatusDot
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { FormattedMessage } from '@umijs/max';
 import {
   Alert,

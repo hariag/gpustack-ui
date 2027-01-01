@@ -8,7 +8,7 @@ import {
   SearchOutlined,
   ThunderboltOutlined
 } from '@ant-design/icons';
-import { TemplateCard } from '@gpustack/core-ui';
+import { TemplateCard } from '@tokenflash/core-ui';
 import { useIntl, useLocation } from '@umijs/max';
 import { Button, Col, Flex, Row, Typography, theme } from 'antd';
 import { useId, useState } from 'react';

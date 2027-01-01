@@ -89,7 +89,7 @@ mock.module('antd', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     icons: {},
     AlertBlockInfo: () => null,
@@ -136,7 +136,7 @@ mock.module('@gpustack/core-ui', {
   }
 });
 
-mock.module('@gpustack/core-ui/yaml-editor', {
+mock.module('@tokenflash/core-ui/yaml-editor', {
   namedExports: {
     YamlEditor: forwardRef((props: any, ref: any) => {
       editorValidateMessage = props.validateMessage || '';

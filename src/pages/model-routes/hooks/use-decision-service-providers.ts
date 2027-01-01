@@ -40,7 +40,7 @@ export interface DecisionCascaderOption {
 //   `modelId`) — the API's readiness filter includes running and partial
 //   models; Model.state resource values are not valid filter values;
 // - external services: ModelProviders filtered to config.type ==
-//   "gpustack-lb-typesafe" (writes `providerId`), whose cached models are
+//   "tokenflash-lb-typesafe" (writes `providerId`), whose cached models are
 //   the decision engines to pick as the child row.
 // The two are mutually exclusive at submit time — a child selection writes
 // either `providerId` or `modelId`, never both.

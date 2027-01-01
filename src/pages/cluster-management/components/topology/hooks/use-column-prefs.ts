@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LocationField, shownByDefault } from '../location';
 
-const KEY_PREFIX = 'gpustack.topology.columns.';
+const KEY_PREFIX = 'tokenflash.topology.columns.';
 
 interface ColumnPrefs {
   /** Only the columns someone toggled; the rest follow `shownByDefault`. */

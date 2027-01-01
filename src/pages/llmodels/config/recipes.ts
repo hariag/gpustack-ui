@@ -25,7 +25,7 @@ export type RecipeVerification =
   | 'upstream-verified'
   | 'upstream-supported'
   | 'upstream-provided'
-  | 'gpustack-verified'
+  | 'tokenflash-verified'
   | 'custom-provided';
 
 export interface RecipeHardware {
@@ -294,13 +294,13 @@ export const RecipeFitRank: Record<RecipeFit, number> = {
 };
 
 const RecipeSourceLabels: Record<string, string> = {
-  gpustack: 'TokenFlash',
+  tokenflash: 'TokenFlash',
   vllm: 'vLLM Recipes',
   sglang: 'SGLang Cookbook',
   'vllm-recipes': 'vLLM Recipes',
   'vllm-omni': 'vLLM-Omni Recipes',
   'sgl-cookbook': 'SGLang Cookbook',
-  'gpustack-recipes': 'TokenFlash'
+  'tokenflash-recipes': 'TokenFlash'
 };
 
 // The recipe of configurations for any model, as it is addressed and named.
@@ -309,7 +309,7 @@ export const GENERIC_RECIPE_NAME = '*';
 
 // origin.source of a configuration managed in the UI, and of a catalog's own.
 export const CUSTOM_RECIPE_SOURCE = 'custom';
-export const CATALOG_RECIPE_SOURCE = 'gpustack-catalog';
+export const CATALOG_RECIPE_SOURCE = 'tokenflash-catalog';
 export const CUSTOM_CATALOG_RECIPE_SOURCE = 'custom-catalog';
 
 /** One configuration, with the recipe it belongs to, as listed flat. */
@@ -324,7 +324,7 @@ export interface RecipeVariantRow {
 }
 
 export const RecipeSources = [
-  'gpustack',
+  'tokenflash',
   'vllm',
   'sglang',
   'community',
@@ -334,8 +334,8 @@ export const RecipeSources = [
 export type RecipeSourceFilter = (typeof RecipeSources)[number];
 
 const RecipeSourceGroups: Record<string, RecipeSourceFilter> = {
-  'gpustack-recipes': 'gpustack',
-  [CATALOG_RECIPE_SOURCE]: 'gpustack',
+  'tokenflash-recipes': 'tokenflash',
+  [CATALOG_RECIPE_SOURCE]: 'tokenflash',
   'vllm-recipes': 'vllm',
   'vllm-omni': 'vllm',
   'sgl-cookbook': 'sglang',
@@ -793,7 +793,7 @@ const UPSTREAM_PROJECTS: Record<string, string> = {
   'vllm-recipes': 'vLLM',
   'vllm-omni': 'vLLM-Omni',
   'sgl-cookbook': 'SGLang',
-  'gpustack-recipes': 'TokenFlash'
+  'tokenflash-recipes': 'TokenFlash'
 };
 
 /**
@@ -877,7 +877,7 @@ const parallelLabels: Record<string, string> = {
 const strategyLabel = (variant: RecipeVariant, format: FormatMessage) => {
   if (!variant.hardware) return modeLabel(variant, format);
   const { strategy, strategy_label, strategy_short } = variant;
-  if (variant.origin?.source !== 'gpustack-recipes') {
+  if (variant.origin?.source !== 'tokenflash-recipes') {
     return strategy_label || strategy_short;
   }
   if (strategy === 'single_gpu') {
@@ -886,7 +886,7 @@ const strategyLabel = (variant: RecipeVariant, format: FormatMessage) => {
   if (strategy === 'multi_stage') {
     return format({ id: 'models.recipe.parallel.multiStage' });
   }
-  // Only GPUStack's single-worker strategies encode parallel axes in the key.
+  // Only TokenFlash's single-worker strategies encode parallel axes in the key.
   const axes = strategy?.startsWith('single_node_')
     ? strategy.slice('single_node_'.length).split('_')
     : [];

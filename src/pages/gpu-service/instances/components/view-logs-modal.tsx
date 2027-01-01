@@ -1,4 +1,4 @@
-import { LogsViewer } from '@gpustack/core-ui';
+import { LogsViewer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Modal } from 'antd';

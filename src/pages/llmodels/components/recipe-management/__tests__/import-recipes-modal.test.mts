@@ -32,7 +32,7 @@ mock.module('antd', {
     Typography: { Paragraph: () => null }
   }
 });
-mock.module('@gpustack/core-ui/yaml-editor', {
+mock.module('@tokenflash/core-ui/yaml-editor', {
   namedExports: {
     YamlEditor: (props: any) => {
       editor = props;
@@ -40,7 +40,7 @@ mock.module('@gpustack/core-ui/yaml-editor', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useSubmitLock: () => {
       const lock = useRef(false);

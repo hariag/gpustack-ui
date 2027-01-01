@@ -1,4 +1,4 @@
-import { InputNumber, Select } from '@gpustack/core-ui';
+import { InputNumber, Select } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Form, Row, Typography } from 'antd';
 import { useState } from 'react';

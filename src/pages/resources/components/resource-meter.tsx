@@ -1,4 +1,4 @@
-import { ProgressBar } from '@gpustack/core-ui';
+import { ProgressBar } from '@tokenflash/core-ui';
 import { Tooltip } from 'antd';
 import type { ReactNode } from 'react';
 import css from './resource-meter.module.less';

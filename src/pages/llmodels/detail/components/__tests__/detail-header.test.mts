@@ -100,7 +100,7 @@ mock.module('antd', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     CardWrapper: ({ children, style }: any) =>
       createElement('div', { 'data-summary-frame': true, style }, children),
@@ -160,7 +160,7 @@ mock.module(
   }
 );
 mock.module(new URL('../../../../../plugins/index.ts', import.meta.url).href, {
-  namedExports: { getGPUStackPlugin: () => ({}) }
+  namedExports: { getTokenFlashPlugin: () => ({}) }
 });
 mock.module(new URL('../../../../../atoms/user.ts', import.meta.url).href, {
   namedExports: {

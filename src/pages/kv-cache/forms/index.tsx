@@ -15,7 +15,7 @@ import {
   LabelSelectorProvider,
   Select as SealSelect,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useDebounceFn, useMemoizedFn } from 'ahooks';
 import { Form } from 'antd';

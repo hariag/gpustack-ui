@@ -1,8 +1,8 @@
 import useUserSettings from '@/hooks/use-user-settings';
 import { ensureLocaleMessages } from '@/locales/load-messages';
-import { GPUStackPluginManager } from '@/plugins/manager';
+import { TokenFlashPluginManager } from '@/plugins/manager';
 import { isPluginPublicPage } from '@/plugins/public-routes';
-import { CoreUIProvider } from '@gpustack/core-ui';
+import { CoreUIProvider } from '@tokenflash/core-ui';
 import { history, setLocale, useIntl, useModel } from '@umijs/max';
 import { App, ConfigProvider } from 'antd';
 import {
@@ -76,7 +76,7 @@ const PublicPageProvider = ({
   const pathname = useSyncExternalStore(subscribePathname, getPathname);
   const isPublicPage = isPluginPublicPage(
     pathname,
-    GPUStackPluginManager.getAll().values(),
+    TokenFlashPluginManager.getAll().values(),
     basename
   );
   const { initialState, refresh, error } = useModel('@@initialState');

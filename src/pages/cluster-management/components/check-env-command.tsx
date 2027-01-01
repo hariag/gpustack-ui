@@ -1,5 +1,5 @@
 import { addWorkerGuide } from '@/pages/resources/config';
-import { HighlightCode } from '@gpustack/core-ui';
+import { HighlightCode } from '@tokenflash/core-ui';
 import React from 'react';
 import { ProviderType, ProviderValueMap } from '../config';
 

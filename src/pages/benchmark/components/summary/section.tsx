@@ -1,4 +1,4 @@
-import { HeadlessCollapse, IconFont } from '@gpustack/core-ui';
+import { HeadlessCollapse, IconFont } from '@tokenflash/core-ui';
 import { useState } from 'react';
 import styled from 'styled-components';
 

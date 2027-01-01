@@ -4,7 +4,7 @@ import { mock, test } from 'node:test';
 import messages from '../../../../../locales/en-US/benchmark';
 
 const translations = (messages as any).default ?? messages;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { SectionTitle: () => null }
 });
 mock.module('antd-style', {

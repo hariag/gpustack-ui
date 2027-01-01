@@ -12,7 +12,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ formatMessage: ({ id }: any) => id })
   }
 });
-mock.module('@gpustack/core-ui', { namedExports: { AutoTooltip: element } });
+mock.module('@tokenflash/core-ui', { namedExports: { AutoTooltip: element } });
 mock.module('antd', {
   namedExports: {
     Typography: {

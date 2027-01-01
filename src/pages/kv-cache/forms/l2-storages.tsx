@@ -12,7 +12,7 @@ import {
   InputNumber,
   Select as SealSelect,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Form, FormInstance } from 'antd';
 import React, { useMemo, useState } from 'react';

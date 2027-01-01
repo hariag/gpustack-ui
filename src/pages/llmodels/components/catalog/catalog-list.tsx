@@ -3,7 +3,7 @@ import {
   ResizeContainer,
   TemplateCardSkeleton,
   useScrollerContext
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { Flex, Spin } from 'antd';
 import type { ReactNode } from 'react';
 import styles from '../../style/model-surface.module.less';

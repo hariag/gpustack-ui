@@ -70,7 +70,7 @@ const button = ({
     },
     children
   );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Table: table,
     IconFont: () => null,

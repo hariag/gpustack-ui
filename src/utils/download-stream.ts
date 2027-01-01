@@ -36,7 +36,7 @@ export const filenameFromDisposition = (
  * A `responseType: 'blob'` request gets its error body as a Blob too, which the
  * global `errorHandler` cannot read — so callers of a download endpoint decode
  * it themselves. Covers FastAPI's own `{"detail"}` (routes raising Starlette's
- * HTTPException) as well as gpustack's `{"message"}` / `{"error": {"message"}}`
+ * HTTPException) as well as tokenflash's `{"message"}` / `{"error": {"message"}}`
  * envelopes.
  */
 export const readResponseError = async (error: any): Promise<string> => {

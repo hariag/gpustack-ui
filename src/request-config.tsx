@@ -10,7 +10,7 @@ import {
   extraResponseInterceptors
 } from './request.extensions';
 
-//  these APIs do not via the GPUSTACK_API_BASE_URL
+//  these APIs do not via the TOKENFLASH_API_BASE_URL
 const NoBaseURLAPIs = ['/auth', '/v1', '/version', '/proxy', '/update'];
 
 /**

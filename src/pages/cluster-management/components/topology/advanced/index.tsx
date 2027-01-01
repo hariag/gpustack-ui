@@ -1,4 +1,4 @@
-import { DeleteModal, ModalFooter, SubDrawer } from '@gpustack/core-ui';
+import { DeleteModal, ModalFooter, SubDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Flex, Modal, Spin, message } from 'antd';
 import { createStyles } from 'antd-style';

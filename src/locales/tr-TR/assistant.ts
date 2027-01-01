@@ -537,7 +537,7 @@ export default {
   'assistant.questions.readOnly': 'Sorular kapatıldı',
   'assistant.tools.enable_capabilities': 'Araçları hazırla',
   'assistant.tools.get_model_metrics': 'Model metriklerini oku',
-  'assistant.tools.inspect_gpustack_source': 'TokenFlash kaynak kodunu incele',
+  'assistant.tools.inspect_tokenflash_source': 'TokenFlash kaynak kodunu incele',
   'assistant.tools.inspect_model_diagnostics': 'Dağıtımı tanıla',
   'assistant.tools.inspect_request_trace': 'İstek izini incele',
   'assistant.tools.inspect_system_health': 'Sistem sağlığını denetle',

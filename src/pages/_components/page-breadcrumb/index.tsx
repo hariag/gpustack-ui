@@ -1,4 +1,4 @@
-import { AutoTooltip, IconFont } from '@gpustack/core-ui';
+import { AutoTooltip, IconFont } from '@tokenflash/core-ui';
 import { Breadcrumb, type BreadcrumbProps } from 'antd';
 import React from 'react';
 import styles from './index.module.less';

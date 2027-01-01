@@ -717,7 +717,7 @@ export default {
   'models.form.scaling.enable.tips':
     '在周期性时间窗口内调整副本数（例如白天多、夜间少）。不在任何窗口内时，模型回落到所配置的副本数作为基线。',
   'models.form.scaling.tz.note':
-    '调度时间使用服务器统一时区（GPUSTACK_TIMEZONE，默认取服务器时区）。',
+    '调度时间使用服务器统一时区（TOKENFLASH_TIMEZONE，默认取服务器时区）。',
   'models.form.scaling.rules': '规则',
   'models.form.scaling.cron': 'Cron 表达式',
   'models.form.scaling.useCron': '使用 CRON 表达式',

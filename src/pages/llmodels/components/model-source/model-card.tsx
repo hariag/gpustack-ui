@@ -1,4 +1,4 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { productLink } from '@/constants/brand';
 import {
   DownOutlined,
@@ -10,8 +10,8 @@ import {
   SimpleOverlay,
   ThemeTag,
   useRequestToken
-} from '@gpustack/core-ui';
-import { MarkdownViewer } from '@gpustack/core-ui/markdown';
+} from '@tokenflash/core-ui';
+import { MarkdownViewer } from '@tokenflash/core-ui/markdown';
 import { useIntl } from '@umijs/max';
 import { Button, Empty, Spin, Tooltip } from 'antd';
 import { some } from 'lodash';
@@ -279,7 +279,7 @@ const ModelCard: React.FC<{
         return '';
       }
       if (modelSource === modelSourceMap.modelscope_value) {
-        return `https://modelscope.cn/api/${GPUSTACK_API_BASE_URL}/models/${modelData?.name}/repo?Revision=${modelData?.Revision}&View=true&FilePath=${imgSrc}`;
+        return `https://modelscope.cn/api/${TOKENFLASH_API_BASE_URL}/models/${modelData?.name}/repo?Revision=${modelData?.Revision}&View=true&FilePath=${imgSrc}`;
       }
       if (modelSource === modelSourceMap.huggingface_value) {
         return `https://huggingface.co/${modelData?.id}/resolve/main/${imgSrc}`;

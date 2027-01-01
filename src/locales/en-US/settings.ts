@@ -75,7 +75,7 @@ export default {
     'Enter the HTTPS callback URL registered with your identity provider. Use the site domain instead of a loopback address.',
   'settings.registerCallback': 'Register this URL with your identity provider.',
   'settings.casCallback':
-    'Register this callback URL and allow the dynamic gpustack_cas_state parameter. Start CAS sign-in on the same HTTPS host.',
+    'Register this callback URL and allow the dynamic tokenflash_cas_state parameter. Start CAS sign-in on the same HTTPS host.',
   'settings.username': 'Username',
   'settings.fullName': 'Full name',
   'settings.avatar': 'Avatar URL',
@@ -111,7 +111,7 @@ export default {
   'settings.upgradeReadOnly':
     'System settings are read-only on this Server. If an upgrade is in progress, wait until it finishes and the operator enables writes again.',
   'settings.keyRequired':
-    'This Server has no valid encryption key. You can test drafts and save settings without credentials. To save credentials, set the same GPUSTACK_SYSTEM_SETTINGS_KEY on every Server or use server.settingsKeySecretName in Helm.',
+    'This Server has no valid encryption key. You can test drafts and save settings without credentials. To save credentials, set the same TOKENFLASH_SYSTEM_SETTINGS_KEY on every Server or use server.settingsKeySecretName in Helm.',
   'settings.keyUnavailable':
     'The settings encryption key is unavailable or cannot decrypt stored credentials. Restore the original key on every Server and retry. A new key cannot recover existing credentials.',
   'settings.readOnly': 'Read-only',
@@ -162,9 +162,9 @@ export default {
   'settings.review_required':
     'Deployment control ended. The previous settings are paused. Review them, then enable and save to resume.',
   'settings.trace_export.setup_required':
-    'Enable managed tracing before exporting. For Docker, set GPUSTACK_MANAGED_TRACE_EXPORT=true and recreate the Server container. For Helm, upgrade the Server release with tracing.managedExport=true.',
+    'Enable managed tracing before exporting. For Docker, set TOKENFLASH_MANAGED_TRACE_EXPORT=true and recreate the Server container. For Helm, upgrade the Server release with tracing.managedExport=true.',
   'settings.log_export.setup_required':
-    'Enable managed log collection and grant access to log sources. For Docker, set GPUSTACK_MANAGED_LOG_EXPORT=true and recreate the Server container. For Helm, upgrade the Server release with logging.managedExport=true.',
+    'Enable managed log collection and grant access to log sources. For Docker, set TOKENFLASH_MANAGED_LOG_EXPORT=true and recreate the Server container. For Helm, upgrade the Server release with logging.managedExport=true.',
   'settings.trace_export.forwarder_unavailable':
     'Managed tracing is enabled, but the local trace forwarder is unavailable. Check the Server startup logs and trace forwarding configuration.',
   'settings.log_export.forwarder_unavailable':

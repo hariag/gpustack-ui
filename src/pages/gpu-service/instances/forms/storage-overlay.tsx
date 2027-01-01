@@ -1,7 +1,7 @@
 import { PageAction } from '@/config';
 import { FormContext } from '@/pages/gpu-service/storage/config/form-context';
 import useQueryStorageClass from '@/pages/gpu-service/storage/services/use-query-storage-class';
-import { ModalFooter, SubDrawer } from '@gpustack/core-ui';
+import { ModalFooter, SubDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useEffect, useRef, useState } from 'react';
 import { FormData as StorageFormData } from '../../storage/config/types';

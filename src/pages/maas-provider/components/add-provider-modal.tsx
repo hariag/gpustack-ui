@@ -1,5 +1,5 @@
 import { PageActionType } from '@/config/types';
-import { FormDrawer, useSubmitLock } from '@gpustack/core-ui';
+import { FormDrawer, useSubmitLock } from '@tokenflash/core-ui';
 import React, { useRef } from 'react';
 import { MaasProviderItem as ListItem } from '../config/types';
 import { ProviderSubmitPayload } from '../forms/serialize-api-tokens';

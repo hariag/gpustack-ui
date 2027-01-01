@@ -3,7 +3,7 @@ import {
   InputNumber as CInputNumber,
   MetadataList,
   Select as SealSelect
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import _ from 'lodash';

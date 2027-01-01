@@ -10,7 +10,7 @@ import {
   PageTools,
   Table as SealTable,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess, useNavigate } from '@umijs/max';
 import {
   Alert,

@@ -2,7 +2,7 @@ import useUserSettings from '@/hooks/use-user-settings';
 import langConfigMap from '@/locales/lang-config-map';
 import { ensureLocaleMessages } from '@/locales/load-messages';
 import { CheckCircleFilled } from '@ant-design/icons';
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { getAllLocales, setLocale, useIntl } from '@umijs/max';
 import { createStyles } from 'antd-style';
 import classNames from 'classnames';

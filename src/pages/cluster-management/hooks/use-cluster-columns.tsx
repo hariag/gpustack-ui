@@ -2,7 +2,7 @@ import { systemConfigAtom } from '@/atoms/system';
 import { tableSorter } from '@/config/settings';
 import ResourceMeter from '@/pages/resources/components/resource-meter';
 import { formatUtilizationPercent } from '@/pages/resources/utils/utilization';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
 import { convertFileSize } from '@/utils';
 import { StarFilled } from '@ant-design/icons';
@@ -14,7 +14,7 @@ import {
   StatusTag,
   icons,
   type TableColumnProps as SealColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Tooltip } from 'antd';
 import dayjs from 'dayjs';
@@ -255,7 +255,7 @@ const useClusterColumns = (
   const intl = useIntl();
   const systemConfig = useAtomValue(systemConfigAtom);
   const pluginCols = usePluginListColumns('clusters');
-  const { useGenerateActions } = getGPUStackPlugin()?.clusterDetail || {};
+  const { useGenerateActions } = getTokenFlashPlugin()?.clusterDetail || {};
 
   const actionList =
     useGenerateActions?.({ actions: clusterActionList }) || clusterActionList;

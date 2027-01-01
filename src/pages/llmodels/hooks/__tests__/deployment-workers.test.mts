@@ -75,7 +75,7 @@ mockModule('../../apis/index.ts', {
 const { default: useFormInitialValues, useGenerateGPUOptions } =
   await import('../use-form-initial-values.ts');
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { createAxiosToken: () => ({ cancel: () => {} }) }
 });
 mock.module('@umijs/max', {

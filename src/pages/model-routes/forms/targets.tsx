@@ -14,7 +14,7 @@ import {
   InputNumber,
   Cascader as SealCascader,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Form, Table, Tag, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
@@ -244,7 +244,7 @@ const TargetsForm = forwardRef((props, ref) => {
   const targets = Form.useWatch('targets', form) || [];
   const lbPolicyMode = Form.useWatch('lb_policy_mode', form);
   // Decision-service providers (TypeSafe / Jev) are legitimate route targets
-  // only for routes in the decision category (gpustack/gpustack#6813). The
+  // only for routes in the decision category (tokenflash/tokenflash#6813). The
   // source-models hook is category-agnostic (shared by every route form), so
   // the category scoping happens here, at the form boundary: a decision
   // provider's "models" are decision engines — never inference backends — and

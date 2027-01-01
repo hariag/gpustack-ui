@@ -8,7 +8,7 @@
  * token data shape: callers pass ready-made bar series.
  */
 import BarChart, { BarSeriesItem } from '@/pages/_components/bar-chart';
-import { BaseSelect, CardWrapper } from '@gpustack/core-ui';
+import { BaseSelect, CardWrapper } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Divider, Segmented } from 'antd';
 import dayjs from 'dayjs';

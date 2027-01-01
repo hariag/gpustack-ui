@@ -1,6 +1,6 @@
 import { StatusMaps } from '@/config';
 import { StatusType } from '@/config/types';
-import { GrafanaIcon, IconFont, icons } from '@gpustack/core-ui';
+import { GrafanaIcon, IconFont, icons } from '@tokenflash/core-ui';
 import React from 'react';
 import { resolvedFieldValues } from './field-values';
 import {

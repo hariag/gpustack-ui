@@ -37,8 +37,8 @@ mock.module('ahooks', {
   }
 });
 const { useQueryData } =
-  await import('../../../../../node_modules/@gpustack/core-ui/dist/lib/hooks/use-query-data-list.es.js');
-mock.module('@gpustack/core-ui', {
+  await import('../../../../../node_modules/@tokenflash/core-ui/dist/lib/hooks/use-query-data-list.es.js');
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useQueryData,
     AutoTooltip: passChildren,

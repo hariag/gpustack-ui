@@ -208,7 +208,7 @@ test('getTenantRequestHeaders emits both org header names only for scoped contex
   );
   assert.deepEqual(getTenantRequestHeaders('GET'), {
     'X-Organization-Id': '42',
-    'X-GPUStack-Organization-Id': '42'
+    'X-TokenFlash-Organization-Id': '42'
   });
 
   const intercepted = injectTenantHeadersInterceptor('/v2/models', {
@@ -217,7 +217,7 @@ test('getTenantRequestHeaders emits both org header names only for scoped contex
   });
   assert.deepEqual(intercepted.options.headers, {
     'X-Organization-Id': '42',
-    'X-GPUStack-Organization-Id': '42',
+    'X-TokenFlash-Organization-Id': '42',
     'X-Custom': '1'
   });
 
@@ -227,6 +227,6 @@ test('getTenantRequestHeaders emits both org header names only for scoped contex
     headers: { 'X-Organization-Id': '7' }
   });
   assert.equal(overridden.options.headers['X-Organization-Id'], '7');
-  assert.equal(overridden.options.headers['X-GPUStack-Organization-Id'], '42');
+  assert.equal(overridden.options.headers['X-TokenFlash-Organization-Id'], '42');
   clearTenantScope();
 });

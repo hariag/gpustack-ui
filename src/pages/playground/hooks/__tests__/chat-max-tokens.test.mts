@@ -12,7 +12,7 @@ mock.module('@umijs/max', {
 mock.module('ahooks', {
   namedExports: { useMemoizedFn: (fn: (...args: any[]) => any) => fn }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useOverlayScroller: () => ({
       initialize() {},

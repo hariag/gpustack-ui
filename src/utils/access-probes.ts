@@ -12,7 +12,7 @@ import { setAtomStorage } from '@/atoms/utils';
 import { queryClusterList } from '@/pages/cluster-management/apis';
 import { ProviderValueMap } from '@/pages/cluster-management/config';
 import { queryResourceEvents } from '@/pages/usage/apis/resource';
-import { nsSession } from '@gpustack/core-ui/utils';
+import { nsSession } from '@tokenflash/core-ui/utils';
 
 type ClusterGpuServiceShape = {
   provider?: string | null;

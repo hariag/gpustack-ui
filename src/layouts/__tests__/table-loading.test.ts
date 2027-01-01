@@ -25,7 +25,7 @@ test('core tables always provide a loading flag or pass through table options', 
   let tables = 0;
   for (const file of scan(root)) {
     const body = readFileSync(file, 'utf8');
-    if (!body.includes('@gpustack/core-ui') || !body.includes('Table'))
+    if (!body.includes('@tokenflash/core-ui') || !body.includes('Table'))
       continue;
     const tree = ts.createSourceFile(file, body, ts.ScriptTarget.Latest, true);
     const names = new Set<string>();
@@ -33,7 +33,7 @@ test('core tables always provide a loading flag or pass through table options', 
       if (
         !ts.isImportDeclaration(stmt) ||
         !ts.isStringLiteral(stmt.moduleSpecifier) ||
-        stmt.moduleSpecifier.text !== '@gpustack/core-ui'
+        stmt.moduleSpecifier.text !== '@tokenflash/core-ui'
       )
         continue;
       const imports = stmt.importClause?.namedBindings;

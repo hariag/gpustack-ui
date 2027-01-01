@@ -95,7 +95,7 @@ mock.module(new URL('../../../../config/index.ts', import.meta.url).href, {
     StatusMaps: {}
   }
 });
-const coreBase = new URL('./lib/', import.meta.resolve('@gpustack/core-ui'));
+const coreBase = new URL('./lib/', import.meta.resolve('@tokenflash/core-ui'));
 const tabsDeclaration = readFileSync(
   new URL('components/scroll-spy-tabs/index.d.ts', coreBase),
   'utf8'
@@ -144,7 +144,7 @@ const LabelSelector = ({ value, label, btnText, disabled }: any) =>
     value: value ? JSON.stringify(value) : '',
     readOnly: true
   });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ScrollSpyTabs,
     CollapsePanel,

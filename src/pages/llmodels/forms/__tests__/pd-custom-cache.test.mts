@@ -20,7 +20,7 @@ mock.module(
     defaultExport: {}
   }
 );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ message }: any) => createElement('div', null, message),
     CollapsePanel: ({ items }: any) =>

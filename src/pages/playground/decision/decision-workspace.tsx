@@ -1,6 +1,6 @@
 import { KeyMap } from '@/config/hotkeys';
 import { HolderOutlined, SendOutlined } from '@ant-design/icons';
-import { IconFont, useOverlayScroller } from '@gpustack/core-ui';
+import { IconFont, useOverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useSize } from 'ahooks';
 import { Button, Flex, Splitter, Tooltip } from 'antd';

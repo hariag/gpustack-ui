@@ -1,5 +1,5 @@
 import { DownOutlined } from '@ant-design/icons';
-import { InfoColumn } from '@gpustack/core-ui';
+import { InfoColumn } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Popover } from 'antd';
 import _ from 'lodash';

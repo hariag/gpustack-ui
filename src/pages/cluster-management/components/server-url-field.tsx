@@ -1,5 +1,5 @@
 import { systemConfigAtom } from '@/atoms/system';
-import { Input as CInput, useAppUtils } from '@gpustack/core-ui';
+import { Input as CInput, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { useAtomValue } from 'jotai';
@@ -8,11 +8,11 @@ import { getServerUrlExample, ProviderType } from '../config';
 import { ClusterFormData as FormData } from '../config/types';
 
 /**
- * The GPUStack Server URL a worker registers against. A top-level cluster
+ * The TokenFlash Server URL a worker registers against. A top-level cluster
  * field — the backend hands it back from the cluster-token endpoint and the
  * registration command bakes it into the `--server-url` it prints, so it is
  * consumed during registration and cannot be changed later from the node
- * config YAML (see gpustack/gpustack#5868).
+ * config YAML (see tokenflash/tokenflash#5868).
  *
  * Two call sites, split by whether there is a registration step to fall back
  * on. Docker and Kubernetes register their own workers, so the field is an

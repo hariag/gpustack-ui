@@ -15,7 +15,7 @@ import {
   type BrandingSlot
 } from '@/services/enterprise/apis';
 import { DeleteOutlined, UploadOutlined } from '@ant-design/icons';
-import { CardWrapper } from '@gpustack/core-ui';
+import { CardWrapper } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Button,

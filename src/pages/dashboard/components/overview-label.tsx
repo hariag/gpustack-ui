@@ -1,4 +1,4 @@
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { Flex, Tooltip } from 'antd';
 import type { ReactNode } from 'react';
 import css from './overview.module.less';

@@ -7,7 +7,7 @@ import messages from '../../../../locales/zh-CN/resources';
 
 const translations: Record<string, string> =
   (messages as any).default ?? messages;
-const coreUi = new URL('./lib/', import.meta.resolve('@gpustack/core-ui'));
+const coreUi = new URL('./lib/', import.meta.resolve('@tokenflash/core-ui'));
 // Load the installed input directly and bridge its browser-bundler imports.
 const styledComponents = await import('styled-components');
 mock.module('styled-components', {
@@ -26,7 +26,7 @@ const { default: Input } = await import(
 const { default: useSubmitLock } = await import(
   new URL('hooks/use-submit-lock.es.js', coreUi).href
 );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input,
     useSubmitLock,

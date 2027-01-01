@@ -39,7 +39,7 @@ export const RecipeFitBadge: React.FC<{
 };
 
 const VerificationColor: Record<RecipeVerification, string> = {
-  'gpustack-verified': 'green',
+  'tokenflash-verified': 'green',
   'upstream-verified': 'blue',
   'upstream-supported': 'geekblue',
   'upstream-provided': 'default',

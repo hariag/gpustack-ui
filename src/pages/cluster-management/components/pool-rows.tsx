@@ -6,7 +6,7 @@ import {
   DeleteModal,
   ExpandedRowGrid,
   TableRowProvider
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { message } from 'antd';

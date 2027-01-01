@@ -17,7 +17,7 @@ import {
   Table as SealTable,
   SimpleSelect,
   StatusDot
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { exportResourceEvents } from '@/services/enterprise/apis';
 import { DownloadOutlined } from '@ant-design/icons';
 import { useAccess, useIntl } from '@umijs/max';

@@ -9,7 +9,7 @@ import {
   useFinishFailed,
   useScrollActiveChange,
   useWrapperContext
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Form, Tag, Tooltip, Typography } from 'antd';
 import { createStyles } from 'antd-style';

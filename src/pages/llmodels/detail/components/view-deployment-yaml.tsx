@@ -4,7 +4,7 @@ import {
   HighlightCode,
   icons,
   useBodyScroll
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Spin, Typography } from 'antd';
 import { useEffect, useRef } from 'react';

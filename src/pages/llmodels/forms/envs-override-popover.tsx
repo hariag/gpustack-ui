@@ -3,7 +3,7 @@ import {
   OverlayScroller,
   SimpleTable,
   type ColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Popover, Radio } from 'antd';
 import React, { useMemo } from 'react';

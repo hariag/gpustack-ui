@@ -12,7 +12,7 @@ mock.module('@ant-design/icons', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: () => null,
     ThemeTag: ({ children, color }: any) =>

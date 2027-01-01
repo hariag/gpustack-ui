@@ -13,7 +13,7 @@ const control = (props: any) => {
   return null;
 };
 const group = ({ children }: any) => children;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Input: { Input: control, Number: control },
     LabelSelector: control,

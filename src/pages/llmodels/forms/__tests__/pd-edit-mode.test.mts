@@ -175,7 +175,7 @@ mock.module(
     defaultExport: {}
   }
 );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: empty,
     Input: { Input: InputField },
@@ -561,7 +561,7 @@ for (const action of ['edit', 'create']) {
 }
 
 test('role editors submit overrides without copying deployment environment variables', async () => {
-  const env = { GPUSTACK_SKIP_MODEL_EVALUATION: '1', USER_VARIABLE: 'shared' };
+  const env = { TOKENFLASH_SKIP_MODEL_EVALUATION: '1', USER_VARIABLE: 'shared' };
   const { root, ref, submit } = await renderForm({
     mode: 'custom',
     roles: createDefaultRoles(),
@@ -584,7 +584,7 @@ test('role editors submit overrides without copying deployment environment varia
 test('editing deployment env preserves inheritance until a role overrides it', async () => {
   const deploymentEnv = {
     NCCL_SOCKET_IFNAME: 'eth0',
-    GPUSTACK_SKIP_MODEL_EVALUATION: '1'
+    TOKENFLASH_SKIP_MODEL_EVALUATION: '1'
   };
   const { root, ref, submit } = await renderForm({
     mode: 'vllm-nixl',
@@ -712,7 +712,7 @@ test('the PD placement preview still runs with the deployment env flag', async (
     roles: [{ name: 'prefill', gpus: 8 }],
     widest_worker_gpus: 4
   });
-  const env = { GPUSTACK_SKIP_MODEL_EVALUATION: '1' };
+  const env = { TOKENFLASH_SKIP_MODEL_EVALUATION: '1' };
   const { root } = await renderForm({ mode: 'custom', env });
   try {
     await act(async () => new Promise((resolve) => setTimeout(resolve, 550)));
@@ -910,7 +910,7 @@ test('a retained ineligible transport is rejected and its error clears when elig
     });
     await act(async () => {
       ref.current.form.setFieldValue('env', {
-        GPUSTACK_SKIP_MODEL_EVALUATION: '1'
+        TOKENFLASH_SKIP_MODEL_EVALUATION: '1'
       });
     });
     await act(async () => {

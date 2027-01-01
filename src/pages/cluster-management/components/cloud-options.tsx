@@ -1,4 +1,4 @@
-import { DropdownActions, type FieldSchema, ListMap } from '@gpustack/core-ui';
+import { DropdownActions, type FieldSchema, ListMap } from '@tokenflash/core-ui';
 
 import { PlusOutlined } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';

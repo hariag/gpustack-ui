@@ -1,4 +1,4 @@
-import { CopyButton, GSDrawer } from '@gpustack/core-ui';
+import { CopyButton, GSDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Descriptions, Flex, Skeleton, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';

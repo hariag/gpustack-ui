@@ -1,7 +1,7 @@
 import { productLink, productNotice } from '@/constants/brand';
 import { getGpuColor } from '@/pages/backends/config';
 import { localize } from '@/utils/localize';
-import { AutoTooltip, IconFont, ThemeTag } from '@gpustack/core-ui';
+import { AutoTooltip, IconFont, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Typography } from 'antd';
 import classNames from 'classnames';

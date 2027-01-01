@@ -19,7 +19,7 @@ import {
   TextAttribute,
   TooltipList,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Alert, App, Form, Tooltip } from 'antd';

@@ -6,7 +6,7 @@ import {
   IconFont,
   processImage,
   SingleImage
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Divider } from 'antd';
 import _ from 'lodash';

@@ -31,7 +31,7 @@ export default {
   'models.recipe.verification.upstream-verified': 'アップストリームで検証済み',
   'models.recipe.verification.upstream-supported': 'アップストリームでサポート',
   'models.recipe.verification.upstream-provided': 'アップストリーム提供',
-  'models.recipe.verification.gpustack-verified': 'TokenFlash で検証済み',
+  'models.recipe.verification.tokenflash-verified': 'TokenFlash で検証済み',
   'models.recipe.verification.upstream-verified.by': '{upstream} で検証済み',
   'models.recipe.verification.upstream-supported.by': '{upstream} でサポート',
   'models.recipe.verification.upstream-provided.by': '{upstream} 提供',
@@ -159,7 +159,7 @@ export default {
   'models.recipe.manage.filter.all': 'すべてのソース',
   'models.recipe.manage.community': 'コミュニティ',
   'models.recipe.manage.source.custom': 'カスタム',
-  'models.recipe.manage.source.gpustack-catalog': 'TokenFlash カタログ',
+  'models.recipe.manage.source.tokenflash-catalog': 'TokenFlash カタログ',
   'models.recipe.manage.source.custom-catalog': 'カスタムカタログ',
   'models.recipe.manage.noCard':
     'このレシピのモデルはカタログにないため、ここからはデプロイできません。',

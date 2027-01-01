@@ -7,7 +7,7 @@ import messages from '../../../../../locales/en-US/benchmark';
 
 const translations = (messages as any).default ?? messages;
 const element = ({ children }: any) => createElement('div', null, children);
-mock.module('@gpustack/core-ui', { namedExports: { SectionTitle: element } });
+mock.module('@tokenflash/core-ui', { namedExports: { SectionTitle: element } });
 mock.module('antd-style', {
   namedExports: { createStyles: () => () => ({ styles: {} }) }
 });

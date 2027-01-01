@@ -1,5 +1,5 @@
 import { getRequestId } from '@/atoms/models';
-import { BaseSelect, SimpleOverlay } from '@gpustack/core-ui';
+import { BaseSelect, SimpleOverlay } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Empty, Spin } from 'antd';
 import _ from 'lodash';

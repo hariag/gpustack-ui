@@ -39,13 +39,13 @@ after(() => dom.window.close());
 mock.module('ahooks', { namedExports: { useMemoizedFn: (fn: any) => fn } });
 // Exercise the shared submit guard itself while replacing only visual wrappers.
 const { default: useSubmitLock } =
-  await import('../../../../../node_modules/@gpustack/core-ui/dist/lib/hooks/use-submit-lock.es.js');
+  await import('../../../../../node_modules/@tokenflash/core-ui/dist/lib/hooks/use-submit-lock.es.js');
 let footer: any;
 let selector: any;
 let modal: any;
 let name: any;
 let kvInterface: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     useSubmitLock,
     Input: {

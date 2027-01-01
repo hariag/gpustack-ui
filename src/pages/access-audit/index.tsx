@@ -20,7 +20,7 @@ import {
   SearchOutlined,
   StopOutlined
 } from '@ant-design/icons';
-import { Table as SealTable } from '@gpustack/core-ui';
+import { Table as SealTable } from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import {
   App,

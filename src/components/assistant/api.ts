@@ -1,7 +1,7 @@
 // Define Assistant payloads and decode HTTP and SSE responses.
 // Apply events to conversation state in useConversation.
 
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { createBenchmark, type BenchmarkCreate } from '@/pages/benchmark/apis';
 import type {
   PDCommitContext,
@@ -431,7 +431,7 @@ export const sendAssistantChat = async (
       : {};
   const send = () =>
     fetch(
-      `/${GPUSTACK_API_BASE_URL}/assistant/${check ? 'inspect' : 'chat/stream'}`,
+      `/${TOKENFLASH_API_BASE_URL}/assistant/${check ? 'inspect' : 'chat/stream'}`,
       {
         method: 'POST',
         headers: {
@@ -558,7 +558,7 @@ export const sendAssistantChat = async (
 export class WorkspaceChangedError extends Error {}
 export const assistantWriteOptions = (scope?: string) => ({
   skipErrorHandler: true,
-  headers: { 'X-GPUStack-Source': 'assistant', ...workspaceHeaders(scope) }
+  headers: { 'X-TokenFlash-Source': 'assistant', ...workspaceHeaders(scope) }
 });
 
 export const createAssistantBenchmark = (

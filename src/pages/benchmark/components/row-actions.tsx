@@ -4,7 +4,7 @@ import {
   IconFont,
   icons,
   useDownloadLogs
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { BENCHMARKS_API } from '../apis';
 import { BenchmarkStatusValueMap } from '../config';
 import { BenchmarkListItem as ListItem } from '../config/types';

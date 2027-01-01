@@ -11,8 +11,8 @@ import {
   CopyButton,
   IconFont,
   useRequestToken
-} from '@gpustack/core-ui';
-import { JsonEditor } from '@gpustack/core-ui/json-editor';
+} from '@tokenflash/core-ui';
+import { JsonEditor } from '@tokenflash/core-ui/json-editor';
 import { useIntl, useSearchParams } from '@umijs/max';
 import { App, Button, Flex, Spin, Tag, Tooltip } from 'antd';
 import axios from 'axios';
@@ -614,7 +614,7 @@ const GroundDecision: React.FC<MessageProps> = forwardRef((props, ref) => {
   };
 
   // The selected model's decision-API image-parameter contract, published by
-  // GPUStack through /v1/models?with_meta (meta.decision_image_input):
+  // TokenFlash through /v1/models?with_meta (meta.decision_image_input):
   // "images" means the engine's systemone schema accepts only the top-level
   // `images` array — upstream vLLM (>= 0.32) forbids extra fields, so also
   // sending `assets` is a 400 before the model runs. "assets" means the
@@ -796,7 +796,7 @@ const GroundDecision: React.FC<MessageProps> = forwardRef((props, ref) => {
       images: false
     };
     try {
-      // The selector's model wins: GPUStack resolves the target route from
+      // The selector's model wins: TokenFlash resolves the target route from
       // body.model, so the selector is the single source of truth.
       const requestBody: { model: string; [key: string]: any } = {
         state,

@@ -16,7 +16,7 @@ import {
   useTableMultiSort,
   useUpdateChunkedList,
   useWatchList
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess } from '@umijs/max';
 import { useDebounceFn, useMemoizedFn } from 'ahooks';
 import _ from 'lodash';

@@ -1,4 +1,4 @@
-import { InputNumber as CInputNumber } from '@gpustack/core-ui';
+import { InputNumber as CInputNumber } from '@tokenflash/core-ui';
 import { Form } from 'antd';
 import _ from 'lodash';
 import React from 'react';

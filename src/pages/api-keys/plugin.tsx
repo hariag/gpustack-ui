@@ -1,4 +1,4 @@
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import type { ComponentType, ReactNode } from 'react';
 import { useEffect } from 'react';
 import type { ListItem } from './config/types';
@@ -59,7 +59,7 @@ export type APIKeyConfigAction = {
 // list reference is stable across renders. Exposed as a helper to keep
 // the host's import surface tight.
 export const getAPIKeyConfigActions = (): APIKeyConfigAction[] =>
-  getGPUStackPlugin()?.apiKeys?.configActions ?? [];
+  getTokenFlashPlugin()?.apiKeys?.configActions ?? [];
 
 type APIKeyConfigActionMountProps = {
   action: APIKeyConfigAction;

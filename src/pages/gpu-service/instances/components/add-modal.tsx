@@ -2,14 +2,14 @@ import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
 import useUserDirectory from '@/pages/gpu-service/hooks/use-user-directory';
 import Separator from '@/pages/llmodels/components/separator';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { SearchOutlined } from '@ant-design/icons';
 import {
   ColumnWrapper,
   GSDrawer,
   ModalFooter,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useModel } from '@umijs/max';
 import { Input, Typography } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -87,7 +87,7 @@ const AddModal: React.FC<AddModalProps> = ({
   const intl = useIntl();
   const { initialState } = useModel('@@initialState') || {};
   const currentUser = initialState?.currentUser;
-  const pluginActive = !!getGPUStackPlugin();
+  const pluginActive = !!getTokenFlashPlugin();
   const form = useRef<any>(null);
   const sessionRef = useRef(0);
   const [instanceTypeSelection, setInstanceTypeSelection] = useState<{
@@ -398,7 +398,7 @@ const AddModal: React.FC<AddModalProps> = ({
   // grouping via `hooks.useTemplateOwnerGroups`. The registry is wired
   // at boot, so the conditional hook call is render-stable — same
   // contract as `usePluginListColumns`' function entries.
-  const usePluginTemplateGroups = getGPUStackPlugin()?.hooks
+  const usePluginTemplateGroups = getTokenFlashPlugin()?.hooks
     ?.useTemplateOwnerGroups as
     | ((items: TemplateItem[]) => TemplateGroup[])
     | undefined;

@@ -1,6 +1,6 @@
 import FullMarkdown from '@/components/full-markdown';
 import { DownloadOutlined, ScanOutlined } from '@ant-design/icons';
-import { CopyButton } from '@gpustack/core-ui';
+import { CopyButton } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Segmented, Space, Spin, Tooltip } from 'antd';
 import { useMemo, useState } from 'react';

@@ -1,6 +1,6 @@
 import { enabledBackendsAtom } from '@/atoms/backend';
 import Separator from '@/pages/llmodels/components/separator';
-import { ColumnWrapper, GSDrawer } from '@gpustack/core-ui';
+import { ColumnWrapper, GSDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useAtom } from 'jotai';
 import React, { useEffect } from 'react';

@@ -4,13 +4,13 @@ export const dockerConfig = `# This is a template for worker_config.
  
 # ========= directories ===========
  
-# cache_dir: "/var/lib/gpustack/cache"
-# log_dir: "/var/lib/gpustack/log"
+# cache_dir: "/var/lib/tokenflash/cache"
+# log_dir: "/var/lib/tokenflash/log"
  
 # ========= container & image ===========
  
-# image_name_override: "gpustack/gpustack:dev"
-# image_repo: "gpustack/gpustack"
+# image_name_override: "tokenflash/tokenflash:dev"
+# image_repo: "tokenflash/tokenflash"
  
 # ========= service & networking ===========
  
@@ -53,13 +53,13 @@ export const kubernetesConfig = `# This is a template for worker_config.
  
 # ========= directories ===========
  
-# cache_dir: "/var/lib/gpustack/cache"
-# log_dir: "/var/lib/gpustack/log"
+# cache_dir: "/var/lib/tokenflash/cache"
+# log_dir: "/var/lib/tokenflash/log"
  
 # ========= container & image ===========
  
-# image_name_override: "gpustack/gpustack:dev"
-# image_repo: "gpustack/gpustack"
+# image_name_override: "tokenflash/tokenflash:dev"
+# image_repo: "tokenflash/tokenflash"
 
 # ========= service & networking ===========
 
@@ -101,7 +101,7 @@ export const kubernetesConfig = `# This is a template for worker_config.
 // `{}`), and a commented example parses to nothing.
 export const chartValuesTemplate = `# The chart's own values, merged over the ones the server derives;
 # only settings with no field above belong here. Top-level keys are
-# TokenFlash's own, everything under \`gpustack-operator\` is the
+# TokenFlash's own, everything under \`tokenflash-operator\` is the
 # operator chart's. Lists replace rather than extend.
 
 # debug: true  # verbose logging on the TokenFlash workers
@@ -116,7 +116,7 @@ export const chartValuesTemplate = `# The chart's own values, merged over the on
 # this cluster does not actually run stops it from starting; and
 # switching off one this release installed deletes it, taking
 # Kueue's CRDs and every Workload and ClusterQueue with them.
-# gpustack-operator:
+# tokenflash-operator:
 #   csi-driver-s3:
 #     enabled: false
 #   worker:

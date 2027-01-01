@@ -4,7 +4,7 @@ import {
   useChunkRequest,
   usePageVisibility,
   useUpdateChunkedList
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAtom } from 'jotai';
 import _ from 'lodash';
 import qs from 'query-string';

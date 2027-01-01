@@ -226,7 +226,7 @@ export default {
     'TokenFlash Operator のコンテナイメージを上書きします。空欄にするとサーバーのデフォルトを使用します。',
   'clusters.namespace.title': '名前空間',
   'clusters.namespace.tip':
-    'クラスターのマニフェストを生成する Kubernetes の名前空間です。空欄にすると gpustack-system を使用します。',
+    'クラスターのマニフェストを生成する Kubernetes の名前空間です。空欄にすると tokenflash-system を使用します。',
   'clusters.clusterType.title': 'クラスターの種類',
   'clusters.modelService.title': 'モデルサービス',
   'clusters.modelService.tip':

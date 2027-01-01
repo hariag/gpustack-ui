@@ -1,4 +1,4 @@
-import { LineChart } from '@gpustack/core-ui/charts';
+import { LineChart } from '@tokenflash/core-ui/charts';
 import { useIntl } from '@umijs/max';
 import { Empty } from 'antd';
 import dayjs from 'dayjs';

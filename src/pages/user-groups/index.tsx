@@ -24,7 +24,7 @@ import {
   Table as SealTable,
   ThemeTag,
   icons
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { App, Button, Form, Input, Popconfirm, Select, Space } from 'antd';
 import React, { useCallback, useEffect, useRef, useState } from 'react';

@@ -4,7 +4,7 @@ import {
   Table as SealTable,
   StatusDot,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Flex, Row, Typography } from 'antd';
 import MetricChart from '../../components/metric-chart';

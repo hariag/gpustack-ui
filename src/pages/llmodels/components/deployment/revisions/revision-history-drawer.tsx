@@ -6,7 +6,7 @@ import {
   OverlayScroller,
   TextAttribute,
   ThemeTag
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert, Button, Checkbox, Empty, Flex, Spin, Tooltip } from 'antd';
 import classNames from 'classnames';

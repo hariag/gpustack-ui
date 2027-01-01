@@ -1,6 +1,6 @@
-import { canInitializeConsole, getGPUStackPlugin } from '@/plugins';
+import { canInitializeConsole, getTokenFlashPlugin } from '@/plugins';
 import type { SettingsSection } from '@/plugins/types';
-import { IconFont, ThemeTag, useIntl } from '@gpustack/core-ui';
+import { IconFont, ThemeTag, useIntl } from '@tokenflash/core-ui';
 import { request } from '@umijs/max';
 import { Alert, Flex, Spin, Tabs } from 'antd';
 import { createStyles } from 'antd-style';
@@ -237,7 +237,7 @@ const Settings: React.FC = () => {
     () =>
       resolveSettingsSections(
         [...system, ...HOST_SETTINGS],
-        getGPUStackPlugin()?.settings
+        getTokenFlashPlugin()?.settings
       ),
     [system]
   );

@@ -1,4 +1,4 @@
-import { PageTools } from '@gpustack/core-ui';
+import { PageTools } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Row } from 'antd';
 import dayjs from 'dayjs';

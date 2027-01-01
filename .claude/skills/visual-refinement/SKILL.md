@@ -1,7 +1,7 @@
 ---
 name: visual-refinement
 description: >-
-  Refine an existing frontend interface using GPUStack UI's established design
+  Refine an existing frontend interface using TokenFlash UI's established design
   rules and rendered evidence. Use for targeted improvements to visual hierarchy,
   semantic colors, typography, spacing, surfaces, or shared visual tokens across
   light and dark themes. Does not invent a new brand style or replace project
@@ -10,7 +10,7 @@ description: >-
 
 # Visual Refinement
 
-Improve readability, hierarchy, and visual consistency of an existing interface grounded in confirmed project design rules and live rendered evidence. Keep reusable refinement methodology separate from project-specific token values (which live in `../gpustack-ui-review/references/`).
+Improve readability, hierarchy, and visual consistency of an existing interface grounded in confirmed project design rules and live rendered evidence. Keep reusable refinement methodology separate from project-specific token values (which live in `../tokenflash-ui-review/references/`).
 
 ## 1. Establish Clear Diagnosis Before Editing
 

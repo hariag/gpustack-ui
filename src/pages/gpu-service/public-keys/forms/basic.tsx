@@ -1,6 +1,6 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import { PageAction, validateLabelNameRegxFor63 } from '@/config';
-import { Input as CInput, Textarea, useAppUtils } from '@gpustack/core-ui';
+import { Input as CInput, Textarea, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { FormData } from '../config/types';

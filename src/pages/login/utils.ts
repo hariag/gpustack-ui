@@ -1,5 +1,5 @@
 import { DEFAULT_ENTER_PAGE } from '@/config/settings';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { isOnline } from '@/utils';
 import {
   IS_FIRST_LOGIN,
@@ -12,7 +12,7 @@ const resolvePluginPath = async (
   userInfo: any
 ): Promise<string | null | undefined> => {
   try {
-    return await getGPUStackPlugin()?.login?.resolveDefaultPath?.(userInfo, {
+    return await getTokenFlashPlugin()?.login?.resolveDefaultPath?.(userInfo, {
       request
     });
   } catch {

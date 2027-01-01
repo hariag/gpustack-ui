@@ -8,7 +8,7 @@ import {
   LockOutlined,
   UserOutlined
 } from '@ant-design/icons';
-import { HighlightCode } from '@gpustack/core-ui';
+import { HighlightCode } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Form, FormInstance, Input } from 'antd';
 import { createStyles } from 'antd-style';
@@ -83,7 +83,7 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
           <InfoCircleOutlined className="icon" />
           <span className="info">
             {intl.formatMessage({ id: 'users.login.getInitialPassword' })}
-            {command.startsWith('docker exec gpustack-server ') && (
+            {command.startsWith('docker exec tokenflash-server ') && (
               <>
                 <br />
                 {intl.formatMessage({ id: 'users.login.dockerContainerHint' })}

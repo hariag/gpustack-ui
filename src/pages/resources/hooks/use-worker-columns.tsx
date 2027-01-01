@@ -1,5 +1,5 @@
 import { systemConfigAtom } from '@/atoms/system';
-import { GPUStackVersionAtom } from '@/atoms/user';
+import { TokenFlashVersionAtom } from '@/atoms/user';
 import { tableSorter } from '@/config/settings';
 import { usePluginListColumns } from '@/plugins/list-extra-columns';
 import {
@@ -17,7 +17,7 @@ import {
   InfoColumn,
   StatusTag,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Tooltip } from 'antd';
 import { useAtom, useAtomValue } from 'jotai';
@@ -139,7 +139,7 @@ const useWorkerColumns = ({
 }): TableColumnProps[] => {
   const intl = useIntl();
   const systemConfig = useAtomValue(systemConfigAtom);
-  const [version] = useAtom(GPUStackVersionAtom);
+  const [version] = useAtom(TokenFlashVersionAtom);
   const pluginCols = usePluginListColumns('workers');
 
   const renderIP = (text: string, record: ListItem) => {

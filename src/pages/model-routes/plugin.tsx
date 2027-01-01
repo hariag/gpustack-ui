@@ -1,4 +1,4 @@
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import type { ComponentType, ReactNode } from 'react';
 import { useEffect } from 'react';
 import type { RouteItem } from './config/types';
@@ -53,7 +53,7 @@ export type ModelRouteConfigAction = {
 // Static registration read — plugins are wired once at boot, so the
 // list reference is stable across renders.
 export const getModelRouteConfigActions = (): ModelRouteConfigAction[] =>
-  getGPUStackPlugin()?.modelRoutes?.configActions ?? [];
+  getTokenFlashPlugin()?.modelRoutes?.configActions ?? [];
 
 type ModelRouteConfigActionMountProps = {
   action: ModelRouteConfigAction;

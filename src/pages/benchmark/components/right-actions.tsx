@@ -1,5 +1,5 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { DropdownButtons, IconFont } from '@gpustack/core-ui';
+import { DropdownButtons, IconFont } from '@tokenflash/core-ui';
 import { Button, Space } from 'antd';
 import React from 'react';
 import ArchiveStorageSettings from './archive-storage-settings';

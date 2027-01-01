@@ -10,7 +10,7 @@ import {
   SendOutlined,
   SwapOutlined
 } from '@ant-design/icons';
-import { IconFont, SimpleAudio, UploadAudio } from '@gpustack/core-ui';
+import { IconFont, SimpleAudio, UploadAudio } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Checkbox, Divider, Input, Tooltip } from 'antd';
 import _ from 'lodash';

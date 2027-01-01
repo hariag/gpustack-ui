@@ -136,5 +136,5 @@ declare namespace Global {
 }
 
 interface Window {
-  __GPUSTACK_BODY_SCROLLER__?: any;
+  __TOKENFLASH_BODY_SCROLLER__?: any;
 }

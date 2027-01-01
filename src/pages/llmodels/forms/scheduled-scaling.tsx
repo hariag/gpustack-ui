@@ -13,7 +13,7 @@ import {
   MultipleSelect,
   Select as SealSelect,
   TimePicker
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { getLocale, useIntl } from '@umijs/max';
 import {
   Alert,

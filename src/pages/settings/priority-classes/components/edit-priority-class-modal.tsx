@@ -1,5 +1,5 @@
 import { PageActionType } from '@/config/types';
-import { FormDrawer, ModalFooter, useSubmitLock } from '@gpustack/core-ui';
+import { FormDrawer, ModalFooter, useSubmitLock } from '@tokenflash/core-ui';
 import { useRef } from 'react';
 import { FormData, ListItem } from '../config/types';
 import PriorityClassForm from '../forms';

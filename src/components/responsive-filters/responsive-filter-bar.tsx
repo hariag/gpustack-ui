@@ -1,4 +1,4 @@
-import { FilterBar } from '@gpustack/core-ui';
+import { FilterBar } from '@tokenflash/core-ui';
 import { createStyles } from 'antd-style';
 import type { ComponentProps } from 'react';
 

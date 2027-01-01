@@ -47,7 +47,7 @@ const DatePicker = Object.assign(
 mock.module('@ant-design/icons', {
   namedExports: { CalendarOutlined: () => null }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: { BaseSelect: () => null }
 });
 mock.module(

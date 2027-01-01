@@ -1,4 +1,4 @@
-import { useQueryData } from '@gpustack/core-ui';
+import { useQueryData } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import _ from 'lodash';
 import { useState } from 'react';

@@ -61,7 +61,7 @@ const handleOnValuesChangeBefore = mock.fn(async (params: any) => {
   return nextEvaluateResult;
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ColumnWrapper: passChildren,
     GSDrawer: passChildren,

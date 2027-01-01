@@ -1,5 +1,5 @@
 import { CheckOutlined } from '@ant-design/icons';
-import { IconFont, TemplateCard } from '@gpustack/core-ui';
+import { IconFont, TemplateCard } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Tooltip } from 'antd';
 import React, { useMemo } from 'react';

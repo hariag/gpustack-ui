@@ -1,6 +1,6 @@
 import { HeaderLeft, usePageContentStyle } from '@/pages/_components/page-box';
 import { queryWorker } from '@/pages/resources/apis';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Segmented, Tabs } from 'antd';

@@ -23,8 +23,8 @@ export interface TenantOrgEntry {
   role: 'owner' | 'member';
 }
 
-export const TENANT_SCOPE_STORAGE_KEY = 'gpustack:tenant_scope';
-export const TENANT_CHANGE_EVENT = 'gpustack:tenant-change';
+export const TENANT_SCOPE_STORAGE_KEY = 'tokenflash:tenant_scope';
+export const TENANT_CHANGE_EVENT = 'tokenflash:tenant-change';
 
 export function readStoredTenantScope(): TenantScope | null {
   if (typeof window === 'undefined') {

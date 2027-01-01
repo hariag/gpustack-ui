@@ -13,7 +13,7 @@ import {
   Select as SealSelect,
   Switch as SealSwitch,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useModel } from '@umijs/max';
 import { Form, Select } from 'antd';
 import { useEffect } from 'react';

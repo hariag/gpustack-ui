@@ -1,4 +1,4 @@
-export const apiVersion = 'worker.gpustack.ai/v1';
+export const apiVersion = 'worker.tokenflash.ai/v1';
 
 export const KindMapping = {
   sshPublicKey: 'InstanceSSHPublicKey',

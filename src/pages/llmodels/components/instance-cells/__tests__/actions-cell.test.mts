@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 const empty = () => null;
 let items: { key: string }[] = [];
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     IconFont: empty,
     DropdownButtons: (props: any) => {

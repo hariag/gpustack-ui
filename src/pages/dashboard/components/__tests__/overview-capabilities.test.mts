@@ -54,7 +54,7 @@ mock.module('ahooks', {
 
 let plugin: any;
 mock.module(new URL('../../../../plugins/index.ts', import.meta.url).href, {
-  namedExports: { getGPUStackPlugin: () => plugin }
+  namedExports: { getTokenFlashPlugin: () => plugin }
 });
 mock.module(
   new URL('../../../usage/utils/deleted-label.ts', import.meta.url).href,
@@ -81,7 +81,7 @@ mock.module('@ant-design/icons', {
     UpOutlined: () => null
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     HeaderLeft: container,
     HeaderRight: container,
@@ -90,7 +90,7 @@ mock.module('@gpustack/core-ui', {
     SectionTitle: ({ children }: any) => createElement('h2', null, children)
   }
 });
-mock.module('@gpustack/core-ui/charts', {
+mock.module('@tokenflash/core-ui/charts', {
   namedExports: {
     HBarChart: ({ xAxisData, onBarClick, rankOffset, valueAxisMax }: any) =>
       createElement(

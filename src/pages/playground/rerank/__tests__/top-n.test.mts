@@ -39,7 +39,7 @@ mock.module('@umijs/max', {
   }
 });
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Select: forwardRef<HTMLSelectElement, any>((props, ref) =>
       h(

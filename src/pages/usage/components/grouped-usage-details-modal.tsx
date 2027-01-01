@@ -1,5 +1,5 @@
 import { LeftOutlined, RightOutlined, SearchOutlined } from '@ant-design/icons';
-import { AutoTooltip, OverlayScroller, ScrollerModal } from '@gpustack/core-ui';
+import { AutoTooltip, OverlayScroller, ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Input, List, Typography } from 'antd';
 import React, { useRef, useState } from 'react';

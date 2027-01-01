@@ -1,6 +1,6 @@
 import useCoolColors from '@/hooks/use-cool-colors';
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
-import { SectionTitle } from '@gpustack/core-ui';
+import { SectionTitle } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useSize } from 'ahooks';
 import { Button, Col, Empty, Flex, Row, Segmented, Tooltip } from 'antd';

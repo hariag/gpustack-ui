@@ -28,7 +28,7 @@ const mockLocal = (path: string, exports: Parameters<typeof mock.module>[1]) =>
   mock.module(new URL(path, import.meta.url).href, exports);
 
 mock.module('@ant-design/icons', { namedExports: { HistoryOutlined: empty } });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertInfo: empty,
     DeleteModal: forwardRef(empty),

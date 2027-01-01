@@ -1,6 +1,6 @@
-import { GPUStackVersionAtom } from '@/atoms/user';
+import { TokenFlashVersionAtom } from '@/atoms/user';
 import { useSourceConfigVisible } from '@/pages/_components/source-config';
-import { IconFont, useIntl } from '@gpustack/core-ui';
+import { IconFont, useIntl } from '@tokenflash/core-ui';
 import { request } from '@umijs/max';
 import { Button, Flex, Typography } from 'antd';
 import { useAtomValue } from 'jotai';
@@ -27,7 +27,7 @@ function resultLabel({ status, latest_version }: UpdateResult) {
 export default function Updates() {
   const intl = useIntl();
   const canManage = useSourceConfigVisible();
-  const { version, git_commit } = useAtomValue(GPUStackVersionAtom);
+  const { version, git_commit } = useAtomValue(TokenFlashVersionAtom);
   const [fallback, setFallback] = useState<{
     version: string;
     git_commit?: string;

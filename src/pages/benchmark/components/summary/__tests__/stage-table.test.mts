@@ -8,7 +8,7 @@ let tableProps: any;
 mock.module('antd-style', {
   namedExports: { createStyles: () => () => ({ styles: {} }) }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Table: (props: any) => {
       tableProps = props;

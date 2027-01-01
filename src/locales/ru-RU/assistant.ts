@@ -540,7 +540,7 @@ export default {
   'assistant.questions.readOnly': 'Вопросы закрыты',
   'assistant.tools.enable_capabilities': 'Подготовить инструменты',
   'assistant.tools.get_model_metrics': 'Получить метрики модели',
-  'assistant.tools.inspect_gpustack_source': 'Изучить исходный код TokenFlash',
+  'assistant.tools.inspect_tokenflash_source': 'Изучить исходный код TokenFlash',
   'assistant.tools.inspect_model_diagnostics': 'Диагностика развёртывания',
   'assistant.tools.inspect_request_trace': 'Изучить трассировку запроса',
   'assistant.tools.inspect_system_health': 'Проверить состояние системы',

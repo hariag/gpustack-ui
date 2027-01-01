@@ -1,5 +1,5 @@
 import { SearchOutlined } from '@ant-design/icons';
-import { BaseSelect } from '@gpustack/core-ui';
+import { BaseSelect } from '@tokenflash/core-ui';
 import { Input } from 'antd';
 import FilterOptionGroup from './filter-option-group';
 import type { FilterRenderContext, ResponsiveFilterConfig } from './types';

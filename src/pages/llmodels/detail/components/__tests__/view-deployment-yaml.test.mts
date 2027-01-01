@@ -14,7 +14,7 @@ after(() => dom.window.close());
 const source =
   '# Server-generated export\napiVersion: example/v1\nname: 模型\nreplicas: 0\nenv:\n  EXPLICIT_NULL: null\n';
 let highlighted: any;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     icons: { Yaml: null },
     GSDrawer: ({ open, children, onClose }: any) =>

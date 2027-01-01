@@ -1,7 +1,7 @@
 ---
 name: create-crud-page
 description: >-
-  Scaffold a CRUD list/table page module in gpustack-ui or adopting GPUStack UI packages.
+  Scaffold a CRUD list/table page module in tokenflash-ui or adopting TokenFlash UI packages.
   Use when creating a new page module, building a list/table page, adding a
   create/edit FormDrawer, or setting up the components/config/forms/hooks/services
   structure for a feature.
@@ -15,7 +15,7 @@ description: >-
 2. **Always ask for the API documentation before generating any code** (OpenAPI/Swagger URL, schema file path, or interface description). Derive `config/types.ts` (`FormData`, `ListItem`), `services/` request hooks, and form fields strictly from that schema — never guess field names or endpoints.
 3. **Ask which form layout to scaffold**: (1) a plain form without tabs (default), or (2) a tabbed form using `ScrollSpyTabs` (only when the schema genuinely has multiple grouped sections).
 
-Before building anything: **prioritize reusing shared `components`, `hooks`, and `utils` from `@gpustack/core-ui`** (see `../gpustack-ui-review/references/component-catalog.yaml`).
+Before building anything: **prioritize reusing shared `components`, `hooks`, and `utils` from `@tokenflash/core-ui`** (see `../tokenflash-ui-review/references/component-catalog.yaml`).
 
 ## Module Structure
 
@@ -30,7 +30,7 @@ Create the module under `src/pages/{module}` (or the package's `src/lib/pages/{m
 │   └── types.ts  # TypeScript types only (FormData, ListItem)
 ├── forms/        # index.tsx (+ optional FormContext for complex multi-component forms)
 ├── hooks/        # use-{feature}-columns.tsx, use-create-{feature}.ts
-├── services/     # request hooks via useQueryDataList / useQueryData from @gpustack/core-ui
+├── services/     # request hooks via useQueryDataList / useQueryData from @tokenflash/core-ui
 └── index.tsx     # list page entry
 ```
 
@@ -40,7 +40,7 @@ For multi-tab pages, give each tab its own `{tab}/` subdirectory and keep page-l
 
 ### 1. Components (`components/`)
 - Name the create/edit drawer `add-{feature}-modal.tsx` (keep the `-modal` suffix even when built with `FormDrawer`).
-- Use `FormDrawer` from `@gpustack/core-ui` for create/edit forms (bundles `GSDrawer` + `ColumnWrapper` + `ModalFooter` + `destroyOnHidden={true}`, `dismissible={false}` default; wrap `onSubmit` with `useSubmitLock`'s `guard` in the caller). Use `GSDrawer` with `destroyOnHidden` and `ColumnWrapper` (or explicit `paddingInline: 24` for plain content) for non-form detail drawers.
+- Use `FormDrawer` from `@tokenflash/core-ui` for create/edit forms (bundles `GSDrawer` + `ColumnWrapper` + `ModalFooter` + `destroyOnHidden={true}`, `dismissible={false}` default; wrap `onSubmit` with `useSubmitLock`'s `guard` in the caller). Use `GSDrawer` with `destroyOnHidden` and `ColumnWrapper` (or explicit `paddingInline: 24` for plain content) for non-form detail drawers.
 - Use `DeleteModal` for destructive deletions and `ConfirmModal` for non-destructive confirmations.
 - Extract complex table cell renderers into `{feature}-cell.tsx`.
 
@@ -51,15 +51,15 @@ For multi-tab pages, give each tab its own `{tab}/` subdirectory and keep page-l
 
 ### 3. Forms (`forms/`)
 - Put the main form in `forms/index.tsx`; wrap with `ScrollSpyTabs` only when tabbed.
-- Use `getRuleMessage` from `useAppUtils()` (`@gpustack/core-ui`) for standard required-field validation.
+- Use `getRuleMessage` from `useAppUtils()` (`@tokenflash/core-ui`) for standard required-field validation.
 - Match dynamic add-item fields to schema: plain object → `LabelSelector`, `string[]` → `ListInput`, object array → `MetadataList`.
 - For cascading/dependent selections and async race protection, follow the **form-patterns** skill (`../form-patterns/SKILL.md`).
-- Use `SectionTitle` from `@gpustack/core-ui` (fixed `medium`/`500` weight, not `<Divider titlePlacement="left">`) and pass flush inline `type="link"` `<PlusOutlined />` add buttons via `SectionTitle`'s `extra` prop rather than full-width dashed block buttons.
+- Use `SectionTitle` from `@tokenflash/core-ui` (fixed `medium`/`500` weight, not `<Divider titlePlacement="left">`) and pass flush inline `type="link"` `<PlusOutlined />` add buttons via `SectionTitle`'s `extra` prop rather than full-width dashed block buttons.
 
 ### 4. List Page Entry & Columns (`index.tsx` & `hooks/`)
-- **Data fetching & `pageSize` persistence**: Use `useTableFetch({ key: PaginationKey.X })` from `@gpustack/core-ui` (cross-repo standard) — or `usePaginationStatus(PaginationKey.X)` from `@/hooks/use-pagination-status` in `gpustack-ui` for custom-fetch paginated lists — so `pageSize` persists across route switches.
+- **Data fetching & `pageSize` persistence**: Use `useTableFetch({ key: PaginationKey.X })` from `@tokenflash/core-ui` (cross-repo standard) — or `usePaginationStatus(PaginationKey.X)` from `@/hooks/use-pagination-status` in `tokenflash-ui` for custom-fetch paginated lists — so `pageSize` persists across route switches.
 - **Toolbar**: Use `FilterBar` or `PageTools` (`36px` toolbar height, `8px` left / `12px` right / `16px` bottom margin) with `BaseSelect` for all filter dropdowns (never bare `antd Select`). Trigger queries on filter change with debounce + abort/race cancellation.
-- **Table**: Default to `Table as SealTable` from `@gpustack/core-ui` for all new data tables (never bare `antd Table` for a list/detail/overview table; omit `tableName`/`rowSelection` or disable `showRowNumber`/`columnSettings`/`resizable`/`stickyPagination` on lightweight embedded tables):
+- **Table**: Default to `Table as SealTable` from `@tokenflash/core-ui` for all new data tables (never bare `antd Table` for a list/detail/overview table; omit `tableName`/`rowSelection` or disable `showRowNumber`/`columnSettings`/`resizable`/`stickyPagination` on lightweight embedded tables):
   - Pass `tableName` aligned to `PaginationKey`.
   - Give **every** column a unique `dataIndex` (including render-only action/operation columns) to prevent cell key collisions.
   - Mark primary identifier and action columns `hideable: false`, and action columns `resizable: false`.
@@ -70,13 +70,13 @@ For multi-tab pages, give each tab its own `{tab}/` subdirectory and keep page-l
 - **Card-style lists**: Use `InfiniteScrollerProvider` and Ant Design `Row` / `Col` (no `@media` queries unless requested).
 
 ### 5. APIs & Services (`apis/` & `services/`)
-- Put plain HTTP request functions in `apis/` and wrap them into React hooks in `services/` using `useQueryDataList` (lists) or `useQueryData` (single records; `useRequest` is an alias for `useQueryData`) from `@gpustack/core-ui`. Keep requests action-driven (avoid `useEffect` fetch chains) and guard writes with `useSubmitLock`.
+- Put plain HTTP request functions in `apis/` and wrap them into React hooks in `services/` using `useQueryDataList` (lists) or `useQueryData` (single records; `useRequest` is an alias for `useQueryData`) from `@tokenflash/core-ui`. Keep requests action-driven (avoid `useEffect` fetch chains) and guard writes with `useSubmitLock`.
 
 ### 6. Status Display, Permissions, Styles & i18n
 - **Status & tags**: Route by meaning — `StatusTag` (semantic status with dynamic message, mapped via `StatusMaps`), `StatusDot` (fixed enum, no message), `ThemeTag` (standalone category), `TextAttribute` (subordinate annotation). Never pass raw backend strings (`running`, `pending`) directly to `StatusTag.status`:
 
 ```ts
-import { config, type StatusType } from '@gpustack/core-ui';
+import { config, type StatusType } from '@tokenflash/core-ui';
 
 const { StatusMaps } = config;
 

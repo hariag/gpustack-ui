@@ -1,7 +1,7 @@
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
 import { PlusOutlined } from '@ant-design/icons';
-import { Select as SealSelect, useAppUtils } from '@gpustack/core-ui';
+import { Select as SealSelect, useAppUtils } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Form, message } from 'antd';
 import { createStyles } from 'antd-style';

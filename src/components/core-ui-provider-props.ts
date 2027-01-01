@@ -1,8 +1,8 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { COLOR_PRIMARY } from '@/config/theme/constants';
 import useUserSettings from '@/hooks/use-user-settings';
 import useUserSettingsStorage from '@/hooks/use-user-settings-storage';
-import type { CoreUIProvider } from '@gpustack/core-ui';
+import type { CoreUIProvider } from '@tokenflash/core-ui';
 import { getAllLocales, setLocale, useIntl } from '@umijs/max';
 import type { ComponentProps } from 'react';
 
@@ -36,7 +36,7 @@ export const getCoreUIProviderProps = (
   intl: ProviderProps['i18n']
 ): SharedProviderProps => ({
   config: {
-    apiBaseUrl: GPUSTACK_API_BASE_URL,
+    apiBaseUrl: TOKENFLASH_API_BASE_URL,
     theme: userSettings.theme,
     isDarkTheme: userSettings.isDarkTheme,
     iconUrl: '',

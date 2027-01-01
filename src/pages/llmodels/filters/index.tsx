@@ -1,5 +1,5 @@
 import CategorySelect from '@/pages/_components/category-select';
-import { BaseSelect, FilterForm } from '@gpustack/core-ui';
+import { BaseSelect, FilterForm } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { forwardRef, useImperativeHandle, useRef } from 'react';

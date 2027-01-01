@@ -3,7 +3,7 @@ import {
   PlayCircleOutlined,
   SettingOutlined
 } from '@ant-design/icons';
-import { Table, ThemeTag } from '@gpustack/core-ui';
+import { Table, ThemeTag } from '@tokenflash/core-ui';
 import { Button, Empty, Flex } from 'antd';
 import { accessState } from '../config/access';
 import type { McpCatalogItem, McpTool, McpWorkspace } from '../config/types';

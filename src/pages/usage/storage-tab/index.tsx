@@ -12,7 +12,7 @@
  * so there's no phase filter — just date / scope / volume / user.
  */
 import useCoolColors from '@/hooks/use-cool-colors';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { useAccess, useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Tabs } from 'antd';
@@ -139,7 +139,7 @@ const StorageTab: React.FC = () => {
   // Visibility is a plain ``isVisible(ctx)`` function, evaluated at render —
   // no hooks in a loop.
   const extraBreakdownTabs: ResourceBreakdownExtraTab[] =
-    getGPUStackPlugin()?.usage?.resourceBreakdownExtraTabs ?? [];
+    getTokenFlashPlugin()?.usage?.resourceBreakdownExtraTabs ?? [];
 
   // Bumped on any filter change to snap every mounted table back to page 1;
   // each table owns its own page/sort state otherwise.

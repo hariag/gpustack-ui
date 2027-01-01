@@ -9,7 +9,7 @@ const ExpandedRowGrid: any = ({ children }: any) =>
 ExpandedRowGrid.Cell = ({ children }: any) =>
   createElement('div', { className: 'stub-cell' }, children);
 
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: ({ children }: any) =>
       createElement('span', { className: 'stub-tooltip' }, children),

@@ -1,6 +1,6 @@
 import type { ResourceDevice } from '@/pages/llmodels/detail/config/types';
 import { gpuDeviceLabel } from '@/pages/llmodels/detail/utils/resources';
-import { AutoTooltip, BaseSelect } from '@gpustack/core-ui';
+import { AutoTooltip, BaseSelect } from '@tokenflash/core-ui';
 import { history } from '@umijs/max';
 import type { ReactNode } from 'react';
 import type { ResourceTab, TimeScope } from '../config/types';

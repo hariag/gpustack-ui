@@ -36,7 +36,7 @@ const pending: {
   resolve: (value: unknown) => void;
   reject: (error: unknown) => void;
 }[] = [];
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     LabelInfo: ({ label }: { label: string }) =>
       createElement('span', null, label),

@@ -6,7 +6,7 @@ import {
 } from '@/pages/llmodels/apis';
 import { InstanceStatusMap } from '@/pages/llmodels/config';
 import { ModelInstanceListItem } from '@/pages/llmodels/config/types';
-import { FilterBar } from '@gpustack/core-ui';
+import { FilterBar } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { ConfigProvider, Empty, Table } from 'antd';
 import React, { useEffect, useState } from 'react';

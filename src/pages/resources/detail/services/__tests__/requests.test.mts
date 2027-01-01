@@ -12,7 +12,7 @@ mock.module('@umijs/max', {
 });
 mock.module(
   new URL('../../../../../config/settings.ts', import.meta.url).href,
-  { namedExports: { GPUSTACK_API_BASE_URL: 'v2' } }
+  { namedExports: { TOKENFLASH_API_BASE_URL: 'v2' } }
 );
 const { queryHardwareMetrics, queryResourceDetail, resourceGrafanaHref } =
   await import('../requests');

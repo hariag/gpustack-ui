@@ -1,5 +1,5 @@
 import { SettingOutlined } from '@ant-design/icons';
-import { useBodyScroll } from '@gpustack/core-ui';
+import { useBodyScroll } from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import { Button, Tooltip } from 'antd';
 import React, { useState } from 'react';

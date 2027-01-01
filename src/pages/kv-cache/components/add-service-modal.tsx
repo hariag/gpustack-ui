@@ -2,7 +2,7 @@ import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
 import CompatibilityAlert from '@/pages/llmodels/components/compatible-alert';
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { FormDrawer, ModalFooter, useSubmitLock } from '@gpustack/core-ui';
+import { FormDrawer, ModalFooter, useSubmitLock } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Steps } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';

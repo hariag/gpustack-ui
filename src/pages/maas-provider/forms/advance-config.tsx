@@ -1,8 +1,8 @@
 import { PageActionType } from '@/config/types';
 import useUserSettings from '@/hooks/use-user-settings';
 import useYamlMappingEditor from '@/hooks/use-yaml-mapping-editor';
-import { Input as CInput, IconFont } from '@gpustack/core-ui';
-import { YamlEditor } from '@gpustack/core-ui/yaml-editor';
+import { Input as CInput, IconFont } from '@tokenflash/core-ui';
+import { YamlEditor } from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Button, Form } from 'antd';
 import React, { forwardRef, useImperativeHandle } from 'react';

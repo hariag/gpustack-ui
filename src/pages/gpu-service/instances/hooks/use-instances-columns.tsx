@@ -7,7 +7,7 @@ import {
   DropdownButtons,
   StatusTag,
   type TableColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import { Button } from 'antd';
 import dayjs from 'dayjs';

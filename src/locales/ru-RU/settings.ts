@@ -78,7 +78,7 @@ export default {
   'settings.registerCallback':
     'Зарегистрируйте этот URL у поставщика удостоверений.',
   'settings.casCallback':
-    'Зарегистрируйте этот URL обратного вызова и разрешите динамический параметр gpustack_cas_state. Для входа через CAS откройте консоль по HTTPS на том же хосте.',
+    'Зарегистрируйте этот URL обратного вызова и разрешите динамический параметр tokenflash_cas_state. Для входа через CAS откройте консоль по HTTPS на том же хосте.',
   'settings.username': 'Имя пользователя',
   'settings.fullName': 'Полное имя',
   'settings.avatar': 'URL аватара',
@@ -114,7 +114,7 @@ export default {
   'settings.upgradeReadOnly':
     'Системные настройки на этом Server доступны только для чтения. Если идёт обновление, дождитесь его завершения и снятия ограничения на запись.',
   'settings.keyRequired':
-    'На этом Server нет действующего ключа шифрования. Можно тестировать черновики и сохранять настройки без учётных данных. Для сохранения учётных данных задайте одинаковый GPUSTACK_SYSTEM_SETTINGS_KEY на всех Server или укажите server.settingsKeySecretName в Helm.',
+    'На этом Server нет действующего ключа шифрования. Можно тестировать черновики и сохранять настройки без учётных данных. Для сохранения учётных данных задайте одинаковый TOKENFLASH_SYSTEM_SETTINGS_KEY на всех Server или укажите server.settingsKeySecretName в Helm.',
   'settings.keyUnavailable':
     'Ключ шифрования настроек недоступен или не подходит для расшифровки сохранённых учётных данных. Восстановите исходный ключ на всех Server и повторите попытку. Новый ключ не восстановит существующие данные.',
   'settings.readOnly': 'Только чтение',
@@ -166,9 +166,9 @@ export default {
   'settings.review_required':
     'Управление через развёртывание отключено. Прежние настройки приостановлены. Проверьте их, включите и сохраните для возобновления.',
   'settings.trace_export.setup_required':
-    'Для экспорта включите управляемую трассировку. В Docker задайте GPUSTACK_MANAGED_TRACE_EXPORT=true и пересоздайте контейнер Server. В Helm обновите релиз Server с tracing.managedExport=true.',
+    'Для экспорта включите управляемую трассировку. В Docker задайте TOKENFLASH_MANAGED_TRACE_EXPORT=true и пересоздайте контейнер Server. В Helm обновите релиз Server с tracing.managedExport=true.',
   'settings.log_export.setup_required':
-    'Включите управляемый сбор журналов и разрешите доступ к источникам. В Docker задайте GPUSTACK_MANAGED_LOG_EXPORT=true и пересоздайте контейнер Server. В Helm обновите релиз Server с logging.managedExport=true.',
+    'Включите управляемый сбор журналов и разрешите доступ к источникам. В Docker задайте TOKENFLASH_MANAGED_LOG_EXPORT=true и пересоздайте контейнер Server. В Helm обновите релиз Server с logging.managedExport=true.',
   'settings.trace_export.forwarder_unavailable':
     'Управляемая трассировка включена, но локальная пересылка трассировок недоступна. Проверьте журналы запуска Server и настройки пересылки трассировок.',
   'settings.log_export.forwarder_unavailable':

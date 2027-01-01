@@ -15,12 +15,12 @@ import {
   ModalFooter,
   OverlayScroller,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import {
   checkYamlFile,
   preloadYamlEditor,
   YamlDiffEditor
-} from '@gpustack/core-ui/yaml-editor';
+} from '@tokenflash/core-ui/yaml-editor';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Modal, Space, Upload } from 'antd';
 import classNames from 'classnames';
@@ -473,7 +473,7 @@ const ImportYamlModal: React.FC<ImportYamlModalProps> = ({
     const id = ++fileReadId.current;
     // The same refusals the editor's own Import button makes, run before
     // `text()` — which is itself enough to take the tab down on a large enough
-    // file (gpustack/gpustack#6234), and this screen pays for it twice over
+    // file (tokenflash/tokenflash#6234), and this screen pays for it twice over
     // since the text goes on to back both sides of a diff. Surfaced in the
     // banner rather than as a toast: it renders whether or not a file has been
     // picked yet, so the empty state can say why nothing happened.

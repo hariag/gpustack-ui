@@ -121,7 +121,7 @@ test('preview groups identical known runtimes while retaining all role labels', 
   const engine = {
     backend: 'vLLM',
     backend_version: '0.34.0',
-    image_name: 'gpustack/runner:example',
+    image_name: 'tokenflash/runner:example',
     image_source: 'engine'
   } as PDResolvedRole;
   const router = {

@@ -130,7 +130,7 @@ const assertPlainOptions = (value: unknown, path = 'options') => {
     );
   }
 };
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect,
     IconFont: ({ type, ...props }: any) =>

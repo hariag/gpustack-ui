@@ -1,7 +1,7 @@
 // Transfer a conversation and its card state between tabs in memory.
 // Clear the source only after the receiving tab acknowledges the snapshot.
 
-import { nsKey } from '@gpustack/core-ui/utils';
+import { nsKey } from '@tokenflash/core-ui/utils';
 import type { AssistantMention, AssistantReply, ChatMessage } from './api';
 import { hashUrl } from './assistant-link';
 import type { AttachmentMetadata } from './attachment-chip';
@@ -64,7 +64,7 @@ type Snapshot = {
   deploymentId?: number;
 };
 
-// crypto.randomUUID is unavailable when GPUStack is served over plain HTTP.
+// crypto.randomUUID is unavailable when TokenFlash is served over plain HTTP.
 export function newConversationId() {
   const bytes = window.crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;

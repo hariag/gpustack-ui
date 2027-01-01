@@ -130,8 +130,8 @@ const pdSpan = (
 
 test('vLLM PD defaults to the router dispatch branches wherever the fork occurs', () => {
   const rows = spanTimelineRows([
-    pdSpan('gateway', null, 'gateway', 'gpustack.higress'),
-    pdSpan('worker', 'gateway', 'proxy', 'gpustack.worker'),
+    pdSpan('gateway', null, 'gateway', 'tokenflash.higress'),
+    pdSpan('worker', 'gateway', 'proxy', 'tokenflash.worker'),
     pdSpan('router', 'worker', 'other', 'custom-router'),
     pdSpan('dispatch-p', 'router', 'other', 'custom-router', 'prefill'),
     pdSpan('engine-p', 'dispatch-p', 'engine', 'custom-engine-p', 'prefill'),
@@ -153,7 +153,7 @@ test('vLLM PD defaults to the router dispatch branches wherever the fork occurs'
 
 test('SGLang PD defaults to the engine branches and keeps children expandable', () => {
   const rows = spanTimelineRows([
-    pdSpan('worker', null, 'proxy', 'gpustack.worker'),
+    pdSpan('worker', null, 'proxy', 'tokenflash.worker'),
     pdSpan('engine-p', 'worker', 'engine', 'sglang.prefill'),
     pdSpan('tokenizer', 'engine-p', 'other', 'sglang.prefill'),
     pdSpan('engine-d', 'worker', 'engine', 'sglang.decode'),
@@ -176,7 +176,7 @@ test('SGLang PD defaults to the engine branches and keeps children expandable', 
 
 test('missing or unrelated PD branches leave all retained spans visible', () => {
   const partial = [
-    pdSpan('worker', null, 'proxy', 'gpustack.worker'),
+    pdSpan('worker', null, 'proxy', 'tokenflash.worker'),
     pdSpan('prefill', 'worker', 'engine', 'sglang.prefill'),
     pdSpan('scheduler', 'prefill', 'other', 'sglang.prefill')
   ];

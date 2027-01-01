@@ -21,7 +21,7 @@ const requestNotice = ({ state }: any) =>
   state.error
     ? createElement('p', {}, `Request failed: ${state.error.response.status}`)
     : null;
-mock.module('@gpustack/core-ui', { namedExports: { HeaderLeft: wrap } });
+mock.module('@tokenflash/core-ui', { namedExports: { HeaderLeft: wrap } });
 mock.module('../../../../atoms/user.ts', {
   namedExports: { currentOrganizationIdAtom: atom(null) }
 });

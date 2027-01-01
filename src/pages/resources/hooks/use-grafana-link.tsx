@@ -1,7 +1,7 @@
 import { systemConfigAtom } from '@/atoms/system';
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import type { ModelInstanceDashboardTarget } from '@/pages/llmodels/config/types';
-import { GrafanaIcon } from '@gpustack/core-ui';
+import { GrafanaIcon } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button } from 'antd';
 import { useAtomValue } from 'jotai';
@@ -24,7 +24,7 @@ const useGranfanaLink = (options: {
   // for worker/model/instance/cluster item entry
   const goToModelGrafana = (row: { id: number }) => {
     window.open(
-      `/${GPUSTACK_API_BASE_URL}/models/${row.id}/dashboard`,
+      `/${TOKENFLASH_API_BASE_URL}/models/${row.id}/dashboard`,
       '_blank'
     );
   };
@@ -42,14 +42,14 @@ const useGranfanaLink = (options: {
       query.set('instance_ids', scope.instanceIds.join(','));
     }
     window.open(
-      `/${GPUSTACK_API_BASE_URL}/models/${row.id}/dashboard?${query}`,
+      `/${TOKENFLASH_API_BASE_URL}/models/${row.id}/dashboard?${query}`,
       '_blank'
     );
   };
 
   const goToWorkerGrafana = (row: { id: number }) => {
     window.open(
-      `/${GPUSTACK_API_BASE_URL}/workers/${row.id}/dashboard`,
+      `/${TOKENFLASH_API_BASE_URL}/workers/${row.id}/dashboard`,
       '_blank'
     );
   };
@@ -73,21 +73,21 @@ const useGranfanaLink = (options: {
     }
     const encoded = query.toString();
     window.open(
-      `/${GPUSTACK_API_BASE_URL}/model-instances/${row.id}/dashboard${encoded ? `?${encoded}` : ''}`,
+      `/${TOKENFLASH_API_BASE_URL}/model-instances/${row.id}/dashboard${encoded ? `?${encoded}` : ''}`,
       '_blank'
     );
   };
 
   const goToClusterGrafana = (row: { id: number }) => {
     window.open(
-      `/${GPUSTACK_API_BASE_URL}/clusters/${row.id}/dashboard`,
+      `/${TOKENFLASH_API_BASE_URL}/clusters/${row.id}/dashboard`,
       '_blank'
     );
   };
 
   const goToCacheServiceGrafana = (row: { id: number }) => {
     window.open(
-      `/${GPUSTACK_API_BASE_URL}/cache-services/${row.id}/dashboard`,
+      `/${TOKENFLASH_API_BASE_URL}/cache-services/${row.id}/dashboard`,
       '_blank'
     );
   };

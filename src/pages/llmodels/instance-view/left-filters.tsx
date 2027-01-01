@@ -1,6 +1,6 @@
 import CategorySelect from '@/pages/_components/category-select';
 import { SearchOutlined, SyncOutlined } from '@ant-design/icons';
-import { BaseSelect, type StatusType } from '@gpustack/core-ui';
+import { BaseSelect, type StatusType } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Input, Space } from 'antd';
 import React from 'react';

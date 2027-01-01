@@ -6,7 +6,7 @@ import {
   ShrinkOutlined,
   WarningOutlined
 } from '@ant-design/icons';
-import { AutoTooltip, StatusDot } from '@gpustack/core-ui';
+import { AutoTooltip, StatusDot } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Empty, Flex, Segmented, Tooltip, Tree } from 'antd';
 import { createStyles } from 'antd-style';

@@ -24,7 +24,7 @@ mock.module('@ant-design/icons', {
     WarningOutlined: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ModalFooter: empty,
     ScrollerModal: (props: any) => {

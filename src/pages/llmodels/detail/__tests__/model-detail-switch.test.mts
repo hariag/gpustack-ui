@@ -100,7 +100,7 @@ mock.module('@umijs/max', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     HeaderLeft: wrap,
     PageBreadcrumb: ({ items }: any) =>

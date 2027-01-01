@@ -420,7 +420,7 @@ export interface InstanceLogQueryParams {
 }
 
 // =========== Instance Metrics (K8s proxy) ===========
-// Mirrors the worker.gpustack.ai/v1 InstanceMetrics subresource
+// Mirrors the worker.tokenflash.ai/v1 InstanceMetrics subresource
 // (api/worker/v1/instance.metrics.go in the operator). Field names match the
 // JSON tags exactly.
 

@@ -6,7 +6,7 @@ import {
   FormDrawer,
   ModalFooter,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import React, { useRef, useState } from 'react';
 import { ProviderType, ProviderValueMap } from '../config';

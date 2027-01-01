@@ -1,4 +1,4 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import type { MonitoringCapabilities } from '@/pages/llmodels/detail/config/types';
 import { request } from '@umijs/max';
 import type {
@@ -65,5 +65,5 @@ export const resourceGrafanaHref = (
     ...targetParams(target),
     ...resourceTimeParams(scope)
   }).forEach(([key, value]) => params.set(key, String(value)));
-  return `/${GPUSTACK_API_BASE_URL}${targetPath(target)}/monitoring-dashboard?${params}`;
+  return `/${TOKENFLASH_API_BASE_URL}${targetPath(target)}/monitoring-dashboard?${params}`;
 };

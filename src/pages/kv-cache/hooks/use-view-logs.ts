@@ -1,4 +1,4 @@
-import { PageSize } from '@gpustack/core-ui';
+import { PageSize } from '@tokenflash/core-ui';
 import { useState } from 'react';
 import { CACHE_SERVICES_API } from '../apis';
 import { ServiceStateValueMap } from '../config';

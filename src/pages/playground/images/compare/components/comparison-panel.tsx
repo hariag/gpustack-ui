@@ -1,5 +1,5 @@
 import { MoreOutlined, SettingOutlined } from '@ant-design/icons';
-import { AutoTooltip, BaseSelect, OverlayScroller } from '@gpustack/core-ui';
+import { AutoTooltip, BaseSelect, OverlayScroller } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Dropdown, Flex, MenuProps, Popover } from 'antd';
 import { ReactNode } from 'react';

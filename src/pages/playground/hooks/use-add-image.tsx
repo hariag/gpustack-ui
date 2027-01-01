@@ -4,7 +4,7 @@ import {
   PictureOutlined,
   UploadOutlined
 } from '@ant-design/icons';
-import { DropdownActions } from '@gpustack/core-ui';
+import { DropdownActions } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Input, Tooltip } from 'antd';
 import { useRef, useState } from 'react';

@@ -1,4 +1,4 @@
-import { CollapseContainer } from '@gpustack/core-ui';
+import { CollapseContainer } from '@tokenflash/core-ui';
 import { Flex } from 'antd';
 import { createStyles } from 'antd-style';
 import { useId, useState, type ComponentProps } from 'react';

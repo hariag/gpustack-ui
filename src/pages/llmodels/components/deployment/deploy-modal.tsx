@@ -6,7 +6,7 @@ import {
   GSDrawer,
   ModalFooter,
   useDeferredRequest
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Button } from 'antd';

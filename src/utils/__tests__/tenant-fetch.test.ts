@@ -11,7 +11,7 @@ const nativeFetch = mock.fn(
 const tenantFetch = createTenantFetch(
   nativeFetch,
   tenantHeaders,
-  'https://gpustack.example/#/dashboard'
+  'https://tokenflash.example/#/dashboard'
 );
 
 test('credential-free public fetch bypasses tenant context and keeps its token', async () => {
@@ -30,7 +30,7 @@ test('credential-free public fetch bypasses tenant context and keeps its token',
 test('Request credentials and explicit init overrides choose the correct isolation', async () => {
   nativeFetch.mock.resetCalls();
   tenantHeaders.mock.resetCalls();
-  const anonymous = new Request('https://gpustack.example/v2/public', {
+  const anonymous = new Request('https://tokenflash.example/v2/public', {
     credentials: 'omit',
     headers: { 'X-Public-Token': 'test-token' }
   });
@@ -43,7 +43,7 @@ test('Request credentials and explicit init overrides choose the correct isolati
   assert.equal(forwarded.headers.get('X-Organization-Id'), '42');
   assert.equal(forwarded.headers.get('X-Public-Token'), 'test-token');
 
-  await tenantFetch(new Request('https://gpustack.example/v2/users/me'), {
+  await tenantFetch(new Request('https://tokenflash.example/v2/users/me'), {
     credentials: 'omit'
   });
   assert.equal(tenantHeaders.mock.calls.length, 1);

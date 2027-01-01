@@ -5,7 +5,7 @@ import {
   PlusOutlined,
   RiseOutlined
 } from '@ant-design/icons';
-import { BaseSelect, IconFont, Select } from '@gpustack/core-ui';
+import { BaseSelect, IconFont, Select } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Popconfirm, Spin, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

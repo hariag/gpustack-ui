@@ -28,11 +28,11 @@ const services = [11, 12].map((value) => ({
   provider_name: 'lmcache',
   disabled: false
 }));
-const skipEnv = { GPUSTACK_SKIP_MODEL_EVALUATION: '1' };
+const skipEnv = { TOKENFLASH_SKIP_MODEL_EVALUATION: '1' };
 const evaluateModel = async (
   spec: EvaluateSpec & Pick<ListItem, 'roles'>
 ): Promise<{ results: Partial<EvaluateResult>[] }> => ({
-  results: spec.env?.GPUSTACK_SKIP_MODEL_EVALUATION
+  results: spec.env?.TOKENFLASH_SKIP_MODEL_EVALUATION
     ? [
         {
           compatible: true,
@@ -79,7 +79,7 @@ mock.module('@umijs/max', {
     useIntl: () => ({ formatMessage: ({ id }: any) => id })
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: empty,
     AutoComplete: ({ label, value, onChange, onBlur }: any) =>
@@ -1149,7 +1149,7 @@ test('the evaluation env flag leaves zero replicas unevaluated', async () => {
     source,
     local_path: '/models/test-model'
   };
-  const legacyEnv = { GPUSTACK_SKIP_MODEL_EVALUATION: '0' };
+  const legacyEnv = { TOKENFLASH_SKIP_MODEL_EVALUATION: '0' };
   const changeReplicas = async (replicas: number) => {
     await act(async () =>
       check.current!.handleOnValuesChange({

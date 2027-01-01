@@ -48,7 +48,7 @@ mock.module('@umijs/max', {
 
 // Keep the real pages, forms, ModelSelect, parameter hook and API adapters.
 // Only replace visual controls and browser-only output/scroll machinery.
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Select: forwardRef<HTMLSelectElement, any>((props, ref) =>
       h(
@@ -89,7 +89,7 @@ mock.module('@gpustack/core-ui', {
     useRequestToken: () => () => ({ token: {}, cancel: noop })
   }
 });
-mock.module('@gpustack/core-ui/charts', {
+mock.module('@tokenflash/core-ui/charts', {
   namedExports: { ScatterChart: () => null }
 });
 mock.module('styled-components', {

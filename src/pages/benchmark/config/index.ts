@@ -122,7 +122,7 @@ export const AUTO_TUNE_DEFAULTS = {
 // Random-dataset seed range. The ceiling stays below 2**32 (the seed limit on the
 // generator side) because a multi-stage run derives each stage's seed as
 // base + stage index, so a base near the limit would overflow on the last
-// stages. Mirrors DATASET_SEED_MIN / MAX in gpustack/schemas/benchmark.py.
+// stages. Mirrors DATASET_SEED_MIN / MAX in tokenflash/schemas/benchmark.py.
 export const DATASET_SEED_MIN = 1;
 export const DATASET_SEED_MAX = 2 ** 31 - 1;
 
@@ -422,7 +422,7 @@ export const BENCHMARK_RESERVED_ENV_KEYS = new Set([
   'CURL_CA_BUNDLE'
 ]);
 
-export const BENCHMARK_RESERVED_ENV_PREFIXES = ['GPUSTACK_'];
+export const BENCHMARK_RESERVED_ENV_PREFIXES = ['TOKENFLASH_'];
 
 export const isReservedBenchmarkEnvKey = (key: string): boolean =>
   BENCHMARK_RESERVED_ENV_PREFIXES.some((prefix) => key.startsWith(prefix)) ||

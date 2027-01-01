@@ -86,7 +86,7 @@ const pickDefault = mock.fn(
 mock.module(new URL('../../model-mark.tsx', import.meta.url).href, {
   defaultExport: () => null
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     ColumnWrapper: ({ children, footer }: any) =>
       createElement(Fragment, null, children, footer),
@@ -211,13 +211,13 @@ const DataForm = forwardRef((props: any, ref) => {
     applyCatalogSpec: (values: any) => {
       const pdActive = !!store.roles?.length;
       const env = store.env ?? {};
-      const optOut = env.GPUSTACK_SKIP_MODEL_EVALUATION;
+      const optOut = env.TOKENFLASH_SKIP_MODEL_EVALUATION;
       Object.assign(store, structuredClone(values), {
         env: {
           ...values.env,
           ...(optOut === undefined
             ? {}
-            : { GPUSTACK_SKIP_MODEL_EVALUATION: optOut })
+            : { TOKENFLASH_SKIP_MODEL_EVALUATION: optOut })
         }
       });
       if (pdActive) {
@@ -404,7 +404,7 @@ for (const hasMatchingSpec of [true, false]) {
         await act(async () => selectCluster(2));
         evaluated.mock.resetCalls();
         invalidateEvaluation.mock.resetCalls();
-        const env = { ...store.env, GPUSTACK_SKIP_MODEL_EVALUATION: 'false' };
+        const env = { ...store.env, TOKENFLASH_SKIP_MODEL_EVALUATION: 'false' };
         store.env = env;
         await act(async () =>
           childProps.onValuesChange({ env }, clone(store), { debounce: true })

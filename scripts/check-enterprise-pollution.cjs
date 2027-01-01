@@ -1,7 +1,7 @@
 const { execSync } = require('node:child_process');
 
 // The enterprise build (`dev:enterprise` / `build:enterprise`, run from the
-// gpustack-ui-enterprise workspace root) injects its plugin loader and its seam
+// tokenflash-ui-enterprise workspace root) injects its plugin loader and its seam
 // implementations into six of this repo's tracked files, then reverts them when it
 // exits. Its cleanup covers a normal exit and SIGINT/SIGTERM/SIGHUP — but not
 // SIGKILL, a force-quit or a power loss. What survives that is enterprise code
@@ -22,7 +22,7 @@ const GUARDED_FILES = [
 // Both are unambiguous: the sentinel the sync script wraps its injection in, and
 // any mention of the enterprise package at all. Neither appears anywhere in a
 // clean checkout, so there is nothing legitimate to whitelist.
-const MARKERS = ['ENTERPRISE_PLUGIN_BLOCK_START', 'gpustack-ui-enterprise'];
+const MARKERS = ['ENTERPRISE_PLUGIN_BLOCK_START', 'tokenflash-ui-enterprise'];
 
 const run = (command) => execSync(command, { encoding: 'utf8' });
 
@@ -54,7 +54,7 @@ if (offenders.length) {
     '\n  This repository is open source; the enterprise plugin injection must\n' +
       '  never be committed here. It is left behind when an enterprise dev or\n' +
       '  build run is killed before its cleanup step.\n\n' +
-      '  Run this from the gpustack-ui-enterprise workspace root, then re-stage:\n\n' +
+      '  Run this from the tokenflash-ui-enterprise workspace root, then re-stage:\n\n' +
       '      npm run sync:enterprise-config:clean\n'
   );
   process.exit(1);

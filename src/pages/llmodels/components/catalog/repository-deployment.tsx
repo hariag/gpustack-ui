@@ -1,5 +1,5 @@
 import { PageAction } from '@/config';
-import { GSDrawer } from '@gpustack/core-ui';
+import { GSDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,

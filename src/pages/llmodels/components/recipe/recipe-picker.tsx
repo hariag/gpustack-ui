@@ -6,7 +6,7 @@ import {
   RightOutlined,
   WarningOutlined
 } from '@ant-design/icons';
-import { ModalFooter, ScrollerModal } from '@gpustack/core-ui';
+import { ModalFooter, ScrollerModal } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import {
   Alert,
@@ -968,7 +968,7 @@ const RecipePicker: React.FC<RecipePickerProps> = (props) => {
       ([key, value]) => `${key}=${value}`
     );
     // A disaggregated variant is shown role by role, each written out whole
-    // as it is deployed, and the router GPUStack runs for the PD mode, with
+    // as it is deployed, and the router TokenFlash runs for the PD mode, with
     // what the variant adds to it.
     const roles = selected.disaggregation
       ? rolePreviews(

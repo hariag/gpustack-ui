@@ -15,7 +15,7 @@ import {
   useExpandedRowKeys,
   type ChildGridOptions,
   type TableOrder
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl, useNavigate } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
 import { Button, message, Space } from 'antd';

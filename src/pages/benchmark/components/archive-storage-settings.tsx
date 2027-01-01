@@ -1,4 +1,4 @@
-import { InputNumber, useSubmitLock } from '@gpustack/core-ui';
+import { InputNumber, useSubmitLock } from '@tokenflash/core-ui';
 import { useAccess, useIntl } from '@umijs/max';
 import {
   Alert,

@@ -1,5 +1,5 @@
 import { PasswordReg } from '@/config';
-import { Input as CInput } from '@gpustack/core-ui';
+import { Input as CInput } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import { forwardRef, useImperativeHandle } from 'react';

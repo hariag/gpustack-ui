@@ -1,4 +1,4 @@
-import { CheckboxField, CollapsePanel, InputNumber } from '@gpustack/core-ui';
+import { CheckboxField, CollapsePanel, InputNumber } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form } from 'antd';
 import React, {

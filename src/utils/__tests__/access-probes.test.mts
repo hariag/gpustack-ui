@@ -15,7 +15,7 @@ const mockSource = (specifier: string, exports: Record<string, unknown>) => {
   });
 };
 
-mock.module('@gpustack/core-ui/utils', {
+mock.module('@tokenflash/core-ui/utils', {
   namedExports: {
     nsSession: {
       get: (key: string) => sessionStore.get(key) ?? null,

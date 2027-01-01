@@ -9,7 +9,7 @@ import {
   Select as SealSelect,
   Textarea as SealTextArea,
   useAppUtils
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Form, Tag } from 'antd';
 import React, { useEffect } from 'react';

@@ -1,4 +1,4 @@
-import { nsLocalJSONStorage } from '@gpustack/core-ui/utils';
+import { nsLocalJSONStorage } from '@tokenflash/core-ui/utils';
 import { getDefaultStore } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 

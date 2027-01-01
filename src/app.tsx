@@ -6,17 +6,17 @@ import {
 } from '@/atoms/capabilities';
 import { userSettingsHelperAtom } from '@/atoms/settings';
 import { hydrateTenantContext } from '@/tenant/atoms';
-import { GPUStackVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
+import { TokenFlashVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
 import { setAtomStorage } from '@/atoms/utils';
 import DocumentLanguage from '@/components/document-language';
 import PublicPageProvider from '@/components/public-page-provider';
-import { DEFAULT_ENTER_PAGE, GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { DEFAULT_ENTER_PAGE, TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { COLOR_PRIMARY } from '@/config/theme/constants';
 import ErrorBoundary from '@/layouts/error-boundary';
 import { ensureCurrentLocaleMessages } from '@/locales/load-messages';
-import { canInitializeConsole, getGPUStackPlugin } from '@/plugins';
+import { canInitializeConsole, getTokenFlashPlugin } from '@/plugins';
 import { enterprisePluginReady } from '@/plugins/enterprise-ready';
-import { GPUStackPluginManager } from '@/plugins/manager';
+import { TokenFlashPluginManager } from '@/plugins/manager';
 import { isPluginPublicPage } from '@/plugins/public-routes';
 import { requestConfig } from '@/request-config';
 import {
@@ -40,7 +40,7 @@ import {
   readState,
   writeState
 } from '@/utils/localstore/index';
-import '@gpustack/core-ui/style.css';
+import '@tokenflash/core-ui/style.css';
 import { RequestConfig, history, request as umiRequest } from '@umijs/max';
 import { message } from 'antd';
 
@@ -51,7 +51,7 @@ let routerBasename = '/';
 const isCurrentPublicPage = () =>
   isPluginPublicPage(
     history.location.pathname,
-    GPUStackPluginManager.getAll().values(),
+    TokenFlashPluginManager.getAll().values(),
     routerBasename
   );
 
@@ -95,7 +95,7 @@ export async function getInitialState(): Promise<{
   let pluginData = {};
   if (!isCurrentPublicPage()) {
     try {
-      pluginData = await GPUStackPluginManager.initialize({
+      pluginData = await TokenFlashPluginManager.initialize({
         request: umiRequest,
         isPublicPage: false,
         setUserSettings: (value) =>
@@ -155,7 +155,7 @@ export async function getInitialState(): Promise<{
         // caller commits this user to `initialState`. Errors here are
         // swallowed and logged — fetchUserInfo must still return.
         try {
-          await getGPUStackPlugin()?.login?.onUserFetched?.(data, {
+          await getTokenFlashPlugin()?.login?.onUserFetched?.(data, {
             request: umiRequest
           });
         } catch (err) {
@@ -200,7 +200,7 @@ export async function getInitialState(): Promise<{
       const isDev = data.version?.indexOf('0.0.0') > -1;
       const isRc = data.version?.indexOf('rc') > -1;
 
-      setAtomStorage(GPUStackVersionAtom, {
+      setAtomStorage(TokenFlashVersionAtom, {
         ...data,
         isProd: !isDev && !isRc,
         isDev,
@@ -255,7 +255,7 @@ export async function getInitialState(): Promise<{
 }
 
 export const request: RequestConfig = {
-  baseURL: `/${GPUSTACK_API_BASE_URL}`,
+  baseURL: `/${TOKENFLASH_API_BASE_URL}`,
   ...requestConfig,
   errorConfig: {
     ...requestConfig.errorConfig,

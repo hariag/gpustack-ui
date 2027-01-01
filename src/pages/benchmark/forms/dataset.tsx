@@ -1,5 +1,5 @@
 import { PageAction } from '@/config';
-import { AutoTooltip, Select as SealSelect } from '@gpustack/core-ui';
+import { AutoTooltip, Select as SealSelect } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Select, Tag } from 'antd';
 import React from 'react';

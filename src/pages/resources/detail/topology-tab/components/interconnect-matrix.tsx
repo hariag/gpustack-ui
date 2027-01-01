@@ -1,4 +1,4 @@
-import { CardWrapper, SectionTitle, StatusDot } from '@gpustack/core-ui';
+import { CardWrapper, SectionTitle, StatusDot } from '@tokenflash/core-ui';
 import { Flex, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { useMemo, useState, type ReactNode } from 'react';

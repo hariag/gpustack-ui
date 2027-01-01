@@ -1,5 +1,5 @@
-import { CardWrapper } from '@gpustack/core-ui';
-import { HBarChart } from '@gpustack/core-ui/charts';
+import { CardWrapper } from '@tokenflash/core-ui';
+import { HBarChart } from '@tokenflash/core-ui/charts';
 import React from 'react';
 
 interface TopUserProps {

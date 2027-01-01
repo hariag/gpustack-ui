@@ -1,5 +1,5 @@
 import { FileSkeletonRows } from '@/pages/llmodels/components/model-source/file-skeleton';
-import { AutoTooltip, IconFont, TemplateCard } from '@gpustack/core-ui';
+import { AutoTooltip, IconFont, TemplateCard } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Empty, Flex, Spin } from 'antd';
 import _ from 'lodash';

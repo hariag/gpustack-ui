@@ -13,7 +13,7 @@ import { createRoot } from 'react-dom/client';
 let cascaderProps: any;
 const StubField = ({ className }: any) =>
   createElement('span', { className }, null);
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     Cascader: (props: any) => {
       cascaderProps = props;
@@ -441,7 +441,7 @@ test('a stored source id without its engine alias is rejected until re-picked', 
   try {
     // The Harness seeds providerId 3 + alias 'jev-large'; dropping the
     // alias mimics a persisted config whose payload would omit
-    // decisionModel and silently skip JEV routing (gpustack/gpustack#6353).
+    // decisionModel and silently skip JEV routing (tokenflash/tokenflash#6353).
     await act(async () => {
       form.setFieldValue(
         ['plugins', 'decision-service', 'decisionModel'],

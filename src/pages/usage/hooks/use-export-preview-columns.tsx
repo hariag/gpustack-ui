@@ -17,7 +17,7 @@
  * entity's id is the only thing not spelled out, and it is redundant with a
  * name that still resolves.
  */
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import type { TableColumnType } from 'antd';
 import DeletedTag from '../components/deleted-tag';

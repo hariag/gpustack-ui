@@ -34,7 +34,7 @@ mock.module('@ant-design/icons', {
     TagsOutlined: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     HeaderRight: passChildren,
     IconFont: empty,

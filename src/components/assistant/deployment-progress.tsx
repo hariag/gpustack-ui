@@ -12,7 +12,7 @@ import {
   InstanceRealtimeLogStatus,
   InstanceStatusMapValue
 } from '@/pages/llmodels/config';
-import { PageSize, TextAttribute } from '@gpustack/core-ui';
+import { PageSize, TextAttribute } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Typography } from 'antd';
 import { createContext, useContext, useEffect, useRef } from 'react';

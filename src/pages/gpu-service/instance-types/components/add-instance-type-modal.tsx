@@ -3,7 +3,7 @@ import {
   GSDrawer,
   ModalFooter,
   useSubmitLock
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { message } from 'antd';
 import { useEffect, useRef, useState } from 'react';

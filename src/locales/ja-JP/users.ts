@@ -64,7 +64,7 @@ export default {
   'users.login.getInitialPassword':
     'TokenFlash Server で次のコマンドを実行し、管理者の初期パスワードを取得してください。',
   'users.login.dockerContainerHint':
-    'クイックスタートの場合は gpustack-server を gpustack に置き換えてください。別の名前を指定した場合は、docker ps でサーバーのコンテナ名または ID を確認してください。',
+    'クイックスタートの場合は tokenflash-server を tokenflash に置き換えてください。別の名前を指定した場合は、docker ps でサーバーのコンテナ名または ID を確認してください。',
   'requestPriority.policy.decrease_only': '引き下げのみ',
   'requestPriority.policy.ceiling': '上限内で選択',
   'requestPriority.policy.fixed': '固定',

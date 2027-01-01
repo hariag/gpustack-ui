@@ -1,6 +1,6 @@
 import { StatusMaps } from '@/config';
 import { StatusType } from '@/config/types';
-import { IconFont, icons } from '@gpustack/core-ui';
+import { IconFont, icons } from '@tokenflash/core-ui';
 import _ from 'lodash';
 import React from 'react';
 // Aliased: this module has its own module-private `parseQuantity` (a lenient
@@ -146,12 +146,12 @@ export const profileMemoryMib = (
 };
 
 // A whole card, in thousandths. Mirrors WHOLE_CARD_MILLI in
-// gpustack/utils/resource_usage.py.
+// tokenflash/utils/resource_usage.py.
 export const WHOLE_CARD_MILLI = 1000;
 
 // Share of the whole card a partition profile takes, in thousandths (1000 = a
 // whole card). This MUST stay identical to the server's `slice_share_milli`
-// (gpustack/utils/resource_usage.py): it is the multiplier metering bills on, so
+// (tokenflash/utils/resource_usage.py): it is the multiplier metering bills on, so
 // any divergence means the page and the invoice disagree about how much of a
 // card the instance holds.
 //
@@ -276,7 +276,7 @@ export const GaugeLabelIdMap: Record<GaugeKey, string> = {
   storage: 'gpuservice.instance.utilization.storage'
 };
 
-export const GPUStackFailedStatuses = [
+export const TokenFlashFailedStatuses = [
   InstanceStatusValueMap.CreateFailed,
   InstanceStatusValueMap.SSHPublicKeyCreateFailed,
   InstanceStatusValueMap.PersistentVolumeTypeCreateFailed,
@@ -286,14 +286,14 @@ export const GPUStackFailedStatuses = [
 export const InstanceStatusLabelMap: Record<string, string> = {
   // === K8s Statuses ===
   ...Object.fromEntries(K8SStatuses.map((status) => [status, status])),
-  // === GPUStack Statuses no logs and events===
+  // === TokenFlash Statuses no logs and events===
   [InstanceStatusValueMap.Deleting]: 'Deleting',
   [InstanceStatusValueMap.Stopping]: 'Stopping',
   [InstanceStatusValueMap.Stopped]: 'Stopped',
   [InstanceStatusValueMap.Unknown]: 'Unknown',
   [InstanceStatusValueMap.Starting]: 'Starting',
   ...Object.fromEntries(
-    GPUStackFailedStatuses.map((status) => [status, status])
+    TokenFlashFailedStatuses.map((status) => [status, status])
   )
 };
 

@@ -1,6 +1,6 @@
 import { ChartInteractionHelp } from '@/pages/_components/monitoring';
 import { scopeTimeLabel } from '@/pages/llmodels/detail/utils/time-range';
-import { TextAttribute } from '@gpustack/core-ui';
+import { TextAttribute } from '@tokenflash/core-ui';
 import { Button, Flex } from 'antd';
 import CollectionNotice from '../components/collection-notice';
 import CurrentResourceStats from '../components/current-stats';

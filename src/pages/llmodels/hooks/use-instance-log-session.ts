@@ -1,5 +1,5 @@
 import { createPaginatedWatchStream } from '@/utils/paginated-watch';
-import { useChunkRequest } from '@gpustack/core-ui';
+import { useChunkRequest } from '@tokenflash/core-ui';
 import { isEqual } from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import { MODELS_API, queryModelInstanceDetail } from '../apis';

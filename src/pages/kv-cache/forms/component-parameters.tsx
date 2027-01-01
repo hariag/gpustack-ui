@@ -1,4 +1,4 @@
-import { ListInput } from '@gpustack/core-ui';
+import { ListInput } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex } from 'antd';
 import { createStyles } from 'antd-style';

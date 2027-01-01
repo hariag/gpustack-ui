@@ -3,7 +3,7 @@ import {
   LabelSelector,
   ListInput,
   Select as SealSelect
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Checkbox, Flex, Form, Typography } from 'antd';
 import { RoleLabelMap } from '../../config';

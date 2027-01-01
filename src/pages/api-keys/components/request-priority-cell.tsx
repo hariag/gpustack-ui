@@ -3,7 +3,7 @@ import {
   type RequestPriorityClassItem
 } from '@/hooks/use-request-priority-classes';
 import { getRequestPriorityColor } from '@/pages/users/config';
-import { ThemeTag } from '@gpustack/core-ui';
+import { ThemeTag } from '@tokenflash/core-ui';
 
 type RequestPriorityCellProps = {
   // The class the key runs as, ``null`` when it inherits its owner's.

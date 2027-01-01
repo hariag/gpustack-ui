@@ -1,4 +1,4 @@
-import { useQueryData } from '@gpustack/core-ui';
+import { useQueryData } from '@tokenflash/core-ui';
 import { useCallback } from 'react';
 import { queryGPUServicePublicKeys } from '../apis';
 import { ListItem } from '../config/types';

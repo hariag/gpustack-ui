@@ -1,4 +1,4 @@
-import type { SubDrawerProps } from '@gpustack/core-ui';
+import type { SubDrawerProps } from '@tokenflash/core-ui';
 import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { after, mock, test } from 'node:test';
@@ -14,7 +14,7 @@ import { createPortal } from 'react-dom';
 const empty = () => null;
 const discardShow = mock.fn();
 let drawerProps: SubDrawerProps;
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     DeleteModal: forwardRef((_props, ref) => {
       const [confirmation, setConfirmation] = useState<any>(null);

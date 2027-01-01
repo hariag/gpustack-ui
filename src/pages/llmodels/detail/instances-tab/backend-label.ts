@@ -148,7 +148,7 @@ export const instanceBackendLabel = (
 /** Keep the registry reference available verbatim for inspection and copying. */
 export function runnerLabel(reference: string) {
   const match =
-    /^(?:[\w.-]+(?::\d+)?\/)?gpustack\/runner(?::([^@]+))?(?:@sha256:([a-f0-9]{64}))?$/i.exec(
+    /^(?:[\w.-]+(?::\d+)?\/)?tokenflash\/runner(?::([^@]+))?(?:@sha256:([a-f0-9]{64}))?$/i.exec(
       reference
     );
   if (!match) return null;

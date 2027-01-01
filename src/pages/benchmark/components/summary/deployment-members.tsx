@@ -1,5 +1,5 @@
 import { roleLabel } from '@/pages/llmodels/components/pd/role-status';
-import { AutoTooltip, ThemeTag } from '@gpustack/core-ui';
+import { AutoTooltip, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Flex, Table } from 'antd';
 import React from 'react';
@@ -135,7 +135,7 @@ const DeploymentMembers: React.FC = () => {
       // Per-role overrides land in `env`, and on a PD group they are where
       // prefill and decode actually diverge — measured on Ascend 910B2 they
       // differ down to `HCCL_CONNECT_TIMEOUT` (120 vs 1200). `injected_env` is
-      // what GPUStack set on top (NIXL side channel, UCX devices, backend
+      // what TokenFlash set on top (NIXL side channel, UCX devices, backend
       // defaults), so the two together are the environment the member ran
       // with. Credential values arrive masked.
       title: intl.formatMessage({ id: 'models.form.env' }),

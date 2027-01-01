@@ -1,6 +1,6 @@
 import useAddWorkerMessage from '@/pages/cluster-management/hooks/use-add-worker-message';
 import { getDriverKeysByVendors } from '@/pages/resources/config/gpu-driver';
-import { ColumnWrapper, createAxiosToken, GSDrawer } from '@gpustack/core-ui';
+import { ColumnWrapper, createAxiosToken, GSDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Alert } from 'antd';
 import React, { useEffect } from 'react';

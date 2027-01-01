@@ -50,7 +50,7 @@ const dispatchAction = mock.fn();
 let options: any;
 let coordinateMultiplier = 1000;
 const { Select } = await import('antd');
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     BaseSelect: Select,
     SimpleSelect: Select,
@@ -58,7 +58,7 @@ mock.module('@gpustack/core-ui', {
       createElement('span', props, children)
   }
 });
-mock.module('@gpustack/core-ui/charts', {
+mock.module('@tokenflash/core-ui/charts', {
   namedExports: {
     echarts: { use() {} },
     Chart: forwardRef((props: any, ref) => {

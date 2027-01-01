@@ -1,4 +1,4 @@
-import { BaseSelect, GSDrawer } from '@gpustack/core-ui';
+import { BaseSelect, GSDrawer } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Space, Tabs } from 'antd';
 import type { BenchmarkMonitoringData } from '../../config/monitoring-types';

@@ -26,7 +26,7 @@ mock.module(
     defaultExport: { navigation: 'monitoring-navigation' }
   }
 );
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AutoTooltip: passthrough,
     SectionTitle: passthrough,

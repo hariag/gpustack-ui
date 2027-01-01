@@ -1,6 +1,6 @@
 import nvidia from '@/assets/providers-logo/nvidia.svg';
 import { ArrowUpOutlined, SearchOutlined } from '@ant-design/icons';
-import { IconFont, icons } from '@gpustack/core-ui';
+import { IconFont, icons } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Segmented, Space } from 'antd';
 import type { ReactNode } from 'react';

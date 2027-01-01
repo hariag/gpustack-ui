@@ -1,5 +1,5 @@
 import { queryPriorityClasses } from '@/pages/settings/priority-classes/apis';
-import { useQueryDataList } from '@gpustack/core-ui';
+import { useQueryDataList } from '@tokenflash/core-ui';
 import { useMemoizedFn } from 'ahooks';
 import { useEffect, useMemo, useState } from 'react';
 

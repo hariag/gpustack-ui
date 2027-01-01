@@ -1,4 +1,4 @@
-import { AutoTooltip } from '@gpustack/core-ui';
+import { AutoTooltip } from '@tokenflash/core-ui';
 import { Flex } from 'antd';
 import { formatTraceDuration, type TraceMessage } from './presentation';
 

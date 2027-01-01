@@ -67,7 +67,7 @@ const core = {
     ),
   useAppUtils: () => ({ getRuleMessage: () => 'required' })
 };
-mock.module('@gpustack/core-ui', { namedExports: core });
+mock.module('@tokenflash/core-ui', { namedExports: core });
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({

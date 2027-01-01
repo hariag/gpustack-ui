@@ -1,6 +1,6 @@
 import { suggestScene } from '@/pages/playground/config/scenes';
 import { ClearOutlined, SendOutlined } from '@ant-design/icons';
-import { IconFont } from '@gpustack/core-ui';
+import { IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Input, Tooltip } from 'antd';
 import { imageComparisonLayouts } from '../config';

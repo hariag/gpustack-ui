@@ -9,7 +9,7 @@ import {
   BaseSelect,
   IconFont,
   OverlayScroller
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Checkbox, Dropdown, Popover, Spin, Tooltip } from 'antd';
 import _ from 'lodash';

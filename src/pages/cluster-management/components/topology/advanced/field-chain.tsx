@@ -3,7 +3,7 @@ import {
   MoreOutlined,
   PlusOutlined
 } from '@ant-design/icons';
-import { IconFont, ThemeTag } from '@gpustack/core-ui';
+import { IconFont, ThemeTag } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Dropdown, Flex, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';

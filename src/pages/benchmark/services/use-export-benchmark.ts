@@ -1,4 +1,4 @@
-import { GPUSTACK_API_BASE_URL } from '@/config/settings';
+import { TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { downloadFile, readResponseError } from '@/utils/download-stream';
 import { useIntl } from '@umijs/max';
 import { App } from 'antd';
@@ -30,7 +30,7 @@ export function useExportBenchmark() {
     const fileName = `${name || 'benchmark'}_${date}`;
     try {
       const res = await fetch(
-        `${GPUSTACK_API_BASE_URL}${EXPORT_BENCHMARK_LIST}`,
+        `${TOKENFLASH_API_BASE_URL}${EXPORT_BENCHMARK_LIST}`,
         {
           method: 'POST',
           headers: {

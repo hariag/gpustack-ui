@@ -1,6 +1,6 @@
 import ThumbImg from '@/pages/playground/components/thumb-img';
 import { FileImageOutlined } from '@ant-design/icons';
-import { AlertInfo, IconFont } from '@gpustack/core-ui';
+import { AlertInfo, IconFont } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Tooltip } from 'antd';
 import React, {

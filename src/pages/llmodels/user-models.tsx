@@ -1,13 +1,13 @@
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import useTableFetch from '@/hooks/use-table-fetch';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 import { SearchOutlined, SyncOutlined } from '@ant-design/icons';
 import {
   BaseSelect,
   InfiniteScrollerProvider,
   PageTools,
   StatusDot
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useAccess, useIntl, useNavigate } from '@umijs/max';
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn';
 import { Button, Input, Space } from 'antd';
@@ -62,7 +62,7 @@ const UserModels: React.FC = () => {
   // owns (enterprise: the pricing-detail drawer). Mount it once here —
   // the action's `onClick` drives its open state, so the host never
   // learns what the overlay is. OSS renders nothing.
-  const CardActionOverlay = getGPUStackPlugin()?.myModels?.CardActionOverlay;
+  const CardActionOverlay = getTokenFlashPlugin()?.myModels?.CardActionOverlay;
 
   // Resource guidance needs cluster counts only and is limited to managers.
   const canManageResources = access?.canSeeAdmin || access?.canSeeOrgAdmin;

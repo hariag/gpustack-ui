@@ -1,5 +1,5 @@
 import { SearchOutlined } from '@ant-design/icons';
-import { BaseSelect, FilterForm } from '@gpustack/core-ui';
+import { BaseSelect, FilterForm } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Input } from 'antd';
 import { createStyles } from 'antd-style';

@@ -14,7 +14,7 @@ export const generateSpeechToTextCurlCode = ({
   parameters
 }: Record<string, any>) => {
   const host = window.location.origin;
-  // replace url OPENAI_COMPATIBLE with GPUSTACK
+  // replace url OPENAI_COMPATIBLE with TOKENFLASH
   const api = modelProxy ? `${MODEL_PROXY}/${routeID}/\${YOUR_API_PATH}` : url;
 
   // ========================= Curl =========================

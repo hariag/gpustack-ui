@@ -7,7 +7,7 @@ import {
   AlertInfo,
   useOverlayScroller,
   useRequestToken
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Checkbox, Spin, Tag, Tooltip } from 'antd';
 import _ from 'lodash';

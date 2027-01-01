@@ -47,7 +47,7 @@ mock.module('antd', {
     }
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     SectionTitle: wrap,
     GSDrawer: wrap,

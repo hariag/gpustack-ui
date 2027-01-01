@@ -1,11 +1,11 @@
 import { brandArtwork } from '@/constants/brand';
 import useUserSettings from '@/hooks/use-user-settings';
-import { getGPUStackPlugin } from '@/plugins';
+import { getTokenFlashPlugin } from '@/plugins';
 
 const useLogo = () => {
   const { isDarkTheme, userSettings } = useUserSettings();
 
-  const enterprisePlugin = getGPUStackPlugin();
+  const enterprisePlugin = getTokenFlashPlugin();
   const resolved =
     enterprisePlugin?.branding?.resolveLogos?.(userSettings, isDarkTheme) ?? {};
 

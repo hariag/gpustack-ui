@@ -18,7 +18,7 @@ import {
   ThemeTag,
   TooltipOverlayScroller,
   type ColumnProps
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Tooltip } from 'antd';
 import { ColumnsType } from 'antd/lib/table';

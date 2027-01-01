@@ -19,7 +19,7 @@ class StandaloneHelpTest(unittest.TestCase):
         self.addCleanup(self.work.cleanup)
         self.root = Path(self.work.name) / "original"
         self.output = Path(self.work.name) / "standalone"
-        self.page = b'<html><head><title>GPUStack</title></head><body>GPUStack</body></html>'
+        self.page = b'<html><head><title>TokenFlash</title></head><body>TokenFlash</body></html>'
         self.fixture("sitemap.xml", b"<urlset/>")
         for lang in ("", "zh/"):
             self.fixture(lang + "index.html", self.page)
@@ -33,7 +33,7 @@ class StandaloneHelpTest(unittest.TestCase):
             self.fixture(lang + "image-selector/assets/app.js", b"const a = 1;")
             self.fixture(lang + "assets/fonts/demo.woff2", b"font")
             self.fixture(lang + "assets/katex/LICENSE", b"license")
-            self.fixture(lang + "search/search_index.json", b'{"docs":[{"title":"GPUStack"}]}')
+            self.fixture(lang + "search/search_index.json", b'{"docs":[{"title":"TokenFlash"}]}')
             self.fixture(lang + "search/search_index.json.gz", b"outdated")
             self.fixture(lang + "assets/javascripts/unrelated.js.map", b"source")
             self.fixture(lang + "assets/ignore.py", b"source")

@@ -12,7 +12,7 @@ import {
   IconFont,
   StatusTag,
   type ChildGridOptions
-} from '@gpustack/core-ui';
+} from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Spin, Tooltip } from 'antd';
 import dayjs from 'dayjs';

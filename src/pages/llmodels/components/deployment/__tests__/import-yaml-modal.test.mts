@@ -26,7 +26,7 @@ mock.module('@ant-design/icons', {
     UploadOutlined: empty
   }
 });
-mock.module('@gpustack/core-ui', {
+mock.module('@tokenflash/core-ui', {
   namedExports: {
     AlertBlockInfo: ({ title, message }: any) =>
       createElement('div', { role: 'alert' }, title, message),
@@ -59,7 +59,7 @@ mock.module('@gpustack/core-ui', {
     })
   }
 });
-mock.module('@gpustack/core-ui/yaml-editor', {
+mock.module('@tokenflash/core-ui/yaml-editor', {
   namedExports: {
     checkYamlFile: (file: File) =>
       file.name === 'rejected.txt' ? { id: 'unsupported-file' } : null,
@@ -492,7 +492,7 @@ test('PD confirmation dialog localizes role names instead of showing raw kv-cond
   (withConductor.entries[0].pd_preview.plan.roles as any)['kv-conductor'] = {
     backend: 'KV Conductor',
     backend_version: '0.1.0',
-    image_name: 'gpustack/kv-conductor:0.1.0'
+    image_name: 'tokenflash/kv-conductor:0.1.0'
   };
   importModels.mock.mockImplementation(async () => withConductor);
 
