@@ -1,4 +1,4 @@
-import { initialPasswordAtom, userAtom } from '@/atoms/user';
+import { initialPasswordAtom, USER_INFO_KEY, userAtom } from '@/atoms/user';
 import { resetStorageUserSettings } from '@/atoms/utils';
 import { getCoreUIProviderProps } from '@/components/core-ui-provider-props';
 import DarkMask from '@/components/dark-mask';
@@ -15,11 +15,18 @@ import {
   writeState
 } from '@/utils/localstore/index';
 import { CoreUIProvider } from '@gpustack/core-ui';
+import { nsKey } from '@gpustack/core-ui/utils';
 import { request, useIntl, useModel, useNavigate } from '@umijs/max';
 import { ConfigProvider } from 'antd';
 import CryptoJS from 'crypto-js';
 import { useAtom } from 'jotai';
-import { useCallback, useEffect, useMemo } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef
+} from 'react';
 import { flushSync } from 'react-dom';
 import { updatePassword as updatePasswordApi } from './apis';
 import Background from './components/background';
@@ -61,8 +68,34 @@ const Login = () => {
     [shouldUseCustomLogin, userSettings]
   );
 
+  // A login in a sibling tab shares the session cookie, but did not run
+  // fetchUserInfo or hydrate the memberships in this copy of the app.
+  // Start a normal authenticated bootstrap before atom subscriptions
+  // can navigate with an empty user and the default platform scope.
+  const resumingSession = useRef(false);
+  useLayoutEffect(() => {
+    const resume = (event: StorageEvent) => {
+      if (
+        resumingSession.current ||
+        (event.key !== USER_INFO_KEY && event.key !== nsKey(USER_INFO_KEY)) ||
+        !event.newValue
+      )
+        return;
+      try {
+        const next = JSON.parse(event.newValue);
+        if (!next?.id || next.require_password_change) return;
+      } catch {
+        return;
+      }
+      resumingSession.current = true;
+      window.location.replace('/');
+    };
+    window.addEventListener('storage', resume, true);
+    return () => window.removeEventListener('storage', resume, true);
+  }, []);
+
   const gotoDefaultPage = async (info: any) => {
-    if (!info || info?.require_password_change) {
+    if (resumingSession.current || !info?.id || info?.require_password_change) {
       return;
     }
 
