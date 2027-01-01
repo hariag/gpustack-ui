@@ -615,6 +615,7 @@ export default {
   'benchmark.detail.status.overloaded': 'Aşırı Yük',
   'benchmark.detail.status.declining': 'Verim düşüşü',
   'benchmark.detail.status.healthy': 'Sağlıklı',
+  'benchmark.state.syncFailed': 'Sonuç eşitlenemedi',
   'benchmark.state.stoppedAt': '%{percent} seviyesinde durduruldu',
   'benchmark.detail.stopReason.label': 'Arama şurada bitti',
   'benchmark.detail.stopReason.capacityPlateau': 'verim platosu',

@@ -612,6 +612,7 @@ export default {
   'benchmark.detail.status.overloaded': 'Overloaded',
   'benchmark.detail.status.declining': 'Throughput decline',
   'benchmark.detail.status.healthy': 'Healthy',
+  'benchmark.state.syncFailed': 'Result sync failed',
   'benchmark.state.stoppedAt': 'Stopped at {percent}%',
   'benchmark.detail.stopReason.label': 'Search ended on',
   'benchmark.detail.stopReason.capacityPlateau': 'throughput plateau',

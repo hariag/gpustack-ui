@@ -624,6 +624,7 @@ export default {
   'benchmark.detail.status.overloaded': 'Перегрузка',
   'benchmark.detail.status.declining': 'Снижение пропускной способности',
   'benchmark.detail.status.healthy': 'Норма',
+  'benchmark.state.syncFailed': 'Сбой синхронизации результатов',
   'benchmark.state.stoppedAt': 'Остановлено на {percent}%',
   'benchmark.detail.stopReason.label': 'Поиск остановлен на',
   'benchmark.detail.stopReason.capacityPlateau': 'плато пропускной способности',

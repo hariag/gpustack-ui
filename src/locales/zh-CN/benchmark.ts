@@ -582,6 +582,7 @@ export default {
   'benchmark.detail.status.overloaded': '过载',
   'benchmark.detail.status.declining': '吞吐回落',
   'benchmark.detail.status.healthy': '正常',
+  'benchmark.state.syncFailed': '结果同步失败',
   'benchmark.state.stoppedAt': '已在 {percent}% 处停止',
   'benchmark.detail.stopReason.label': '搜索停止于',
   'benchmark.detail.stopReason.capacityPlateau': '吞吐见顶',

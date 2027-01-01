@@ -120,9 +120,17 @@ const MetricsResult: React.FC<{ data?: any }> = (props) => {
     successRate
   } = requestAccounting(data);
   const duration = recordedNumber(benchmark?.duration);
-  const target =
-    recordedNumber(aggregate?.rate) ??
-    (props.data == null ? recordedNumber(aggregate?.request_rate) : null);
+  // The parent request_rate is a legacy default (often 10). It is not the
+  // target for a staged run while results are loading or unavailable.
+  const stages = detailData?.stages;
+  const singleTarget = () => {
+    if (props.data != null || detailData?.auto_tune) return null;
+    if (stages?.length) {
+      return stages.length === 1 ? recordedNumber(stages[0]?.rate) : null;
+    }
+    return recordedNumber(detailData?.request_rate);
+  };
+  const target = recordedNumber(aggregate?.rate) ?? singleTarget();
   const missingModality =
     modality === 'all'
       ? null

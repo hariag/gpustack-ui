@@ -28,6 +28,11 @@ const BenchmarkStateTag: React.FC<{
   const isRunning = data.state === BenchmarkStatusValueMap.Running;
   const isStopped = data.state === BenchmarkStatusValueMap.Stopped;
   const runningDone = isRunning && data.progress === 100;
+  // A runner can finish successfully even when the worker cannot deliver its
+  // measurements. Make that visible without requiring a hover over a green tag.
+  const syncFailed =
+    data.state === BenchmarkStatusValueMap.Completed &&
+    /\bresult[s]? sync failed\b/i.test(data.state_message || '');
 
   let message = runningDone ? '' : data.state_message;
   if (isStopped && data.progress) {
@@ -44,10 +49,14 @@ const BenchmarkStateTag: React.FC<{
     <StatusTag
       download={isRunning ? { percent: data.progress || 0 } : undefined}
       statusValue={{
-        status: runningDone
-          ? BenchmarkStatus[BenchmarkStatusValueMap.Completed]
-          : BenchmarkStatus[data.state],
-        text: BenchmarkStatusLabelMap[data.state],
+        status: syncFailed
+          ? BenchmarkStatus[BenchmarkStatusValueMap.Error]
+          : runningDone
+            ? BenchmarkStatus[BenchmarkStatusValueMap.Completed]
+            : BenchmarkStatus[data.state],
+        text: syncFailed
+          ? intl.formatMessage({ id: 'benchmark.state.syncFailed' })
+          : BenchmarkStatusLabelMap[data.state],
         message
       }}
     />

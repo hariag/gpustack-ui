@@ -603,6 +603,7 @@ export default {
   'benchmark.detail.status.overloaded': '過負荷',
   'benchmark.detail.status.declining': 'スループット低下',
   'benchmark.detail.status.healthy': '正常',
+  'benchmark.state.syncFailed': '結果の同期に失敗',
   'benchmark.state.stoppedAt': '{percent}% で停止',
   'benchmark.detail.stopReason.label': '探索の終了理由',
   'benchmark.detail.stopReason.capacityPlateau': 'スループットの頭打ち',

@@ -555,6 +555,30 @@ test('legacy report targets use their recorded configuration while stage probes 
   }
 });
 
+test('a run without results uses its one configured stage, never the legacy request rate for a sweep', () => {
+  for (const load_type of ['concurrency', 'fixed_rate']) {
+    detail = { load_type, request_rate: 10, stages: [{ rate: 1 }] };
+    const doc = render();
+    const value = doc.window.document.querySelector('.stage-meta .meta-value');
+    assert.equal(value?.textContent, '1');
+    doc.window.close();
+    for (const config of [
+      { stages: [{ rate: 1 }, { rate: 2 }] },
+      { stages: [], auto_tune: true },
+      { stages: [{}] },
+      { stages: [{ rate: 1 }], auto_tune: true }
+    ]) {
+      detail = { load_type, request_rate: 10, ...config };
+      const unknown = render();
+      assert.doesNotMatch(
+        unknown.window.document.querySelector('.stage-meta')?.textContent || '',
+        /Target/
+      );
+      unknown.window.close();
+    }
+  }
+});
+
 test('raw-only statistics and unsupported metadata do not leak from another benchmark', () => {
   detail = { load_type: 'fixed_rate' };
   const dom = render({
