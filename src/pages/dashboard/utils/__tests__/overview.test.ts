@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DashboardRoute } from '../../config/types';
 import {
+  averageActivity,
   averageQps,
   cachedShare,
   compactCount,
@@ -118,4 +119,16 @@ test('date formatters fall back gracefully on invalid timestamps or unsupported 
     }),
     '02:05'
   );
+});
+test('sparse activity remains visible across day and hour buckets', () => {
+  const hours = (count: number, active: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      active_users: i < active ? 1 : 0
+    }));
+  assert.equal(averageActivity(hours(7, 2)), '0.29');
+  assert.equal(averageActivity(hours(30, 1)), '0.03');
+  assert.equal(averageActivity(hours(24, 1)), '0.04');
+  assert.equal(averageActivity(hours(7, 7)), '1');
+  assert.equal(averageActivity(hours(7, 0)), '0');
+  assert.equal(averageActivity([]), '0');
 });

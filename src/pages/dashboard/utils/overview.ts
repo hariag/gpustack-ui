@@ -14,6 +14,15 @@ export function compactCount(value: number): string {
   return match ? `${(value / match[0]).toFixed(2)}${match[1]}` : String(value);
 }
 
+/** Empty intervals count too. Keep sparse 24-hour and 30-day activity visible. */
+export function averageActivity(buckets: { active_users: number }[]): string {
+  if (!buckets.length) return '0';
+  const average =
+    buckets.reduce((sum, bucket) => sum + bucket.active_users, 0) /
+    buckets.length;
+  return average.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
 export function cachedShare(input: number, cached: number): number | null {
   return input > 0 ? (cached / input) * 100 : null;
 }

@@ -2,7 +2,12 @@ import { IconFont } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Col, Flex, Row, Tooltip, Typography } from 'antd';
 import type { DashboardOverview } from '../config/types';
-import { cachedShare, compactCount, percentageChange } from '../utils/overview';
+import {
+  averageActivity,
+  cachedShare,
+  compactCount,
+  percentageChange
+} from '../utils/overview';
 import OverviewCard from './overview-card';
 import OverviewLabel from './overview-label';
 import css from './overview.module.less';
@@ -54,12 +59,6 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
     data.previous.input_cached_tokens
   );
   const latestActive = data.buckets.at(-1)?.active_users ?? 0;
-  const avgActive = data.buckets.length
-    ? Math.round(
-        data.buckets.reduce((sum, bucket) => sum + bucket.active_users, 0) /
-          data.buckets.length
-      )
-    : 0;
   const definitions = [
     {
       key: 'total_tokens' as const,
@@ -338,7 +337,7 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
                           </OverviewLabel>
                         </span>
                         <span className={css.kpiFooterValue}>
-                          {avgActive.toLocaleString('en-US')}
+                          {averageActivity(data.buckets)}
                         </span>
                       </Flex>
                     </Flex>

@@ -7,6 +7,7 @@ import { Col, Flex, Row, Segmented, theme } from 'antd';
 import { useState } from 'react';
 import type { DashboardOverview } from '../config/types';
 import {
+  averageActivity,
   averageQps,
   compactCount,
   formatTime,
@@ -225,10 +226,6 @@ export default function OverviewTrends({ data }: { data: DashboardOverview }) {
     ]
   });
 
-  const average = data.buckets.length
-    ? data.buckets.reduce((sum, b) => sum + b.active_users, 0) /
-      data.buckets.length
-    : 0;
   const activityValues = [
     {
       label: t(hourly ? 'latestHour' : 'todayActive'),
@@ -238,7 +235,7 @@ export default function OverviewTrends({ data }: { data: DashboardOverview }) {
     {
       label: t(hourly ? 'hourlyAverage' : 'dailyAverage'),
       help: t('averageActivityHelp'),
-      value: String(Math.round(average))
+      value: averageActivity(data.buckets)
     },
     {
       label: t('periodUnique'),
