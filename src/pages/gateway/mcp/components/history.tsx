@@ -109,6 +109,7 @@ export default function History({
       </ToolbarConfigProvider>
       <Table
         rowKey="id"
+        loading={false}
         dataSource={events}
         loadend
         scroll={{ x: true }}

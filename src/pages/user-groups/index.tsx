@@ -27,7 +27,7 @@ import {
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { App, Button, Form, Input, Popconfirm, Select, Space } from 'antd';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const UserGroupsPage: React.FC = () => {
   const intl = useIntl();
@@ -41,6 +41,8 @@ const UserGroupsPage: React.FC = () => {
   const [editing, setEditing] = useState<UserGroupItem | null>(null);
   const [activeGroup, setActiveGroup] = useState<UserGroupItem | null>(null);
   const [members, setMembers] = useState<UserGroupMember[]>([]);
+  const [memberLoading, setMemberLoading] = useState(false);
+  const memberRevision = useRef(0);
   const [users, setUsers] = useState<any[]>([]);
   const [selectedUser, setSelectedUser] = useState<number>();
   const [adding, setAdding] = useState(false);
@@ -61,14 +63,27 @@ const UserGroupsPage: React.FC = () => {
     }
   }, [search]);
 
-  const loadMembers = useCallback(async (groupId: number) => {
-    const [m, u] = await Promise.all([
-      queryGroupMembers(groupId),
-      queryUserDirectory({ page: 1, perPage: 100 }).catch(() => ({ items: [] }))
-    ]);
-    setMembers(Array.isArray(m) ? m : []);
-    setUsers(u?.items || []);
-  }, []);
+  const loadMembers = useCallback(
+    async (groupId: number) => {
+      const revision = ++memberRevision.current;
+      setMemberLoading(true);
+      try {
+        const [m, u] = await Promise.all([
+          queryGroupMembers(groupId),
+          queryUserDirectory({ page: 1, perPage: 100 })
+        ]);
+        if (revision !== memberRevision.current) return;
+        setMembers(Array.isArray(m) ? m : []);
+        setUsers(u?.items || []);
+      } catch {
+        if (revision === memberRevision.current)
+          message.error(intl.formatMessage({ id: 'common.message.failed' }));
+      } finally {
+        if (revision === memberRevision.current) setMemberLoading(false);
+      }
+    },
+    [message, intl]
+  );
 
   useEffect(() => {
     void load();
@@ -81,6 +96,9 @@ const UserGroupsPage: React.FC = () => {
     if (activeGroup) {
       void loadMembers(activeGroup.id);
     }
+    return () => {
+      ++memberRevision.current;
+    };
   }, [activeGroup, loadMembers]);
 
   const openCreate = () => {
@@ -320,6 +338,7 @@ const UserGroupsPage: React.FC = () => {
                 </Button>
               </Space>
               <SealTable
+                loading={memberLoading}
                 rowKey="user_id"
                 dataSource={members}
                 pagination={{ hideOnSinglePage: true, pageSize: 100 }}

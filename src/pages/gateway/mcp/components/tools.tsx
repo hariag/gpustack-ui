@@ -37,6 +37,7 @@ export default function Tools({ data, onManage, onView, onClients }: Props) {
         </Button>
       </Flex>
       <Table
+        loading={false}
         dataSource={data.tools}
         rowKey="slug"
         loadend

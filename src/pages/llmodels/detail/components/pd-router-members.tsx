@@ -180,6 +180,7 @@ export default function PDRouterMembers({
       ) : (
         <SealTable
           rowKey="id"
+          loading={false}
           dataSource={members}
           columns={columns}
           scroll={{ x: true }}

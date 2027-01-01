@@ -107,6 +107,7 @@ export default function Clients({
       {!tools.length && <Alert type="info" showIcon title={t('noExternal')} />}
       <Table
         rowKey="id"
+        loading={false}
         dataSource={data.clients}
         loadend
         scroll={{ x: true }}

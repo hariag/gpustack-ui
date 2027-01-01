@@ -65,6 +65,7 @@ import {
   Space,
   Switch,
   Tabs,
+  Tag,
   Typography
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -585,12 +586,39 @@ const BudgetsAndCostCentersTab: React.FC = () => {
   const [budgets, setBudgets] = useState<BillingBudgetItem[]>([]);
   const [centers, setCenters] = useState<CostCenterItem[]>([]);
   const orgs = useBillableOrgs();
-  const { org } = usePricing();
+  const { org, l } = usePricing();
+  const [loading, setLoading] = useState(true);
+  const [assignmentsLoading, setAssignmentsLoading] = useState(false);
+  const assignmentsRevision = useRef(0);
+  const tableRevision = useRef(0);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<BillingBudgetItem | null>(
     null
   );
   const [budgetForm] = Form.useForm();
+  const budgetOwner = Form.useWatch('owner_principal_id', budgetForm);
+  const allSpend = l('全组织', 'Entire organization');
+  const centerName = (id?: number | null) =>
+    id == null
+      ? allSpend
+      : centers.find((item) => item.id === id)?.name || '#' + id;
+  const scopeColumn = {
+    title: t('principal'),
+    dataIndex: 'owner_principal_id',
+    render: (owner?: number | null) =>
+      owner == null ? t('platform') : orgName(orgs, owner)
+  };
+  const statusColumn = {
+    title: intl.formatMessage({ id: 'common.table.status' }),
+    width: 108,
+    dataIndex: 'enabled',
+    render: (active: boolean) =>
+      active ? (
+        <Tag color="success">{l('已启用', 'Enabled')}</Tag>
+      ) : (
+        <Tag>{l('未启用', 'Disabled')}</Tag>
+      )
+  };
 
   const [centerOpen, setCenterOpen] = useState(false);
   const [editingCenter, setEditingCenter] = useState<CostCenterItem | null>(
@@ -605,30 +633,63 @@ const BudgetsAndCostCentersTab: React.FC = () => {
   const [assignForm] = Form.useForm();
 
   const loadAll = useCallback(async () => {
-    const [b, c] = await Promise.all([
-      queryBillingBudgets().catch(() => []),
-      queryCostCenters().catch(() => [])
-    ]);
-    setBudgets(Array.isArray(b) ? b : []);
-    setCenters(Array.isArray(c) ? c : []);
-  }, []);
+    const id = ++tableRevision.current;
+    setLoading(true);
+    try {
+      const [b, c] = await Promise.allSettled([
+        queryBillingBudgets(),
+        queryCostCenters()
+      ]);
+      if (id !== tableRevision.current) return;
+      if (b.status === 'fulfilled') setBudgets(b.value || []);
+      if (c.status === 'fulfilled') setCenters(c.value || []);
+      if (b.status === 'rejected' || c.status === 'rejected')
+        message.error(billingLabel(intl.locale)('loadError'));
+    } finally {
+      if (id === tableRevision.current) setLoading(false);
+    }
+  }, [intl.locale, message]);
 
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
 
   const loadAssignments = async (cc: CostCenterItem) => {
+    const id = ++assignmentsRevision.current;
+    if (activeCenter?.id !== cc.id) {
+      assignForm.resetFields();
+      setAssignments([]);
+    }
     setActiveCenter(cc);
+    setAssignmentsLoading(true);
     try {
       const list = await queryCostCenterAssignments(cc.id);
-      setAssignments(Array.isArray(list) ? list : []);
+      if (id === assignmentsRevision.current)
+        setAssignments(Array.isArray(list) ? list : []);
     } catch {
-      setAssignments([]);
+      if (id === assignmentsRevision.current) message.error(t('loadError'));
+    } finally {
+      if (id === assignmentsRevision.current) setAssignmentsLoading(false);
     }
   };
 
   const handleSaveBudget = async () => {
-    const values = await budgetForm.validateFields();
+    const values = await budgetForm.validateFields().catch(() => null);
+    if (!values) return;
+    if (values.warn_threshold_pct > values.critical_threshold_pct) {
+      budgetForm.setFields([
+        {
+          name: 'critical_threshold_pct',
+          errors: [
+            l(
+              '严重阈值不能低于预警阈值',
+              'The critical threshold must be at least the warning threshold'
+            )
+          ]
+        }
+      ]);
+      return;
+    }
     try {
       if (editingBudget) {
         await updateBillingBudget(editingBudget.id, values);
@@ -646,7 +707,8 @@ const BudgetsAndCostCentersTab: React.FC = () => {
   };
 
   const handleSaveCenter = async () => {
-    const values = await centerForm.validateFields();
+    const values = await centerForm.validateFields().catch(() => null);
+    if (!values) return;
     try {
       if (editingCenter) {
         await updateCostCenter(editingCenter.id, values);
@@ -715,6 +777,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         <SealTable
           rowKey="id"
           dataSource={budgets}
+          loading={loading}
           stickyPagination={false}
           scroll={{ x: true }}
           pagination={{ hideOnSinglePage: true, pageSize: 100 }}
@@ -723,6 +786,13 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               title: intl.formatMessage({ id: 'common.table.name' }),
               dataIndex: 'name'
             },
+            scopeColumn,
+            {
+              title: t('cost_center'),
+              dataIndex: 'cost_center_id',
+              render: centerName
+            },
+            statusColumn,
             {
               title: t('spendLimit'),
               dataIndex: 'current_spend',
@@ -741,7 +811,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                   />
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                     {formatCurrencyAmount(r.current_spend, r.currency)} /{' '}
-                    {r.monthly_limit}
+                    {formatCurrencyAmount(r.monthly_limit, r.currency)}
                   </Typography.Text>
                 </Flex>
               )
@@ -763,6 +833,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                     title={intl.formatMessage({ id: 'common.button.edit' })}
                     onClick={() => {
                       setEditingBudget(r);
+                      budgetForm.resetFields();
                       budgetForm.setFieldsValue(r);
                       setBudgetOpen(true);
                     }}
@@ -810,7 +881,10 @@ const BudgetsAndCostCentersTab: React.FC = () => {
             onClick={() => {
               setEditingCenter(null);
               centerForm.resetFields();
-              centerForm.setFieldsValue({ enabled: true });
+              centerForm.setFieldsValue({
+                enabled: true,
+                owner_principal_id: org
+              });
               setCenterOpen(true);
             }}
           >
@@ -820,6 +894,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         <SealTable
           rowKey="id"
           dataSource={centers}
+          loading={loading}
           stickyPagination={false}
           scroll={{ x: true }}
           pagination={{ hideOnSinglePage: true, pageSize: 100 }}
@@ -838,6 +913,8 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               dataIndex: 'description',
               render: (v: string) => v || '-'
             },
+            scopeColumn,
+            statusColumn,
             {
               title: intl.formatMessage({ id: 'common.table.operation' }),
               dataIndex: 'operation',
@@ -873,7 +950,27 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                   />
                   <Popconfirm
                     title={intl.formatMessage({ id: 'common.button.delete' })}
-                    onConfirm={() => void deleteCostCenter(r.id).then(loadAll)}
+                    description={l(
+                      '已有费用会保留，归属规则将同时移除。',
+                      'Past charges are retained. Assignment rules will be removed.'
+                    )}
+                    onConfirm={async () => {
+                      if (budgets.some((b) => b.cost_center_id === r.id)) {
+                        message.warning(
+                          l(
+                            '请先删除关联预算，再删除成本中心。',
+                            'Remove linked budgets first.'
+                          )
+                        );
+                        return;
+                      }
+                      try {
+                        await deleteCostCenter(r.id);
+                        await loadAll();
+                      } catch (err) {
+                        message.error(failureText(err, l));
+                      }
+                    }}
                   >
                     <Button
                       type="text"
@@ -901,7 +998,11 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         destroyOnHidden
       >
         <Form form={budgetForm} layout="vertical">
-          <Form.Item name="name" label={t('name')} rules={[{ required: true }]}>
+          <Form.Item
+            name="name"
+            label={t('name')}
+            rules={[{ required: true, whitespace: true, max: 128 }]}
+          >
             <Input />
           </Form.Item>
           <Row gutter={12}>
@@ -913,6 +1014,9 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               >
                 <Select
                   disabled={Boolean(org || editingBudget)}
+                  onChange={() =>
+                    budgetForm.setFieldValue('cost_center_id', undefined)
+                  }
                   showSearch={{ optionFilterProp: 'label' }}
                   options={orgOptions(orgs)}
                 />
@@ -922,12 +1026,47 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               <Form.Item
                 name="monthly_limit"
                 label={t('limit')}
-                rules={[{ required: true }]}
+                rules={[
+                  {
+                    required: true,
+                    type: 'number',
+                    transform: Number,
+                    min: 0.00000001,
+                    max: 999999999999.9999
+                  }
+                ]}
               >
-                <InputNumber min={0} style={{ width: '100%' }} />
+                <InputNumber
+                  stringMode
+                  min={0}
+                  precision={8}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </Col>
           </Row>
+          <Form.Item name="cost_center_id" label={t('cost_center')}>
+            <Select
+              disabled={!budgetOwner || Boolean(editingBudget)}
+              showSearch={{ optionFilterProp: 'label' }}
+              allowClear
+              placeholder={
+                budgetOwner
+                  ? allSpend
+                  : l('请先选择组织', 'Select an organization first')
+              }
+              options={centers
+                .filter(
+                  (item) =>
+                    item.owner_principal_id === budgetOwner &&
+                    (item.enabled || item.id === editingBudget?.cost_center_id)
+                )
+                .map((item) => ({
+                  value: item.id,
+                  label: item.name + ' · ' + item.code
+                }))}
+            />
+          </Form.Item>
           <Row gutter={12}>
             <Col span={8}>
               <Form.Item
@@ -937,6 +1076,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                 })}
               >
                 <Select
+                  disabled={Boolean(editingBudget)}
                   options={[
                     { value: 'USD', label: 'USD' },
                     { value: 'CNY', label: 'CNY' },
@@ -946,13 +1086,31 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="warn_threshold_pct" label={t('warn')}>
-                <InputNumber min={1} max={100} style={{ width: '100%' }} />
+              <Form.Item
+                name="warn_threshold_pct"
+                label={t('warn')}
+                rules={[{ required: true }]}
+              >
+                <InputNumber
+                  min={1}
+                  max={100}
+                  precision={0}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="critical_threshold_pct" label={t('critical')}>
-                <InputNumber min={1} max={100} style={{ width: '100%' }} />
+              <Form.Item
+                name="critical_threshold_pct"
+                label={t('critical')}
+                rules={[{ required: true }]}
+              >
+                <InputNumber
+                  min={1}
+                  max={100}
+                  precision={0}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </Col>
           </Row>
@@ -961,7 +1119,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
             valuePropName="checked"
             label={t('enabled')}
           >
-            <Switch />
+            <Switch aria-label={t('enabled')} />
           </Form.Item>
         </Form>
       </Modal>
@@ -974,10 +1132,27 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         destroyOnHidden
       >
         <Form form={centerForm} layout="vertical">
-          <Form.Item name="code" label={t('code')} rules={[{ required: true }]}>
+          <Form.Item name="owner_principal_id" label={t('scope')}>
+            <Select
+              disabled={Boolean(org || editingCenter)}
+              options={orgOptions(orgs)}
+              showSearch={{ optionFilterProp: 'label' }}
+              allowClear
+              placeholder={t('platform')}
+            />
+          </Form.Item>
+          <Form.Item
+            name="code"
+            label={t('code')}
+            rules={[{ required: true, whitespace: true, max: 64 }]}
+          >
             <Input disabled={!!editingCenter} />
           </Form.Item>
-          <Form.Item name="name" label={t('name')} rules={[{ required: true }]}>
+          <Form.Item
+            name="name"
+            label={t('name')}
+            rules={[{ required: true, whitespace: true, max: 128 }]}
+          >
             <Input />
           </Form.Item>
           <Form.Item name="description" label={t('desc')}>
@@ -988,7 +1163,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
             valuePropName="checked"
             label={t('enabled')}
           >
-            <Switch />
+            <Switch aria-label={t('enabled')} />
           </Form.Item>
         </Form>
       </Modal>
@@ -1001,7 +1176,10 @@ const BudgetsAndCostCentersTab: React.FC = () => {
             ? `${intl.formatMessage({ id: 'enterprise.billing.assignments' })} — ${activeCenter.code}`
             : ''
         }
-        onClose={() => setActiveCenter(null)}
+        onClose={() => {
+          ++assignmentsRevision.current;
+          setActiveCenter(null);
+        }}
       >
         <div style={{ paddingInline: 24 }}>
           <Flex vertical gap={16}>
@@ -1025,7 +1203,10 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                   ]}
                 />
               </Form.Item>
-              <Form.Item name="target_ref" rules={[{ required: true }]}>
+              <Form.Item
+                name="target_ref"
+                rules={[{ required: true, whitespace: true, max: 191 }]}
+              >
                 <Input placeholder={t('refHint')} style={{ width: 180 }} />
               </Form.Item>
               <Button type="primary" htmlType="submit" icon={<PlusOutlined />}>
@@ -1035,6 +1216,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
             <SealTable
               rowKey="id"
               dataSource={assignments}
+              loading={assignmentsLoading}
               stickyPagination={false}
               scroll={{ x: true }}
               pagination={{ hideOnSinglePage: true, pageSize: 100 }}

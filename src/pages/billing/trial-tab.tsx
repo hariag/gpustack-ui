@@ -228,7 +228,7 @@ function EventFields({
                         ? 100000
                         : undefined
                   }
-                  precision={whole ? 0 : 8}
+                  precision={whole ? 0 : undefined}
                   controls={false}
                   style={{ width: '100%' }}
                 />
@@ -439,6 +439,7 @@ export function TrialTab({ initial }: { initial: TrialSelection }) {
           const [cn, en, Icon] = scenarioNames[key];
           return (
             <button
+              aria-label={l(cn, en)}
               key={key}
               type="button"
               aria-pressed={key === scenario}
