@@ -11,6 +11,24 @@
   --playground-panel: var(--ant-color-bg-container);
   min-width: 0;
 
+  .provider-notice {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ant-margin-xs);
+    color: var(--ant-color-text-secondary);
+    font-size: var(--ant-font-size-sm);
+    line-height: 1.6;
+    padding: var(--ant-padding-xs) var(--layout-content-inlinepadding) 0;
+    .anticon {
+      color: var(--ant-color-primary);
+    }
+  }
+
+  .model-item .provider-notice {
+    padding: var(--ant-padding-xs) var(--ant-padding-sm);
+    background-color: var(--ant-color-primary-bg);
+  }
+
   .image-compare,
   .multiple-chat {
     height: var(--playground-height);

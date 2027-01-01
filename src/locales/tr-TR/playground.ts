@@ -1,4 +1,23 @@
 export default {
+  'playground.provider.external': 'Harici sağlayıcı',
+  'playground.provider.notice':
+    'Sohbet, geçmişiyle birlikte harici sağlayıcıya gönderilecek. Ücret uygulanabilir.',
+  'playground.provider.params':
+    'Sağlayıcı parametreleri reddetti. Modeli ve üretim ayarlarını kontrol edin.',
+  'playground.provider.credential':
+    'Sağlayıcı kimlik doğrulaması başarısız. Yöneticiden anahtarı kontrol etmesini isteyin.',
+  'playground.provider.balance':
+    'Sağlayıcı bakiyesi yetersiz. Yöneticiye başvurun.',
+  'playground.provider.denied':
+    'Sağlayıcı modele erişimi reddetti. Yöneticiye başvurun.',
+  'playground.provider.model':
+    'Model bulunamadı. Model adını ve hizmet adresini kontrol edin.',
+  'playground.provider.rate':
+    'Sağlayıcının istek sınırına ulaşıldı. Daha sonra tekrar deneyin.',
+  'playground.provider.timeout':
+    'Sağlayıcı zaman aşımına uğradı. Daha sonra tekrar deneyin.',
+  'playground.provider.failed':
+    'Sağlayıcı isteği tamamlayamadı. Daha sonra tekrar deneyin.',
   'playground.ocr.task': 'Tanıma görevi',
   'playground.ocr.task.placeholder':
     'Çıkarılacak metin, tablo veya alanları belirtin',
@@ -425,7 +444,8 @@ export default {
   'playground.tools.example.token_throughput': 'Üretim hızı',
   'playground.tools.example.cache_hit_rate': 'Önbellek isabet oranı',
   'playground.tools.example.mean_latency': 'Ortalama gecikme',
-  'playground.decision.confidenceHint': 'Güven, modelin ayrı bir puanıdır. Aşağıdaki yüzdeler seçeneklerin göreli olasılıklarıdır.',
+  'playground.decision.confidenceHint':
+    'Güven, modelin ayrı bir puanıdır. Aşağıdaki yüzdeler seçeneklerin göreli olasılıklarıdır.',
   'playground.tools.examples': 'Örnekler',
   'playground.tools.definition': 'Tanım',
   'playground.tools.tag.builtin': 'Yerleşik',

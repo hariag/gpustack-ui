@@ -45,6 +45,7 @@ import useChatCompletion, {
 import { useInitLLmMeta } from '../../hooks/use-init-llm';
 import '../../style/model-item.less';
 import { generateLLMCode } from '../../view-code/llm';
+import ProviderNotice from '../provider-notice';
 import ReferenceParams from '../reference-params';
 import ToolsConfig from '../tools-config';
 import ViewCommonCode from '../view-common-code';
@@ -127,7 +128,7 @@ const ModelItem: React.FC<ModelItemProps> = forwardRef((props, ref) => {
     messageList,
     pendingToolCalls,
     loading
-  } = useChatCompletion(scroller);
+  } = useChatCompletion(scroller, (id) => intl.formatMessage({ id }));
 
   const requestParameters = useMemo(() => {
     return {
@@ -179,7 +180,7 @@ const ModelItem: React.FC<ModelItemProps> = forwardRef((props, ref) => {
     currentMessage: Omit<MessageItem, 'uid'>,
     latestModels?: Global.BaseOption<string>[] | null
   ) => {
-    if (pendingToolCalls) {
+    if (pendingToolCalls || !parameters.model) {
       return;
     }
     const currentMsg = generateValidMessage(currentMessage);
@@ -498,6 +499,7 @@ const ModelItem: React.FC<ModelItemProps> = forwardRef((props, ref) => {
           </Popover>
         </span>
       </div>
+      <ProviderNotice options={modelFullList} model={parameters.model} />
       <SystemMessage
         showApplyToAll={true}
         systemMessage={systemMessage}

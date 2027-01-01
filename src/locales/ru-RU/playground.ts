@@ -1,4 +1,23 @@
 export default {
+  'playground.provider.external': 'Внешний провайдер',
+  'playground.provider.notice':
+    'Переписка вместе с историей будет передана внешнему провайдеру. Возможна дополнительная плата.',
+  'playground.provider.params':
+    'Провайдер отклонил параметры. Проверьте модель и настройки генерации.',
+  'playground.provider.credential':
+    'Ошибка авторизации у провайдера. Попросите администратора проверить ключ.',
+  'playground.provider.balance':
+    'Недостаточно средств у провайдера. Обратитесь к администратору.',
+  'playground.provider.denied':
+    'Провайдер запретил доступ к модели. Обратитесь к администратору.',
+  'playground.provider.model':
+    'Модель не найдена. Проверьте её имя и адрес сервиса.',
+  'playground.provider.rate':
+    'Превышен лимит запросов провайдера. Повторите попытку позже.',
+  'playground.provider.timeout':
+    'Время ожидания ответа истекло. Повторите попытку позже.',
+  'playground.provider.failed':
+    'Провайдер не выполнил запрос. Повторите попытку позже.',
   'playground.ocr.task': 'Задача',
   'playground.ocr.task.placeholder':
     'Укажите текст, таблицы или поля для извлечения',
@@ -426,7 +445,8 @@ export default {
   'playground.tools.example.token_throughput': 'Скорость генерации',
   'playground.tools.example.cache_hit_rate': 'Попадания в кэш',
   'playground.tools.example.mean_latency': 'Среднее время',
-  'playground.decision.confidenceHint': 'Уверенность — отдельная оценка модели. Проценты ниже показывают относительную вероятность вариантов.',
+  'playground.decision.confidenceHint':
+    'Уверенность — отдельная оценка модели. Проценты ниже показывают относительную вероятность вариантов.',
   'playground.tools.examples': 'Примеры',
   'playground.tools.definition': 'Определение',
   'playground.tools.tag.builtin': 'Встроенный',

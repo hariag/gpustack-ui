@@ -1,4 +1,22 @@
 export default {
+  'playground.provider.external': '外部プロバイダー',
+  'playground.provider.notice':
+    '会話履歴を含むメッセージが外部プロバイダーに送信されます。料金が発生する場合があります。',
+  'playground.provider.params': 'モデルと生成パラメーターを確認してください。',
+  'playground.provider.credential':
+    'プロバイダーの認証に失敗しました。管理者に API キーの確認を依頼してください。',
+  'playground.provider.balance':
+    'プロバイダーの残高が不足しています。管理者にお問い合わせください。',
+  'playground.provider.denied':
+    'このモデルへのアクセスが拒否されました。管理者にお問い合わせください。',
+  'playground.provider.model':
+    'プロバイダーのモデル名とエンドポイントを確認してください。',
+  'playground.provider.rate':
+    'プロバイダーのレート制限に達しました。しばらくしてから再試行してください。',
+  'playground.provider.timeout':
+    '応答がタイムアウトしました。しばらくしてから再試行してください。',
+  'playground.provider.failed':
+    'リクエストを完了できませんでした。しばらくしてから再試行してください。',
   'playground.ocr.task': '認識タスク',
   'playground.ocr.task.placeholder': '抽出するテキスト、表、項目を入力',
   'playground.ocr.template': 'テンプレート',
@@ -428,7 +446,8 @@ export default {
   'playground.tools.example.token_throughput': 'トークン生成速度',
   'playground.tools.example.cache_hit_rate': 'キャッシュヒット率',
   'playground.tools.example.mean_latency': '平均応答時間',
-  'playground.decision.confidenceHint': '信頼度はモデルが別に返すスコアです。下の割合は各選択肢の相対確率です。',
+  'playground.decision.confidenceHint':
+    '信頼度はモデルが別に返すスコアです。下の割合は各選択肢の相対確率です。',
   'playground.tools.examples': 'サンプル',
   'playground.tools.definition': '定義',
   'playground.tools.tag.builtin': '組み込み',

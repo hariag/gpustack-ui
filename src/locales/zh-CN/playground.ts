@@ -1,4 +1,15 @@
 export default {
+  'playground.provider.external': '外部服务商',
+  'playground.provider.notice':
+    '对话内容及历史消息会发送至外部服务商，可能产生费用。',
+  'playground.provider.params': '服务商不接受当前参数，请检查模型和生成设置。',
+  'playground.provider.credential': '服务商认证失败，请管理员检查服务商密钥。',
+  'playground.provider.balance': '服务商余额不足，请联系管理员。',
+  'playground.provider.denied': '服务商未授权访问该模型，请联系管理员。',
+  'playground.provider.model': '服务商找不到该模型，请检查模型名称和服务地址。',
+  'playground.provider.rate': '已达到服务商调用频率上限，请稍后重试。',
+  'playground.provider.timeout': '服务商响应超时，请稍后重试。',
+  'playground.provider.failed': '服务商未能完成本次请求，请稍后重试。',
   'playground.ocr.task': '识别任务',
   'playground.ocr.task.placeholder': '描述需要提取的文字、表格或字段',
   'playground.ocr.template': '任务模板',
@@ -399,7 +410,8 @@ export default {
   'playground.tools.example.token_throughput': '词元吞吐率',
   'playground.tools.example.cache_hit_rate': '缓存命中率',
   'playground.tools.example.mean_latency': '平均请求耗时',
-  'playground.decision.confidenceHint': '置信度是模型单独返回的评分。下方百分比表示各候选项的相对概率，二者可能不同。',
+  'playground.decision.confidenceHint':
+    '置信度是模型单独返回的评分。下方百分比表示各候选项的相对概率，二者可能不同。',
   'playground.tools.examples': '示例',
   'playground.tools.definition': '定义',
   'playground.tools.tag.builtin': '内置',

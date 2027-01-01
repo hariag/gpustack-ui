@@ -9,6 +9,7 @@ import {
   generateMessagesByListContent
 } from '../config';
 import { localMetricReply } from '../config/inference-examples';
+import { providerErrorKey } from '../config/provider-routing';
 import {
   MAX_TOOL_ROUNDS,
   executeBuiltinTool,
@@ -37,8 +38,13 @@ const mergeTokenResultError = (
 });
 
 export default function useChatCompletion(
-  scroller: React.RefObject<HTMLElement>
+  scroller: React.RefObject<HTMLElement>,
+  translate?: (id: string) => string
 ) {
+  const chatError = (result: unknown) => {
+    const id = providerErrorKey(result);
+    return id && translate ? translate(id) : extractErrorMessage(result);
+  };
   const { initialize, updateScrollerPosition } = useOverlayScroller();
   const [loading, setLoading] = useState(false);
   const [tokenResult, setTokenResult] = useState<any>(null);
@@ -153,9 +159,7 @@ export default function useChatCompletion(
         setTokenResult({
           ...(accumulatedUsage || {}),
           error: true,
-          errorMessage: result
-            ? extractErrorMessage(result)
-            : 'Failed to fetch data'
+          errorMessage: result ? chatError(result) : 'Failed to fetch data'
         });
         return { receivedAnyAssistantChunk, hadError: true };
       }
@@ -189,7 +193,7 @@ export default function useChatCompletion(
           if (chunk?.error) {
             streamError = true;
             if (!streamErrorMessage) {
-              streamErrorMessage = extractErrorMessage(chunk.error);
+              streamErrorMessage = chatError(chunk.error);
             }
             const currentUsage = latestRoundUsage
               ? mergeUsageMetrics(accumulatedUsage, latestRoundUsage)

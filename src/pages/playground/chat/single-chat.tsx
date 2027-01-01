@@ -20,6 +20,7 @@ import MessageInput from '../components/message-input';
 import MessageContent from '../components/multiple-chat/message-content';
 import { SearchContext } from '../components/multiple-chat/search-context';
 import SystemMessage from '../components/multiple-chat/system-message';
+import ProviderNotice from '../components/provider-notice';
 import ReferenceParams from '../components/reference-params';
 import RightContainer from '../components/right-container';
 import ToolsConfig from '../components/tools-config';
@@ -103,7 +104,7 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
     messageList,
     pendingToolCalls,
     loading
-  } = useChatCompletion(scroller);
+  } = useChatCompletion(scroller, (id) => intl.formatMessage({ id }));
   const {
     handleOnValuesChange,
     handleOnModelChange,
@@ -368,6 +369,7 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
             <ReferenceParams usage={tokenResult}></ReferenceParams>
           </div>
         )}
+        <ProviderNotice options={modelList} model={parameters.model} />
         <div className="ground-left-footer">
           <MessageInput
             ref={composer}

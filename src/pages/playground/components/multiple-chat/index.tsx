@@ -2,6 +2,7 @@ import { useOverlayScroller } from '@gpustack/core-ui';
 import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CompareContext from '../../config/compare-context';
+import { automaticComparisons } from '../../config/provider-routing';
 import {
   MessageItem,
   MessageItemAction,
@@ -288,7 +289,11 @@ const MultiCompare: React.FC<MultiCompareProps> = ({
     // less than count
     if (list.length < spans.count) {
       const restCount = spans.count - list.length;
-      const restList = _.slice(modelList, list.length, list.length + restCount);
+      const restList = _.slice(
+        automaticComparisons(modelList),
+        list.length,
+        list.length + restCount
+      );
       const resultList = Array.from(
         { length: restCount - restList.length },
         (_, index) => {
@@ -331,8 +336,8 @@ const MultiCompare: React.FC<MultiCompareProps> = ({
 
     initializedSelectionsRef.current = true;
     modelRefs.current = {};
-    let list = _.take(modelList, spans.count);
-    if (list.length < spans.count && list.length > 0) {
+    let list = _.take(automaticComparisons(modelList), spans.count);
+    if (list.length < spans.count) {
       const restCount = spans.count - list.length;
       const restList = Array.from({ length: restCount }, (_, index) => {
         return {

@@ -1,4 +1,21 @@
 export default {
+  'playground.provider.external': 'External provider',
+  'playground.provider.notice':
+    'This conversation, including its history, will be sent to an external provider. Charges may apply.',
+  'playground.provider.params':
+    'The provider rejected the parameters. Check the model and generation settings.',
+  'playground.provider.credential':
+    'Provider authentication failed. Ask an administrator to check the provider key.',
+  'playground.provider.balance':
+    'The provider balance is too low. Contact an administrator.',
+  'playground.provider.denied':
+    'The provider denied access to this model. Contact an administrator.',
+  'playground.provider.model':
+    'Model unavailable. Check the provider model ID and endpoint.',
+  'playground.provider.rate': 'Provider rate limit reached. Try again later.',
+  'playground.provider.timeout': 'The provider timed out. Try again later.',
+  'playground.provider.failed':
+    'The provider could not complete this request. Try again later.',
   'playground.ocr.task': 'Recognition task',
   'playground.ocr.task.placeholder':
     'Describe the text, tables or fields to extract',
@@ -426,7 +443,8 @@ export default {
   'playground.tools.example.token_throughput': 'Token throughput',
   'playground.tools.example.cache_hit_rate': 'Cache hit rate',
   'playground.tools.example.mean_latency': 'Mean latency',
-  'playground.decision.confidenceHint': 'Confidence is a separate model score. The percentages below show relative option probabilities.',
+  'playground.decision.confidenceHint':
+    'Confidence is a separate model score. The percentages below show relative option probabilities.',
   'playground.tools.examples': 'Examples',
   'playground.tools.definition': 'Definition',
   'playground.tools.tag.builtin': 'Built-in',

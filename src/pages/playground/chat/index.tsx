@@ -18,6 +18,7 @@ import { queryModelsList } from '../apis';
 import MultipleChat from '../components/multiple-chat';
 import ViewCodeButtons from '../components/view-code-buttons';
 import { ModelAvailabilityContext } from '../config/model-availability';
+import { chatOptions } from '../config/provider-routing';
 import '../style/play-ground.less';
 import SingleChat from './single-chat';
 
@@ -56,13 +57,10 @@ const Playground: React.FC = () => {
             with_meta: true
           };
           const res = await queryModelsList(params);
-          const list = _.map(res.data || [], (item: any) => {
-            return {
-              value: item.id,
-              label: item.id,
-              meta: item.meta
-            };
-          }) as Global.BaseOption<string>[];
+          const list = chatOptions(
+            res.data ?? [],
+            intl.formatMessage({ id: 'playground.provider.external' })
+          );
 
           if (requestId >= latestAppliedRequestIdRef.current) {
             latestAppliedRequestIdRef.current = requestId;
