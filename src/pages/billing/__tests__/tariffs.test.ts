@@ -126,5 +126,37 @@ test('scenario amounts are calculated only by the server, no client totals or ac
     demoScenario('machine').events,
     demoScenario('cards').events
   );
-  assert.deepEqual(demoScenario('peak').events, demoScenario('cards').events);
+  const [busy, quiet] = demoScenario('peak').events;
+  assert.deepEqual(quiet, demoScenario('tokens').events[0]);
+  assert.deepEqual({ ...busy, at: quiet.at }, quiet);
+  assert.notEqual(busy.at, quiet.at);
+});
+
+test('the sample rate cards keep real unit scales and separate the illustrative package', () => {
+  assert.equal(demoScenario('machine').items[0].unit_price, '33.36');
+  assert.equal(demoScenario('cards').items[0].unit_price, '6.90');
+  assert.equal(demoScenario('requests').items[0].unit_scale, 1000);
+  assert.equal(demoScenario('requests').items[0].unit_price, 5);
+  assert.equal(demoScenario('images').items[0].unit_price, '0.10');
+  const peak = demoScenario('peak');
+  assert.deepEqual(
+    peak.items.map((i) => i.unit_price),
+    ['1', '0.02', '4']
+  );
+  assert.deepEqual(
+    peak.items.map((i) => i.peak?.unit_price),
+    ['2', '0.04', '8']
+  );
+  assert.ok(
+    peak.items.every(
+      (i) =>
+        i.unit_scale === 1000000 &&
+        i.peak?.start_hour === 14 &&
+        i.peak.end_hour === 18
+    )
+  );
+  const plan = demoScenario('plan');
+  assert.equal(plan.monthly_fee, 39);
+  assert.equal(plan.items[0].included_units, 10000);
+  assert.equal(plan.events[0].requests, 14000);
 });

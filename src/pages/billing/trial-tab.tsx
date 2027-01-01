@@ -74,38 +74,68 @@ const scenarioNames = {
 
 const descriptions = (l: Translate) => ({
   machine: l(
-    '整机按运行时长计费，卡数不再乘入费用。',
-    'One machine is billed for elapsed time regardless of its card count.'
+    '4 张 A10、32 核、128 GiB 内存，按公开时价合并估算整机，不含磁盘和带宽。卡数不再另计。',
+    'Composite hourly estimate for 4 A10s, 32 vCPUs and 128 GiB RAM. Disk and bandwidth excluded.'
   ),
   cards: l(
-    '用运行秒数乘以卡数，再折算为卡时。支持多卡和切分卡。',
-    'Card hours equal elapsed seconds times the number of cards divided by 3,600. Fractional cards are supported.'
+    '按 A10 计算，支持多卡和切分卡。卡时等于卡数乘以运行小时数，不含 CPU 和内存费用。',
+    'A10 card hours equal elapsed hours multiplied by the card count. Excludes CPU and memory.'
   ),
   requests: l(
-    '只统计成功请求。同一次请求返回多张图也只算一次。',
-    'Only successful requests count. Multiple images in a single response count as one request.'
+    '参考 DeepSeek Search API，只对成功的请求计费。一次请求返回多个结果也只收一次。',
+    'DeepSeek Search API example. A successful request counts once, regardless of result count.'
   ),
   images: l(
-    '按实际交付的图片张数计费，不叠加请求费用。',
-    'Each delivered image is billed once, without a request fee.'
+    '参考 Z-Image-Turbo 关闭提示词改写的单价，按实际出图张数收费，失败不计费。',
+    'Z-Image-Turbo with prompt rewriting off. Only delivered images count.'
   ),
   tokens: l(
-    '输入总量包含缓存命中。先扣除命中量，再按未命中输入、命中输入和输出分别计费。',
-    'Input includes cache hits. Uncached input, cached input and output are billed separately.'
+    'DeepSeek Flash 闲时价。输入总量包含缓存命中，按未命中输入、命中输入和输出分别计算。',
+    'DeepSeek Flash off-peak example. Total input includes cache hits. Uncached input, cached input and output have separate prices.'
   ),
   peak: l(
-    '算力用量跨时段分段计算，模型请求按完成时间计价。时区为北京时间。',
-    'Compute is split at the hour. Model calls use completion time. UTC+08.'
+    '对比 DeepSeek Flash 同等用量在 17:30 和 18:30 的费用。仅模拟工作日下午 14–18 时忙段，按北京时间完成时刻计价。',
+    'DeepSeek Flash at 17:30 and 18:30. Models only the weekday afternoon peak from 14:00 to 18:00, using Beijing completion time.'
   ),
   plan: l(
-    '每月收取固定费，成员共享额度，先抵扣再计超额。次月重置，余额不结转。',
-    'Monthly fee plus overage. Allowances are shared across members and reset each calendar month.'
+    '演示套餐，非厂商报价。每月 39 元含 1 万次，超额每千次 5 元。组织共享，次月重置。',
+    'Illustrative plan, not a vendor offer. CNY 39 per month for 10,000 shared calls. Extra calls cost CNY 5 per 1,000.'
   ),
   custom: l(
     '仅采用选中的价格和本次模拟用量，不读取真实账单、已用额度或其他价格。',
     'Only this offer and simulated usage apply. Existing balances, usage and other rates are excluded.'
   )
 });
+
+function TrialReference({ scenario }: { scenario: Scenario | 'custom' }) {
+  const { l } = usePricing();
+  if (scenario === 'custom' || scenario === 'plan') return null;
+  const [name, url] =
+    scenario === 'machine' || scenario === 'cards'
+      ? [
+          l('阿里云 ACS 中国内地', 'Alibaba Cloud ACS · Mainland China'),
+          'https://help.aliyun.com/zh/cs/product-overview/product-billing-rules'
+        ]
+      : scenario === 'images'
+        ? [
+            l('阿里云百炼', 'Alibaba Cloud Model Studio'),
+            'https://help.aliyun.com/zh/model-studio/model-pricing'
+          ]
+        : [
+            'DeepSeek',
+            'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/'
+          ];
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={css.priceSource}
+    >
+      {name} · {l('示例参考价', 'Reference only')} · 2027-01-01 ↗
+    </a>
+  );
+}
 
 type FormEvent = Omit<TrialEvent, 'at'> & { at: Dayjs };
 function EventFields({
@@ -583,6 +613,7 @@ function TrialForm({
         </Flex>
         <p className={css.dim}>
           {descriptions(l)[scenario]}
+          <TrialReference scenario={scenario} />
           {plan &&
             l(
               ' 试算从首笔用量所在月算到最后一笔，期间无用量的月份也收月费。',

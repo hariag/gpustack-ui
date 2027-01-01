@@ -249,22 +249,25 @@ export function makeEvent(
   return result;
 }
 export function demoScenario(key: Scenario): TrialRequest {
+  // Public CNY examples checked 2027-01-01. TrialTab links to the price cards.
+  // Simulate the two afternoon requests only, not a provider's holiday calendar.
+  const flash = (withPeak: boolean) =>
+    TOKENS.map((meter, i) => ({
+      ...makeTerm(meter, ['1', '0.02', '4'][i]),
+      peak: withPeak
+        ? { ...getPeak(['2', '0.04', '8'][i]), start_hour: 14 }
+        : null
+    }));
+  const search = { ...makeTerm(REQUEST, 5), unit_scale: 1000 };
   const definitions: Record<Scenario, ContractItem[]> = {
-    machine: [makeTerm(MACHINE, 8)],
-    cards: [makeTerm(CARD, 3)],
-    requests: [makeTerm(REQUEST, '0.1')],
-    images: [makeTerm(IMAGE, '0.4')],
-    tokens: TOKENS.map((meter, i) => ({
-      ...makeTerm(meter, ['1', '0.25', '2'][i]),
-      unit_scale: 1000
-    })),
-    peak: [
-      {
-        ...makeTerm(CARD, 2),
-        peak: { ...getPeak(5), start_hour: 18, end_hour: 23 }
-      }
-    ],
-    plan: [{ ...makeTerm(REQUEST, '0.5'), included_units: 10 }]
+    // 32 vCPU at 0.06 + 128 GiB at 0.03 + four A10 at 6.90 per hour.
+    machine: [makeTerm(MACHINE, '33.36')],
+    cards: [makeTerm(CARD, '6.90')],
+    requests: [search],
+    images: [makeTerm(IMAGE, '0.10')],
+    tokens: flash(false),
+    peak: flash(true),
+    plan: [{ ...search, included_units: 10000 }]
   };
   const items = definitions[key];
   const event = makeEvent(items[0], items);
@@ -278,7 +281,18 @@ export function demoScenario(key: Scenario): TrialRequest {
       successful: false
     });
   }
-  if (key === 'plan') event.requests = 14;
+  if (key === 'tokens' || key === 'peak') {
+    // A long document with a shared prefix. Input includes cached tokens.
+    Object.assign(event, {
+      input_tokens: 100000,
+      cached_tokens: 80000,
+      output_tokens: 4000
+    });
+    const evening = '2027-01-04T18:30:00+08:00';
+    if (key === 'peak') events.push({ ...event, at: evening });
+    else event.at = evening;
+  }
+  if (key === 'plan') event.requests = 14000;
   return {
     items,
     events,
