@@ -1,67 +1,32 @@
-class ThinkParser {
-  private lastCheckedIndex: number;
-  private collecting: boolean;
-  thought: string;
-  result: string;
-
-  constructor() {
-    this.thought = '';
-    this.result = '';
-    this.collecting = false;
-    this.lastCheckedIndex = 0;
-  }
-
-  parse(chunk: string) {
-    while (this.lastCheckedIndex < chunk.length) {
-      const startIndex = chunk.indexOf('<think>', this.lastCheckedIndex);
-      const endIndex = chunk.indexOf('</think>', this.lastCheckedIndex);
-
-      if (!this.collecting) {
-        if (endIndex !== -1 && (startIndex === -1 || endIndex < startIndex)) {
-          // 1 Found `</think>`, but there was no `<think>` before:
-          // Take `result` + the content before `</think>` as `thought`
-          this.thought =
-            this.result + chunk.substring(this.lastCheckedIndex, endIndex);
-          this.result = ''; // **clear result**
-          this.lastCheckedIndex = endIndex + 8; // Skip `</think>`
-        } else if (startIndex !== -1) {
-          // 2 Found `<think>`, start thinking mode:
-          this.result += chunk.substring(this.lastCheckedIndex, startIndex);
-          this.collecting = true;
-          this.lastCheckedIndex = startIndex + 7; // Skip `<think>`
-        } else {
-          // 3 Still in normal mode, append to `result`
-          this.result += chunk.substring(this.lastCheckedIndex);
-          this.lastCheckedIndex = chunk.length;
-        }
-      } else {
-        if (endIndex !== -1) {
-          // 4 Found `</think>`, end thinking mode:
-          this.thought += chunk.substring(this.lastCheckedIndex, endIndex);
-
-          this.collecting = false;
-          this.lastCheckedIndex = endIndex + 8; // Skip `</think>`
-        } else {
-          // 5 Still in thinking mode, append to `thought`
-          this.thought += chunk.substring(this.lastCheckedIndex);
-          this.lastCheckedIndex = chunk.length;
-        }
+/**
+ * The stream provides full snapshots. A completed local tool result, edit, or
+ * retry can replace an earlier snapshot and may be shorter than its prefix.
+ * Keep parsing pure so abandoned React renders cannot change the next answer.
+ */
+export default function parseMessageContent(content: string) {
+  let thought = '';
+  let result = '';
+  let collecting = false;
+  let offset = 0;
+  for (const match of content.matchAll(/<\/?think>/g)) {
+    const index = match.index!;
+    const part = content.slice(offset, index);
+    if (match[0] === '<think>') {
+      if (collecting) continue;
+      result += part;
+      collecting = true;
+    } else {
+      // Some providers omit the opening marker.
+      if (!collecting) {
+        thought += result;
+        result = '';
       }
+      thought += part;
+      collecting = false;
     }
-
-    return {
-      thought: this.thought.trim(),
-      result: this.result,
-      isThinking: this.collecting
-    };
+    offset = index + match[0].length;
   }
-
-  reset() {
-    this.thought = '';
-    this.result = '';
-    this.collecting = false;
-    this.lastCheckedIndex = 0;
-  }
+  if (collecting) thought += content.slice(offset);
+  else result += content.slice(offset);
+  return { thought: thought.trim(), result, isThinking: collecting };
 }
-
-export default ThinkParser;

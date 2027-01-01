@@ -28,7 +28,13 @@ test('buildMeterChartData converts summary map to PieChart and BarChart structur
 
 test('formatCurrencyAmount formats with optional currency prefix cleanly', () => {
   assert.equal(formatCurrencyAmount('12.50', 'USD'), 'USD 12.50');
-  assert.equal(formatCurrencyAmount(0, 'CNY'), 'CNY 0');
+  assert.equal(formatCurrencyAmount(0, 'CNY'), 'CNY 0.00');
+  assert.equal(formatCurrencyAmount('120.25000000', 'CNY'), 'CNY 120.25');
+  assert.equal(formatCurrencyAmount('0.00000001', 'CNY'), 'CNY 0.00000001');
+  assert.equal(
+    formatCurrencyAmount('100000.01700000', 'EUR'),
+    'EUR 100,000.017'
+  );
   assert.equal(formatCurrencyAmount('4.00', undefined), '4.00');
 });
 

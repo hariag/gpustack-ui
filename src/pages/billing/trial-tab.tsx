@@ -581,7 +581,14 @@ function TrialForm({
             </Button>
           </Space>
         </Flex>
-        <p className={css.dim}>{descriptions(l)[scenario]}</p>
+        <p className={css.dim}>
+          {descriptions(l)[scenario]}
+          {plan &&
+            l(
+              ' 试算从首笔用量所在月算到最后一笔，期间无用量的月份也收月费。',
+              ' The estimate includes every month from the first to the last usage, including idle months.'
+            )}
+        </p>
         <Form
           form={form}
           colon={false}

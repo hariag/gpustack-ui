@@ -9,7 +9,7 @@ import { ToolOutputSubmission } from '../../hooks/use-chat-completion';
 import '../../style/content-item.less';
 import MessageActions from './message-actions';
 import MessageBody from './message-body';
-import ThinkParser from './think-parser';
+import parseMessageContent from './think-parser';
 
 interface MessageItemProps {
   data: MessageItem;
@@ -117,7 +117,6 @@ const ContentItem: React.FC<MessageItemProps> = ({
   const intl = useIntl();
   const [showMarkdown, setShowMarkdown] = React.useState(true);
   const messageRef = React.useRef<any>(null);
-  const thinkerRef = React.useRef<any>(null);
   const [collapsed, setCollapsed] = React.useState(false);
 
   const handleOnEdit = () => {
@@ -133,13 +132,6 @@ const ContentItem: React.FC<MessageItemProps> = ({
   const handleCancel = () => {
     messageRef.current?.handleCancelEdit();
     setShowMarkdown(true);
-  };
-
-  const handleUpdateMessage = (message: MessageItem) => {
-    updateMessage?.(message);
-    if (data.role === Roles.Assistant) {
-      thinkerRef.current?.reset();
-    }
   };
 
   const reasoningContent = useMemo(() => {
@@ -173,10 +165,7 @@ const ContentItem: React.FC<MessageItemProps> = ({
       };
     }
 
-    if (!thinkerRef.current) {
-      thinkerRef.current = new ThinkParser();
-    }
-    const parsed = thinkerRef.current.parse(contentText);
+    const parsed = parseMessageContent(contentText);
     if (!structuredThought) {
       return {
         ...parsed,
@@ -245,7 +234,7 @@ const ContentItem: React.FC<MessageItemProps> = ({
         <span>{roleTitle}</span>
         {data.role === Roles.Assistant && reasoningContent.thought && (
           <ThoughtStatus
-            isThinking={loading && reasoningContent.isThinking}
+            isThinking={Boolean(loading && reasoningContent.isThinking)}
             collapsed={collapsed}
             setCollapsed={setCollapsed}
           ></ThoughtStatus>
@@ -294,7 +283,7 @@ const ContentItem: React.FC<MessageItemProps> = ({
         }
         onSaveEdit={handleSave}
         onCancelEdit={handleCancel}
-        updateMessage={handleUpdateMessage}
+        updateMessage={updateMessage}
       ></MessageBody>
       {actions.length > 0 && (
         <div className="content-item-footer">

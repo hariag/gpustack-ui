@@ -23,7 +23,7 @@ export function formatCurrencyAmount(
   currency?: string | null
 ): string {
   if (amount == null) return '—';
-  const value = String(amount);
+  const value = displayAmount(amount);
   return currency ? `${currency} ${value}` : value;
 }
 
