@@ -69,6 +69,47 @@ export function getCurrentTenantScope(): TenantScope {
   return activeScope;
 }
 
+/** A display-name change can be applied in place. Identity or role changes
+ * must invalidate every previously mounted route, draft and subscription. */
+export function sameTenantIdentity(
+  a: TenantScope,
+  b: TenantScope | null
+): boolean {
+  if (!b || a.kind !== b.kind) return false;
+  if (a.kind === 'platform_all' || b.kind === 'platform_all') return true;
+  return (
+    a.id === b.id &&
+    (a.kind !== 'organization' ||
+      (b.kind === 'organization' && a.role === b.role))
+  );
+}
+
+export function scopeAfterMembershipUpdate(
+  current: TenantScope,
+  organizations: TenantOrgEntry[],
+  admin: boolean
+): TenantScope {
+  // Losing a membership must not silently select an unrelated organization.
+  if (
+    current.kind === 'organization' &&
+    !organizations.some(
+      (entry) =>
+        !entry.organization.is_personal && entry.organization.id === current.id
+    )
+  ) {
+    const personal = organizations.find(
+      (entry) => entry.organization.is_personal
+    );
+    if (personal)
+      return {
+        kind: 'personal',
+        id: personal.organization.id,
+        name: personal.organization.display_name || personal.organization.name
+      };
+  }
+  return reconcileTenantScope({ is_admin: admin }, organizations, current);
+}
+
 export function setCurrentTenantScope(
   scope: TenantScope,
   options?: { emit?: boolean }

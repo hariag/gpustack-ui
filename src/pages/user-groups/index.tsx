@@ -43,6 +43,7 @@ const UserGroupsPage: React.FC = () => {
   const [members, setMembers] = useState<UserGroupMember[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [selectedUser, setSelectedUser] = useState<number>();
+  const [adding, setAdding] = useState(false);
   const [form] = Form.useForm();
 
   const load = useCallback(async () => {
@@ -74,6 +75,9 @@ const UserGroupsPage: React.FC = () => {
   }, [load]);
 
   useEffect(() => {
+    setSelectedUser(undefined);
+    setMembers([]);
+    setUsers([]);
     if (activeGroup) {
       void loadMembers(activeGroup.id);
     }
@@ -280,24 +284,36 @@ const UserGroupsPage: React.FC = () => {
                   optionFilterProp="label"
                   style={{ width: 260 }}
                   placeholder={intl.formatMessage({
-                    id: 'enterprise.org.selectPrincipal'
+                    id: 'enterprise.org.selectUser'
                   })}
                   value={selectedUser}
+                  allowClear
+                  disabled={adding}
                   onChange={setSelectedUser}
-                  options={users.map((u: any) => ({
-                    value: u.id,
-                    label: u.username || u.name
-                  }))}
+                  options={users
+                    .filter(
+                      (user) => !members.some((m) => m.user_id === user.id)
+                    )
+                    .map((u: any) => ({
+                      value: u.id,
+                      label: u.username || u.name
+                    }))}
                 />
                 <Button
                   type="primary"
                   icon={<PlusOutlined />}
+                  disabled={!selectedUser}
+                  loading={adding}
                   onClick={async () => {
-                    if (!selectedUser) return;
-                    await addGroupMember(activeGroup.id, selectedUser);
-                    setSelectedUser(undefined);
-                    await loadMembers(activeGroup.id);
-                    await load();
+                    if (!selectedUser || adding) return;
+                    setAdding(true);
+                    try {
+                      await addGroupMember(activeGroup.id, selectedUser);
+                      setSelectedUser(undefined);
+                      await Promise.all([loadMembers(activeGroup.id), load()]);
+                    } finally {
+                      setAdding(false);
+                    }
                   }}
                 >
                   {intl.formatMessage({ id: 'common.button.add' })}
@@ -324,7 +340,9 @@ const UserGroupsPage: React.FC = () => {
                       s && s !== 'manual' ? (
                         <ThemeTag color="purple">{s}</ThemeTag>
                       ) : (
-                        <ThemeTag>manual</ThemeTag>
+                        <ThemeTag>
+                          {intl.formatMessage({ id: 'enterprise.org.manual' })}
+                        </ThemeTag>
                       )
                   },
                   {

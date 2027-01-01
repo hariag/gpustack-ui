@@ -34,6 +34,13 @@ export function getCachedMyOrganizations(): MyOrganization[] {
   return activeOrgs;
 }
 
+export function updateMemberships(orgs: MyOrganization[], scope: TenantScope) {
+  activeOrgs = orgs;
+  setCurrentTenantScope(scope, { emit: false });
+  setAtomStorage(myOrganizationsAtom, orgs);
+  setAtomStorage(tenantScopeAtom, scope);
+}
+
 export function clearTenantScope(): void {
   activeOrgs = [];
   clearStoredScope();

@@ -12,7 +12,7 @@ import { HighlightCode } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Divider, Flex, Form, FormInstance, Input } from 'antd';
 import { createStyles } from 'antd-style';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const useStyles = createStyles(({ token, css }) => {
   return {
@@ -61,6 +61,15 @@ const LocalUserForm: React.FC<LocalUserFormProps> = (props) => {
     id: visible ? 'common.login.hidePassword' : 'common.login.showPassword'
   });
   const { styles } = useStyles();
+
+  useEffect(() => {
+    // Re-translate only errors already shown. Do not touch pristine inputs.
+    const invalid = form
+      .getFieldsError()
+      .filter(({ errors }) => errors.length > 0)
+      .map(({ name }) => name);
+    if (invalid.length) void form.validateFields(invalid).catch(() => {});
+  }, [form, intl.locale]);
 
   const renderCommandInfo = () => {
     const command = loginOption?.get_initial_password_command;

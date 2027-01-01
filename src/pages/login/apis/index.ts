@@ -11,6 +11,7 @@ import {
   setAtomStorage
 } from '@/atoms/utils';
 import { resetUserDirectory } from '@/pages/gpu-service/hooks/use-user-directory';
+import { clearTenantScope } from '@/tenant/atoms';
 import { resetAccessProbes } from '@/utils/access-probes';
 import { request } from '@umijs/max';
 import qs from 'query-string';
@@ -48,6 +49,7 @@ export const logout = async (userInfo?: any) => {
   }
   clearStorageUserSettings();
   clearAtomStorage(userAtom);
+  clearTenantScope();
   clearAtomStorage(hideModalTemporarilyAtom);
   clearAtomStorage(systemConfigAtom);
   // Not `clearAtomStorage` — that writes `null`, and the atom is typed

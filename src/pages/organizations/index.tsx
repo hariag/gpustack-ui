@@ -52,8 +52,14 @@ import {
   isInheritedOrgMember
 } from './org-utils';
 
-export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
-  orgId
+interface OrganizationPanelProps {
+  orgId: number;
+  onChanged?: () => Promise<void>;
+}
+
+export const OrganizationMembersPanel: React.FC<OrganizationPanelProps> = ({
+  orgId,
+  onChanged
 }) => {
   const intl = useIntl();
   const { message } = App.useApp();
@@ -65,6 +71,13 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
   const [selectedRole, setSelectedRole] = useState<'owner' | 'member'>(
     'member'
   );
+  const [saving, setSaving] = useState(false);
+  const roleOptions = (['member', 'owner'] as const).map((value) => ({
+    value,
+    label: intl.formatMessage({ id: 'enterprise.policyLabel.' + value })
+  }));
+  const userLabel = intl.formatMessage({ id: 'enterprise.policyLabel.user' });
+  const groupLabel = intl.formatMessage({ id: 'enterprise.org.groups' });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -88,15 +101,12 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
     void load();
   }, [load]);
 
-  const handleAdd = async () => {
-    if (!selectedPrincipal) return;
+  const applyChange = async (change: () => Promise<unknown>) => {
+    if (saving || loading) return;
+    setSaving(true);
     try {
-      await addOrganizationMember(orgId, {
-        principal_id: selectedPrincipal,
-        role: selectedRole
-      });
-      setSelectedPrincipal(undefined);
-      await load();
+      await change();
+      await Promise.all([load(), onChanged?.()]);
       message.success(intl.formatMessage({ id: 'common.message.success' }));
     } catch (err: any) {
       message.error(
@@ -104,24 +114,38 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
           err?.message ||
           intl.formatMessage({ id: 'common.message.failed' })
       );
+    } finally {
+      setSaving(false);
     }
+  };
+
+  const handleAdd = async () => {
+    if (!selectedPrincipal) return;
+    await applyChange(async () => {
+      await addOrganizationMember(orgId, {
+        principal_id: selectedPrincipal,
+        role: selectedRole
+      });
+      setSelectedPrincipal(undefined);
+      setSelectedRole('member');
+    });
   };
 
   const options = useMemo(
     () => [
       ...filterAvailablePrincipals(users, members).map((o) => ({
         ...o,
-        label: `${o.label} (user)`
+        label: `${o.label} (${userLabel})`
       })),
       ...filterAvailablePrincipals(
         groups.map((g: any) => ({ id: g.id, name: g.display_name || g.name })),
         members
       ).map((o) => ({
         ...o,
-        label: `${o.label} (group)`
+        label: `${o.label} (${groupLabel})`
       }))
     ],
-    [users, groups, members]
+    [users, groups, members, userLabel, groupLabel]
   );
 
   return (
@@ -136,20 +160,25 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
           style={{ width: 260 }}
           options={options}
           value={selectedPrincipal}
-          onChange={setSelectedPrincipal}
+          allowClear
+          disabled={loading || saving}
+          onChange={(next) => {
+            setSelectedPrincipal(next);
+            setSelectedRole('member');
+          }}
         />
         <Select
           value={selectedRole}
+          aria-label={intl.formatMessage({ id: 'enterprise.org.role' })}
+          disabled={!selectedPrincipal || loading || saving}
           onChange={setSelectedRole}
           style={{ width: 120 }}
-          options={[
-            { value: 'member', label: 'member' },
-            { value: 'owner', label: 'owner' }
-          ]}
+          options={roleOptions}
         />
         <Button
           type="primary"
           icon={<PlusOutlined />}
+          disabled={!selectedPrincipal || saving || loading}
           onClick={() => void handleAdd()}
         >
           {intl.formatMessage({ id: 'common.button.add' })}
@@ -181,7 +210,15 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
           {
             title: intl.formatMessage({ id: 'common.table.type' }),
             dataIndex: 'principal_kind',
-            render: (v: string) => <ThemeTag>{v || 'user'}</ThemeTag>
+            render: (v: string) => (
+              <ThemeTag>
+                {v === 'group'
+                  ? groupLabel
+                  : !v || v === 'user'
+                    ? userLabel
+                    : v}
+              </ThemeTag>
+            )
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.role' }),
@@ -190,18 +227,16 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
               <Select
                 size="small"
                 value={role}
-                disabled={isInheritedOrgMember(record)}
-                style={{ width: 100 }}
-                options={[
-                  { value: 'member', label: 'member' },
-                  { value: 'owner', label: 'owner' }
-                ]}
-                onChange={async (nextRole) => {
-                  await updateOrganizationMember(orgId, record.principal_id, {
-                    role: nextRole
-                  });
-                  await load();
-                }}
+                disabled={isInheritedOrgMember(record) || saving || loading}
+                style={{ width: 116 }}
+                options={roleOptions}
+                onChange={(nextRole) =>
+                  void applyChange(() =>
+                    updateOrganizationMember(orgId, record.principal_id, {
+                      role: nextRole
+                    })
+                  )
+                }
               />
             )
           },
@@ -209,14 +244,22 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
             title: intl.formatMessage({ id: 'enterprise.org.source' }),
             dataIndex: 'source',
             render: (src: string, r: OrganizationMember) =>
-              r.effective_via_group ? (
+              isInheritedOrgMember(r) ? (
                 <ThemeTag color="purple">
-                  {typeof r.effective_via_group === 'string'
-                    ? `via ${r.effective_via_group}`
-                    : 'group'}
+                  {intl.formatMessage({ id: 'enterprise.org.inherited' })}
+                  {typeof r.effective_via_group === 'string' &&
+                    ' · ' + r.effective_via_group}
                 </ThemeTag>
               ) : (
-                <ThemeTag>{src || 'direct'}</ThemeTag>
+                <ThemeTag>
+                  {!src || src === 'direct' || src === 'manual'
+                    ? intl.formatMessage({ id: 'enterprise.org.direct' })
+                    : src.toLowerCase() === 'local'
+                      ? intl.formatMessage({
+                          id: 'enterprise.policyLabel.local'
+                        })
+                      : src}
+                </ThemeTag>
               )
           },
           {
@@ -227,12 +270,17 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
               isInheritedOrgMember(record) ? null : (
                 <Popconfirm
                   title={intl.formatMessage({ id: 'common.button.delete' })}
-                  onConfirm={async () => {
-                    await deleteOrganizationMember(orgId, record.principal_id);
-                    await load();
-                  }}
+                  onConfirm={() =>
+                    applyChange(() =>
+                      deleteOrganizationMember(orgId, record.principal_id)
+                    )
+                  }
                 >
                   <Button
+                    disabled={saving || loading}
+                    aria-label={intl.formatMessage({
+                      id: 'common.button.delete'
+                    })}
                     size="small"
                     type="text"
                     danger
@@ -247,11 +295,11 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
   );
 };
 
-const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
+const ClusterAccessPanel: React.FC<OrganizationPanelProps> = ({ orgId }) => {
   const intl = useIntl();
   const [clusters, setClusters] = useState<any[]>([]);
   const [accessMap, setAccessMap] = useState<
-    Record<number, ClusterAccessGrant[]>
+    Record<number, ClusterAccessGrant[] | undefined>
   >({});
   const [loading, setLoading] = useState(false);
 
@@ -266,8 +314,8 @@ const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
       setClusters(items);
       const entries = await Promise.all(
         items.map(async (c: any) => {
-          const grants = await queryClusterAccess(c.id).catch(() => []);
-          return [c.id, Array.isArray(grants) ? grants : []] as const;
+          const grants = await queryClusterAccess(c.id).catch(() => undefined);
+          return [c.id, Array.isArray(grants) ? grants : undefined] as const;
         })
       );
       setAccessMap(Object.fromEntries(entries));
@@ -281,73 +329,93 @@ const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
   }, [load, orgId]);
 
   return (
-    <SealTable
-      rowKey="id"
-      loading={loading}
-      dataSource={clusters}
-      pagination={{ hideOnSinglePage: true, pageSize: 100 }}
-      scroll={{ x: true }}
-      columns={[
-        {
-          title: intl.formatMessage({ id: 'common.table.name' }),
-          dataIndex: 'name',
-          render: (name: string) => <AutoTooltip ghost>{name}</AutoTooltip>
-        },
-        {
-          title: intl.formatMessage({ id: 'enterprise.org.clusterAccess' }),
-          dataIndex: 'cluster_access',
-          render: (_: any, cluster: any) => {
-            const granted = (accessMap[cluster.id] || []).some(
-              (g) => g.principal_id === orgId
-            );
-            return (
-              <StatusDot
-                statusValue={{
-                  status: granted ? 'success' : 'inactive',
-                  text: granted ? 'Granted' : 'No Access'
-                }}
-              />
-            );
+    <Space orientation="vertical" style={{ width: '100%' }} size={12}>
+      <Alert
+        showIcon
+        type="info"
+        title={intl.formatMessage({ id: 'enterprise.org.clusterScope' })}
+      />
+      <SealTable
+        rowKey="id"
+        loading={loading}
+        dataSource={clusters}
+        pagination={{ hideOnSinglePage: true, pageSize: 100 }}
+        scroll={{ x: true }}
+        columns={[
+          {
+            title: intl.formatMessage({ id: 'common.table.name' }),
+            dataIndex: 'name',
+            render: (name: string) => <AutoTooltip ghost>{name}</AutoTooltip>
+          },
+          {
+            title: intl.formatMessage({ id: 'enterprise.org.clusterAccess' }),
+            dataIndex: 'cluster_access',
+            render: (_: any, cluster: any) => {
+              const owned = cluster.owner_principal_id === orgId;
+              const granted = accessMap[cluster.id]?.some(
+                (g) => g.principal_id === orgId
+              );
+              const label = owned
+                ? 'clusterOwned'
+                : granted === undefined
+                  ? 'accessUnknown'
+                  : granted
+                    ? 'accessGranted'
+                    : 'accessNone';
+              return (
+                <StatusDot
+                  statusValue={{
+                    status: owned || granted ? 'success' : 'inactive',
+                    text: intl.formatMessage({ id: 'enterprise.org.' + label })
+                  }}
+                />
+              );
+            }
+          },
+          {
+            title: intl.formatMessage({ id: 'common.table.operation' }),
+            dataIndex: 'operation',
+            width: 120,
+            render: (_: any, cluster: any) => {
+              if (
+                cluster.owner_principal_id === orgId ||
+                !accessMap[cluster.id]
+              )
+                return null;
+              const granted = accessMap[cluster.id]?.some(
+                (g) => g.principal_id === orgId
+              );
+              return granted ? (
+                <Button
+                  size="small"
+                  danger
+                  onClick={async () => {
+                    await revokeClusterAccess(cluster.id, orgId);
+                    await load();
+                  }}
+                >
+                  {intl.formatMessage({ id: 'enterprise.org.revoke' })}
+                </Button>
+              ) : (
+                <Button
+                  size="small"
+                  type="primary"
+                  onClick={async () => {
+                    await grantClusterAccess(cluster.id, {
+                      principal_type: 'org',
+                      principal_id: orgId
+                    });
+                    await load();
+                  }}
+                >
+                  {intl.formatMessage({ id: 'enterprise.org.grant' })}
+                </Button>
+              );
+            }
           }
-        },
-        {
-          title: intl.formatMessage({ id: 'common.table.operation' }),
-          dataIndex: 'operation',
-          width: 120,
-          render: (_: any, cluster: any) => {
-            const granted = (accessMap[cluster.id] || []).some(
-              (g) => g.principal_id === orgId
-            );
-            return granted ? (
-              <Button
-                size="small"
-                danger
-                onClick={async () => {
-                  await revokeClusterAccess(cluster.id, orgId);
-                  await load();
-                }}
-              >
-                {intl.formatMessage({ id: 'enterprise.org.revoke' })}
-              </Button>
-            ) : (
-              <Button
-                size="small"
-                type="primary"
-                onClick={async () => {
-                  await grantClusterAccess(cluster.id, {
-                    principal_type: 'org',
-                    principal_id: orgId
-                  });
-                  await load();
-                }}
-              >
-                {intl.formatMessage({ id: 'enterprise.org.grant' })}
-              </Button>
-            );
-          }
-        }
-      ]}
-    />
+        ]}
+      />
+    </Space>
   );
 };
 
@@ -361,7 +429,8 @@ const OrganizationsPage: React.FC = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editing, setEditing] = useState<OrganizationItem | null>(null);
-  const [activeOrg, setActiveOrg] = useState<OrganizationItem | null>(null);
+  const [activeOrgId, setActiveOrgId] = useState<number | null>(null);
+  const activeOrg = items.find((item) => item.id === activeOrgId);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [form] = Form.useForm();
 
@@ -493,7 +562,9 @@ const OrganizationsPage: React.FC = () => {
             dataSource={items}
             image={<IconFont type="icon-org-outlined" />}
             filters={search ? { search } : {}}
-            title={intl.formatMessage({ id: 'menu.accessControl.organizations' })}
+            title={intl.formatMessage({
+              id: 'menu.accessControl.organizations'
+            })}
             onClick={openCreate}
             buttonText={intl.formatMessage({ id: 'common.button.create' })}
           />
@@ -514,7 +585,7 @@ const OrganizationsPage: React.FC = () => {
               <Button
                 type="link"
                 style={{ paddingInline: 0 }}
-                onClick={() => setActiveOrg(r)}
+                onClick={() => setActiveOrgId(r.id)}
               >
                 <AutoTooltip ghost>{r.display_name || name}</AutoTooltip>
               </Button>
@@ -531,8 +602,7 @@ const OrganizationsPage: React.FC = () => {
             title: intl.formatMessage({ id: 'enterprise.org.groups' }),
             dataIndex: 'group_count',
             minWidth: 100,
-            render: (_: any, r: OrganizationItem) =>
-              r.summary?.group_count ?? 0
+            render: (_: any, r: OrganizationItem) => r.summary?.group_count ?? 0
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.clusters' }),
@@ -545,8 +615,7 @@ const OrganizationsPage: React.FC = () => {
             title: intl.formatMessage({ id: 'enterprise.org.models' }),
             dataIndex: 'model_count',
             minWidth: 100,
-            render: (_: any, r: OrganizationItem) =>
-              r.summary?.model_count ?? 0
+            render: (_: any, r: OrganizationItem) => r.summary?.model_count ?? 0
           },
           {
             title: intl.formatMessage({ id: 'enterprise.org.apiKeys' }),
@@ -566,7 +635,7 @@ const OrganizationsPage: React.FC = () => {
               <DropdownButtons
                 items={rowActions as any}
                 onSelect={(val) => {
-                  if (val === 'members') setActiveOrg(record);
+                  if (val === 'members') setActiveOrgId(record.id);
                   else if (val === 'edit') openEdit(record);
                   else if (val === 'delete') handleDelete(record);
                 }}
@@ -626,11 +695,12 @@ const OrganizationsPage: React.FC = () => {
         open={!!activeOrg}
         width={760}
         title={activeOrg?.display_name || activeOrg?.name}
-        onClose={() => setActiveOrg(null)}
+        onClose={() => setActiveOrgId(null)}
       >
         {activeOrg && (
           <div style={{ paddingInline: 24 }}>
             <Tabs
+              key={activeOrg.id}
               className="ais-usage-tabs"
               items={[
                 {
@@ -641,7 +711,11 @@ const OrganizationsPage: React.FC = () => {
                       <Descriptions.Item label="ID">
                         {activeOrg.id}
                       </Descriptions.Item>
-                      <Descriptions.Item label="Slug">
+                      <Descriptions.Item
+                        label={intl.formatMessage({
+                          id: 'enterprise.org.slug'
+                        })}
+                      >
                         {activeOrg.name}
                       </Descriptions.Item>
                       <Descriptions.Item
@@ -650,6 +724,13 @@ const OrganizationsPage: React.FC = () => {
                         })}
                       >
                         {activeOrg.summary?.member_count ?? 0}
+                      </Descriptions.Item>
+                      <Descriptions.Item
+                        label={intl.formatMessage({
+                          id: 'enterprise.org.groups'
+                        })}
+                      >
+                        {activeOrg.summary?.group_count ?? 0}
                       </Descriptions.Item>
                       <Descriptions.Item
                         label={intl.formatMessage({
@@ -678,7 +759,12 @@ const OrganizationsPage: React.FC = () => {
                 {
                   key: 'members',
                   label: intl.formatMessage({ id: 'enterprise.org.members' }),
-                  children: <OrganizationMembersPanel orgId={activeOrg.id} />
+                  children: (
+                    <OrganizationMembersPanel
+                      orgId={activeOrg.id}
+                      onChanged={load}
+                    />
+                  )
                 },
                 {
                   key: 'clusters',

@@ -8,8 +8,64 @@ import {
 import {
   clearTenantScope,
   reconcileTenantScope,
+  sameTenantIdentity,
+  scopeAfterMembershipUpdate,
   setCurrentTenantScope
 } from '../scope-store';
+
+test('a membership refresh distinguishes a rename, a downgrade and a removal', () => {
+  const owner = {
+    kind: 'organization',
+    id: 7,
+    role: 'owner',
+    name: 'team'
+  } as const;
+  const personal = {
+    organization: { id: 4, name: 'me', is_personal: true },
+    role: 'owner'
+  } as const;
+  const other = {
+    organization: { id: 6, name: 'other' },
+    role: 'owner'
+  } as const;
+  const renamed = {
+    organization: { id: 7, name: 'new name' },
+    role: 'owner'
+  } as const;
+  const choices = [other, personal];
+  assert.equal(
+    sameTenantIdentity(
+      owner,
+      scopeAfterMembershipUpdate(owner, [renamed, ...choices], false)
+    ),
+    true
+  );
+  const member = scopeAfterMembershipUpdate(
+    owner,
+    [{ ...renamed, role: 'member' }, ...choices],
+    false
+  );
+  assert.deepEqual(member, {
+    ...owner,
+    role: 'member',
+    name: 'new name',
+    displayName: undefined
+  });
+  assert.equal(sameTenantIdentity(owner, member), false);
+  assert.equal(sameTenantIdentity(owner, null), false);
+  assert.equal(sameTenantIdentity(owner, { ...owner, id: 6 }), false);
+  const personalScope = scopeAfterMembershipUpdate(owner, choices, false);
+  assert.deepEqual(personalScope, { kind: 'personal', id: 4, name: 'me' });
+  assert.equal(sameTenantIdentity(owner, personalScope), false);
+  assert.equal(
+    sameTenantIdentity({ kind: 'platform_all' }, personalScope),
+    false
+  );
+  assert.equal(
+    sameTenantIdentity({ kind: 'platform_all' }, { kind: 'platform_all' }),
+    true
+  );
+});
 
 test('reconcileTenantScope handles admin, owner, member, personal, and stale scopes', () => {
   const orgs = [

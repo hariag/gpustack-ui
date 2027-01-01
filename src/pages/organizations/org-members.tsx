@@ -23,7 +23,7 @@ const OrgMembersPage: React.FC = () => {
 
   return (
     <PageBox>
-      <OrganizationMembersPanel orgId={scope.id} />
+      <OrganizationMembersPanel key={scope.id} orgId={scope.id} />
     </PageBox>
   );
 };

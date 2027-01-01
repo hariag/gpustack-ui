@@ -10,6 +10,7 @@ import { useIntl, useModel } from '@umijs/max';
 import { Select, Space, Tag } from 'antd';
 import { useAtom, useAtomValue } from 'jotai';
 import { useMemo } from 'react';
+import { useMembershipSync } from './use-membership-sync';
 
 const encodeScope = (scope: TenantScope): string => {
   if (scope.kind === 'platform_all') return 'all';
@@ -24,6 +25,12 @@ const OrgSwitcher: React.FC = () => {
   const [scope, setScope] = useAtom(tenantScopeAtom);
 
   const isAdmin = !!initialState?.currentUser?.is_admin;
+  const { loading, failed, refresh } = useMembershipSync(
+    scope,
+    initialState?.currentUser?.id,
+    isAdmin,
+    !!capabilities.multi_tenancy
+  );
 
   const options = useMemo(() => {
     const groups: any[] = [];
@@ -121,6 +128,7 @@ const OrgSwitcher: React.FC = () => {
   }
 
   const handleChange = (val: string) => {
+    if (loading || failed || (val === 'all' && !isAdmin)) return;
     let next: TenantScope = { kind: 'platform_all' };
     if (val.startsWith('organization:')) {
       const id = Number(val.split(':')[1]);
@@ -145,7 +153,8 @@ const OrgSwitcher: React.FC = () => {
         };
       }
     }
-    if (encodeScope(next) === encodeScope(scope)) return;
+    if (encodeScope(next) !== val || encodeScope(next) === encodeScope(scope))
+      return;
     setScope(next);
     setCurrentTenantScope(next);
     setInitialState((prev) => (prev ? { ...prev } : prev));
@@ -158,6 +167,19 @@ const OrgSwitcher: React.FC = () => {
       optionFilterProp="searchText"
       value={encodeScope(scope)}
       options={options}
+      loading={loading}
+      onOpenChange={(open) => {
+        if (open) void refresh(true);
+      }}
+      popupRender={(menu) =>
+        failed && !loading ? (
+          <div role="alert" style={{ padding: 12 }}>
+            {intl.formatMessage({ id: 'enterprise.tenant.reloadFailed' })}
+          </div>
+        ) : (
+          menu
+        )
+      }
       optionRender={(option) => (
         <div
           style={{
