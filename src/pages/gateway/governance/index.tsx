@@ -66,7 +66,17 @@ const usePolicyLabel = () => {
     });
 };
 
-function PolicyEmpty({ isRate, failed }: { isRate: boolean; failed: boolean }) {
+function PolicyEmpty({
+  isRate,
+  failed,
+  onCreate,
+  onRetry
+}: {
+  isRate: boolean;
+  failed: boolean;
+  onCreate: () => void;
+  onRetry: () => void;
+}) {
   const t = usePolicyLabel();
   const intl = useIntl();
   const Icon = isRate ? ThunderboltOutlined : ControlOutlined;
@@ -81,6 +91,15 @@ function PolicyEmpty({ isRate, failed }: { isRate: boolean; failed: boolean }) {
           : t(isRate ? 'emptyRate' : 'emptyQuota')}
       </strong>
       {!failed && <span>{t(isRate ? 'hintRate' : 'hintQuota')}</span>}
+      <Button
+        style={{ marginTop: 10 }}
+        icon={failed ? <ReloadOutlined /> : <PlusOutlined />}
+        onClick={failed ? onRetry : onCreate}
+      >
+        {failed
+          ? intl.formatMessage({ id: 'common.button.retry' })
+          : t(isRate ? 'newRate' : 'newQuota')}
+      </Button>
     </div>
   );
 }
@@ -268,13 +287,17 @@ const QuotasTab: React.FC<{
       <section className={styles.panel}>
         <SealTable
           rowKey="id"
-          locale={{
-            emptyText: loading ? (
-              ' '
-            ) : (
-              <PolicyEmpty isRate={false} failed={failed} />
+          emptyMinHeight={320}
+          empty={
+            loading ? null : (
+              <PolicyEmpty
+                isRate={false}
+                failed={failed}
+                onRetry={loadData}
+                onCreate={openCreate}
+              />
             )
-          }}
+          }
           loading={loading}
           dataSource={items}
           scroll={{ x: true }}
@@ -686,13 +709,17 @@ const RateLimitsTab: React.FC<{
       <section className={styles.panel}>
         <SealTable
           rowKey="id"
-          locale={{
-            emptyText: loading ? (
-              ' '
-            ) : (
-              <PolicyEmpty isRate={true} failed={failed} />
+          emptyMinHeight={320}
+          empty={
+            loading ? null : (
+              <PolicyEmpty
+                isRate
+                failed={failed}
+                onRetry={loadData}
+                onCreate={openCreate}
+              />
             )
-          }}
+          }
           loading={loading}
           dataSource={items}
           scroll={{ x: true }}
@@ -924,25 +951,32 @@ const GovernancePage: React.FC = () => {
 
   const [tab, setTab] = useState('quotas');
   const Tab = tab === 'quotas' ? QuotasTab : RateLimitsTab;
+  const title = intl.formatMessage({ id: 'menu.gateway.governance' });
   return (
     <PageBox>
       <HeaderLeft>
-        <Segmented
-          value={tab}
-          onChange={setTab}
-          options={[
-            {
-              value: 'quotas',
-              label: intl.formatMessage({ id: 'enterprise.governance.quotas' })
-            },
-            {
-              value: 'rates',
-              label: intl.formatMessage({
-                id: 'enterprise.governance.rateLimits'
-              })
-            }
-          ]}
-        />
+        <Flex gap={16} align="center" className={styles.header}>
+          <h1 className="ais-page-title">{title}</h1>
+          <Segmented
+            aria-label={title}
+            value={tab}
+            onChange={setTab}
+            options={[
+              {
+                value: 'quotas',
+                label: intl.formatMessage({
+                  id: 'enterprise.governance.quotas'
+                })
+              },
+              {
+                value: 'rates',
+                label: intl.formatMessage({
+                  id: 'enterprise.governance.rateLimits'
+                })
+              }
+            ]}
+          />
+        </Flex>
       </HeaderLeft>
       <Tab initialScopeType={scopeType} initialScopeId={scopeId} />
     </PageBox>
