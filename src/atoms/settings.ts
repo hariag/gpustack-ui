@@ -46,13 +46,6 @@ export const userSettingsHelperAtom = atom(
 );
 export const hideModalTemporarilyAtom = atom<boolean>(false);
 
-export const collapsedMenuGroupsAtom = atomWithStorage<string[]>(
-  'collapsedMenuGroups',
-  ['*'],
-  nsLocalJSONStorage,
-  { getOnInit: true }
-);
-
 export const assistantModelsAtom = atomWithStorage<
   Record<string, AssistantModel>
 >('assistantModels', {}, nsLocalJSONStorage, { getOnInit: true });

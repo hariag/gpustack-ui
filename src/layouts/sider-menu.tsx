@@ -1,12 +1,17 @@
-import { collapsedMenuGroupsAtom } from '@/atoms/settings';
+import { tenantScopeAtom } from '@/tenant/atoms';
 import { RightOutlined } from '@ant-design/icons';
 import { IconFont, OverlayScroller } from '@gpustack/core-ui';
 import { Link, useAppData, useLocation } from '@umijs/max';
 import { useDebounceFn } from 'ahooks';
 import { Popover, Tooltip } from 'antd';
 import { createStyles, type FullToken } from 'antd-style';
-import { useAtom } from 'jotai';
-import React, { useMemo, useState } from 'react';
+import { useAtomValue } from 'jotai';
+import React, { useLayoutEffect, useState } from 'react';
+import {
+  hasSelectedChild,
+  isRouteSelected,
+  visibleGroup
+} from './sider-menu-accordion';
 import { type SiderMenuItem } from './sider-menu-filter';
 import SiderMenuSearch from './sider-menu-search';
 
@@ -17,14 +22,6 @@ interface SiderMenuProps {
   collapsed?: boolean;
   initialState: Global.InitialStateType;
 }
-
-const isRouteSelected = (menuItem: MenuItem, pathname: string): boolean =>
-  pathname === menuItem.path || Boolean(menuItem.subMenu?.includes(pathname));
-
-const hasSelectedChild = (menuGroup: MenuItem, pathname: string): boolean =>
-  Boolean(
-    menuGroup.children?.some((child) => isRouteSelected(child, pathname))
-  );
 
 const useStyles = createStyles(
   ({ css, token }: { css: any; token: FullToken }) => {
@@ -380,24 +377,23 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
   const { styles, cx } = useStyles();
   const location = useLocation();
   const [openFlyoutKey, setOpenFlyoutKey] = useState<string | null>(null);
-  const [manualCollapsePath, setManualCollapsePath] = useState('');
-  const [storedCollapsedGroups, setCollapsedGroups] = useAtom(
-    collapsedMenuGroupsAtom
+  const scope = useAtomValue(tenantScopeAtom);
+  const scopeId = scope.kind === 'platform_all' ? null : scope.id;
+  const scopeRole = scope.kind === 'organization' ? scope.role : null;
+  const [manualGroup, setManualGroup] = useState<string | null>();
+  const expandedGroup = visibleGroup(
+    menuData || [],
+    location.pathname,
+    manualGroup
   );
-  // atomWithStorage falls back to the initial value on JSON parse
-  // errors, but not when the stored value is valid JSON of another
-  // shape — normalize so array methods below can't throw.
-  const collapseKeys = useMemo(() => {
-    const saved = Array.isArray(storedCollapsedGroups)
-      ? storedCollapsedGroups
-      : [];
-    if (!saved.includes('*')) return new Set(saved);
-    return new Set(
-      (menuData || [])
-        .filter((item) => item.children?.length)
-        .map((item) => item.key || item.path || '')
-    );
-  }, [storedCollapsedGroups, menuData]);
+  useLayoutEffect(() => {
+    setManualGroup(undefined);
+    setOpenFlyoutKey(null);
+  }, [location.key, location.pathname, scope.kind, scopeId, scopeRole]);
+
+  useLayoutEffect(() => {
+    setOpenFlyoutKey(null);
+  }, [collapsed]);
 
   const { preloadRoute } = useAppData();
 
@@ -416,15 +412,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
       setOpenFlyoutKey((prev) => (prev === key ? null : key));
       return;
     }
-    const next = new Set(collapseKeys);
-    const openedByRoute =
-      hasSelectedChild(menuGroup, location.pathname) &&
-      manualCollapsePath !== location.pathname;
-    if (openedByRoute || !next.has(key)) next.add(key);
-    else next.delete(key);
-    if (hasSelectedChild(menuGroup, location.pathname))
-      setManualCollapsePath(location.pathname);
-    setCollapsedGroups([...next]);
+    setManualGroup(expandedGroup === key ? null : key);
   };
 
   const renderTopLevelItem = (menuItem: MenuItem, key: string) => {
@@ -460,7 +448,11 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
     );
   };
 
-  const renderTreeChildItem = (menuItem: MenuItem, key: string) => {
+  const renderTreeChildItem = (
+    menuItem: MenuItem,
+    key: string,
+    hidden: boolean
+  ) => {
     const selected = isRouteSelected(menuItem, location.pathname);
     const to = (menuItem.path || '').replace('/*', '');
 
@@ -472,6 +464,8 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
         <Link
           to={to}
           target={menuItem.target}
+          tabIndex={hidden ? -1 : undefined}
+          aria-current={selected ? 'page' : undefined}
           className={cx(styles.childItemWrapper, 'menu-item', {
             'menu-item-selected': selected
           })}
@@ -526,10 +520,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
   const renderGroup = (item: MenuItem) => {
     const groupKey = item.key || item.path || '';
     const groupActive = hasSelectedChild(item, location.pathname);
-    const isGroupCollapsed =
-      groupActive && manualCollapsePath !== location.pathname
-        ? false
-        : collapseKeys.has(groupKey);
+    const isGroupCollapsed = expandedGroup !== groupKey;
     const showGroupSelected =
       groupActive && (Boolean(collapsed) || isGroupCollapsed);
     const fallbackIcon =
@@ -601,7 +592,11 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
         >
           <div className={styles.treeGroupInner}>
             {item.children?.map((child: MenuItem) =>
-              renderTreeChildItem(child, child.key || child.path || '')
+              renderTreeChildItem(
+                child,
+                child.key || child.path || '',
+                Boolean(collapsed) || isGroupCollapsed
+              )
             )}
           </div>
         </div>
