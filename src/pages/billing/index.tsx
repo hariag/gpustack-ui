@@ -1,9 +1,6 @@
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
-import BarChart from '@/pages/_components/bar-chart';
 import PageBox from '@/pages/_components/page-box';
-import PieChart from '@/pages/_components/pie-chart';
 import FilterBarCss from '@/pages/usage/styles/filter-bar.less';
-import summaryCss from '@/pages/usage/summary-tab/summary.module.less';
 import {
   createBillingBudget,
   createCostCenter,
@@ -15,14 +12,11 @@ import {
   deletePricingRate,
   exportBillingBreakdown,
   exportBillingInvoice,
-  exportBillingReport,
   generateBillingInvoice,
   issueBillingInvoice,
   queryBillingBreakdown,
   queryBillingBudgets,
   queryBillingInvoices,
-  queryBillingReport,
-  queryBillingSummary,
   queryCostCenterAssignments,
   queryCostCenters,
   queryOrganizations,
@@ -34,8 +28,6 @@ import {
   type BillingBudgetItem,
   type BillingInvoiceItem,
   type BillingLineItem,
-  type BillingReport,
-  type BillingSummary,
   type CostCenterAssignmentItem,
   type CostCenterItem,
   type OrganizationItem,
@@ -52,6 +44,7 @@ import {
 import {
   CardWrapper,
   GSDrawer,
+  HeaderLeft,
   Table as SealTable,
   StatusDot,
   ThemeTag,
@@ -72,6 +65,7 @@ import {
   Popconfirm,
   Progress,
   Row,
+  Segmented,
   Select,
   Space,
   Switch,
@@ -79,8 +73,11 @@ import {
   Typography
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildMeterChartData, formatCurrencyAmount } from './billing-utils';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { billingLabel } from './billing-labels';
+import BillingOverview, { BillingEmpty } from './billing-overview';
+import { formatCurrencyAmount } from './billing-utils';
+import css from './billing.module.less';
 
 export const REPORT_DIMENSIONS = [
   'meter_type',
@@ -104,282 +101,23 @@ export const METER_TYPES = [
   'storage_sku'
 ];
 
-const OverviewTab: React.FC = () => {
+const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
+  initialPeriod
+}) => {
   const intl = useIntl();
-  const { message } = App.useApp();
-  const [dateRange, setDateRange] = useState<[Dayjs, Dayjs]>([
-    dayjs().startOf('month'),
-    dayjs()
-  ]);
-  const [currency, setCurrency] = useState<string | undefined>();
-  const [summary, setSummary] = useState<BillingSummary | null>(null);
-  const [summaryLoading, setSummaryLoading] = useState(false);
-
-  const [dimension, setDimension] = useState<string>('meter_type');
-  const [report, setReport] = useState<BillingReport | null>(null);
-  const [reportLoading, setReportLoading] = useState(false);
-
-  const loadSummary = useCallback(async () => {
-    setSummaryLoading(true);
-    try {
-      const res = await queryBillingSummary({
-        start_date: dateRange[0].format('YYYY-MM-DD'),
-        end_date: dateRange[1].format('YYYY-MM-DD'),
-        ...(currency ? { currency } : {})
-      });
-      setSummary(res);
-    } catch (err: any) {
-      message.error(
-        err?.message || intl.formatMessage({ id: 'common.message.failed' })
-      );
-    } finally {
-      setSummaryLoading(false);
-    }
-  }, [dateRange, currency, intl, message]);
-
-  const loadReport = useCallback(async () => {
-    setReportLoading(true);
-    try {
-      const res = await queryBillingReport({
-        dimension,
-        start_date: dateRange[0].format('YYYY-MM-DD'),
-        end_date: dateRange[1].format('YYYY-MM-DD'),
-        ...(currency ? { currency } : {})
-      });
-      setReport(res);
-    } catch (err: any) {
-      message.error(
-        err?.message || intl.formatMessage({ id: 'common.message.failed' })
-      );
-    } finally {
-      setReportLoading(false);
-    }
-  }, [dimension, dateRange, currency, intl, message]);
-
-  useEffect(() => {
-    void loadSummary();
-  }, [loadSummary]);
-
-  useEffect(() => {
-    void loadReport();
-  }, [loadReport]);
-
-  const handleExportReport = async (format: 'csv' | 'xlsx') => {
-    try {
-      await exportBillingReport({
-        dimension,
-        format,
-        start_date: dateRange[0].format('YYYY-MM-DD'),
-        end_date: dateRange[1].format('YYYY-MM-DD'),
-        ...(currency ? { currency } : {})
-      });
-    } catch (err: any) {
-      message.error(
-        err?.message || intl.formatMessage({ id: 'common.message.failed' })
-      );
-    }
-  };
-
-  const chartData = useMemo(
-    () => buildMeterChartData(summary?.by_meter_type),
-    [summary?.by_meter_type]
-  );
-
-  return (
-    <Flex vertical gap={16}>
-      <ToolbarConfigProvider>
-        <div className={FilterBarCss.wrapper}>
-          <div className={FilterBarCss.filters}>
-            <DatePicker.RangePicker
-              value={dateRange}
-              onChange={(val) => {
-                if (val?.[0] && val?.[1]) setDateRange([val[0], val[1]]);
-              }}
-            />
-            <Select
-              allowClear
-              style={{ width: 130 }}
-              placeholder={intl.formatMessage({
-                id: 'enterprise.billing.currency'
-              })}
-              value={currency}
-              onChange={setCurrency}
-              options={[
-                { value: 'USD', label: 'USD' },
-                { value: 'CNY', label: 'CNY' },
-                { value: 'EUR', label: 'EUR' }
-              ]}
-            />
-          </div>
-          <div className={FilterBarCss.optionsWrapper}>
-            <Button
-              type="text"
-              icon={<ReloadOutlined />}
-              onClick={() => {
-                void loadSummary();
-                void loadReport();
-              }}
-            />
-          </div>
-        </div>
-      </ToolbarConfigProvider>
-
-      <CardWrapper style={{ padding: 20 }}>
-        <div className={summaryCss.header}>
-          <span className={summaryCss.title}>
-            <span
-              className={summaryCss.line}
-              style={{ background: 'var(--ant-color-primary)' }}
-            />
-            <span>
-              {intl.formatMessage({ id: 'enterprise.billing.meterBreakdown' })}
-            </span>
-          </span>
-          <div className={summaryCss.stats}>
-            <span className={summaryCss.stat}>
-              <span>
-                {intl.formatMessage({ id: 'enterprise.billing.totalSpend' })}
-              </span>
-              <span className={summaryCss.value}>
-                {formatCurrencyAmount(
-                  summary?.total_amount ?? '0.00',
-                  summary?.currency || currency
-                )}
-              </span>
-            </span>
-            <span className={summaryCss.stat}>
-              <span>
-                {intl.formatMessage({ id: 'enterprise.billing.lineItems' })}
-              </span>
-              <span className={summaryCss.value}>
-                {(summary?.line_item_count ?? 0).toLocaleString()}
-              </span>
-            </span>
-            {Object.entries(summary?.by_currency || {}).map(([cur, amt]) => (
-              <span className={summaryCss.stat} key={cur}>
-                <span>{cur}</span>
-                <span className={summaryCss.value}>{amt}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className={summaryCss.content}>
-          <div className={summaryCss.pie}>
-            <PieChart
-              data={chartData.pieData}
-              height={240}
-              loading={summaryLoading}
-              total={Number(summary?.total_amount) || 0}
-              totalLabel={intl.formatMessage({
-                id: 'enterprise.billing.totalSpend'
-              })}
-            />
-          </div>
-          <div className={summaryCss.trend}>
-            <BarChart
-              height={240}
-              loading={summaryLoading}
-              xAxisData={chartData.xAxisData}
-              seriesData={[
-                {
-                  name: intl.formatMessage({ id: 'enterprise.billing.amount' }),
-                  data: chartData.barValues
-                }
-              ]}
-            />
-          </div>
-        </div>
-      </CardWrapper>
-
-      <CardWrapper style={{ padding: 20 }}>
-        <Flex
-          justify="space-between"
-          align="center"
-          wrap
-          gap={12}
-          style={{ marginBottom: 16 }}
-        >
-          <Typography.Text strong style={{ fontSize: 'var(--font-size-large)' }}>
-            {intl.formatMessage({ id: 'enterprise.billing.report' })}
-          </Typography.Text>
-          <Space wrap>
-            <Select
-              style={{ width: 160 }}
-              value={dimension}
-              onChange={setDimension}
-              options={REPORT_DIMENSIONS.map((d) => ({ value: d, label: d }))}
-            />
-            <Dropdown
-              trigger={['hover', 'click']}
-              menu={{
-                items: [
-                  {
-                    key: 'csv',
-                    label: 'CSV',
-                    onClick: () => void handleExportReport('csv')
-                  },
-                  {
-                    key: 'xlsx',
-                    label: 'XLSX',
-                    onClick: () => void handleExportReport('xlsx')
-                  }
-                ]
-              }}
-            >
-              <Button icon={<DownloadOutlined />} />
-            </Dropdown>
-          </Space>
-        </Flex>
-        <SealTable
-          rowKey="row_key"
-          loading={reportLoading}
-          dataSource={(report?.items || []).map((r) => ({
-            ...r,
-            row_key: `${r.dimension_key}-${r.currency}`
-          }))}
-          pagination={{ pageSize: 10 }}
-          columns={[
-            {
-              title: dimension,
-              dataIndex: 'dimension_key'
-            },
-            {
-              title: intl.formatMessage({ id: 'enterprise.billing.currency' }),
-              dataIndex: 'currency',
-              width: 100
-            },
-            {
-              title: intl.formatMessage({ id: 'enterprise.billing.amount' }),
-              dataIndex: 'amount',
-              width: 160
-            },
-            {
-              title: intl.formatMessage({ id: 'enterprise.billing.lineItems' }),
-              dataIndex: 'line_item_count',
-              width: 120
-            }
-          ]}
-        />
-      </CardWrapper>
-    </Flex>
-  );
-};
-
-const BreakdownTab: React.FC = () => {
-  const intl = useIntl();
+  const t = billingLabel(intl.locale);
   const { message } = App.useApp();
   const [items, setItems] = useState<BillingLineItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(20);
   const [loading, setLoading] = useState(false);
-  const [dateRange, setDateRange] = useState<[Dayjs, Dayjs]>([
-    dayjs().startOf('month'),
-    dayjs()
-  ]);
+  const [dateRange, setDateRange] = useState(initialPeriod);
+  const requestId = useRef(0);
   const [meterType, setMeterType] = useState<string | undefined>();
 
   const loadData = useCallback(async () => {
+    const revision = ++requestId.current;
     setLoading(true);
     try {
       const res = await queryBillingBreakdown({
@@ -389,19 +127,26 @@ const BreakdownTab: React.FC = () => {
         end_date: dateRange[1].format('YYYY-MM-DD'),
         ...(meterType ? { meter_type: meterType } : {})
       });
+      if (revision !== requestId.current) return;
       setItems(res?.items || []);
       setTotal(res?.pagination?.total || 0);
     } catch (err: any) {
+      if (revision !== requestId.current) return;
+      setItems([]);
+      setTotal(0);
       message.error(
         err?.message || intl.formatMessage({ id: 'common.message.failed' })
       );
     } finally {
-      setLoading(false);
+      if (revision === requestId.current) setLoading(false);
     }
   }, [page, perPage, dateRange, meterType, intl, message]);
 
   useEffect(() => {
     void loadData();
+    return () => {
+      requestId.current++;
+    };
   }, [loadData]);
 
   const handleExport = async (format: 'csv' | 'xlsx') => {
@@ -425,6 +170,7 @@ const BreakdownTab: React.FC = () => {
         <div className={FilterBarCss.wrapper}>
           <div className={FilterBarCss.filters}>
             <DatePicker.RangePicker
+              allowClear={false}
               value={dateRange}
               onChange={(val) => {
                 if (val?.[0] && val?.[1]) {
@@ -444,7 +190,7 @@ const BreakdownTab: React.FC = () => {
                 setMeterType(v);
                 setPage(1);
               }}
-              options={METER_TYPES.map((m) => ({ value: m, label: m }))}
+              options={METER_TYPES.map((m) => ({ value: m, label: t(m) }))}
             />
           </div>
           <div className={FilterBarCss.optionsWrapper}>
@@ -465,7 +211,7 @@ const BreakdownTab: React.FC = () => {
                 ]
               }}
             >
-              <Button icon={<DownloadOutlined />} />
+              <Button icon={<DownloadOutlined />}>{t('export')}</Button>
             </Dropdown>
           </div>
         </div>
@@ -474,8 +220,10 @@ const BreakdownTab: React.FC = () => {
         rowKey="id"
         loading={loading}
         dataSource={items}
+        empty={<BillingEmpty title={t('noReport')} hint={t('detailsHint')} />}
         scroll={{ x: true }}
         pagination={{
+          hideOnSinglePage: true,
           size: 'middle',
           current: page,
           pageSize: perPage,
@@ -487,28 +235,40 @@ const BreakdownTab: React.FC = () => {
           }
         }}
         columns={[
-          { title: 'Date', dataIndex: 'billing_date', width: 120 },
+          { title: t('day'), dataIndex: 'billing_date', width: 120 },
           {
             title: intl.formatMessage({ id: 'enterprise.billing.meterType' }),
             dataIndex: 'meter_type',
-            render: (v: string) => <ThemeTag>{v}</ThemeTag>
+            render: (v: string) => <ThemeTag>{t(v)}</ThemeTag>
           },
-          { title: 'Target', dataIndex: 'target_key' },
           {
-            title: 'Resource',
+            title: t('target'),
+            dataIndex: 'target_key',
+            render: (v: string) => (v === '*' ? t('wildcard') : v)
+          },
+          {
+            title: t('resource'),
             dataIndex: 'resource_name',
             render: (v: string) => v || '-'
           },
           {
-            title: 'API Key',
+            title: t('api_key'),
             dataIndex: 'api_key_id',
             render: (v: number) => v ?? '-'
           },
-          { title: 'Qty', dataIndex: 'raw_quantity' },
-          { title: 'Price', dataIndex: 'unit_price' },
+          { title: t('quantity'), dataIndex: 'raw_quantity', align: 'right' },
+          { title: t('scale'), dataIndex: 'unit_scale', align: 'right' },
+          {
+            title: t('price'),
+            dataIndex: 'unit_price',
+            align: 'right',
+            render: (v: string, r: BillingLineItem) =>
+              formatCurrencyAmount(v, r.currency)
+          },
           {
             title: intl.formatMessage({ id: 'enterprise.billing.amount' }),
             dataIndex: 'amount',
+            align: 'right',
             render: (v: string, r: BillingLineItem) =>
               formatCurrencyAmount(v, r.currency)
           }
@@ -520,18 +280,21 @@ const BreakdownTab: React.FC = () => {
 
 const InvoicesTab: React.FC = () => {
   const intl = useIntl();
+  const t = billingLabel(intl.locale);
   const { message } = App.useApp();
   const [items, setItems] = useState<BillingInvoiceItem[]>([]);
   const [orgs, setOrgs] = useState<OrganizationItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [genOpen, setGenOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(20);
   const [form] = Form.useForm();
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await queryBillingInvoices({ page: 1, perPage: 50 });
+      const res = await queryBillingInvoices({ page, perPage });
       setItems(res?.items || []);
       setTotal(res?.pagination?.total || 0);
     } catch (err: any) {
@@ -541,14 +304,16 @@ const InvoicesTab: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [intl, message]);
+  }, [intl, message, page, perPage]);
 
   useEffect(() => {
     void loadData();
+  }, [loadData]);
+  useEffect(() => {
     void queryOrganizations({ page: 1, perPage: 100 })
       .then((res) => setOrgs(res?.items || []))
       .catch(() => setOrgs([]));
-  }, [loadData]);
+  }, []);
 
   const handleGenerate = async () => {
     const values = await form.validateFields();
@@ -569,7 +334,13 @@ const InvoicesTab: React.FC = () => {
   return (
     <Flex vertical gap={16}>
       <Flex justify="end" gap={8}>
-        <Button icon={<ReloadOutlined />} onClick={() => void loadData()} />
+        <Button
+          title={t('refresh')}
+          aria-label={t('refresh')}
+          loading={loading}
+          icon={<ReloadOutlined />}
+          onClick={() => void loadData()}
+        />
         <Button
           type="primary"
           icon={<PlusOutlined />}
@@ -591,10 +362,23 @@ const InvoicesTab: React.FC = () => {
         loading={loading}
         dataSource={items}
         scroll={{ x: true }}
-        pagination={{ total }}
+        empty={
+          <BillingEmpty title={t('invoicesEmpty')} hint={t('invoicesHint')} />
+        }
+        pagination={{
+          current: page,
+          pageSize: perPage,
+          total,
+          hideOnSinglePage: true,
+          showSizeChanger: true,
+          onChange: (next, size) => {
+            setPage(size !== perPage ? 1 : next);
+            setPerPage(size);
+          }
+        }}
         columns={[
-          { title: 'Period', dataIndex: 'billing_period' },
-          { title: 'Owner Principal', dataIndex: 'owner_principal_id' },
+          { title: t('period'), dataIndex: 'billing_period' },
+          { title: t('principal'), dataIndex: 'owner_principal_id' },
           {
             title: intl.formatMessage({ id: 'common.table.status' }),
             dataIndex: 'status',
@@ -602,7 +386,7 @@ const InvoicesTab: React.FC = () => {
               <StatusDot
                 statusValue={{
                   status: v === 'issued' ? 'success' : 'transitioning',
-                  text: v
+                  text: t(v)
                 }}
               />
             )
@@ -610,6 +394,7 @@ const InvoicesTab: React.FC = () => {
           {
             title: intl.formatMessage({ id: 'enterprise.billing.amount' }),
             dataIndex: 'total_amount',
+            align: 'right',
             render: (v: string, r: BillingInvoiceItem) =>
               formatCurrencyAmount(v, r.currency)
           },
@@ -629,6 +414,8 @@ const InvoicesTab: React.FC = () => {
                       type="text"
                       size="small"
                       icon={<SyncOutlined />}
+                      title={t('recalculate')}
+                      aria-label={t('recalculate')}
                       onClick={() =>
                         void recalculateBillingInvoice(r.id).then(loadData)
                       }
@@ -645,6 +432,8 @@ const InvoicesTab: React.FC = () => {
                         type="text"
                         size="small"
                         icon={<CheckOutlined />}
+                        title={t('issue')}
+                        aria-label={t('issue')}
                       />
                     </Popconfirm>
                   </>
@@ -666,7 +455,13 @@ const InvoicesTab: React.FC = () => {
                     ]
                   }}
                 >
-                  <Button type="text" size="small" icon={<DownloadOutlined />} />
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<DownloadOutlined />}
+                    title={t('export')}
+                    aria-label={t('export')}
+                  />
                 </Dropdown>
               </Space>
             )
@@ -683,7 +478,7 @@ const InvoicesTab: React.FC = () => {
         <Form form={form} layout="vertical">
           <Form.Item
             name="owner_principal_id"
-            label="Organization / Principal ID"
+            label={t('principal')}
             rules={[{ required: true }]}
           >
             {orgs.length > 0 ? (
@@ -701,12 +496,17 @@ const InvoicesTab: React.FC = () => {
           </Form.Item>
           <Form.Item
             name="billing_period"
-            label="Billing Period (YYYY-MM)"
+            label={t('period') + ' (YYYY-MM)'}
             rules={[{ required: true }]}
           >
-            <Input placeholder="2026-12" />
+            <Input
+              placeholder={dayjs().subtract(1, 'month').format('YYYY-MM')}
+            />
           </Form.Item>
-          <Form.Item name="currency" label="Currency">
+          <Form.Item
+            name="currency"
+            label={intl.formatMessage({ id: 'enterprise.billing.currency' })}
+          >
             <Select
               options={[
                 { value: 'USD', label: 'USD' },
@@ -723,6 +523,7 @@ const InvoicesTab: React.FC = () => {
 
 const RatesTab: React.FC = () => {
   const intl = useIntl();
+  const t = billingLabel(intl.locale);
   const { message } = App.useApp();
   const [items, setItems] = useState<PricingRateItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -780,7 +581,13 @@ const RatesTab: React.FC = () => {
   return (
     <Flex vertical gap={16}>
       <Flex justify="end" gap={8}>
-        <Button icon={<ReloadOutlined />} onClick={() => void loadData()} />
+        <Button
+          title={t('refresh')}
+          aria-label={t('refresh')}
+          loading={loading}
+          icon={<ReloadOutlined />}
+          onClick={() => void loadData()}
+        />
         <Button
           type="primary"
           icon={<PlusOutlined />}
@@ -808,23 +615,32 @@ const RatesTab: React.FC = () => {
         rowKey="id"
         loading={loading}
         dataSource={items}
+        empty={<BillingEmpty title={t('rateEmpty')} hint={t('rateHint')} />}
         scroll={{ x: true }}
         columns={[
           {
-            title: 'Scope',
+            title: t('scope'),
             dataIndex: 'scope_type',
-            render: (v: string) => <ThemeTag>{v}</ThemeTag>
+            render: (v: string) => <ThemeTag>{t(v)}</ThemeTag>
           },
-          { title: 'Meter', dataIndex: 'meter_type' },
-          { title: 'Target', dataIndex: 'target_key' },
-          { title: 'Scale', dataIndex: 'unit_scale' },
           {
-            title: 'Price',
+            title: t('meter_type'),
+            dataIndex: 'meter_type',
+            render: (v: string) => t(v)
+          },
+          {
+            title: t('target'),
+            dataIndex: 'target_key',
+            render: (v: string) => (v === '*' ? t('wildcard') : v)
+          },
+          { title: t('scale'), dataIndex: 'unit_scale' },
+          {
+            title: t('price'),
             dataIndex: 'unit_price',
             render: (v: string, r: PricingRateItem) =>
               formatCurrencyAmount(v, r.currency)
           },
-          { title: 'Effective From', dataIndex: 'effective_from' },
+          { title: t('effective'), dataIndex: 'effective_from' },
           {
             title: intl.formatMessage({ id: 'common.status.enabled' }),
             dataIndex: 'enabled',
@@ -850,6 +666,8 @@ const RatesTab: React.FC = () => {
                   type="text"
                   size="small"
                   icon={icons.EditOutlined}
+                  aria-label={intl.formatMessage({ id: 'common.button.edit' })}
+                  title={intl.formatMessage({ id: 'common.button.edit' })}
                   onClick={() => {
                     setEditing(r);
                     form.setFieldsValue(r);
@@ -865,6 +683,10 @@ const RatesTab: React.FC = () => {
                     size="small"
                     danger
                     icon={icons.DeleteOutlined}
+                    aria-label={intl.formatMessage({
+                      id: 'common.button.delete'
+                    })}
+                    title={intl.formatMessage({ id: 'common.button.delete' })}
                   />
                 </Popconfirm>
               </Space>
@@ -886,14 +708,14 @@ const RatesTab: React.FC = () => {
             <Col span={12}>
               <Form.Item
                 name="scope_type"
-                label="Scope Type"
+                label={t('scope')}
                 rules={[{ required: true }]}
               >
                 <Select
                   disabled={!!editing}
                   options={[
-                    { value: 'platform', label: 'platform' },
-                    { value: 'organization', label: 'organization' }
+                    { value: 'platform', label: t('platform') },
+                    { value: 'organization', label: t('organization') }
                   ]}
                 />
               </Form.Item>
@@ -901,7 +723,7 @@ const RatesTab: React.FC = () => {
             <Col span={12}>
               <Form.Item
                 name="scope_id"
-                label="Scope ID"
+                label={t('scopeId')}
                 rules={[{ required: true }]}
               >
                 <InputNumber
@@ -916,25 +738,22 @@ const RatesTab: React.FC = () => {
             <Col span={12}>
               <Form.Item
                 name="meter_type"
-                label="Meter Type"
+                label={t('meter_type')}
                 rules={[{ required: true }]}
               >
                 <Select
                   disabled={!!editing}
-                  options={METER_TYPES.map((m) => ({ value: m, label: m }))}
+                  options={METER_TYPES.map((m) => ({ value: m, label: t(m) }))}
                 />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item
                 name="target_key"
-                label="Target Key"
+                label={t('target')}
                 rules={[{ required: true }]}
               >
-                <Input
-                  disabled={!!editing}
-                  placeholder="* or model/instance name"
-                />
+                <Input disabled={!!editing} placeholder={t('targetHint')} />
               </Form.Item>
             </Col>
           </Row>
@@ -942,7 +761,7 @@ const RatesTab: React.FC = () => {
             <Col span={8}>
               <Form.Item
                 name="unit_scale"
-                label="Unit Scale"
+                label={t('scale')}
                 rules={[{ required: true }]}
               >
                 <InputNumber min={1} style={{ width: '100%' }} />
@@ -951,7 +770,7 @@ const RatesTab: React.FC = () => {
             <Col span={8}>
               <Form.Item
                 name="unit_price"
-                label="Unit Price"
+                label={t('price')}
                 rules={[{ required: true }]}
               >
                 <Input />
@@ -960,7 +779,9 @@ const RatesTab: React.FC = () => {
             <Col span={8}>
               <Form.Item
                 name="currency"
-                label="Currency"
+                label={intl.formatMessage({
+                  id: 'enterprise.billing.currency'
+                })}
                 rules={[{ required: true }]}
               >
                 <Select
@@ -976,12 +797,16 @@ const RatesTab: React.FC = () => {
           </Row>
           <Form.Item
             name="effective_from"
-            label="Effective From"
+            label={t('effective')}
             rules={[{ required: true }]}
           >
             <Input disabled={!!editing} placeholder="YYYY-MM-DD" />
           </Form.Item>
-          <Form.Item name="enabled" valuePropName="checked" label="Enabled">
+          <Form.Item
+            name="enabled"
+            valuePropName="checked"
+            label={t('enabled')}
+          >
             <Switch />
           </Form.Item>
         </Form>
@@ -992,6 +817,7 @@ const RatesTab: React.FC = () => {
 
 const BudgetsAndCostCentersTab: React.FC = () => {
   const intl = useIntl();
+  const t = billingLabel(intl.locale);
   const { message } = App.useApp();
   const [budgets, setBudgets] = useState<BillingBudgetItem[]>([]);
   const [centers, setCenters] = useState<CostCenterItem[]>([]);
@@ -1093,13 +919,16 @@ const BudgetsAndCostCentersTab: React.FC = () => {
 
   return (
     <Flex vertical gap={16}>
-      <CardWrapper style={{ padding: 20 }}>
+      <CardWrapper style={{ padding: '20px 24px', borderRadius: 18 }}>
         <Flex
           justify="space-between"
           align="center"
           style={{ marginBottom: 12 }}
         >
-          <Typography.Text strong style={{ fontSize: 'var(--font-size-large)' }}>
+          <Typography.Text
+            strong
+            style={{ fontSize: 'var(--font-size-large)' }}
+          >
             {intl.formatMessage({ id: 'enterprise.billing.budgets' })}
           </Typography.Text>
           <Button
@@ -1125,6 +954,8 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         <SealTable
           rowKey="id"
           dataSource={budgets}
+          stickyPagination={false}
+          scroll={{ x: true }}
           pagination={{ hideOnSinglePage: true, pageSize: 100 }}
           columns={[
             {
@@ -1132,7 +963,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               dataIndex: 'name'
             },
             {
-              title: 'Spend / Limit',
+              title: t('spendLimit'),
               dataIndex: 'current_spend',
               key: 'util',
               width: 240,
@@ -1165,6 +996,10 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                     type="text"
                     size="small"
                     icon={icons.EditOutlined}
+                    aria-label={intl.formatMessage({
+                      id: 'common.button.edit'
+                    })}
+                    title={intl.formatMessage({ id: 'common.button.edit' })}
                     onClick={() => {
                       setEditingBudget(r);
                       budgetForm.setFieldsValue(r);
@@ -1182,6 +1017,10 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                       size="small"
                       danger
                       icon={icons.DeleteOutlined}
+                      aria-label={intl.formatMessage({
+                        id: 'common.button.delete'
+                      })}
+                      title={intl.formatMessage({ id: 'common.button.delete' })}
                     />
                   </Popconfirm>
                 </Space>
@@ -1191,13 +1030,16 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         />
       </CardWrapper>
 
-      <CardWrapper style={{ padding: 20 }}>
+      <CardWrapper style={{ padding: '20px 24px', borderRadius: 18 }}>
         <Flex
           justify="space-between"
           align="center"
           style={{ marginBottom: 12 }}
         >
-          <Typography.Text strong style={{ fontSize: 'var(--font-size-large)' }}>
+          <Typography.Text
+            strong
+            style={{ fontSize: 'var(--font-size-large)' }}
+          >
             {intl.formatMessage({ id: 'enterprise.billing.costCenters' })}
           </Typography.Text>
           <Button
@@ -1217,10 +1059,12 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         <SealTable
           rowKey="id"
           dataSource={centers}
+          stickyPagination={false}
+          scroll={{ x: true }}
           pagination={{ hideOnSinglePage: true, pageSize: 100 }}
           columns={[
             {
-              title: 'Code',
+              title: t('code'),
               dataIndex: 'code',
               render: (v: string) => <ThemeTag>{v}</ThemeTag>
             },
@@ -1244,12 +1088,22 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                     type="text"
                     size="small"
                     icon={<LinkOutlined />}
+                    title={intl.formatMessage({
+                      id: 'enterprise.billing.assignments'
+                    })}
+                    aria-label={intl.formatMessage({
+                      id: 'enterprise.billing.assignments'
+                    })}
                     onClick={() => void loadAssignments(r)}
                   />
                   <Button
                     type="text"
                     size="small"
                     icon={icons.EditOutlined}
+                    aria-label={intl.formatMessage({
+                      id: 'common.button.edit'
+                    })}
+                    title={intl.formatMessage({ id: 'common.button.edit' })}
                     onClick={() => {
                       setEditingCenter(r);
                       centerForm.setFieldsValue(r);
@@ -1265,6 +1119,10 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                       size="small"
                       danger
                       icon={icons.DeleteOutlined}
+                      aria-label={intl.formatMessage({
+                        id: 'common.button.delete'
+                      })}
+                      title={intl.formatMessage({ id: 'common.button.delete' })}
                     />
                   </Popconfirm>
                 </Space>
@@ -1282,14 +1140,14 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         destroyOnHidden
       >
         <Form form={budgetForm} layout="vertical">
-          <Form.Item name="name" label="Name" rules={[{ required: true }]}>
+          <Form.Item name="name" label={t('name')} rules={[{ required: true }]}>
             <Input />
           </Form.Item>
           <Row gutter={12}>
             <Col span={12}>
               <Form.Item
                 name="owner_principal_id"
-                label="Org Principal ID"
+                label={t('principal')}
                 rules={[{ required: true }]}
               >
                 {orgs.length > 0 ? (
@@ -1309,7 +1167,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
             <Col span={12}>
               <Form.Item
                 name="monthly_limit"
-                label="Monthly Limit"
+                label={t('limit')}
                 rules={[{ required: true }]}
               >
                 <InputNumber min={0} style={{ width: '100%' }} />
@@ -1318,7 +1176,12 @@ const BudgetsAndCostCentersTab: React.FC = () => {
           </Row>
           <Row gutter={12}>
             <Col span={8}>
-              <Form.Item name="currency" label="Currency">
+              <Form.Item
+                name="currency"
+                label={intl.formatMessage({
+                  id: 'enterprise.billing.currency'
+                })}
+              >
                 <Select
                   options={[
                     { value: 'USD', label: 'USD' },
@@ -1329,17 +1192,21 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="warn_threshold_pct" label="Warn %">
+              <Form.Item name="warn_threshold_pct" label={t('warn')}>
                 <InputNumber min={1} max={100} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="critical_threshold_pct" label="Critical %">
+              <Form.Item name="critical_threshold_pct" label={t('critical')}>
                 <InputNumber min={1} max={100} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item name="enabled" valuePropName="checked" label="Enabled">
+          <Form.Item
+            name="enabled"
+            valuePropName="checked"
+            label={t('enabled')}
+          >
             <Switch />
           </Form.Item>
         </Form>
@@ -1353,16 +1220,20 @@ const BudgetsAndCostCentersTab: React.FC = () => {
         destroyOnHidden
       >
         <Form form={centerForm} layout="vertical">
-          <Form.Item name="code" label="Code" rules={[{ required: true }]}>
+          <Form.Item name="code" label={t('code')} rules={[{ required: true }]}>
             <Input disabled={!!editingCenter} />
           </Form.Item>
-          <Form.Item name="name" label="Name" rules={[{ required: true }]}>
+          <Form.Item name="name" label={t('name')} rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item name="description" label="Description">
+          <Form.Item name="description" label={t('desc')}>
             <Input.TextArea rows={2} />
           </Form.Item>
-          <Form.Item name="enabled" valuePropName="checked" label="Enabled">
+          <Form.Item
+            name="enabled"
+            valuePropName="checked"
+            label={t('enabled')}
+          >
             <Switch />
           </Form.Item>
         </Form>
@@ -1393,15 +1264,15 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                 <Select
                   style={{ width: 140 }}
                   options={[
-                    { value: 'organization', label: 'organization' },
-                    { value: 'user', label: 'user' },
-                    { value: 'api_key', label: 'api_key' },
-                    { value: 'model', label: 'model' }
+                    { value: 'organization', label: t('organization') },
+                    { value: 'user', label: t('user') },
+                    { value: 'api_key', label: t('api_key') },
+                    { value: 'model', label: t('model') }
                   ]}
                 />
               </Form.Item>
               <Form.Item name="target_ref" rules={[{ required: true }]}>
-                <Input placeholder="ID or model name" style={{ width: 180 }} />
+                <Input placeholder={t('refHint')} style={{ width: 180 }} />
               </Form.Item>
               <Button type="primary" htmlType="submit" icon={<PlusOutlined />}>
                 {intl.formatMessage({ id: 'common.button.add' })}
@@ -1410,14 +1281,16 @@ const BudgetsAndCostCentersTab: React.FC = () => {
             <SealTable
               rowKey="id"
               dataSource={assignments}
+              stickyPagination={false}
+              scroll={{ x: true }}
               pagination={{ hideOnSinglePage: true, pageSize: 100 }}
               columns={[
                 {
-                  title: 'Scope',
+                  title: t('scope'),
                   dataIndex: 'scope_type',
-                  render: (v: string) => <ThemeTag>{v}</ThemeTag>
+                  render: (v: string) => <ThemeTag>{t(v)}</ThemeTag>
                 },
-                { title: 'Target Ref', dataIndex: 'target_ref' },
+                { title: t('ref'), dataIndex: 'target_ref' },
                 {
                   title: intl.formatMessage({ id: 'common.table.operation' }),
                   dataIndex: 'operation',
@@ -1441,6 +1314,12 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                           size="small"
                           danger
                           icon={icons.DeleteOutlined}
+                          aria-label={intl.formatMessage({
+                            id: 'common.button.delete'
+                          })}
+                          title={intl.formatMessage({
+                            id: 'common.button.delete'
+                          })}
                         />
                       </Popconfirm>
                     ) : null
@@ -1456,41 +1335,78 @@ const BudgetsAndCostCentersTab: React.FC = () => {
 
 const Billing: React.FC = () => {
   const intl = useIntl();
+  const [active, setActive] = useState('overview');
+  const [period, setPeriod] = useState<[Dayjs, Dayjs]>(() => [
+    dayjs().startOf('month'),
+    dayjs()
+  ]);
+  const [detailPeriod, setDetailPeriod] = useState(period);
+  const [detailKey, setDetailKey] = useState(0);
+  const open = (tab: string) => {
+    if (tab === 'breakdown') {
+      setDetailPeriod(period);
+      setDetailKey((key) => key + 1);
+    }
+    setActive(tab);
+  };
+  const tabs = [
+    {
+      key: 'overview',
+      title: 'overview',
+      children: (
+        <BillingOverview
+          active={active === 'overview'}
+          dimensions={REPORT_DIMENSIONS}
+          period={period}
+          onPeriod={setPeriod}
+          open={open}
+        />
+      )
+    },
+    {
+      key: 'breakdown',
+      title: 'breakdown',
+      children: <BreakdownTab key={detailKey} initialPeriod={detailPeriod} />
+    },
+    { key: 'invoices', title: 'invoices', children: <InvoicesTab /> },
+    { key: 'rates', title: 'rates', children: <RatesTab /> },
+    {
+      key: 'budgets',
+      title: 'budgetsCenters',
+      children: <BudgetsAndCostCentersTab />
+    }
+  ];
+  const title = intl.formatMessage({ id: 'menu.billingAndUsage.billing' });
   return (
     <PageBox>
-      <Tabs
-        className="ais-usage-tabs"
-        tabBarStyle={{ marginBottom: 'var(--ant-margin-lg)' }}
-        items={[
-          {
-            key: 'overview',
-            label: intl.formatMessage({ id: 'enterprise.billing.overview' }),
-            children: <OverviewTab />
-          },
-          {
-            key: 'breakdown',
-            label: intl.formatMessage({ id: 'enterprise.billing.breakdown' }),
-            children: <BreakdownTab />
-          },
-          {
-            key: 'invoices',
-            label: intl.formatMessage({ id: 'enterprise.billing.invoices' }),
-            children: <InvoicesTab />
-          },
-          {
-            key: 'rates',
-            label: intl.formatMessage({ id: 'enterprise.billing.rates' }),
-            children: <RatesTab />
-          },
-          {
-            key: 'budgets',
-            label: intl.formatMessage({
-              id: 'enterprise.billing.budgetsCenters'
-            }),
-            children: <BudgetsAndCostCentersTab />
-          }
-        ]}
-      />
+      <HeaderLeft>
+        <Flex gap={16} align="center" className={css.header}>
+          <h1 className="ais-page-title">{title}</h1>
+          <div className={css.nav}>
+            <Segmented
+              size="middle"
+              aria-label={title}
+              value={active}
+              onChange={setActive}
+              options={tabs.map(({ key, title }) => ({
+                value: key,
+                label: intl.formatMessage({ id: 'enterprise.billing.' + title })
+              }))}
+            />
+          </div>
+        </Flex>
+      </HeaderLeft>
+      <div className={css.billing}>
+        <Tabs
+          renderTabBar={() => <></>}
+          activeKey={active}
+          items={tabs.map(({ key, children, title }) => ({
+            key,
+            label: intl.formatMessage({ id: 'enterprise.billing.' + title }),
+            children
+          }))}
+        />
+      </div>
     </PageBox>
   );
 };

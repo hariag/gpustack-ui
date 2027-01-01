@@ -15,12 +15,18 @@ import {
   type AlertRuleItem
 } from '@/services/enterprise/apis';
 import {
+  BellOutlined,
   CheckOutlined,
+  FilterOutlined,
+  NotificationOutlined,
   PlusOutlined,
+  ProfileOutlined,
   ReloadOutlined,
   SendOutlined
 } from '@ant-design/icons';
 import {
+  AutoTooltip,
+  NoResult,
   Table as SealTable,
   StatusDot,
   ThemeTag,
@@ -46,6 +52,12 @@ import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useState } from 'react';
 import { EditorHeader, useEditorStyles } from '../components/editor-layout';
 import { parseAlertJson } from '../enterprise-utils';
+import css from './alerts.module.less';
+import { alertLabels } from './presentation';
+
+const EMPTY_HEIGHT = 252;
+const SEVERITIES = ['info', 'warning', 'critical'];
+type Pane = 'events' | 'rules' | 'channels';
 
 const RULE_TYPES = [
   'quota_threshold',
@@ -70,21 +82,31 @@ const AlertsSettings: React.FC = () => {
   const { styles } = useEditorStyles();
   const intl = useIntl();
   const { message } = App.useApp();
+  const labels = alertLabels(intl.locale);
+  const cjk = /^(zh|ja)/.test(intl.locale);
+  const refresh = intl.formatMessage({ id: 'common.button.refresh' });
+  const [activeKey, setActiveKey] = useState('events');
+  const [failed, setFailed] = useState({
+    events: false,
+    rules: false,
+    channels: false
+  });
+  const eventsRequest = React.useRef(0);
 
   const [events, setEvents] = useState<AlertEventItem[]>([]);
   const [eventsTotal, setEventsTotal] = useState(0);
   const [eventStatus, setEventStatus] = useState<string | undefined>();
   const [eventSeverity, setEventSeverity] = useState<string | undefined>();
-  const [eventsLoading, setEventsLoading] = useState(false);
+  const [eventsLoading, setEventsLoading] = useState(true);
 
   const [rules, setRules] = useState<AlertRuleItem[]>([]);
-  const [rulesLoading, setRulesLoading] = useState(false);
+  const [rulesLoading, setRulesLoading] = useState(true);
   const [ruleModalOpen, setRuleModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<AlertRuleItem | null>(null);
   const [ruleForm] = Form.useForm();
 
   const [channels, setChannels] = useState<AlertChannelItem[]>([]);
-  const [channelsLoading, setChannelsLoading] = useState(false);
+  const [channelsLoading, setChannelsLoading] = useState(true);
   const [channelModalOpen, setChannelModalOpen] = useState(false);
   const [editingChannel, setEditingChannel] = useState<AlertChannelItem | null>(
     null
@@ -92,6 +114,7 @@ const AlertsSettings: React.FC = () => {
   const [channelForm] = Form.useForm();
 
   const loadEvents = useCallback(async () => {
+    const request = ++eventsRequest.current;
     setEventsLoading(true);
     try {
       const res = await queryAlertEvents({
@@ -100,12 +123,17 @@ const AlertsSettings: React.FC = () => {
         ...(eventStatus ? { status: eventStatus } : {}),
         ...(eventSeverity ? { severity: eventSeverity } : {})
       });
+      if (request !== eventsRequest.current) return;
+      setFailed((prev) => ({ ...prev, events: false }));
       setEvents(res?.items || []);
       setEventsTotal(res?.pagination?.total || 0);
     } catch {
-      // handled
+      if (request !== eventsRequest.current) return;
+      setEvents([]);
+      setEventsTotal(0);
+      setFailed((prev) => ({ ...prev, events: true }));
     } finally {
-      setEventsLoading(false);
+      if (request === eventsRequest.current) setEventsLoading(false);
     }
   }, [eventStatus, eventSeverity]);
 
@@ -113,9 +141,10 @@ const AlertsSettings: React.FC = () => {
     setRulesLoading(true);
     try {
       const res = await queryAlertRules({ page: 1, perPage: 100 });
+      setFailed((prev) => ({ ...prev, rules: false }));
       setRules(res?.items || []);
     } catch {
-      // handled
+      setFailed((prev) => ({ ...prev, rules: true }));
     } finally {
       setRulesLoading(false);
     }
@@ -125,9 +154,10 @@ const AlertsSettings: React.FC = () => {
     setChannelsLoading(true);
     try {
       const res = await queryAlertChannels({ page: 1, perPage: 100 });
+      setFailed((prev) => ({ ...prev, channels: false }));
       setChannels(res?.items || []);
     } catch {
-      // handled
+      setFailed((prev) => ({ ...prev, channels: true }));
     } finally {
       setChannelsLoading(false);
     }
@@ -289,6 +319,97 @@ const AlertsSettings: React.FC = () => {
     }
   };
 
+  const renderSeverity = (severity: string) => (
+    <StatusDot
+      statusValue={{
+        status:
+          severity === 'critical'
+            ? 'error'
+            : severity === 'warning'
+              ? 'warning'
+              : 'transitioning',
+        text: labels.value(severity)
+      }}
+    />
+  );
+  const renderName = (value: string) => (
+    <AutoTooltip ghost>{value || '—'}</AutoTooltip>
+  );
+  const renderType = (value: string) => (
+    <ThemeTag opacity={1} style={{ maxWidth: '100%' }}>
+      <AutoTooltip ghost>{labels.value(value)}</AutoTooltip>
+    </ThemeTag>
+  );
+
+  const emptyState = (pane: Pane) => {
+    const loading = {
+      events: eventsLoading,
+      rules: rulesLoading,
+      channels: channelsLoading
+    }[pane];
+    const reload = {
+      events: loadEvents,
+      rules: loadRules,
+      channels: loadChannels
+    }[pane];
+    const filtered = pane === 'events' && (eventStatus || eventSeverity);
+    const title = {
+      events: labels.events,
+      rules: labels.rules,
+      channels: labels.channels
+    }[pane];
+    const help = {
+      events: labels.eventsHelp,
+      rules: labels.rulesHelp,
+      channels: labels.channelsHelp
+    }[pane];
+    const image = {
+      events: <BellOutlined />,
+      rules: <ProfileOutlined />,
+      channels: <NotificationOutlined />
+    }[pane];
+    const resetFilters = () => {
+      setEventSeverity(undefined);
+      setEventStatus(undefined);
+    };
+    const action = failed[pane]
+      ? {
+          buttonText: intl.formatMessage({ id: 'common.button.retry' }),
+          buttonIcon: <ReloadOutlined />,
+          onClick: reload
+        }
+      : filtered
+        ? { buttonText: labels.clear, buttonIcon: null, onClick: resetFilters }
+        : pane === 'events'
+          ? {
+              buttonText: labels.viewRules,
+              buttonIcon: null,
+              onClick: () => setActiveKey('rules')
+            }
+          : {};
+    return (
+      <NoResult
+        minHeight={EMPTY_HEIGHT}
+        loadend={!loading}
+        loading={loading}
+        image={
+          failed[pane] ? (
+            <ReloadOutlined />
+          ) : filtered ? (
+            <FilterOutlined />
+          ) : (
+            image
+          )
+        }
+        title={
+          failed[pane] ? labels.loadFailed : filtered ? labels.filtered : title
+        }
+        subTitle={failed[pane] || filtered ? undefined : help}
+        {...action}
+      />
+    );
+  };
+
   return (
     <div>
       <EditorHeader
@@ -299,7 +420,9 @@ const AlertsSettings: React.FC = () => {
       />
       <Divider className={styles.priorityDivider} />
       <Tabs
-        className="ais-usage-tabs"
+        className={`ais-usage-tabs ${css.tabs}`}
+        activeKey={activeKey}
+        onChange={setActiveKey}
         items={[
           {
             key: 'events',
@@ -307,37 +430,36 @@ const AlertsSettings: React.FC = () => {
             children: (
               <Flex vertical gap={12}>
                 <Flex justify="space-between" wrap gap={8}>
-                  <Space>
+                  <Space wrap>
                     <Select
                       allowClear
-                      style={{ width: 150 }}
+                      style={{ width: cjk ? 146 : 182 }}
                       placeholder={intl.formatMessage({
                         id: 'common.table.status'
                       })}
                       value={eventStatus}
                       onChange={setEventStatus}
-                      options={[
-                        { value: 'firing', label: 'firing' },
-                        { value: 'acknowledged', label: 'acknowledged' },
-                        { value: 'resolved', label: 'resolved' }
-                      ]}
+                      options={labels.options([
+                        'firing',
+                        'acknowledged',
+                        'resolved'
+                      ])}
                     />
                     <Select
                       allowClear
-                      style={{ width: 140 }}
+                      style={{ width: cjk ? 138 : 158 }}
                       placeholder={intl.formatMessage({
                         id: 'enterprise.alerts.severity'
                       })}
                       value={eventSeverity}
                       onChange={setEventSeverity}
-                      options={[
-                        { value: 'info', label: 'info' },
-                        { value: 'warning', label: 'warning' },
-                        { value: 'critical', label: 'critical' }
-                      ]}
+                      options={labels.options(SEVERITIES)}
                     />
                   </Space>
                   <Button
+                    aria-label={refresh}
+                    title={refresh}
+                    loading={eventsLoading}
                     icon={<ReloadOutlined />}
                     onClick={() => void loadEvents()}
                   />
@@ -346,6 +468,8 @@ const AlertsSettings: React.FC = () => {
                   rowKey="id"
                   loading={eventsLoading}
                   dataSource={events}
+                  emptyMinHeight={EMPTY_HEIGHT}
+                  empty={emptyState('events')}
                   scroll={{ x: true }}
                   columns={[
                     {
@@ -353,43 +477,42 @@ const AlertsSettings: React.FC = () => {
                         id: 'enterprise.alerts.severity'
                       }),
                       dataIndex: 'severity',
-                      width: 110,
-                      render: (v: string) => (
-                        <StatusDot
-                          statusValue={{
-                            status:
-                              v === 'critical'
-                                ? 'error'
-                                : v === 'warning'
-                                  ? 'warning'
-                                  : 'transitioning',
-                            text: v
-                          }}
-                        />
-                      )
+                      minWidth: cjk ? 75 : 112,
+                      render: renderSeverity
                     },
                     {
                       title: intl.formatMessage({ id: 'common.table.name' }),
-                      dataIndex: 'title'
+                      dataIndex: 'title',
+                      minWidth: 122,
+                      render: renderName
                     },
                     {
                       title: intl.formatMessage({
                         id: 'enterprise.alerts.ruleType'
                       }),
                       dataIndex: 'rule_type',
-                      render: (v: string) => <ThemeTag>{v}</ThemeTag>
+                      minWidth: cjk ? 122 : 169,
+                      render: renderType
                     },
                     {
                       title: intl.formatMessage({ id: 'common.table.status' }),
                       dataIndex: 'status',
-                      width: 120
+                      minWidth: cjk ? 78 : 136,
+                      render: (status: string) => labels.value(status)
                     },
                     {
-                      title: intl.formatMessage({ id: 'usage.events.col.time' }),
+                      title: intl.formatMessage({
+                        id: 'usage.events.col.time'
+                      }),
                       dataIndex: 'fired_at',
-                      width: 170,
-                      render: (v: string) =>
-                        v ? dayjs(v).format('YYYY-MM-DD HH:mm:ss') : '-'
+                      minWidth: 184,
+                      render: (v: string) => (
+                        <span className={css.timestamp}>
+                          {v && dayjs(v).isValid()
+                            ? dayjs(v).format('YYYY-MM-DD HH:mm:ss')
+                            : '—'}
+                        </span>
+                      )
                     },
                     {
                       title: intl.formatMessage({
@@ -397,7 +520,7 @@ const AlertsSettings: React.FC = () => {
                       }),
                       dataIndex: 'operation',
                       key: 'op',
-                      width: 100,
+                      width: cjk ? 94 : 114,
                       render: (_: any, r: AlertEventItem) =>
                         r.status === 'firing' ? (
                           <Button
@@ -405,7 +528,9 @@ const AlertsSettings: React.FC = () => {
                             icon={<CheckOutlined />}
                             onClick={() => void handleAck(r.id)}
                           >
-                            {intl.formatMessage({ id: 'enterprise.alerts.ack' })}
+                            {intl.formatMessage({
+                              id: 'enterprise.alerts.ack'
+                            })}
                           </Button>
                         ) : null
                     }
@@ -421,6 +546,9 @@ const AlertsSettings: React.FC = () => {
               <Flex vertical gap={12}>
                 <Flex justify="end" gap={8}>
                   <Button
+                    aria-label={refresh}
+                    title={refresh}
+                    loading={rulesLoading}
                     icon={<ReloadOutlined />}
                     onClick={() => void loadRules()}
                   />
@@ -436,37 +564,46 @@ const AlertsSettings: React.FC = () => {
                   rowKey="id"
                   loading={rulesLoading}
                   dataSource={rules}
+                  emptyMinHeight={EMPTY_HEIGHT}
+                  empty={emptyState('rules')}
                   scroll={{ x: true }}
                   columns={[
                     {
                       title: intl.formatMessage({ id: 'common.table.name' }),
-                      dataIndex: 'name'
+                      dataIndex: 'name',
+                      minWidth: 140,
+                      render: renderName
                     },
                     {
                       title: intl.formatMessage({
                         id: 'enterprise.alerts.ruleType'
                       }),
                       dataIndex: 'rule_type',
-                      render: (v: string) => <ThemeTag>{v}</ThemeTag>
+                      minWidth: cjk ? 136 : 169,
+                      render: renderType
                     },
                     {
                       title: intl.formatMessage({
                         id: 'enterprise.alerts.severity'
                       }),
-                      dataIndex: 'severity'
+                      dataIndex: 'severity',
+                      minWidth: cjk ? 88 : 112,
+                      render: renderSeverity
                     },
                     {
                       title: intl.formatMessage({
                         id: 'enterprise.alerts.cooldown'
                       }),
                       dataIndex: 'cooldown_minutes',
-                      render: (v: number) => `${v}m`
+                      minWidth: cjk ? 100 : 120,
+                      render: (v: number) => v + labels.minute
                     },
                     {
                       title: intl.formatMessage({
                         id: 'common.status.enabled'
                       }),
                       dataIndex: 'enabled',
+                      minWidth: cjk ? 93 : 114,
                       render: (v: boolean) => (
                         <StatusDot
                           statusValue={{
@@ -492,6 +629,12 @@ const AlertsSettings: React.FC = () => {
                           <Button
                             type="text"
                             size="small"
+                            aria-label={intl.formatMessage({
+                              id: 'common.button.edit'
+                            })}
+                            title={intl.formatMessage({
+                              id: 'common.button.edit'
+                            })}
                             icon={icons.EditOutlined}
                             onClick={() => openEditRule(r)}
                           />
@@ -507,6 +650,12 @@ const AlertsSettings: React.FC = () => {
                               type="text"
                               size="small"
                               danger
+                              aria-label={intl.formatMessage({
+                                id: 'common.button.delete'
+                              })}
+                              title={intl.formatMessage({
+                                id: 'common.button.delete'
+                              })}
                               icon={icons.DeleteOutlined}
                             />
                           </Popconfirm>
@@ -525,6 +674,9 @@ const AlertsSettings: React.FC = () => {
               <Flex vertical gap={12}>
                 <Flex justify="end" gap={8}>
                   <Button
+                    aria-label={refresh}
+                    title={refresh}
+                    loading={channelsLoading}
                     icon={<ReloadOutlined />}
                     onClick={() => void loadChannels()}
                   />
@@ -540,22 +692,28 @@ const AlertsSettings: React.FC = () => {
                   rowKey="id"
                   loading={channelsLoading}
                   dataSource={channels}
+                  emptyMinHeight={EMPTY_HEIGHT}
+                  empty={emptyState('channels')}
                   scroll={{ x: true }}
                   columns={[
                     {
                       title: intl.formatMessage({ id: 'common.table.name' }),
-                      dataIndex: 'name'
+                      dataIndex: 'name',
+                      minWidth: 140,
+                      render: renderName
                     },
                     {
                       title: intl.formatMessage({ id: 'common.table.type' }),
                       dataIndex: 'channel_type',
-                      render: (v: string) => <ThemeTag>{v}</ThemeTag>
+                      minWidth: cjk ? 136 : 169,
+                      render: renderType
                     },
                     {
                       title: intl.formatMessage({
                         id: 'common.status.enabled'
                       }),
                       dataIndex: 'enabled',
+                      minWidth: cjk ? 93 : 114,
                       render: (v: boolean) => (
                         <StatusDot
                           statusValue={{
@@ -581,12 +739,20 @@ const AlertsSettings: React.FC = () => {
                           <Button
                             type="text"
                             size="small"
+                            aria-label={labels.test}
+                            title={labels.test}
                             icon={<SendOutlined />}
                             onClick={() => void handleTestChannel(r.id)}
                           />
                           <Button
                             type="text"
                             size="small"
+                            aria-label={intl.formatMessage({
+                              id: 'common.button.edit'
+                            })}
+                            title={intl.formatMessage({
+                              id: 'common.button.edit'
+                            })}
                             icon={icons.EditOutlined}
                             onClick={() => openEditChannel(r)}
                           />
@@ -602,6 +768,12 @@ const AlertsSettings: React.FC = () => {
                               type="text"
                               size="small"
                               danger
+                              aria-label={intl.formatMessage({
+                                id: 'common.button.delete'
+                              })}
+                              title={intl.formatMessage({
+                                id: 'common.button.delete'
+                              })}
                               icon={icons.DeleteOutlined}
                             />
                           </Popconfirm>
@@ -638,20 +810,14 @@ const AlertsSettings: React.FC = () => {
             label={intl.formatMessage({ id: 'enterprise.alerts.ruleType' })}
             rules={[{ required: true }]}
           >
-            <Select options={RULE_TYPES.map((t) => ({ value: t, label: t }))} />
+            <Select options={labels.options(RULE_TYPES)} />
           </Form.Item>
           <Form.Item
             name="severity"
             label={intl.formatMessage({ id: 'enterprise.alerts.severity' })}
             rules={[{ required: true }]}
           >
-            <Select
-              options={[
-                { value: 'info', label: 'info' },
-                { value: 'warning', label: 'warning' },
-                { value: 'critical', label: 'critical' }
-              ]}
-            />
+            <Select options={labels.options(SEVERITIES)} />
           </Form.Item>
           <Form.Item
             name="channel_ids"
@@ -706,9 +872,7 @@ const AlertsSettings: React.FC = () => {
             label={intl.formatMessage({ id: 'common.table.type' })}
             rules={[{ required: true }]}
           >
-            <Select
-              options={CHANNEL_TYPES.map((t) => ({ value: t, label: t }))}
-            />
+            <Select options={labels.options(CHANNEL_TYPES)} />
           </Form.Item>
           <Form.Item
             name="config_json"

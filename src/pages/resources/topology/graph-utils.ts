@@ -41,20 +41,77 @@ export const TOPOLOGY_LAYERS: Array<{
 
 export const TOPOLOGY_LAYOUT_METRICS = {
   colWidth: 220,
-  colGap: 56,
-  nodeHeight: 68,
-  rowGap: 14,
-  headerHeight: 36,
-  padding: 20
+  colGap: 40,
+  nodeHeight: 44,
+  rowGap: 5,
+  headerHeight: 54,
+  padding: 18
 };
 
+export function topologyLinks(edges: TopologyGraphEdge[]) {
+  const incoming = new Map<string, string[]>();
+  const outgoing = new Map<string, string[]>();
+  for (const { source, target } of edges) {
+    if (!incoming.has(target)) incoming.set(target, []);
+    if (!outgoing.has(source)) outgoing.set(source, []);
+    incoming.get(target)!.push(source);
+    outgoing.get(source)!.push(target);
+  }
+  return { incoming, outgoing };
+}
+
+// Trace each direction independently. An instance's siblings share its
+// worker, but are not themselves upstream or downstream of the instance.
+export function traceLinks(
+  id: string,
+  links: ReturnType<typeof topologyLinks>
+) {
+  const related = new Set([id]);
+  for (const index of [links.incoming, links.outgoing]) {
+    const pending = [id];
+    while (pending.length) {
+      for (const other of index.get(pending.pop()!) || []) {
+        if (related.has(other)) continue;
+        related.add(other);
+        pending.push(other);
+      }
+    }
+  }
+  return related;
+}
+
 export function groupNodesByLayer(
-  nodes: TopologyGraphNode[]
+  nodes: TopologyGraphNode[],
+  incoming = new Map<string, string[]>()
 ): Array<{ key: string; nodes: TopologyGraphNode[] }> {
-  return TOPOLOGY_LAYERS.map((layer) => ({
-    key: layer.key,
-    nodes: nodes.filter((node) => layer.types.includes(node.node_type))
-  }));
+  let previous = new Map<string, number>();
+  return TOPOLOGY_LAYERS.map((layer) => {
+    const items = nodes.filter((node) => layer.types.includes(node.node_type));
+    // Keep children near the entries they actually depend on. Never infer
+    // relationships from similar names or mutate the server's graph.
+    const order = new Map<string, number>();
+    for (const item of items) {
+      const parents = (incoming.get(item.id) || []).filter((id) =>
+        previous.has(id)
+      );
+      order.set(
+        item.id,
+        parents.length
+          ? parents.reduce((sum, id) => sum + previous.get(id)!, 0) /
+              parents.length
+          : previous.size
+      );
+    }
+    items.sort((a, b) => {
+      const delta = order.get(a.id)! - order.get(b.id)!;
+      if (delta || layer.key !== 'gpu_device') return delta;
+      return (a.metadata.gpu_index ?? 0) - (b.metadata.gpu_index ?? 0);
+    });
+    if (items.length) {
+      previous = new Map(items.map((node, idx) => [node.id, idx]));
+    }
+    return { key: layer.key, nodes: items };
+  });
 }
 
 export interface BlastRadius {
@@ -127,45 +184,83 @@ export function resolveTopologyHealthStyle(
 export interface LayeredNodePosition {
   x: number;
   y: number;
+  width: number;
+  height: number;
   cxLeft: number;
   cxRight: number;
   cy: number;
 }
 
 export function computeLayeredLayout(
-  layers: Array<{ key: string; nodes: TopologyGraphNode[] }>
-): {
-  positions: Map<string, LayeredNodePosition>;
-  width: number;
-  height: number;
-} {
-  const { colWidth, colGap, nodeHeight, rowGap, headerHeight, padding } =
+  layers: Array<{ key: string; nodes: TopologyGraphNode[] }>,
+  viewport = { width: 0, height: 0 }
+) {
+  const { colWidth, nodeHeight, rowGap, headerHeight, padding } =
     TOPOLOGY_LAYOUT_METRICS;
   const positions = new Map<string, LayeredNodePosition>();
-  let maxRows = 1;
+  const gaps = Math.max(0, layers.length - 1);
+  const colGap = Math.min(50, Math.max(20, Math.floor(viewport.width / 40)));
+  const space = padding * 2 + gaps * colGap;
+  const width = Math.max(
+    space + layers.length * 132,
+    viewport.width || space + layers.length * colWidth
+  );
+  // Give the longer model and instance names a little more room.
+  const weights: Record<string, number> = {
+    cluster: 0.82,
+    worker: 1.05,
+    gpu_device: 0.83,
+    instance: 1.16,
+    model: 1.07,
+    model_route: 1.07
+  };
+  const totalWeight = layers.reduce(
+    (sum, layer) => sum + (weights[layer.key] || 1),
+    0
+  );
+  let x = padding;
+  const columns = layers.map((layer) => {
+    const w = ((width - space) * (weights[layer.key] || 1)) / totalWeight;
+    const sparse = layer.nodes.length <= 8;
+    const isSource = layer.key === 'cluster' || layer.key === 'worker';
+    const h =
+      sparse && isSource
+        ? 68
+        : sparse && layer.key === 'gpu_device'
+          ? 60
+          : nodeHeight;
+    const gap = h > nodeHeight ? 14 : rowGap;
+    const span = Math.max(0, layer.nodes.length * (h + gap) - gap);
+    const column = { x, width: w, height: h, gap, span };
+    x += w + colGap;
+    return column;
+  });
+  const bodyHeight = Math.max(
+    ...columns.map((column) => column.span),
+    nodeHeight
+  );
+  // Centre small lanes within the first screen even when a large graph scrolls.
+  const visibleHeight = Math.min(
+    bodyHeight,
+    Math.max(250, (viewport.height || 870) - headerHeight - 22)
+  );
   layers.forEach((layer, colIdx) => {
-    if (layer.nodes.length > maxRows) {
-      maxRows = layer.nodes.length;
-    }
-    const x = padding + colIdx * (colWidth + colGap);
+    const { x, width, height, gap, span } = columns[colIdx];
+    const offset = Math.max(0, (visibleHeight - span) / 2);
     layer.nodes.forEach((node, rowIdx) => {
-      const y = padding + headerHeight + rowIdx * (nodeHeight + rowGap);
+      const y = headerHeight + 8 + offset + rowIdx * (height + gap);
       positions.set(node.id, {
         x,
         y,
+        width,
+        height,
         cxLeft: x,
-        cxRight: x + colWidth,
-        cy: y + nodeHeight / 2
+        cxRight: x + width,
+        cy: y + height / 2
       });
     });
   });
-  const width =
-    padding * 2 +
-    layers.length * colWidth +
-    Math.max(0, layers.length - 1) * colGap;
-  const height =
-    padding * 2 + headerHeight + maxRows * (nodeHeight + rowGap);
-  return { positions, width, height };
+  return { positions, columns, width, height: headerHeight + 22 + bodyHeight };
 }
 
 export function parseSSEChunk(buffer: string): {

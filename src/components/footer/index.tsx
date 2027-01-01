@@ -1,4 +1,4 @@
-import { brandingAtom } from '@/atoms/branding';
+import { brandingAtom, DEFAULT_BRANDING } from '@/atoms/branding';
 import VersionInfo, { modalConfig } from '@/components/version-info';
 import { COMPANY_WEBSITE } from '@/constants/brand';
 import { documentationPaths } from '@/constants/documentation';
@@ -43,7 +43,8 @@ const Footer: React.FC = () => {
           rel="noopener noreferrer"
         >
           {branding.copyright_text ||
-            branding.company_name ||
+            (branding.company_name !== DEFAULT_BRANDING.company_name &&
+              branding.company_name) ||
             intl.formatMessage({ id: 'settings.company' })}
         </Button>
         {!branding.hide_community_links && (

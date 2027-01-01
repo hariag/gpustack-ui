@@ -6,13 +6,13 @@ import { Alert, Flex, Spin, Tabs } from 'antd';
 import { createStyles } from 'antd-style';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import AlertsSettings from './alerts';
+import BrandingSettings from './branding';
 import Editor from './components/editor';
 import { settingsScrollbar } from './components/editor-layout';
 import { isGeneralKey, observabilityFields } from './config';
 import { resolveSettingsSections } from './config/sections';
 import type { Capability } from './config/types';
-import AlertsSettings from './alerts';
-import BrandingSettings from './branding';
 import General from './general';
 import HASettings from './ha';
 import IPAccessSettings from './ip-access';
@@ -89,7 +89,7 @@ function systemSections(catalog: Capability[]): SettingsSection[] {
   ];
 }
 const SIDER_WIDTH = 228;
-const CONTAINER_MAX_WIDTH = 1152;
+const CONTAINER_MAX_WIDTH = 1296;
 
 const useStyles = createStyles(({ css, token }) => {
   // @ts-expect-error — Menu comes from theme.components, not the public token type
@@ -103,13 +103,24 @@ const useStyles = createStyles(({ css, token }) => {
       border-radius: var(--border-radius-container);
       box-shadow: var(--ais-shadow);
       overflow: hidden;
-
-      .ant-tabs {
+      border: 1px solid var(--ant-color-border-secondary);
+      .ant-tabs .ant-tabs-content-holder {
+        min-width: 0;
+      }
+      .ant-tabs-top > .ant-tabs-content-holder {
+        padding: 0;
+        margin: 0;
+      }
+      .ant-table-thead > tr > th {
+        background-color: var(--ant-color-fill-quaternary);
+      }
+      > .ant-tabs {
         min-height: 100%;
       }
-      .ant-tabs-content-holder {
+      > .ant-tabs > .ant-tabs-content-holder {
+        min-width: 0;
         padding: var(--ant-padding-lg);
-        margin: 0 auto;
+        margin: 0;
         border-inline-start: none;
         margin-inline-start: 0;
       }
@@ -133,7 +144,7 @@ const useStyles = createStyles(({ css, token }) => {
       }
     `,
     nav: css`
-      width: ${SIDER_WIDTH}px;
+      width: clamp(184px, 15vw, ${SIDER_WIDTH}px);
       flex-shrink: 0;
       padding: var(--ant-padding-lg) var(--ant-padding);
       border-inline-end: 1px solid var(--ant-color-split);

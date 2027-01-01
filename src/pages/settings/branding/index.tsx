@@ -4,6 +4,7 @@ import {
   DEFAULT_BRANDING,
   persistBrandingCache
 } from '@/atoms/branding';
+import { useLogo } from '@/hooks/use-logo';
 import {
   deleteBrandingAsset,
   queryBranding,
@@ -23,13 +24,13 @@ import {
   Divider,
   Form,
   Input,
+  message,
   Row,
   Select,
   Space,
   Switch,
   Typography,
-  Upload,
-  message
+  Upload
 } from 'antd';
 import { useAtom } from 'jotai';
 import { useEffect, useState } from 'react';
@@ -107,6 +108,7 @@ export function buildBrandingChanges(
 const BrandingSettings: React.FC = () => {
   const { styles } = useEditorStyles();
   const intl = useIntl();
+  const { miniLogo } = useLogo();
   const [form] = Form.useForm<BrandingConfig>();
   const [branding, setBranding] = useAtom(brandingAtom);
   const [revision, setRevision] = useState(0);
@@ -191,7 +193,9 @@ const BrandingSettings: React.FC = () => {
   };
 
   const previewPrimary =
-    watched?.color_primary || branding.color_primary || 'var(--ant-color-primary)';
+    watched?.color_primary ||
+    branding.color_primary ||
+    'var(--ant-color-primary)';
   const previewName = watched?.product_name || branding.product_name;
   const previewTagline = watched?.product_tagline || branding.product_tagline;
 
@@ -245,7 +249,9 @@ const BrandingSettings: React.FC = () => {
             </Form.Item>
             <Form.Item
               name="copyright_text"
-              label={intl.formatMessage({ id: 'enterprise.branding.copyright' })}
+              label={intl.formatMessage({
+                id: 'enterprise.branding.copyright'
+              })}
             >
               <Input />
             </Form.Item>
@@ -259,7 +265,10 @@ const BrandingSettings: React.FC = () => {
                 const url = branding.assets?.[slot];
                 return (
                   <Col xs={24} sm={12} key={slot}>
-                    <Card size="small" title={intl.formatMessage({ id: labelId })}>
+                    <Card
+                      size="small"
+                      title={intl.formatMessage({ id: labelId })}
+                    >
                       <Space direction="vertical" style={{ width: '100%' }}>
                         {url ? (
                           <img
@@ -396,12 +405,22 @@ const BrandingSettings: React.FC = () => {
             </Form.Item>
             <Row gutter={16}>
               <Col span={12}>
-                <Form.Item name="docs_url" label="Docs URL">
+                <Form.Item
+                  name="docs_url"
+                  label={intl.formatMessage({
+                    id: 'enterprise.policyLabel.docs'
+                  })}
+                >
                   <Input placeholder="https://docs.company.com" />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="website_url" label="Website URL">
+                <Form.Item
+                  name="website_url"
+                  label={intl.formatMessage({
+                    id: 'enterprise.policyLabel.website'
+                  })}
+                >
                   <Input placeholder="https://company.com" />
                 </Form.Item>
               </Col>
@@ -447,7 +466,10 @@ const BrandingSettings: React.FC = () => {
                 id: 'enterprise.branding.customCss'
               })}
             >
-              <Input.TextArea rows={4} placeholder=":root { /* safe overrides */ }" />
+              <Input.TextArea
+                rows={4}
+                placeholder=":root { /* safe overrides */ }"
+              />
             </Form.Item>
             <Button type="primary" loading={saving} onClick={handleSave}>
               {intl.formatMessage({ id: 'common.button.save' })}
@@ -455,43 +477,36 @@ const BrandingSettings: React.FC = () => {
           </Form>
         </Col>
         <Col xs={24} lg={8}>
-          <CardWrapper
-            style={{ padding: 20 }}
-          >
-            <Typography.Text strong style={{ display: 'block', marginBottom: 12 }}>
+          <CardWrapper style={{ padding: 20, position: 'sticky', top: 20 }}>
+            <Typography.Text
+              strong
+              style={{ display: 'block', marginBottom: 12 }}
+            >
               {intl.formatMessage({ id: 'enterprise.branding.preview' })}
             </Typography.Text>
             <div
               style={{
                 borderRadius: 8,
                 padding: 20,
-                background: 'var(--ant-color-bg-layout)',
+                background:
+                  'linear-gradient(130deg, var(--ais-soft), var(--ant-color-bg-container))',
                 border: '1px solid var(--ant-color-border)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                {branding.assets?.mini_logo_light ||
-                branding.assets?.logo_light ? (
-                  <img
-                    src={
-                      branding.assets.mini_logo_light ||
-                      branding.assets.logo_light ||
-                      ''
-                    }
-                    alt="logo"
-                    style={{ height: 28 }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 6,
-                      background: previewPrimary
-                    }}
-                  />
-                )}
-                <Typography.Text strong style={{ fontSize: 16 }}>
+                <img
+                  src={
+                    branding.assets?.mini_logo_light ||
+                    branding.assets?.logo_light ||
+                    miniLogo
+                  }
+                  alt=""
+                  style={{ height: 32, maxWidth: '40%', objectFit: 'contain' }}
+                />
+                <Typography.Text
+                  strong
+                  style={{ fontSize: 17, overflowWrap: 'anywhere' }}
+                >
                   {previewName}
                 </Typography.Text>
               </div>
@@ -511,7 +526,9 @@ const BrandingSettings: React.FC = () => {
                   fontSize: 12
                 }}
               >
-                {intl.formatMessage({ id: 'enterprise.branding.previewAction' })}
+                {intl.formatMessage({
+                  id: 'enterprise.branding.previewAction'
+                })}
               </div>
             </div>
           </CardWrapper>

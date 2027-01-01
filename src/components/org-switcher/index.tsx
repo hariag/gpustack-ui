@@ -41,12 +41,16 @@ const OrgSwitcher: React.FC = () => {
                 </span>
               </Space>
             ),
-            searchText: 'all global platform'
+            searchText:
+              'all global platform ' +
+              intl.formatMessage({ id: 'enterprise.tenant.platformAll' })
           }
         ]
       });
     }
-    const orgEntries = myOrgs.filter((entry) => !entry.organization.is_personal);
+    const orgEntries = myOrgs.filter(
+      (entry) => !entry.organization.is_personal
+    );
     if (orgEntries.length > 0) {
       groups.push({
         label: intl.formatMessage({ id: 'enterprise.tenant.organizations' }),
@@ -58,7 +62,18 @@ const OrgSwitcher: React.FC = () => {
             label: (
               <Space size={6}>
                 <TeamOutlined />
-                <span>{title}</span>
+                <span
+                  style={{
+                    display: 'block',
+                    maxWidth: 155,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}
+                  title={title}
+                >
+                  {title}
+                </span>
               </Space>
             ),
             role: entry.role,
@@ -79,7 +94,18 @@ const OrgSwitcher: React.FC = () => {
             label: (
               <Space size={6}>
                 <UserOutlined />
-                <span>{title}</span>
+                <span
+                  style={{
+                    display: 'block',
+                    maxWidth: 155,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}
+                  title={title}
+                >
+                  {title}
+                </span>
               </Space>
             ),
             searchText: title
@@ -119,6 +145,7 @@ const OrgSwitcher: React.FC = () => {
         };
       }
     }
+    if (encodeScope(next) === encodeScope(scope)) return;
     setScope(next);
     setCurrentTenantScope(next);
     setInitialState((prev) => (prev ? { ...prev } : prev));
@@ -140,24 +167,38 @@ const OrgSwitcher: React.FC = () => {
             gap: 8
           }}
         >
-          <span>{option.label}</span>
+          <span
+            style={{
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {option.label}
+          </span>
           {option.data?.role && (
             <Tag
               color={option.data.role === 'owner' ? 'blue' : 'default'}
               style={{ marginInlineEnd: 0, fontSize: 11, lineHeight: '16px' }}
             >
-              {option.data.role}
+              {['owner', 'member'].includes(option.data.role)
+                ? intl.formatMessage({
+                    id: 'enterprise.policyLabel.' + option.data.role
+                  })
+                : option.data.role}
             </Tag>
           )}
         </div>
       )}
       onChange={handleChange}
       style={{
-        height: 32,
-        minWidth: 168,
+        height: 36,
+        borderRadius: 12,
+        minWidth: 146,
         maxWidth: 240
       }}
-      popupMatchSelectWidth={240}
+      popupMatchSelectWidth={284}
       aria-label={intl.formatMessage({ id: 'enterprise.tenant.switchOrg' })}
     />
   );
