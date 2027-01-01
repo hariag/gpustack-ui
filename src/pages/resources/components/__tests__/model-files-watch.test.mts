@@ -236,7 +236,8 @@ mockModule('../../hooks/use-files-columns.tsx', {
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({ formatMessage: ({ id }: any) => id }),
-    useNavigate: () => empty
+    useNavigate: () => empty,
+    useSearchParams: () => [new URLSearchParams()]
   }
 });
 mock.module('antd', {
