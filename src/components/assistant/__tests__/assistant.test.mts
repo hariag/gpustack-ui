@@ -3571,6 +3571,26 @@ test('hides the header action when the assistant session has no scope', async (t
   assert.equal(document.querySelector('aside'), null);
 });
 
+test('starts a fresh conversation at the top after scrolling a long reply', async (t) => {
+  await mount(t);
+  await submitQuestion();
+  const timeline =
+    document.querySelector<HTMLDivElement>('[data-chat-scroll]')!;
+  Object.defineProperties(timeline, {
+    scrollHeight: { value: 1000 },
+    clientHeight: { value: 300 }
+  });
+  await act(async () => {
+    timeline.scrollTop = 700;
+    timeline.dispatchEvent(new dom.window.Event('scroll', { bubbles: true }));
+  });
+  await act(async () => findButton('assistant.newConversation').click());
+  assert.equal(timeline.scrollTop, 0);
+  assert.ok(welcomeCard('deploy'));
+  await submitQuestion();
+  assert.equal(timeline.scrollTop, 1000);
+});
+
 test('preserves history position and a next draft while new tool activity arrives', async (t) => {
   await mount(t);
   const pending = Promise.withResolvers<AssistantReply>();
@@ -3583,7 +3603,11 @@ test('preserves history position and a next draft while new tool activity arrive
   const timeline =
     document.querySelector<HTMLDivElement>('[data-chat-scroll]')!;
   assert.deepEqual(initializeScroller.mock.calls[0].arguments, [
-    { target: timeline, elements: { viewport: timeline } }
+    {
+      target: timeline,
+      elements: { viewport: timeline },
+      scrollbars: { slot: timeline.parentElement }
+    }
   ]);
   Object.defineProperties(timeline, {
     scrollHeight: { value: 1000 },

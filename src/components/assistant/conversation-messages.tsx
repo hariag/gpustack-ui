@@ -455,9 +455,14 @@ export default function ConversationMessages({
   });
   useLayoutEffect(() => {
     const viewport = chatBodyRef.current;
-    if (visibleOpen && viewport) {
-      // Keep the conversation's existing scroll node as the viewport.
-      initializeChatScroller({ target: viewport, elements: { viewport } });
+    if (visibleOpen && viewport?.parentElement) {
+      // A translated scrollbar inside the viewport keeps a short reply as tall
+      // as the previous conversation. Mount the tracks beside the messages.
+      initializeChatScroller({
+        target: viewport,
+        elements: { viewport },
+        scrollbars: { slot: viewport.parentElement }
+      });
     }
   }, [visibleOpen, initializeChatScroller]);
 
@@ -483,9 +488,15 @@ export default function ConversationMessages({
     )
       setUnseen(true);
 
+    if (before && !tail) {
+      scrollTop.current = 0;
+      followTail.current = true;
+      setUnseen(false);
+    }
     const body = chatBodyRef.current;
     if (visibleOpen && body) {
-      if (followTail.current) scrollToBottom();
+      if (!tail && !error) body.scrollTop = scrollTop.current;
+      else if (followTail.current) scrollToBottom();
       else if (!wasVisible.current) body.scrollTop = scrollTop.current;
     }
     wasVisible.current = visibleOpen;

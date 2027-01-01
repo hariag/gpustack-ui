@@ -1,5 +1,8 @@
 .welcome {
-  overflow-x: hidden;
+  flex: none;
+  /* Keep the Row's half-gutter inside the welcome panel. */
+  margin-inline: calc(var(--ant-margin-xs, 8px) / -2);
+  padding-inline: calc(var(--ant-margin-xs, 8px) / 2);
 }
 
 .intro {
