@@ -8,6 +8,7 @@ import {
   extractErrorMessage,
   generateMessagesByListContent
 } from '../config';
+import { localMetricReply } from '../config/inference-examples';
 import {
   MAX_TOOL_ROUNDS,
   executeBuiltinTool,
@@ -278,9 +279,12 @@ export default function useChatCompletion(
         )
       }));
 
+      const localReply = !toolCallsRef.current.length
+        ? localMetricReply(contentRef.current, builtinToolNames)
+        : undefined;
       const completedAssistantMessage: MessageItem = {
         role: Roles.Assistant,
-        content: contentRef.current,
+        content: localReply ?? contentRef.current,
         ...(reasonContentRef.current
           ? { reasoning_content: reasonContentRef.current }
           : {}),

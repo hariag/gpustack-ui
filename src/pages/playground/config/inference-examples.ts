@@ -64,3 +64,58 @@ export function runInferenceExample(
     })
   };
 }
+
+/**
+ * Some local model servers stream an unparsed function envelope as text.
+ * Only evaluate these three pure numeric examples. Do not pass model text
+ * to the general tool dispatcher or initiate a follow-up network request.
+ */
+export function localMetricReply(
+  content: string,
+  active?: ReadonlySet<string>
+): string | undefined {
+  if (!active?.size || content.length > 16384) return;
+  const text = content.trim();
+  const endThought = text.indexOf('</think>');
+  const start =
+    text.startsWith('<think>') && endThought > 0 ? endThought + 8 : 0;
+  const body = text.slice(start).trim();
+  if (
+    body.length > 512 ||
+    !body.startsWith('<tool_call>') ||
+    !body.endsWith('</tool_call>')
+  )
+    return;
+  try {
+    const message = JSON.parse(
+      body.slice('<tool_call>'.length, -'</tool_call>'.length)
+    );
+    if (
+      !message ||
+      Object.keys(message).length !== 2 ||
+      typeof message.name !== 'string' ||
+      !active.has(message.name)
+    )
+      return;
+    const example = inferenceExamples.find(
+      (item) => item.name === message.name
+    );
+    const args = message.arguments;
+    if (!example || !args || typeof args !== 'object' || Array.isArray(args))
+      return;
+    const result = runInferenceExample(example, args);
+    if (!result.ok) return;
+    const value = JSON.parse(result.output).result;
+    if (!Number.isFinite(value)) return;
+    const { name, numerator, denominator, unit, multiplier } = example;
+    const output = String(value) + (unit === '%' ? '' : ' ') + unit;
+    const calculation =
+      args[numerator] +
+      ' ÷ ' +
+      args[denominator] +
+      (multiplier === 1 ? '' : ' × ' + multiplier);
+    return '**' + output + '**\n\n`' + name + '` · ' + calculation;
+  } catch {
+    return;
+  }
+}
