@@ -11,7 +11,7 @@ import {
   OverlayScroller
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Button, Checkbox, Dropdown, Popover, Spin } from 'antd';
+import { Button, Checkbox, Dropdown, Popover, Spin, Tooltip } from 'antd';
 import _ from 'lodash';
 import React, {
   forwardRef,
@@ -29,6 +29,7 @@ import DataForm from '../../chat/forms';
 import { ChatParamsConfig } from '../../chat/params-config';
 import { Roles, generateMessagesByListContent } from '../../config';
 import CompareContext from '../../config/compare-context';
+import { usesProvider } from '../../config/provider-routing';
 import {
   buildRequestToolsParams,
   getActiveBuiltinToolNames
@@ -398,6 +399,13 @@ const ModelItem: React.FC<ModelItemProps> = forwardRef((props, ref) => {
             onChange={onModelChange}
             value={parameters.model}
             labelRender={(data) => {
+              if (usesProvider(modelFullList, String(data.value))) {
+                return (
+                  <Tooltip title={String(data.value)}>
+                    <span>{data.label}</span>
+                  </Tooltip>
+                );
+              }
               return (
                 <AutoTooltip
                   ghost
@@ -412,6 +420,13 @@ const ModelItem: React.FC<ModelItemProps> = forwardRef((props, ref) => {
               );
             }}
             optionRender={(data) => {
+              if (usesProvider(modelFullList, String(data.value))) {
+                return (
+                  <Tooltip title={String(data.value)}>
+                    <span>{data.label}</span>
+                  </Tooltip>
+                );
+              }
               return (
                 <AutoTooltip
                   ghost

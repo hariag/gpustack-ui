@@ -318,6 +318,10 @@ const GroundLeft: React.FC<MessageProps> = forwardRef((props, ref) => {
               {loaded && !messageList.length && !loading && !refreshing && (
                 <QuickPrompts
                   model={parameters.model}
+                  modelLabel={
+                    modelList.find((item) => item.value === parameters.model)
+                      ?.label
+                  }
                   hasModels={modelList.length > 0}
                   onChoose={(text) => composer.current?.appendPrompt(text)}
                 />

@@ -5,6 +5,7 @@ import { Button, Flex, Form, Tooltip } from 'antd';
 import React from 'react';
 import { useFormContext } from '../config/form-context';
 import { useModelAvailability } from '../config/model-availability';
+import { isExternal, usesProvider } from '../config/provider-routing';
 import ModelAvailabilityHint from './model-availability-hint';
 
 const ModelSelect: React.FC<{
@@ -15,6 +16,21 @@ const ModelSelect: React.FC<{
   const state = useModelAvailability();
   const refresh = intl.formatMessage({ id: 'common.button.refresh' });
   const { onModelChange, modelList, modelDisabled } = useFormContext();
+  const providerLabel = ({
+    label,
+    value
+  }: {
+    label?: React.ReactNode;
+    value?: unknown;
+  }) => {
+    if (typeof value !== 'string' || !usesProvider(modelList || [], value))
+      return label ?? String(value ?? '');
+    return (
+      <Tooltip title={value} placement="left">
+        <span>{label || value}</span>
+      </Tooltip>
+    );
+  };
   return (
     <>
       <Flex
@@ -76,6 +92,21 @@ const ModelSelect: React.FC<{
             onChange={onModelChange}
             showSearch={true}
             options={modelList}
+            {...(modelList?.some(isExternal)
+              ? {
+                  labelRender: providerLabel,
+                  optionRender: providerLabel,
+                  filterOption: (
+                    text: string,
+                    option?: { label?: unknown; value?: unknown }
+                  ) =>
+                    [option?.label, option?.value].some((item) =>
+                      String(item || '')
+                        .toLowerCase()
+                        .includes(text.trim().toLowerCase())
+                    )
+                }
+              : {})}
             label={intl.formatMessage({ id: 'playground.model' })}
           ></SealSelect>
         </Form.Item>

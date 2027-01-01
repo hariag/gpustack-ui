@@ -56,3 +56,42 @@ test('provider failures use the same messages for HTTP and stream errors', () =>
   assert.equal(providerErrorKey({ data: { error: { code: 401 } } }), undefined);
   assert.equal(providerErrorKey(null), undefined);
 });
+
+const id = 'DeepSeek-V4.1-Flash-1214';
+const provider = { external_provider: true, external_provider_names: ['DS'] };
+test('selected provider badge names the provider but keeps the exact routed id', () => {
+  const [item] = chatOptions([{ id, meta: provider }], 'External');
+  assert.equal(item.label, 'DS · DeepSeek');
+  assert.equal(item.value, id);
+  assert.equal(usesProvider([item], id), true);
+  assert.equal(
+    chatOptions([{ id: 'org/' + id, meta: provider }], 'External')[0].label,
+    'DS · org/DeepSeek'
+  );
+  assert.equal(
+    chatOptions(
+      [{ id, meta: { ...provider, external_provider_names: [] } }],
+      'External'
+    )[0].label,
+    'External · ' + id
+  );
+});
+
+test('model versions stay distinct, and provider labels follow live metadata', () => {
+  const rows = [id, 'DeepSeek-V3', 'DeepSeek'].map((value) => ({
+    id: value,
+    meta: provider
+  }));
+  assert.deepEqual(
+    chatOptions(rows, 'External').map((o) => o.label),
+    rows.map((r) => 'DS · ' + r.id)
+  );
+  const meta = {
+    ...provider,
+    external_provider_names: ['New', 'New', 'Cloud']
+  };
+  assert.equal(
+    chatOptions([{ id, meta }], 'External')[0].label,
+    'New / Cloud · DeepSeek'
+  );
+});

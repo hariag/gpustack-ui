@@ -66,10 +66,12 @@ const icons = [FileTextOutlined, CodeOutlined, TranslationOutlined];
 
 export default function QuickPrompts({
   model,
+  modelLabel,
   hasModels,
   onChoose
 }: {
   model?: string;
+  modelLabel?: string;
   hasModels: boolean;
   onChoose: (text: string) => void;
 }) {
@@ -88,7 +90,9 @@ export default function QuickPrompts({
       ) : (
         <MessageOutlined aria-hidden className="starter-icon" />
       )}
-      <h2>{(hasModels && model) || title}</h2>
+      <h2 title={hasModels && modelLabel !== model ? model : undefined}>
+        {(hasModels && (modelLabel || model)) || title}
+      </h2>
       <Typography.Text type="secondary">
         {hasModels
           ? description
