@@ -20,6 +20,8 @@ export default {
   'speechVoice.requiredText': '请填写音频原文',
   'speechVoice.transcriptHint': '与录音中说出的内容保持一致',
   'speechVoice.voiceMissing': '此音色暂不可用，请重选音色。',
+  'speechVoice.presetUnavailable':
+    '当前部署无法使用此预置音色。请刷新模型列表，重新选择音色。',
   'speechVoice.invalidReference': '请选择预置音色，或上传参考音频并填写原文。',
   'speechVoice.studio': '输入文字，合成语音',
   'speechVoice.creating': '正在合成语音',

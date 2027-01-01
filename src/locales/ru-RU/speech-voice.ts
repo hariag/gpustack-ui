@@ -20,6 +20,8 @@ export default {
   'speechVoice.requiredText': 'Введите расшифровку',
   'speechVoice.transcriptHint': 'Укажите слова из записи',
   'speechVoice.voiceMissing': 'Голос недоступен. Выберите другой.',
+  'speechVoice.presetUnavailable':
+    'Для текущего развёртывания этот голос недоступен. Обновите список моделей и выберите доступный голос.',
   'speechVoice.invalidReference':
     'Выберите голос или укажите образец и расшифровку.',
   'speechVoice.studio': 'Озвучивание текста',

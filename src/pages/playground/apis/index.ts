@@ -263,8 +263,11 @@ export const textToSpeech = async (params: any, options?: any) => {
     },
     signal: params.signal
   });
-  if (!res.ok) {
-    return await res.json();
+  if (!res.ok || res.headers.get('content-type')?.includes('json')) {
+    // A gateway can send HTML or an empty body. Keep the HTTP status and
+    // structured server messages without displaying gateway markup.
+    const error = await errorHandler(res);
+    return { ...error, message: res.ok ? undefined : 'HTTP ' + res.status };
   }
 
   const audioBlob = await res.blob();

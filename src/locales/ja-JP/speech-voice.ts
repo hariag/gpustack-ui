@@ -22,6 +22,8 @@ export default {
   'speechVoice.requiredText': '書き起こしを入力してください',
   'speechVoice.transcriptHint': '録音と同じ内容を入力',
   'speechVoice.voiceMissing': '別の音声を選んでください。',
+  'speechVoice.presetUnavailable':
+    '現在のデプロイではこのプリセット音声を使用できません。モデル一覧を更新し、利用可能な音声を選んでください。',
   'speechVoice.invalidReference':
     'プリセットを選ぶか、録音と書き起こしを指定してください。',
   'speechVoice.studio': 'テキストから音声を生成',

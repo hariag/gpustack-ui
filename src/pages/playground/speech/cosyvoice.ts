@@ -13,6 +13,16 @@ export function voiceLabel(name: string, t: (key: string) => string) {
   return name;
 }
 
+// A refresh must not replace a chosen speaker with another person's voice.
+// A custom recording remains valid even if the server changes its presets.
+export function refreshedVoice(
+  voice: string | undefined,
+  voices: string[]
+): string | undefined {
+  if (voice === customVoice || (voice && voices.includes(voice))) return voice;
+  return voices.length ? undefined : customVoice;
+}
+
 export function voiceParams(
   values: Record<string, any>,
   cosy: boolean
@@ -62,6 +72,7 @@ export function voiceParams(
 
 export function voiceError(message: unknown, t: (key: string) => string) {
   const text = String(message || '');
+  if (/voice preset is unavailable/i.test(text)) return t('presetUnavailable');
   if (/ref_audio|ref_text|reference audio|unknown voice/i.test(text)) {
     return t(/unknown voice/i.test(text) ? 'voiceMissing' : 'invalidReference');
   }
