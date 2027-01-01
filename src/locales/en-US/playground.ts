@@ -422,7 +422,11 @@ export default {
   'playground.tool': 'Tool',
   'playground.tools.title': 'Tools',
   'playground.tools.tips':
-    'Toggle function calling and add OpenAI-compatible function schemas. Built-in example functions (calculator, get_weather, get_current_time) run automatically; other functions pause for mock output.',
+    'Examples calculate locally using numbers from the conversation. Custom functions wait for a manual result.',
+  'playground.tools.example.token_throughput': 'Token throughput',
+  'playground.tools.example.cache_hit_rate': 'Cache hit rate',
+  'playground.tools.example.mean_latency': 'Mean latency',
+  'playground.decision.confidenceHint': 'Confidence is a separate model score. The percentages below show relative option probabilities.',
   'playground.tools.examples': 'Examples',
   'playground.tools.definition': 'Definition',
   'playground.tools.tag.builtin': 'Built-in',

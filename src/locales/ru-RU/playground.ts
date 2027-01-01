@@ -422,7 +422,11 @@ export default {
   'playground.tool': 'Инструмент',
   'playground.tools.title': 'Инструменты',
   'playground.tools.tips':
-    'Переключайте Function Calling и добавляйте JSON Schema функций OpenAI. Встроенные примеры (calculator, get_weather, get_current_time) выполняются автоматически; остальные ждут ввод мок-результата.',
+    'Примеры вычисляют результат в браузере по числам из диалога. Для своих функций введите результат вручную.',
+  'playground.tools.example.token_throughput': 'Скорость генерации',
+  'playground.tools.example.cache_hit_rate': 'Попадания в кэш',
+  'playground.tools.example.mean_latency': 'Среднее время',
+  'playground.decision.confidenceHint': 'Уверенность — отдельная оценка модели. Проценты ниже показывают относительную вероятность вариантов.',
   'playground.tools.examples': 'Примеры',
   'playground.tools.definition': 'Определение',
   'playground.tools.tag.builtin': 'Встроенный',

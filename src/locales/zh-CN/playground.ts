@@ -395,7 +395,11 @@ export default {
   'playground.tool': '工具',
   'playground.tools.title': '工具',
   'playground.tools.tips':
-    '开关 Function Calling 并添加 OpenAI 兼容的函数定义。内置示例方法（calculator、get_weather、get_current_time）会自动执行并回传结果，其他方法会暂停等待输入模拟返回值。',
+    '启用工具后，内置示例会在浏览器中根据对话给出的数字计算结果。自定义函数等待手动填入返回值。',
+  'playground.tools.example.token_throughput': '词元吞吐率',
+  'playground.tools.example.cache_hit_rate': '缓存命中率',
+  'playground.tools.example.mean_latency': '平均请求耗时',
+  'playground.decision.confidenceHint': '置信度是模型单独返回的评分。下方百分比表示各候选项的相对概率，二者可能不同。',
   'playground.tools.examples': '示例',
   'playground.tools.definition': '定义',
   'playground.tools.tag.builtin': '内置',

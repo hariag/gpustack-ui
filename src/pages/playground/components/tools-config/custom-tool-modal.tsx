@@ -90,10 +90,7 @@ const CustomToolModal: React.FC<CustomToolModalProps> = ({
     if (!open) return;
     if (editingTool) {
       setRawJson(JSON.stringify(editingTool.definition.function, null, 2));
-      const matched = editingTool.isBuiltin
-        ? EXAMPLE_TOOL_TEMPLATES.find((item) => item.name === editingTool.name)
-        : undefined;
-      setSelectedExample(matched?.key);
+      setSelectedExample(editingTool.isBuiltin ? editingTool.name : undefined);
     } else {
       setRawJson(JSON.stringify(NEW_TOOL_TEMPLATE, null, 2));
       setSelectedExample(undefined);
@@ -148,7 +145,7 @@ const CustomToolModal: React.FC<CustomToolModalProps> = ({
   };
 
   const exampleOptions = EXAMPLE_TOOL_TEMPLATES.map((item) => ({
-    label: item.name,
+    label: intl.formatMessage({ id: 'playground.tools.example.' + item.name }),
     value: item.key
   }));
 

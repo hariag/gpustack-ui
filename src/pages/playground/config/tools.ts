@@ -1,3 +1,4 @@
+import { inferenceExamples, runInferenceExample } from './inference-examples';
 import {
   evaluateMathExpression,
   evaluateMathExpressionDetailed,
@@ -19,90 +20,38 @@ export {
 
 export const MAX_TOOL_ROUNDS = 5;
 
-export const BUILTIN_TOOL_NAMES = new Set<string>([
-  'calculator',
-  'get_weather',
-  'get_current_time'
-]);
-
-const CALCULATOR_FUNCTION: ToolFunctionDefinition = {
-  name: 'calculator',
-  description:
-    'Evaluate a mathematical arithmetic expression. Supports +, -, *, /, %, ^, parentheses, constants (pi, e), and functions (sqrt, abs, round, floor, ceil, min, max, pow, sin, cos, tan, log, log10, exp).',
-  parameters: {
-    type: 'object',
-    properties: {
-      expression: {
-        type: 'string',
-        description:
-          'The mathematical expression to evaluate, e.g. "(12.5 + 7.5) * 3" or "sqrt(144) + 2^8".'
-      }
-    },
-    required: ['expression']
-  }
-};
-
-const WEATHER_FUNCTION: ToolFunctionDefinition = {
-  name: 'get_weather',
-  description:
-    'Get the current (mock) weather information for a given city or location.',
-  parameters: {
-    type: 'object',
-    properties: {
-      location: {
-        type: 'string',
-        description:
-          'City name or location, e.g. "San Francisco", "Tokyo", or "Beijing".'
-      },
-      unit: {
-        type: 'string',
-        enum: ['celsius', 'fahrenheit'],
-        description: 'Temperature unit. Defaults to celsius.'
-      }
-    },
-    required: ['location']
-  }
-};
-
-const CURRENT_TIME_FUNCTION: ToolFunctionDefinition = {
-  name: 'get_current_time',
-  description:
-    'Get the current date and time, optionally formatted for a specific IANA timezone.',
-  parameters: {
-    type: 'object',
-    properties: {
-      timezone: {
-        type: 'string',
-        description:
-          'Optional IANA timezone identifier, e.g. "UTC", "Asia/Shanghai", "America/New_York". Defaults to local timezone.'
-      }
-    }
-  }
-};
-
 export interface ExampleToolTemplate {
   key: string;
   name: string;
   schema: ToolFunctionDefinition;
 }
 
-export const EXAMPLE_TOOL_TEMPLATES: ExampleToolTemplate[] = [
-  {
-    key: 'calculator',
-    name: CALCULATOR_FUNCTION.name,
-    schema: CALCULATOR_FUNCTION
-  },
-  {
-    key: 'get_weather',
-    name: WEATHER_FUNCTION.name,
-    schema: WEATHER_FUNCTION
-  },
-  {
-    key: 'get_current_time',
-    name: CURRENT_TIME_FUNCTION.name,
-    schema: CURRENT_TIME_FUNCTION
-  }
-];
+export const EXAMPLE_TOOL_TEMPLATES: ExampleToolTemplate[] =
+  inferenceExamples.map(({ name, description, numerator, denominator }) => ({
+    key: name,
+    name,
+    schema: {
+      name,
+      description,
+      parameters: {
+        type: 'object',
+        properties: {
+          [numerator]: { type: 'integer', minimum: 0 },
+          [denominator]: { type: 'integer', minimum: 1 }
+        },
+        additionalProperties: false,
+        required: [numerator, denominator]
+      }
+    }
+  }));
+
+export const BUILTIN_TOOL_NAMES = new Set<string>([
+  ...inferenceExamples.map(({ name }) => name),
+  // Retain support for previously saved definitions.
+  'calculator',
+  'get_weather',
+  'get_current_time'
+]);
 
 export const NEW_TOOL_TEMPLATE: ToolFunctionDefinition = {
   name: 'new_tool',
@@ -777,6 +726,17 @@ export const isBuiltinToolSchemaCompatible = (
         (Array.isArray(schema.type) && schema.type.includes('string')))
     );
 
+  const example = inferenceExamples.find((item) => item.name === builtinKey);
+  if (example) {
+    return (
+      params.type === 'object' &&
+      Object.keys(props).length === 2 &&
+      required.length === 2 &&
+      [example.numerator, example.denominator].every(
+        (key) => required.includes(key) && props[key]?.type === 'integer'
+      )
+    );
+  }
   if (builtinKey === 'calculator') {
     return (
       isStringSchema(props.expression) &&
@@ -952,6 +912,8 @@ export const executeBuiltinTool = (
     }
   }
 
+  const example = inferenceExamples.find((item) => item.name === name);
+  if (example) return runInferenceExample(example, parsedArgs);
   if (name === 'calculator') {
     const expression =
       typeof parsedArgs.expression === 'string' ? parsedArgs.expression : '';

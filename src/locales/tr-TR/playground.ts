@@ -421,7 +421,11 @@ export default {
   'playground.tool': 'Araç',
   'playground.tools.title': 'Araçlar',
   'playground.tools.tips':
-    'Function calling özelliğini açıp kapatın ve OpenAI uyumlu fonksiyon şemaları ekleyin. Yerleşik örnekler (calculator, get_weather, get_current_time) otomatik çalışır; diğerleri mock çıktı için duraklar.',
+    'Örnekler konuşmadaki sayıları tarayıcıda işler. Özel işlevlerin sonuçlarını elle girin.',
+  'playground.tools.example.token_throughput': 'Üretim hızı',
+  'playground.tools.example.cache_hit_rate': 'Önbellek isabet oranı',
+  'playground.tools.example.mean_latency': 'Ortalama gecikme',
+  'playground.decision.confidenceHint': 'Güven, modelin ayrı bir puanıdır. Aşağıdaki yüzdeler seçeneklerin göreli olasılıklarıdır.',
   'playground.tools.examples': 'Örnekler',
   'playground.tools.definition': 'Tanım',
   'playground.tools.tag.builtin': 'Yerleşik',

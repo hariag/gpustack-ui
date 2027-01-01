@@ -424,7 +424,11 @@ export default {
   'playground.tool': 'ツール',
   'playground.tools.title': 'ツール',
   'playground.tools.tips':
-    'Function Calling を切り替え、OpenAI 互換の関数スキーマを追加します。組み込みサンプル（calculator、get_weather、get_current_time）は自動実行され、その他の関数はモック出力の入力を待機します。',
+    '例は会話中の数値を使ってブラウザーで計算します。カスタム関数の結果は手動で入力します。',
+  'playground.tools.example.token_throughput': 'トークン生成速度',
+  'playground.tools.example.cache_hit_rate': 'キャッシュヒット率',
+  'playground.tools.example.mean_latency': '平均応答時間',
+  'playground.decision.confidenceHint': '信頼度はモデルが別に返すスコアです。下の割合は各選択肢の相対確率です。',
   'playground.tools.examples': 'サンプル',
   'playground.tools.definition': '定義',
   'playground.tools.tag.builtin': '組み込み',

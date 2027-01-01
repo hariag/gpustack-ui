@@ -56,6 +56,7 @@ const DecisionWorkspace = forwardRef<
     const inputRef = useRef<HTMLDivElement>(null);
     const answerRef = useRef<HTMLDivElement>(null);
     const size = useSize(containerRef);
+    const manuallySized = useRef(false);
     const [panel, setPanel] = useState({
       collapsed: false,
       height: DEFAULT_ANSWER_HEIGHT
@@ -77,7 +78,13 @@ const DecisionWorkspace = forwardRef<
 
     useImperativeHandle(ref, () => ({
       showAnswers: () => {
-        setPanel((current) => ({ ...current, collapsed: false }));
+        setPanel((current) => ({
+          collapsed: false,
+          height:
+            !manuallySized.current && (size?.height ?? 0) >= 700
+              ? 252
+              : current.height
+        }));
         scrollToTop?.();
       }
     }));
@@ -86,9 +93,11 @@ const DecisionWorkspace = forwardRef<
       event: React.KeyboardEvent<HTMLButtonElement>
     ) => {
       if (event.key === 'Home') {
+        manuallySized.current = false;
         event.preventDefault();
         resetHeight();
       } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        manuallySized.current = true;
         event.preventDefault();
         const step = event.key === 'ArrowUp' ? 24 : -24;
         setPanel({
@@ -115,6 +124,7 @@ const DecisionWorkspace = forwardRef<
             className="decision-splitter"
             styles={{ panel: { overflow: 'hidden' } }}
             onResize={(sizes) => {
+              manuallySized.current = true;
               const height = Math.max(MIN_ANSWER_HEIGHT, sizes[1]);
               setPanel((current) => {
                 if (

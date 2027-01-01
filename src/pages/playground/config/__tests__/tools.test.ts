@@ -510,7 +510,14 @@ test('parseCustomToolJson validates OpenAI format, shorthand format, and rejects
 test('isBuiltinToolSchemaCompatible and getActiveBuiltinToolNames separate built-in examples from same-name custom tools (#7357)', () => {
   const builtinCalcDef = {
     type: 'function' as const,
-    function: EXAMPLE_TOOL_TEMPLATES[0].schema
+    function: {
+      name: 'calculator',
+      parameters: {
+        type: 'object',
+        properties: { expression: { type: 'string' } },
+        required: ['expression']
+      }
+    }
   };
   assert.equal(
     isBuiltinToolSchemaCompatible('calculator', builtinCalcDef),
@@ -580,7 +587,10 @@ test('isBuiltinToolSchemaCompatible and getActiveBuiltinToolNames separate built
       name: 'get_current_time',
       definition: {
         type: 'function',
-        function: EXAMPLE_TOOL_TEMPLATES[2].schema
+        function: {
+          name: 'get_current_time',
+          parameters: { type: 'object', properties: {} }
+        }
       },
       isBuiltin: true
     }
@@ -612,7 +622,42 @@ test('buildRequestToolsParams respects toolsEnabled switch and omits tools when 
   // Switch on includes tools
   const enabledParams = buildRequestToolsParams([calcTool], true);
   assert.equal(enabledParams.tools?.length, 1);
-  assert.equal(enabledParams.tools?.[0].function.name, 'calculator');
+  assert.equal(enabledParams.tools?.[0].function.name, 'token_throughput');
+});
+
+test('inference templates use explicit units, numeric inputs and opt-in execution', () => {
+  const scenarios = [
+    [
+      'token_throughput',
+      { output_tokens: 480, generation_ms: 8000 },
+      60,
+      'tokens/s'
+    ],
+    ['cache_hit_rate', { cached_tokens: 128, input_tokens: 512 }, 25, '%'],
+    ['mean_latency', { total_latency_ms: 360, requests: 3 }, 120, 'ms']
+  ] as const;
+  for (const [name, args, result, unit] of scenarios) {
+    const template = EXAMPLE_TOOL_TEMPLATES.find((i) => i.name === name)!;
+    const definition = { type: 'function' as const, function: template.schema };
+    assert.equal(isBuiltinToolSchemaCompatible(name, definition), true);
+    assert.equal(isBuiltinToolSchemaCompatible(undefined, definition), false);
+    const reply = executeBuiltinTool(name, JSON.stringify(args));
+    assert.equal(reply.ok, true);
+    assert.deepEqual(JSON.parse(reply.output), { result, unit });
+    assert.equal(executeBuiltinTool(name, '{}').ok, false);
+  }
+  assert.equal(
+    executeBuiltinTool('cache_hit_rate', '{"input_tokens":3,"cached_tokens":4}')
+      .ok,
+    false
+  );
+  assert.equal(
+    executeBuiltinTool(
+      'token_throughput',
+      '{"generation_ms":0,"output_tokens":5}'
+    ).ok,
+    false
+  );
 });
 
 test('mergeToolCallDelta and finalizeToolCalls reassemble streamed parallel tool calls', () => {

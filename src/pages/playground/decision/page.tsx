@@ -904,10 +904,15 @@ const GroundDecision: React.FC<MessageProps> = forwardRef((props, ref) => {
         ? `${_.round(confidence * 100, 1)}%`
         : `${_.round(confidence, 2)}`;
     return (
-      <Tag color="geekblue">
-        {intl.formatMessage({ id: 'playground.decision.answer.confidence' })}:{' '}
-        {label}
-      </Tag>
+      <Tooltip
+        title={intl.formatMessage({ id: 'playground.decision.confidenceHint' })}
+      >
+        <Tag color="geekblue">
+          {intl.formatMessage({ id: 'playground.decision.answer.confidence' })}:{' '}
+          {label}
+          <QuestionCircleOutlined style={{ marginInlineStart: 4 }} />
+        </Tag>
+      </Tooltip>
     );
   };
   const renderProbabilities = (answer: DecisionAnswer) => {
