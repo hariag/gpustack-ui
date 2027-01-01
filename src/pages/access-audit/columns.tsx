@@ -81,7 +81,7 @@ export function auditColumns(
       dataIndex: 'created_at',
       key: 'created_at',
       hideable: false,
-      minWidth: 116,
+      minWidth: 112,
       span: 1.2,
       render: (date: string) => (
         <span className={css.time}>
@@ -94,7 +94,7 @@ export function auditColumns(
       title: msg('enterprise.audit.category'),
       dataIndex: 'category',
       key: 'category',
-      minWidth: 96,
+      minWidth: 90,
       span: 0.84,
       render: (_: string, row: Event) => category(row, t)
     },
@@ -103,7 +103,7 @@ export function auditColumns(
       dataIndex: 'action',
       key: 'action',
       hideable: false,
-      minWidth: 117,
+      minWidth: 104,
       span: 1.03,
       render: (_: string, row: Event) => (
         <AutoTooltip ghost>{describe(row, t)}</AutoTooltip>
@@ -113,7 +113,7 @@ export function auditColumns(
       title: msg('enterprise.audit.actor'),
       dataIndex: 'actor_name',
       key: 'actor_name',
-      minWidth: 122,
+      minWidth: 107,
       span: 1.19,
       render: (_: unknown, row: Event) => actor(row, t)
     },
@@ -121,7 +121,7 @@ export function auditColumns(
       title: t('scope'),
       dataIndex: 'tenant_name',
       key: 'tenant_name',
-      minWidth: 102,
+      minWidth: 92,
       span: 1,
       render: (_: unknown, row: Event) => (
         <AutoTooltip ghost>{scopeName(row, t)}</AutoTooltip>
@@ -131,7 +131,7 @@ export function auditColumns(
       title: t('target'),
       dataIndex: 'resource_name',
       key: 'resource_name',
-      minWidth: 113,
+      minWidth: 99,
       span: 1.14,
       render: (_: unknown, row: Event) => (
         <AutoTooltip ghost>{targetName(row, t)}</AutoTooltip>
@@ -141,7 +141,7 @@ export function auditColumns(
       title: msg('enterprise.audit.actorIp'),
       dataIndex: 'actor_ip',
       key: 'actor_ip',
-      minWidth: 118,
+      minWidth: 113,
       span: 1,
       render: (v: string | null) => <AutoTooltip ghost>{v || '—'}</AutoTooltip>
     },
@@ -149,7 +149,7 @@ export function auditColumns(
       title: msg('enterprise.audit.result'),
       dataIndex: 'result',
       key: 'result',
-      minWidth: 104,
+      minWidth: 99,
       span: 0.85,
       render: (_: unknown, row: Event) => result(row, t)
     },

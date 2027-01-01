@@ -232,7 +232,7 @@ const QuotasTab: React.FC<{
               dataIndex: 'scope_type',
               key: 'scope_type',
               hideable: false,
-              minWidth: 190,
+              minWidth: 166,
               span: 1.6,
               render: (_: unknown, r: QuotaPolicyItem) => <ScopeCell row={r} />
             },
@@ -240,7 +240,7 @@ const QuotasTab: React.FC<{
               title: label('route'),
               dataIndex: 'model_route_id',
               key: 'model_route_id',
-              minWidth: 92,
+              minWidth: 88,
               span: 0.95,
               render: (id: number) => (id ? '#' + id : label('allRoutes'))
             },
@@ -250,7 +250,7 @@ const QuotasTab: React.FC<{
               }),
               dataIndex: 'resource_type',
               key: 'resource_type',
-              minWidth: 107,
+              minWidth: 104,
               span: 1.08,
               render: label
             },
@@ -258,7 +258,7 @@ const QuotasTab: React.FC<{
               title: intl.formatMessage({ id: 'enterprise.governance.period' }),
               dataIndex: 'period',
               key: 'period',
-              minWidth: 76,
+              minWidth: 69,
               span: 0.75,
               render: label
             },
@@ -266,7 +266,7 @@ const QuotasTab: React.FC<{
               title: intl.formatMessage({ id: 'enterprise.governance.usage' }),
               dataIndex: 'utilization_pct',
               key: 'utilization_pct',
-              minWidth: 198,
+              minWidth: 162,
               span: 1.9,
               render: (_: unknown, r: QuotaPolicyItem) => <UsageCell row={r} />
             },
@@ -276,7 +276,7 @@ const QuotasTab: React.FC<{
               }),
               dataIndex: 'action',
               key: 'action',
-              minWidth: 105,
+              minWidth: 94,
               span: 1.02,
               render: (v: string, row: QuotaPolicyItem) =>
                 row.enforcement_mode === 'unavailable' ||
@@ -294,7 +294,7 @@ const QuotasTab: React.FC<{
               title: intl.formatMessage({ id: 'common.table.status' }),
               dataIndex: 'enabled',
               key: 'enabled',
-              minWidth: 96,
+              minWidth: 88,
               span: 0.92,
               render: (enabled: boolean) => (
                 <StatusDot
@@ -315,7 +315,7 @@ const QuotasTab: React.FC<{
               key: 'operation',
               hideable: false,
               resizable: false,
-              width: 132,
+              width: 121,
               render: (_: any, r: QuotaPolicyItem) =>
                 !canWritePolicy(canSeeAdmin, r.scope_type) ? (
                   <Typography.Text type="secondary">
@@ -758,7 +758,7 @@ const RateLimitsTab: React.FC<{
               dataIndex: 'scope_type',
               key: 'scope_type',
               hideable: false,
-              minWidth: 190,
+              minWidth: 166,
               span: 1.7,
               render: (_: unknown, r: RateLimitPolicyItem) => (
                 <ScopeCell row={r} />
@@ -768,7 +768,7 @@ const RateLimitsTab: React.FC<{
               title: label('route'),
               dataIndex: 'model_route_id',
               key: 'model_route_id',
-              minWidth: 92,
+              minWidth: 88,
               span: 0.92,
               render: (id: number) => (id ? '#' + id : label('allRoutes'))
             },
@@ -776,7 +776,7 @@ const RateLimitsTab: React.FC<{
               title: 'RPM',
               dataIndex: 'rpm',
               key: 'rpm',
-              minWidth: 84,
+              minWidth: 74,
               span: 0.84,
               align: 'right',
               render: (v?: number | null) => (
@@ -789,7 +789,7 @@ const RateLimitsTab: React.FC<{
               title: 'TPM',
               dataIndex: 'tpm',
               key: 'tpm',
-              minWidth: 95,
+              minWidth: 86,
               span: 1.07,
               align: 'right',
               render: (v?: number | null) => (
@@ -804,7 +804,7 @@ const RateLimitsTab: React.FC<{
               }),
               dataIndex: 'max_concurrent_requests',
               key: 'max_concurrent_requests',
-              minWidth: 96,
+              minWidth: 89,
               span: 0.92,
               align: 'right',
               render: (v?: number | null) => (
@@ -819,7 +819,7 @@ const RateLimitsTab: React.FC<{
               }),
               dataIndex: 'window_seconds',
               key: 'window_seconds',
-              minWidth: 104,
+              minWidth: 101,
               span: 0.95,
               align: 'right',
               render: (v: number) => (
@@ -832,7 +832,7 @@ const RateLimitsTab: React.FC<{
               }),
               dataIndex: 'distributed',
               key: 'distributed',
-              minWidth: 103,
+              minWidth: 91,
               span: 0.95,
               render: (v: boolean) => (
                 <ThemeTag color={v ? 'blue' : 'default'}>
@@ -844,7 +844,7 @@ const RateLimitsTab: React.FC<{
               title: intl.formatMessage({ id: 'common.table.status' }),
               dataIndex: 'enabled',
               key: 'enabled',
-              minWidth: 96,
+              minWidth: 90,
               span: 0.96,
               render: (enabled: boolean) => (
                 <StatusDot

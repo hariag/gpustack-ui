@@ -395,6 +395,45 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
     setOpenFlyoutKey(null);
   }, [collapsed]);
 
+  const scrollAreaRef = React.useRef<HTMLDivElement>(null);
+
+  // The active item can move below the account bar when the window shrinks
+  // or a route opens an accordion group. Leave manual browsing undisturbed.
+  useLayoutEffect(() => {
+    const area = scrollAreaRef.current;
+    if (!area || collapsed || manualGroup !== undefined) return;
+    const keepInView = () => {
+      const current = area.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!current) return;
+      const bounds = area.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.bottom > bounds.bottom || item.top < bounds.top) {
+        current.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    const onSettle = (event: TransitionEvent) => {
+      if (event.propertyName === 'grid-template-rows') keepInView();
+    };
+    keepInView();
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(keepInView);
+    observer?.observe(area);
+    area.addEventListener('transitionend', onSettle);
+    return () => {
+      observer?.disconnect();
+      area.removeEventListener('transitionend', onSettle);
+    };
+  }, [
+    collapsed,
+    expandedGroup,
+    location.pathname,
+    manualGroup,
+    scopeId,
+    scopeRole
+  ]);
+
   const { preloadRoute } = useAppData();
 
   const { run: schedulePreload, cancel: cancelPreload } = useDebounceFn(
@@ -615,7 +654,7 @@ const SiderMenu: React.FC<SiderMenuProps> = (props) => {
         collapsed={Boolean(collapsed)}
         onPreloadRoute={schedulePreload}
       />
-      <div className={styles.scrollArea}>
+      <div className={styles.scrollArea} ref={scrollAreaRef}>
         <OverlayScroller
           styles={{
             wrapper: {

@@ -121,7 +121,9 @@
   width: 266px;
 }
 .keyword {
-  width: 312px;
+  flex: 1 1 214px;
+  min-width: min(214px, 100%);
+  max-width: 312px;
 }
 .time > span {
   white-space: nowrap;
@@ -216,6 +218,8 @@
   .keyword,
   .range {
     width: 100%;
+    flex-basis: 100%;
+    max-width: none;
   }
   .drawer {
     padding-inline: 12px;
