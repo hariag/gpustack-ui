@@ -3,6 +3,9 @@
 Run on a release workstation with Python 3.10+ and lxml. Serve the output before
 the original /help/ files. Include the image selector's assets/app.js with
 its HTML to brand its runtime translations. Other assets pass through unchanged.
+For a container mounting the entire /help/ tree, pass --standalone with a full
+offline MkDocs build and an empty output directory. This includes the local
+styles, scripts, search workers, fonts and images needed by the help pages.
 Never write the transformed pages back into the server's original help tree.
 """
 from __future__ import annotations
@@ -10,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -182,23 +186,71 @@ def search(source: bytes):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+ASSET_EXTENSIONS = {
+    ".css", ".gif", ".ico", ".jpeg", ".jpg", ".js", ".otf", ".png",
+    ".svg", ".ttf", ".txt", ".webp", ".woff", ".woff2",
+}
+
+
+def standalone_assets(root: Path, out: Path, indexes: list[Path]):
+    """Check a complete offline build before populating the mount directory."""
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise ValueError("Use an empty output directory for a standalone bundle")
+    if root / "search/search_index.json" not in indexes:
+        raise ValueError("The root search index is missing")
+    if not (root / "sitemap.xml").is_file():
+        raise ValueError("The offline sitemap is missing")
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"Unexpected symbolic link in help input: {path}")
+    files = []
+    for index in indexes:
+        locale = index.parent.parent
+        for pattern in (
+            "assets/stylesheets/main*.css",
+            "assets/javascripts/bundle*.js",
+            "assets/javascripts/workers/search*.js",
+        ):
+            if not any(f.is_file() for f in locale.glob(pattern)):
+                raise ValueError(f"Incomplete help assets under {locale}: {pattern}")
+        for folder in ("assets", "stylesheets", "javascripts", "image-selector/assets"):
+            for f in (locale / folder).rglob("*"):
+                if not f.is_file() or f == locale / "image-selector/assets/app.js":
+                    continue
+                if f.suffix.lower() in ASSET_EXTENSIONS or f.name == "LICENSE":
+                    files.append(f)
+    return files
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--standalone", action="store_true",
+        help="Include offline resources when serving the whole help directory",
+    )
     args = parser.parse_args()
     root, out = args.source.resolve(), args.output.resolve()
     if root == out or root in out.parents or out in root.parents:
         parser.error("Use separate input and output directories")
     if not (root / "index.html").is_file():
         parser.error("Expected a bundled MkDocs help directory")
-    # Some MkDocs versions request a sitemap relative to the current chapter.
-    # The proxy can route those requests to the installed, root-level sitemap.
+    indexes = sorted(root.rglob("search_index.json"))
+    assets = []
+    if args.standalone:
+        try:
+            assets = standalone_assets(root, out, indexes)
+        except ValueError as exc:
+            parser.error(str(exc))
     out.mkdir(parents=True, exist_ok=True)
     if (root / "sitemap.xml").is_file():
         (out / "sitemap.xml").write_bytes((root / "sitemap.xml").read_bytes())
     pages = sorted(root.rglob("*.html"))
-    indexes = sorted(root.rglob("search_index.json"))
+    for f in assets:
+        dst = out / f.relative_to(root)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, dst)
     selectors = sorted(root.rglob("image-selector/assets/app.js"))
     for f in selectors:
         dst = out / f.relative_to(root)
@@ -208,6 +260,9 @@ def main():
         dst = out / f.relative_to(root)
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes((page if f.suffix == ".html" else search)(f.read_bytes()))
+        # Material requests a sitemap per chapter and language without a proxy.
+        if args.standalone and f.name == "index.html" and dst.parent != out:
+            shutil.copyfile(out / "sitemap.xml", dst.parent / "sitemap.xml")
         if i % 100 == 0:
             print(i, flush=True)
     print(f"TokenFlash · {len(pages)} pages · {len(indexes)} indexes · {len(selectors)} selectors")
