@@ -15,15 +15,15 @@ import ModelMark from '../model-mark';
 import { NvidiaIcon, providers } from './catalog-sources';
 import css from './catalog-sources.module.less';
 import {
-  catalogBlockReason,
   catalogCategoryLabels,
+  catalogDeploymentAction,
   catalogImageLabel,
-  deploymentTarget,
   type CatalogRow
 } from './external-catalog';
 
 interface CatalogItemProps {
   row: CatalogRow;
+  hfEndpoint?: string;
   onDetails: () => void;
   onDeploy: () => void;
   compact?: boolean;
@@ -56,6 +56,7 @@ function capabilityLabel(
 
 const CatalogItem = ({
   row,
+  hfEndpoint,
   onDetails,
   onDeploy,
   compact
@@ -83,14 +84,10 @@ const CatalogItem = ({
     builtin && builtin.size > 0
       ? `${builtin.size}${builtin.size_unit || 'B'}${builtin.activated_size ? `-A${builtin.activated_size}B` : ''}`
       : undefined;
-  const target = external && deploymentTarget(external);
-  const unavailable = !!external && !target;
-  const action =
-    target?.kind === 'version'
-      ? 'catalog.hub.chooseVersion'
-      : unavailable
-        ? 'catalog.hub.notSupported'
-        : 'common.button.deploy';
+  const { target, disabled, caption, hint } = catalogDeploymentAction(
+    external,
+    hfEndpoint
+  );
   const tags = label
     ? [label.tag || label.digest]
     : target?.kind === 'repository' && target.model.isGGUF
@@ -189,18 +186,12 @@ const CatalogItem = ({
           <Button
             type="text"
             className={styles.cta}
-            icon={unavailable ? undefined : <PlusOutlined />}
+            icon={disabled ? undefined : <PlusOutlined />}
             onClick={onDeploy}
-            disabled={unavailable}
-            title={
-              external && !target
-                ? intl.formatMessage({ id: catalogBlockReason(external) })
-                : target?.kind === 'version'
-                  ? intl.formatMessage({ id: 'catalog.hub.versionHint' })
-                  : undefined
-            }
+            disabled={disabled}
+            title={hint && intl.formatMessage({ id: hint })}
           >
-            {intl.formatMessage({ id: action })}
+            {intl.formatMessage({ id: caption })}
           </Button>
         </Flex>
       }

@@ -1,7 +1,13 @@
 export default {
   'catalog.hub.hfMirror': 'Hugging Face 镜像',
   'catalog.hub.hfMirrorHint':
-    '仅支持公开模型整仓下载，首次部署时锁定提交。禁止使用 HF_TOKEN 或其他凭据。',
+    '仅下载公开模型的完整仓库，部署时自动锁定版本。镜像请求不携带访问令牌。暂不支持 GGUF 和单文件部署。',
+  'catalog.hub.hfMirrorFiles': '镜像不支持',
+  'catalog.hub.hfMirrorFilesHint':
+    '镜像仅支持整仓部署。如需部署 GGUF 或其他单个文件，请在模型目录关闭 HF_ENDPOINT，再重新选择模型和文件。',
+  'catalog.hub.hfMirrorRevisionError': '无法锁定仓库版本',
+  'catalog.hub.hfMirrorRevisionHint':
+    '镜像未返回可用的提交版本。请重试，或在模型目录关闭 HF_ENDPOINT 后使用平台默认来源。',
   'catalog.hub.hfMirrorScope':
     '仅对当前浏览器中的本人和当前组织生效。关闭后沿用平台配置。',
   'catalog.hub.hfMirrorWriteError':

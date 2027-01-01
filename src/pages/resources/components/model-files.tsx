@@ -12,7 +12,7 @@ import {
   modalConfig,
   onLineSourceOptions
 } from '@/pages/llmodels/config/button-actions';
-import { SourceType } from '@/pages/llmodels/config/types';
+import type { FormData, SourceType } from '@/pages/llmodels/config/types';
 import { backendOptionsMap } from '@/pages/llmodels/constants/backend-parameters';
 import useCheckBackend from '@/pages/llmodels/hooks/use-check-backend';
 import {
@@ -47,6 +47,12 @@ import {
 import { WorkerStatusMap } from '../config';
 import { ModelFile as ListItem } from '../config/types';
 import useFilesColumns from '../hooks/use-files-columns';
+import {
+  FileSnapshotControl,
+  fileSnapshotConflict,
+  readFileSnapshot,
+  type FileSnapshot
+} from './model-file-snapshot';
 import {
   buildBatchDeleteCheckConfig,
   buildSingleDeleteCheckConfig,
@@ -152,6 +158,8 @@ const ModelFiles = () => {
     source: SourceType;
     initialValues: any;
     isGGUF?: boolean;
+    snapshot?: FileSnapshot;
+    requestId?: number;
   }>({
     show: false,
     width: 600,
@@ -325,6 +333,11 @@ const ModelFiles = () => {
         showSuccess();
       } else if (val === 'deploy') {
         const requestId = ++deployRequestIdRef.current;
+        const snapshot = readFileSnapshot(record);
+        if (snapshot === 'invalid') {
+          message.error(intl.formatMessage({ id: 'catalog.hub.mismatch' }));
+          return;
+        }
         const resolved = await resolveWorkerForDeploy(record.worker_id);
         if (requestId !== deployRequestIdRef.current) {
           return;
@@ -344,7 +357,12 @@ const ModelFiles = () => {
         );
         setOpenDeployModal((prev) => ({
           ...prev,
-          initialValues: initialValues,
+          requestId,
+          snapshot,
+          source: initialValues.source as SourceType,
+          initialValues: snapshot
+            ? { ...initialValues, distributed_inference_across_workers: false }
+            : initialValues,
           isGGUF: initialValues.isGGUF,
           show: true
         }));
@@ -421,11 +439,27 @@ const ModelFiles = () => {
     });
   };
 
-  const handleCreateModel = async (data: any) => {
+  const handleCreateModel = async (draft: FormData) => {
+    const { requestId, snapshot, show } = openDeployModal;
+    if (!show || requestId !== deployRequestIdRef.current) return;
+    const conflict = fileSnapshotConflict(draft, snapshot);
+    if (conflict) {
+      message.error(intl.formatMessage({ id: conflict }));
+      return;
+    }
+    const data = snapshot
+      ? {
+          ...draft,
+          distributed_inference_across_workers: false,
+          env: { ...draft.env, ...snapshot.delivery }
+        }
+      : draft;
     try {
       const modelData = await createModel({
         data
       });
+      if (requestId !== deployRequestIdRef.current) return;
+      deployRequestIdRef.current++;
       setOpenDeployModal({
         ...openDeployModal,
         show: false
@@ -548,6 +582,15 @@ const ModelFiles = () => {
           source={openDeployModal.source}
           width={openDeployModal.width}
           initialValues={openDeployModal.initialValues}
+          snapshot={
+            openDeployModal.snapshot && {
+              locked: true,
+              delivery: openDeployModal.snapshot.delivery,
+              control: (
+                <FileSnapshotControl snapshot={openDeployModal.snapshot} />
+              )
+            }
+          }
           isGGUF={openDeployModal.isGGUF}
           clusterList={clusterList}
         ></DeployModal>

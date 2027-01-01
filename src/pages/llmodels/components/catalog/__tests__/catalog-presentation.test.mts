@@ -11,6 +11,8 @@ const text = ({ children }: any) => children;
 const labels: Record<string, string> = {
   'catalog.hub.chooseVersion': '指定版本',
   'catalog.hub.notSupported': '暂不支持',
+  'catalog.hub.hfMirrorFiles': '镜像不支持',
+  'catalog.hub.hfMirrorFilesHint': '如需部署 GGUF，请关闭 HF_ENDPOINT。',
   'catalog.hub.unclassified': '待识别',
   'catalog.hub.domestic': '国内源',
   'common.source.manage': '管理来源',
@@ -130,6 +132,39 @@ test('floating and unsupported images get distinct actions while preserving the 
       doc.querySelector('[data-copy]')?.getAttribute('data-copy'),
       image_name
     );
+  }
+});
+
+test('only single-file HF cards on the public mirror explain why deployment is disabled', () => {
+  for (const [source, mirror, gguf, blocked] of [
+    ['huggingface', true, true, true],
+    ['huggingface', false, true, false],
+    ['huggingface', true, false, false],
+    ['model_scope', true, true, false]
+  ] as const) {
+    const item = {
+      id: 'org/model',
+      repo_id: 'org/model',
+      name: 'model',
+      source,
+      is_gguf: gguf
+    };
+    const doc = render(
+      h(CatalogItem, {
+        row: { origin: source, item },
+        hfEndpoint: mirror ? 'https://hf-mirror.com' : '',
+        onDetails: empty,
+        onDeploy: empty
+      })
+    );
+    const action = doc.querySelector<HTMLButtonElement>('button.ant-btn')!;
+    assert.equal(action.disabled, blocked);
+    assert.equal(action.textContent?.trim(), blocked ? '镜像不支持' : '部署');
+    if (blocked) {
+      assert.match(action.title, /GGUF.*HF_ENDPOINT/);
+      assert.ok(doc.body.textContent?.includes('GGUF'));
+      assert.ok(doc.querySelector('[data-copy="org/model"]'));
+    }
   }
 });
 

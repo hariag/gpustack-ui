@@ -1,7 +1,13 @@
 export default {
   'catalog.hub.hfMirror': 'Hugging Face mirror',
   'catalog.hub.hfMirrorHint':
-    'Only complete public model repositories can be downloaded. The first deployment pins a commit. Do not use HF_TOKEN or other credentials.',
+    'Downloads complete public repositories and pins the commit at deployment. Mirror requests never include access tokens. GGUF and single-file deployments are unavailable.',
+  'catalog.hub.hfMirrorFiles': 'Mirror unsupported',
+  'catalog.hub.hfMirrorFilesHint':
+    'The mirror requires a full repository. To deploy GGUF or another single file, turn off HF_ENDPOINT in the model catalog and select the model and file again.',
+  'catalog.hub.hfMirrorRevisionError': 'Cannot pin the repository version',
+  'catalog.hub.hfMirrorRevisionHint':
+    'The mirror did not return a valid commit. Retry or turn off HF_ENDPOINT in the model catalog to use the platform default.',
   'catalog.hub.hfMirrorScope':
     'Only for your account and current organization in this browser. Turn off to use platform settings.',
   'catalog.hub.hfMirrorWriteError':

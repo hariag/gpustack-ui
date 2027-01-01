@@ -174,6 +174,7 @@ export interface ListItem {
 
 export interface ModelFile {
   source: string;
+  source_index?: string | null;
   huggingface_repo_id: string;
   huggingface_filename: string;
   ollama_library_model_name: string;

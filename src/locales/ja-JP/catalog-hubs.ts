@@ -1,7 +1,13 @@
 export default {
   'catalog.hub.hfMirror': 'Hugging Face ミラー',
   'catalog.hub.hfMirrorHint':
-    '公開モデルのリポジトリ全体のみダウンロードできます。初回デプロイ時にコミットを固定します。HF_TOKEN などの認証情報は使用できません。',
+    '公開リポジトリ全体をダウンロードし、デプロイ時にコミットを固定します。ミラーにはアクセストークンを送信しません。GGUF と単一ファイルのデプロイには対応していません。',
+  'catalog.hub.hfMirrorFiles': 'ミラー非対応',
+  'catalog.hub.hfMirrorFilesHint':
+    'ミラーではリポジトリ全体のみデプロイできます。GGUF などの単一ファイルをデプロイするには、モデルカタログで HF_ENDPOINT をオフにして、モデルとファイルを選び直してください。',
+  'catalog.hub.hfMirrorRevisionError': 'リポジトリのバージョンを固定できません',
+  'catalog.hub.hfMirrorRevisionHint':
+    'ミラーから有効なコミットを取得できませんでした。再試行するか、モデルカタログで HF_ENDPOINT をオフにして既定の取得元を使用してください。',
   'catalog.hub.hfMirrorScope':
     'このブラウザの自分のアカウントと現在の組織のみが対象です。オフにするとプラットフォームの設定を使用します。',
   'catalog.hub.hfMirrorWriteError':

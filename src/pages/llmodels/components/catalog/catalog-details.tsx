@@ -7,20 +7,25 @@ import ModelMark from '../model-mark';
 import { NvidiaIcon, providers } from './catalog-sources';
 import styles from './catalog-sources.module.less';
 import {
-  catalogBlockReason,
   catalogCategoryLabels,
-  deploymentTarget,
+  catalogDeploymentAction,
   type CatalogRow,
   type ExternalItem
 } from './external-catalog';
 
 interface Props {
   row: CatalogRow;
+  hfEndpoint?: string;
   onClose: () => void;
   onDeploy: (row: CatalogRow) => void;
 }
 
-export default function CatalogDetails({ row, onClose, onDeploy }: Props) {
+export default function CatalogDetails({
+  row,
+  hfEndpoint,
+  onClose,
+  onDeploy
+}: Props) {
   const intl = useIntl();
   const t = (id: string) => intl.formatMessage({ id });
   const [state, setState] = useState<{ item?: ExternalItem; failed?: boolean }>(
@@ -60,14 +65,8 @@ export default function CatalogDetails({ row, onClose, onDeploy }: Props) {
       intl.formatMessage({ id: 'models.category.' + key, defaultMessage: key })
     )
     .join(' · ');
-  const target = item && deploymentTarget(item);
-  const eligible = !!builtin || !!target;
-  const hint =
-    item && !target
-      ? catalogBlockReason(item)
-      : target?.kind === 'version'
-        ? 'catalog.hub.versionHint'
-        : undefined;
+  const { disabled, caption, hint } = catalogDeploymentAction(item, hfEndpoint);
+  const eligible = !!builtin || (!!item && !disabled);
   const fields = [
     { key: 'source', label: t('models.form.source'), children: provider },
     {
@@ -154,13 +153,7 @@ export default function CatalogDetails({ row, onClose, onDeploy }: Props) {
             disabled={!eligible}
             onClick={() => onDeploy(item ? { origin: item.source, item } : row)}
           >
-            {t(
-              target?.kind === 'version'
-                ? 'catalog.hub.chooseVersion'
-                : item && !target
-                  ? 'catalog.hub.notSupported'
-                  : 'common.button.deploy'
-            )}
+            {t(caption)}
           </Button>
         </Flex>
       }
@@ -200,7 +193,7 @@ export default function CatalogDetails({ row, onClose, onDeploy }: Props) {
             {hint && (
               <Alert
                 showIcon
-                type={target ? 'info' : 'warning'}
+                type={eligible ? 'info' : 'warning'}
                 title={t(hint)}
               />
             )}
@@ -208,13 +201,6 @@ export default function CatalogDetails({ row, onClose, onDeploy }: Props) {
               <div className={styles.description}>{data.description}</div>
             )}
             <Descriptions column={1} items={fields} />
-            {!eligible && (
-              <Alert
-                type="warning"
-                showIcon
-                title={t('catalog.hub.unavailable')}
-              />
-            )}
           </>
         )}
       </Flex>

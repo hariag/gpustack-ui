@@ -24,6 +24,7 @@ import { useDraftTenant } from '../deployment/use-draft-tenant';
 import HFModelFile from '../model-source/hf-model-file';
 import {
   deploymentTarget,
+  mirrorBlocksFiles,
   validateDeployment,
   type CatalogRepository
 } from './external-catalog';
@@ -127,7 +128,8 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
   const [endpoint] = useState(() =>
     model.source === 'huggingface' ? preference : ''
   );
-  const [unavailable, setUnavailable] = useState(false);
+  const [mirrorError, setMirrorError] = useState<'files' | 'revision'>();
+  const [attempt, setAttempt] = useState(0);
   const { current: sameTenant, stale } = useDraftTenant();
   const { getClusterList, clusterList, clustersLoaded } =
     useFormInitialValues();
@@ -156,6 +158,10 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
       .then((detail) => {
         if (controller.signal.aborted || !sameTenant()) return;
         const target = deploymentTarget(detail);
+        if (mirrorBlocksFiles(target, endpoint)) {
+          setMirrorError('files');
+          return;
+        }
         if (
           target?.kind === 'repository' &&
           !target.model.isGGUF &&
@@ -163,13 +169,14 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
           /^[a-fA-F0-9]{40}$/.test(detail.revision)
         )
           setCommit(detail.revision.toLowerCase());
-        else if (endpoint) setUnavailable(true);
+        else if (endpoint) setMirrorError('revision');
       })
       .catch(() => {
-        if (endpoint && !controller.signal.aborted) setUnavailable(true);
+        if (endpoint && !controller.signal.aborted && sameTenant())
+          setMirrorError('revision');
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
   const ticket = useRef(0);
   const load = async () => {
     if (!sameTenant()) return;
@@ -203,14 +210,35 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
   if (stale || (model.source === 'huggingface' && preference !== endpoint))
     return <StaleDraft onCancel={onCancel} />;
   if (endpoint && (!commit || model.isGGUF)) {
+    const files = model.isGGUF || mirrorError === 'files';
     return (
       <GSDrawer open onClose={onCancel} title={model.name} destroyOnHidden>
-        {unavailable || model.isGGUF ? (
+        {mirrorError || files ? (
           <Alert
             showIcon
             type="warning"
-            title={intl.formatMessage({ id: 'catalog.hub.hfMirrorHint' })}
-            description={intl.formatMessage({ id: 'catalog.hub.lockConflict' })}
+            title={intl.formatMessage({
+              id: files
+                ? 'catalog.hub.hfMirrorFiles'
+                : 'catalog.hub.hfMirrorRevisionError'
+            })}
+            description={intl.formatMessage({
+              id: files
+                ? 'catalog.hub.hfMirrorFilesHint'
+                : 'catalog.hub.hfMirrorRevisionHint'
+            })}
+            action={
+              !files && (
+                <Button
+                  onClick={() => {
+                    setMirrorError(undefined);
+                    setAttempt((value) => value + 1);
+                  }}
+                >
+                  {intl.formatMessage({ id: 'common.button.retry' })}
+                </Button>
+              )
+            }
           />
         ) : (
           <Spin />
@@ -283,6 +311,15 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
       return;
     }
     if (!locked) return onSubmit(draft);
+    if (
+      endpoint &&
+      (draft.huggingface_filename || draft.model_scope_file_path)
+    ) {
+      message.error(
+        intl.formatMessage({ id: 'catalog.hub.hfMirrorFilesHint' })
+      );
+      return;
+    }
     if (
       !commit ||
       model.isGGUF ||

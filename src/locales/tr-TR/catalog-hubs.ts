@@ -1,7 +1,13 @@
 export default {
   'catalog.hub.hfMirror': 'Hugging Face yansısı',
   'catalog.hub.hfMirrorHint':
-    'Yalnızca herkese açık model depolarının tamamı indirilebilir. İlk dağıtımda işleme sabitlenir. HF_TOKEN veya başka kimlik bilgileri kullanmayın.',
+    'Yalnızca herkese açık depoların tamamı indirilir ve dağıtım sırasında sürüm sabitlenir. Yansıya erişim belirteci gönderilmez. GGUF ve tek dosyalı dağıtımlar desteklenmez.',
+  'catalog.hub.hfMirrorFiles': 'Yansıda desteklenmiyor',
+  'catalog.hub.hfMirrorFilesHint':
+    'Yansı yalnızca deponun tamamını dağıtır. GGUF veya başka bir tek dosya için model kataloğunda HF_ENDPOINT seçeneğini kapatıp modeli ve dosyayı yeniden seçin.',
+  'catalog.hub.hfMirrorRevisionError': 'Depo sürümü sabitlenemedi',
+  'catalog.hub.hfMirrorRevisionHint':
+    'Yansı geçerli bir commit döndürmedi. Tekrar deneyin veya varsayılan kaynağı kullanmak için model kataloğunda HF_ENDPOINT seçeneğini kapatın.',
   'catalog.hub.hfMirrorScope':
     'Yalnızca bu tarayıcıdaki hesabınız ve geçerli kuruluşunuz için geçerlidir. Kapatıldığında platform ayarları kullanılır.',
   'catalog.hub.hfMirrorWriteError':

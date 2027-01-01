@@ -28,6 +28,7 @@ import Categories, { CatalogView } from './components/catalog/categories';
 import {
   catalogCount,
   deploymentTarget,
+  mirrorBlocksFiles,
   type CatalogRow,
   type CatalogSource,
   type DeploymentTarget
@@ -174,6 +175,13 @@ const Catalog: React.FC = () => {
     saveScrollHeight();
     if (row.origin !== 'builtin') {
       const next = deploymentTarget(row.item);
+      if (mirrorBlocksFiles(next, hfEndpoint)) {
+        message.warning(
+          intl.formatMessage({ id: 'catalog.hub.hfMirrorFilesHint' })
+        );
+        restoreScrollHeight();
+        return;
+      }
       if (!next) {
         message.error(intl.formatMessage({ id: 'catalog.hub.unavailable' }));
         restoreScrollHeight();
@@ -239,11 +247,15 @@ const Catalog: React.FC = () => {
     const configured = await lookup;
     if (ticket !== deployRequest.current || lookup !== sourceLookup.current)
       return;
+    // The legacy HF search cannot use a pinned mirror. Keep the platform's
+    // ModelScope preference even when this user opted in to the HF mirror.
+    const useModelScope = configured === modelSourceMap.modelscope_value;
+    if (!useModelScope && getPublicHFEndpoint()) {
+      changeSource('huggingface');
+      return;
+    }
     setModelsSession({
-      source:
-        configured === modelSourceMap.modelscope_value
-          ? configured
-          : modelSourceMap.huggingface_value
+      source: useModelScope ? configured : modelSourceMap.huggingface_value
     });
     navigate('/models/deployments');
   };
@@ -476,6 +488,7 @@ const Catalog: React.FC = () => {
               renderItem={(item) => (
                 <CatalogItem
                   row={item}
+                  hfEndpoint={hfEndpoint}
                   compact={compact}
                   onDetails={() => setDetails(item)}
                   onDeploy={() => handleOnDeploy(item)}
@@ -533,6 +546,7 @@ const Catalog: React.FC = () => {
       {details && (
         <CatalogDetails
           row={details}
+          hfEndpoint={hfEndpoint}
           onClose={() => setDetails(undefined)}
           onDeploy={handleOnDeploy}
         />

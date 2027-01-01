@@ -13,6 +13,7 @@ const changed = mock.fn();
 const commit = 'b'.repeat(40);
 let revision: string | null = commit;
 let mirror = '';
+let feedback: any;
 mock.module(new URL('../hf-endpoint.ts', import.meta.url).href, {
   namedExports: {
     getPublicHFEndpoint: () => mirror,
@@ -51,7 +52,10 @@ mock.module('antd', {
       return null;
     },
     Typography: { Text: ({ children }: any) => children },
-    Alert: () => null,
+    Alert: (props: any) => {
+      feedback = props;
+      return null;
+    },
     Spin: () => null,
     Flex: ({ children }: any) => children,
     Button: (props: any) => {
@@ -178,6 +182,76 @@ for (const source of ['model_scope', 'huggingface']) {
     }
   );
 }
+
+test('mirrored GGUF is distinguished from a retryable revision failure and cannot submit files', async () => {
+  const dom = new JSDOM('<div id="root"></div>');
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    IS_REACT_ACT_ENVIRONMENT: true
+  });
+  const root = createRoot(document.getElementById('root')!);
+  const onSubmit = mock.fn(async () => {});
+  const render = async (id: string, isGGUF = false) => {
+    feedback = deployment = fileProps = undefined;
+    await act(async () =>
+      root.render(
+        createElement(RepositoryDeployment, {
+          model: {
+            id,
+            name: id,
+            source: 'huggingface',
+            isGGUF,
+            categories: []
+          },
+          onCancel: () => {},
+          onSubmit
+        })
+      )
+    );
+  };
+  try {
+    mirror = 'https://hf-mirror.com';
+    const queries = queryDetail.mock.callCount();
+    await render('org/files', true);
+    assert.equal(queryDetail.mock.callCount(), queries);
+    assert.equal(feedback.description, 'catalog.hub.hfMirrorFilesHint');
+    assert.equal(deployment, undefined);
+    assert.equal(fileProps, undefined);
+    queryDetail.mock.mockImplementationOnce(async (item) => ({
+      ...item,
+      revision: commit,
+      is_gguf: true
+    }));
+    await render('org/discovered');
+    assert.equal(feedback.description, 'catalog.hub.hfMirrorFilesHint');
+    assert.equal(deployment, undefined);
+    revision = null;
+    await render('org/retry');
+    assert.equal(feedback.title, 'catalog.hub.hfMirrorRevisionError');
+    assert.equal(deployment, undefined);
+    revision = commit;
+    await act(async () => feedback.action.props.onClick());
+    assert.equal(
+      deployment.snapshot.delivery.TOKENFLASH_SOURCE_REVISION,
+      commit
+    );
+    await deployment.onOk({
+      ...deployment.initialValues,
+      huggingface_filename: 'one.gguf'
+    });
+    assert.equal(onSubmit.mock.callCount(), 0);
+    assert.equal(
+      error.mock.calls.at(-1)?.arguments[0],
+      'catalog.hub.hfMirrorFilesHint'
+    );
+  } finally {
+    revision = commit;
+    mirror = '';
+    await act(async () => root.unmount());
+    dom.window.close();
+  }
+});
 
 test('locking uses only the detail commit, is opt-in, enforces a single node per replica and clears across hubs', async () => {
   const dom = new JSDOM('<div id="root"></div>');

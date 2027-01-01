@@ -30,6 +30,7 @@ function preferenceKey() {
   if (!scope || scope.kind === 'platform_all') return prefix + 'platform_all';
   if (Number.isSafeInteger(scope.id) && scope.id > 0)
     return prefix + scope.kind + ':' + scope.id;
+  return undefined;
 }
 
 export function getPublicHFEndpoint(): string {

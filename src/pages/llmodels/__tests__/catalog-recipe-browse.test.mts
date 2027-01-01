@@ -370,6 +370,86 @@ test('playground category opens the catalog and Explore waits for the configured
   }
 });
 
+test('Explore opens the enabled HF mirror in the catalog with the existing search and task', async () => {
+  const { setPublicHFEndpoint } =
+    await import('../components/catalog/hf-endpoint.ts');
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' });
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    IS_REACT_ACT_ENVIRONMENT: true
+  });
+  dom.window.localStorage.setItem(
+    'gpustack:userInfo',
+    JSON.stringify({ id: 19 })
+  );
+  const root = createRoot(document.getElementById('root')!);
+  const beforeNavigation = navigate.mock.callCount();
+  const beforeSession = writeAtom.mock.callCount();
+  const original = querySource;
+  querySource = async () => ({ items: [{ source: 'huggingface' }] });
+  try {
+    assert.equal(setPublicHFEndpoint(true), true);
+    await act(async () => root.render(createElement(Catalog)));
+    assert.equal(sourceControls.source, 'builtin');
+    await act(async () => sourceControls.onExplore());
+    assert.equal(sourceControls.source, 'huggingface');
+    assert.equal(query.page, 1);
+    assert.equal(query.search, 'model');
+    assert.equal(query.categories, 'llm');
+    assert.equal(navigate.mock.callCount(), beforeNavigation);
+    assert.equal(writeAtom.mock.callCount(), beforeSession);
+  } finally {
+    querySource = original;
+    await act(async () => root.unmount());
+    dom.window.close();
+  }
+});
+
+test('Explore waits for ModelScope even if the user enabled a public HF mirror', async () => {
+  const { setPublicHFEndpoint } =
+    await import('../components/catalog/hf-endpoint.ts');
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' });
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    IS_REACT_ACT_ENVIRONMENT: true
+  });
+  dom.window.localStorage.setItem(
+    'gpustack:userInfo',
+    JSON.stringify({ id: 19 })
+  );
+  const root = createRoot(document.getElementById('root')!);
+  const original = querySource;
+  let resolve!: (v: { items: { source: string }[] }) => void;
+  querySource = () =>
+    new Promise((r) => {
+      resolve = r;
+    });
+  const before = navigate.mock.callCount();
+  try {
+    assert.equal(setPublicHFEndpoint(true), true);
+    await act(async () => root.render(createElement(Catalog)));
+    await act(async () => {
+      const pending = sourceControls.onExplore();
+      resolve({ items: [{ source: 'model_scope' }] });
+      await pending;
+    });
+    assert.equal(sourceControls.source, 'builtin');
+    assert.equal(navigate.mock.callCount(), before + 1);
+    assert.deepEqual(navigate.mock.calls.at(-1)?.arguments, [
+      '/models/deployments'
+    ]);
+    assert.deepEqual(writeAtom.mock.calls.at(-1)?.arguments, [
+      { source: 'model_scope' }
+    ]);
+  } finally {
+    querySource = original;
+    await act(async () => root.unmount());
+    dom.window.close();
+  }
+});
+
 test('catalog deep link selects HF with category while unknown sources default to builtin', async () => {
   for (const [source, expected] of [
     ['huggingface', 'huggingface'],

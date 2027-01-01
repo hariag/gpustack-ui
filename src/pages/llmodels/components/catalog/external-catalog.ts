@@ -167,6 +167,47 @@ export function deploymentTarget(item: ExternalItem) {
 }
 
 export type DeploymentTarget = NonNullable<ReturnType<typeof deploymentTarget>>;
+export function mirrorBlocksFiles(
+  target?: DeploymentTarget,
+  endpoint?: string
+) {
+  return !!(
+    endpoint &&
+    target?.kind === 'repository' &&
+    target.model.source === 'huggingface' &&
+    target.model.isGGUF
+  );
+}
+
+/** Keep the action and its explanation consistent on the card and in details. */
+export function catalogDeploymentAction(
+  item?: ExternalItem,
+  hfEndpoint?: string
+) {
+  const target = item && deploymentTarget(item);
+  if (mirrorBlocksFiles(target, hfEndpoint))
+    return {
+      target,
+      disabled: true,
+      caption: 'catalog.hub.hfMirrorFiles',
+      hint: 'catalog.hub.hfMirrorFilesHint'
+    };
+  if (item && !target)
+    return {
+      target,
+      disabled: true,
+      caption: 'catalog.hub.notSupported',
+      hint: catalogBlockReason(item)
+    };
+  const choose = target?.kind === 'version';
+  return {
+    target,
+    disabled: false,
+    caption: choose ? 'catalog.hub.chooseVersion' : 'common.button.deploy',
+    hint: choose ? 'catalog.hub.versionHint' : undefined
+  };
+}
+
 export type VersionRequest = Extract<DeploymentTarget, { kind: 'version' }>;
 export function pinCatalogImage(target: VersionRequest, value: string) {
   const version = value.trim();

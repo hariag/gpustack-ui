@@ -37,6 +37,9 @@ let tableDataList: any[] = [];
 const queryWorkersList = mock.fn<(...args: any[]) => Promise<any>>();
 const queryWorker = mock.fn<(...args: any[]) => Promise<any>>();
 const queryClusterList = mock.fn<(...args: any[]) => Promise<any>>();
+const createModel = mock.fn(async (_params: any) => ({ id: 1 }));
+const setFieldValue = mock.fn();
+const onValuesChange = mock.fn();
 
 mock.module('jotai', {
   namedExports: { atom, useAtom }
@@ -75,14 +78,26 @@ mock.module('@/pages/_components/page-box', {
 });
 mock.module('@/pages/llmodels/apis', {
   namedExports: {
-    createModel: async () => ({ id: 1 }),
+    createModel,
     queryGPUList: async () => ({ items: [] })
   }
 });
 mock.module('@/pages/llmodels/components/deployment/deploy-modal', {
   defaultExport: (props: any) => {
     latestDeployModalProps = props;
-    return null;
+    return props.open ? (props.snapshot?.control ?? null) : null;
+  }
+});
+mock.module('@/pages/llmodels/config/form-context', {
+  namedExports: { useFormContext: () => ({ onValuesChange }) }
+});
+mock.module('@/pages/llmodels/components/catalog/hf-endpoint', {
+  namedExports: {
+    PUBLIC_HF_ENDPOINT: 'https://hf-mirror.com',
+    getPublicHFEndpoint: () =>
+      assert.fail('File identity must not use user preferences'),
+    usePublicHFEndpoint: () =>
+      assert.fail('File identity must not use user preferences')
   }
 });
 mock.module('@/pages/llmodels/components/download', {
@@ -175,6 +190,12 @@ mock.module('ahooks', {
 });
 mock.module('antd', {
   namedExports: {
+    Flex: ({ children }: any) => children,
+    Typography: { Text: ({ children }: any) => children },
+    Form: {
+      useFormInstance: () => ({ setFieldValue, getFieldsValue: () => ({}) }),
+      useWatch: () => true
+    },
     message: {
       error: messageError,
       success: messageSuccess
@@ -230,6 +251,9 @@ const resetMocks = () => {
   queryWorkersList.mock.resetCalls();
   queryWorker.mock.resetCalls();
   queryClusterList.mock.resetCalls();
+  createModel.mock.resetCalls();
+  setFieldValue.mock.resetCalls();
+  onValuesChange.mock.resetCalls();
   getDefaultStore().set(clusterListAtom, []);
 };
 
@@ -244,6 +268,174 @@ const mountModelFiles = async () => {
     }
   };
 };
+
+const sha = 'ab'.repeat(20);
+const suffix = 'cd'.repeat(32);
+const mirrorIndex = `rev:${sha}:hfm:${suffix}`;
+const plainIndex = `rev:${sha}:${suffix}`;
+
+async function mountReadyWorker() {
+  resetMocks();
+  queryWorkersList.mock.mockImplementation(async () => ({
+    items: [
+      {
+        id: 10,
+        name: 'worker',
+        cluster_id: 1,
+        state: 'ready',
+        labels: { 'worker-name': 'worker' }
+      }
+    ]
+  }));
+  queryClusterList.mock.mockImplementation(async () => ({
+    items: [
+      {
+        id: 1,
+        name: 'cluster',
+        provider: 'Docker',
+        state: 'ready',
+        is_default: true,
+        workers: 1,
+        ready_workers: 1,
+        gpus: 1
+      }
+    ]
+  }));
+  return mountModelFiles();
+}
+
+test('file deployment keeps mirror, default HF and ModelScope snapshots consistent in preflight and create', async () => {
+  const mounted = await mountReadyWorker();
+  try {
+    for (const [source, index, mirror] of [
+      ['huggingface', mirrorIndex, true],
+      ['huggingface', plainIndex, false],
+      ['model_scope', plainIndex, false]
+    ] as const) {
+      const record = {
+        ...makeFile(105, 10),
+        source,
+        source_index: index,
+        huggingface_repo_id: source === 'huggingface' ? 'org/model' : '',
+        model_scope_model_id: source === 'model_scope' ? 'org/model' : ''
+      };
+      await act(async () => latestColumnsProps.handleSelect('deploy', record));
+      const { initialValues, snapshot, onOk } = latestDeployModalProps;
+      const delivery = {
+        TOKENFLASH_SOURCE_REVISION: sha,
+        ...(mirror ? { TOKENFLASH_HF_ENDPOINT: 'https://hf-mirror.com' } : {})
+      };
+      assert.equal(latestDeployModalProps.source, source);
+      assert.equal(initialValues.distributed_inference_across_workers, false);
+      assert.equal(snapshot.locked, true);
+      assert.deepEqual(snapshot.delivery, delivery);
+      assert.ok(document.body.textContent?.includes(sha));
+      assert.equal(
+        document.body.textContent?.includes('https://hf-mirror.com'),
+        mirror
+      );
+      assert.deepEqual(setFieldValue.mock.calls.at(-1)?.arguments, [
+        'distributed_inference_across_workers',
+        false
+      ]);
+      const draft = { ...initialValues, replicas: 2, env: { DEBUG: '1' } };
+      const before = createModel.mock.callCount();
+      await act(async () => onOk(draft));
+      assert.equal(createModel.mock.callCount(), before + 1);
+      assert.deepEqual(createModel.mock.calls.at(-1)?.arguments[0], {
+        data: { ...draft, env: { DEBUG: '1', ...delivery } }
+      });
+      assert.deepEqual(draft.env, { DEBUG: '1' });
+    }
+    const ordinary = makeFile(106, 10);
+    await act(async () => latestColumnsProps.handleSelect('deploy', ordinary));
+    assert.equal(latestDeployModalProps.snapshot, undefined);
+    assert.equal(latestDeployModalProps.source, 'huggingface');
+    assert.equal(document.body.textContent?.includes(sha), false);
+    const draft = {
+      ...latestDeployModalProps.initialValues,
+      distributed_inference_across_workers: true
+    };
+    await act(async () => latestDeployModalProps.onOk(draft));
+    assert.deepEqual(createModel.mock.calls.at(-1)?.arguments[0], {
+      data: draft
+    });
+  } finally {
+    await mounted.unmount();
+  }
+});
+
+test('invalid snapshot identities and conflicting file selections cannot open an unpinned draft', async () => {
+  const mounted = await mountReadyWorker();
+  try {
+    const base = { ...makeFile(202, 10), source_index: mirrorIndex };
+    for (const patch of [
+      { source_index: 'rev:bad' },
+      { source_index: mirrorIndex.replace('hfm', 'other') },
+      { source_index: mirrorIndex.slice(0, -1) },
+      { source_index: mirrorIndex.replace(sha, sha.toUpperCase()) },
+      { source_index: ' ' + mirrorIndex },
+      { huggingface_filename: 'a.gguf' },
+      { huggingface_repo_id: '' },
+      { source: 'local_path' },
+      {
+        source: 'model_scope',
+        huggingface_repo_id: '',
+        model_scope_model_id: 'org/model'
+      }
+    ]) {
+      const previous = messageError.mock.callCount();
+      await act(async () =>
+        latestColumnsProps.handleSelect('deploy', { ...base, ...patch })
+      );
+      assert.equal(latestDeployModalProps.open, false);
+      assert.equal(messageError.mock.callCount(), previous + 1);
+    }
+  } finally {
+    await mounted.unmount();
+  }
+});
+
+test('a selected mirror file rejects changed repositories, reserved keys, credentials, incompatible modes and stale submissions', async () => {
+  const mounted = await mountReadyWorker();
+  try {
+    const record = { ...makeFile(203, 10), source_index: mirrorIndex };
+    await act(async () => latestColumnsProps.handleSelect('deploy', record));
+    const { initialValues, onOk, onCancel } = latestDeployModalProps;
+    for (const patch of [
+      { source: 'model_scope' },
+      { huggingface_repo_id: 'org/other' },
+      { huggingface_filename: 'model.safetensors' },
+      { model_scope_model_id: 'org/other' },
+      { local_path: '/tmp/model' },
+      { distributed_inference_across_workers: true },
+      { roles: [{ name: 'router' }] },
+      { disaggregation: { mode: 'pd' } },
+      { speculative_config: { enabled: true } },
+      { lora_list: [{ lora_name: 'adapter' }] },
+      ...[
+        'TOKENFLASH_SOURCE_REVISION',
+        'TOKENFLASH_HF_ENDPOINT',
+        'HF_ENDPOINT',
+        'hf_token',
+        'HF_TOKEN_PATH',
+        'HUGGING_FACE_HUB_TOKEN',
+        'HUGGINGFACEHUB_API_TOKEN',
+        'HUGGINGFACE_TOKEN'
+      ].map((key) => ({ env: { [key]: 'placeholder' } }))
+    ]) {
+      const before = messageError.mock.callCount();
+      await act(async () => onOk({ ...initialValues, ...patch }));
+      assert.equal(createModel.mock.callCount(), 0);
+      assert.equal(messageError.mock.callCount(), before + 1);
+    }
+    await act(async () => onCancel());
+    await act(async () => onOk(initialValues));
+    assert.equal(createModel.mock.callCount(), 0);
+  } finally {
+    await mounted.unmount();
+  }
+});
 
 test('deploying a file on a worker missing from the stale list fetches that worker and refreshes clusters without refetching all workers', async () => {
   resetMocks();
