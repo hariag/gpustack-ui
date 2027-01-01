@@ -605,6 +605,16 @@ const baseRoutes = [
         component: './api-keys'
       },
       {
+        name: 'accessAudit',
+        path: '/access-control/audit-logs',
+        key: 'accessAudit',
+        icon: 'icon-logs',
+        selectedIcon: 'icon-logs',
+        defaultIcon: 'icon-logs',
+        access: 'canSeeAccessAudit',
+        component: './access-audit'
+      },
+      {
         name: 'myTools',
         path: '/access-control/mcp',
         key: 'myTools',

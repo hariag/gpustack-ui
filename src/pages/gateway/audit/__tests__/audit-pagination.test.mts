@@ -28,6 +28,8 @@ mock.module('antd', {
   namedExports: {
     Button: ({ children, onClick }: any) =>
       createElement('button', { onClick }, children),
+    Tabs: ({ items, activeKey }: any) =>
+      items.find((item: any) => item.key === activeKey)?.children ?? null,
     Flex: passChildren
   }
 });
@@ -79,6 +81,7 @@ mock.module(local('../../../usage/services/use-export-usage.ts'), {
     exportWithPreflight: (p: any) => exports.push(p)
   })
 });
+mock.module(local('../management-tab.tsx'), { defaultExport: empty });
 mock.module(local('../components/filter-bar.tsx'), {
   defaultExport: (props: any) => {
     filterBarProps = props;

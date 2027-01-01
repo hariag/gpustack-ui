@@ -125,6 +125,19 @@ test('enterprise request() helpers omit /v2 baseURL while fetch exports include 
   (globalThis.URL as any).createObjectURL = () => 'blob:test';
   (globalThis.URL as any).revokeObjectURL = () => {};
   try {
+    await exports.queryAccessAudit({
+      page: 2,
+      perPage: 10,
+      category: 'login',
+      snapshot: 73
+    });
+    await exports.exportAccessAudit({
+      format: 'xlsx',
+      category: 'login',
+      snapshot: 73
+    });
+    await exports.queryManagementAuditLogs({ page: 1 });
+    await exports.queryManagementAuditMeta();
     await exports.exportManagementAudit({ format: 'csv' });
     await exports.exportBillingBreakdown({ format: 'csv' });
     await exports.exportBillingReport({ dimension: 'day', format: 'csv' });
@@ -135,7 +148,25 @@ test('enterprise request() helpers omit /v2 baseURL while fetch exports include 
     globalThis.URL.revokeObjectURL = origRevoke;
   }
   const fetchCalls = calls.filter((c) => c.kind === 'fetch');
-  assert.equal(fetchCalls.length, 5);
+  assert.equal(fetchCalls.length, 6);
+  const access = calls.find((c) => c.url === '/audit/access');
+  assert.equal(access?.options.params.snapshot, 73);
+  const file = fetchCalls.find((c) => c.url === '/v2/audit/access/export');
+  assert.deepEqual(JSON.parse(file!.options.body), {
+    format: 'xlsx',
+    category: 'login',
+    snapshot: 73
+  });
+  for (const path of ['/audit/management', '/audit/management/meta']) {
+    assert.equal(
+      calls.find((c) => c.url === path)?.options.params.operations,
+      true
+    );
+  }
+  const operations = fetchCalls.find(
+    (c) => c.url === '/v2/audit/management/export'
+  );
+  assert.equal(JSON.parse(operations!.options.body).operations, true);
   for (const call of fetchCalls) {
     assert.ok(
       call.url.startsWith('/v2/'),

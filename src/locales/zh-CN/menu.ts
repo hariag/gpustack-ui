@@ -46,6 +46,7 @@ export default {
   'menu.resources.topology': '资源拓扑',
   'menu.models.modelfiles': '模型文件',
   'menu.accessControl': '访问控制',
+  'menu.accessControl.accessAudit': '审计日志',
   'menu.accessControl.apikeys': 'API 密钥',
   'menu.accessControl.users': '用户',
   'menu.accessControl.organizations': '组织',

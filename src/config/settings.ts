@@ -49,6 +49,10 @@ export const PaginationKey = {
   CacheServices: 'CacheServices',
   Recipes: 'Recipes',
   UsageDetails: 'UsageDetails',
+  AccessAudit: 'AccessAudit',
+  OperationsAudit: 'OperationsAudit',
+  QuotaPolicies: 'QuotaPolicies',
+  RateLimits: 'RateLimits',
   UsageEvents: 'UsageEvents',
   MyRequests: 'MyRequests',
   PriorityClasses: 'PriorityClasses'

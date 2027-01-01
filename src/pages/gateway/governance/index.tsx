@@ -1,10 +1,10 @@
+import { PaginationKey } from '@/config/settings';
 import PageBox, { HeaderLeft, HeaderRight } from '@/pages/_components/page-box';
 import {
   createQuota,
   createRateLimit,
   deleteQuota,
   deleteRateLimit,
-  queryQuotaStatus,
   queryQuotas,
   queryRateLimitGatewaySpec,
   queryRateLimits,
@@ -12,26 +12,23 @@ import {
   updateQuota,
   updateRateLimit,
   type QuotaPolicyItem,
-  type QuotaStatusItem,
   type RateLimitPolicyItem
 } from '@/services/enterprise/apis';
+import { getCurrentTenantScope } from '@/tenant/scope-store';
 import {
   CodeOutlined,
-  ControlOutlined,
   PlusOutlined,
   ReloadOutlined,
-  ThunderboltOutlined,
   UndoOutlined
 } from '@ant-design/icons';
 import {
-  CardWrapper,
   GSDrawer,
   Table as SealTable,
   StatusDot,
   ThemeTag,
   icons
 } from '@gpustack/core-ui';
-import { useIntl, useSearchParams } from '@umijs/max';
+import { useAccess, useIntl, useSearchParams } from '@umijs/max';
 import {
   App,
   Button,
@@ -42,7 +39,6 @@ import {
   InputNumber,
   Modal,
   Popconfirm,
-  Progress,
   Row,
   Segmented,
   Select,
@@ -50,59 +46,19 @@ import {
   Switch,
   Typography
 } from 'antd';
-import React, { useCallback, useEffect, useState } from 'react';
-import {
-  parseGovernanceScopeParams,
-  resolveQuotaHealth
-} from './governance-utils';
+import React, { useState } from 'react';
+import { canWritePolicy, parseGovernanceScopeParams } from './governance-utils';
 import styles from './governance.module.less';
 
-const usePolicyLabel = () => {
-  const intl = useIntl();
-  return (key: string) =>
-    intl.formatMessage({
-      id: 'enterprise.policyLabel.' + key,
-      defaultMessage: key
-    });
-};
-
-function PolicyEmpty({
-  isRate,
-  failed,
-  onCreate,
-  onRetry
-}: {
-  isRate: boolean;
-  failed: boolean;
-  onCreate: () => void;
-  onRetry: () => void;
-}) {
-  const t = usePolicyLabel();
-  const intl = useIntl();
-  const Icon = isRate ? ThunderboltOutlined : ControlOutlined;
-  return (
-    <div className={styles.empty}>
-      <div className={styles.symbol}>
-        <Icon aria-hidden />
-      </div>
-      <strong>
-        {failed
-          ? intl.formatMessage({ id: 'common.message.failed' })
-          : t(isRate ? 'emptyRate' : 'emptyQuota')}
-      </strong>
-      {!failed && <span>{t(isRate ? 'hintRate' : 'hintQuota')}</span>}
-      <Button
-        style={{ marginTop: 10 }}
-        icon={failed ? <ReloadOutlined /> : <PlusOutlined />}
-        onClick={failed ? onRetry : onCreate}
-      >
-        {failed
-          ? intl.formatMessage({ id: 'common.button.retry' })
-          : t(isRate ? 'newRate' : 'newQuota')}
-      </Button>
-    </div>
-  );
-}
+import {
+  POLICY_EMPTY_HEIGHT,
+  PolicyEmpty,
+  QuotaSummary,
+  ScopeCell,
+  UsageCell,
+  usePolicyLabel
+} from './policy-cells';
+import usePolicyPage from './use-policy-page';
 
 const QuotasTab: React.FC<{
   initialScopeType?: string;
@@ -111,49 +67,51 @@ const QuotasTab: React.FC<{
   const intl = useIntl();
   const { message } = App.useApp();
   const label = usePolicyLabel();
-  const [failed, setFailed] = useState(false);
-  const [items, setItems] = useState<QuotaPolicyItem[]>([]);
-  const [statuses, setStatuses] = useState<QuotaStatusItem[]>([]);
-  const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<QuotaPolicyItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [form] = Form.useForm();
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setFailed(false);
-    try {
-      const filterParams = {
-        ...(initialScopeType ? { scope_type: initialScopeType } : {}),
-        ...(initialScopeId != null ? { scope_id: initialScopeId } : {})
-      };
-      const [listRes, statusRes] = await Promise.all([
-        queryQuotas({ page: 1, perPage: 100, ...filterParams }),
-        queryQuotaStatus(filterParams)
-      ]);
-      setItems(listRes?.items || []);
-      setStatuses(statusRes?.items || []);
-    } catch (err: any) {
-      setFailed(true);
-      message.error(
-        err?.message || intl.formatMessage({ id: 'common.message.failed' })
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [initialScopeType, initialScopeId, intl, message]);
-
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+  const { canSeeAdmin } = useAccess();
+  const scope = getCurrentTenantScope();
+  const orgId = scope.kind === 'organization' ? scope.id : undefined;
+  const editableOrg = canSeeAdmin && scope.kind !== 'personal';
+  const selectedType = Form.useWatch('scope_type', form);
+  const resource = Form.useWatch('resource_type', form);
+  const liveResource = resource && resource !== 'tokens';
+  const memoryGauge = resource === 'gpu_memory_mib';
+  const {
+    items,
+    statuses,
+    loading,
+    failed,
+    paging,
+    loadData,
+    refreshAfterCreate
+  } = usePolicyPage({
+    query: queryQuotas,
+    tableName: PaginationKey.QuotaPolicies,
+    initialScopeType,
+    initialScopeId
+  });
+  const defaultType =
+    initialScopeType && canWritePolicy(editableOrg, initialScopeType)
+      ? initialScopeType
+      : editableOrg
+        ? 'organization'
+        : 'user';
 
   const openCreate = () => {
     setEditing(null);
     form.resetFields();
     form.setFieldsValue({
-      scope_type: initialScopeType || 'organization',
-      scope_id: initialScopeId ?? 1,
+      scope_type: defaultType,
+      scope_id:
+        defaultType === 'organization'
+          ? (orgId ?? initialScopeId)
+          : defaultType === initialScopeType
+            ? initialScopeId
+            : undefined,
       resource_type: 'tokens',
       period: 'monthly',
       model_route_id: 0,
@@ -194,7 +152,8 @@ const QuotasTab: React.FC<{
       }
       message.success(intl.formatMessage({ id: 'common.message.success' }));
       setModalOpen(false);
-      await loadData();
+      if (editing) await loadData();
+      else await refreshAfterCreate();
     } catch (err: any) {
       message.error(
         err?.response?.data?.message ||
@@ -232,44 +191,7 @@ const QuotasTab: React.FC<{
 
   return (
     <Flex vertical gap={16}>
-      {statuses.length > 0 && (
-        <Row gutter={[12, 12]}>
-          {statuses.slice(0, 4).map((st) => {
-            const health = resolveQuotaHealth(st.utilization_pct);
-            return (
-              <Col xs={24} sm={12} lg={6} key={st.policy_id}>
-                <CardWrapper style={{ padding: 16 }}>
-                  <Flex vertical gap={6}>
-                    <Flex justify="space-between" align="center">
-                      <Typography.Text strong>
-                        {label(st.resource_type)} · {label(st.period)}
-                      </Typography.Text>
-                      <ThemeTag>{label(st.scope_type)}</ThemeTag>
-                    </Flex>
-                    <Progress
-                      percent={Math.min(
-                        100,
-                        Math.round(st.utilization_pct || 0)
-                      )}
-                      status={
-                        health === 'critical'
-                          ? 'exception'
-                          : health === 'warning'
-                            ? 'active'
-                            : 'normal'
-                      }
-                    />
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      {st.used_value} / {st.limit_value} ({label(st.scope_type)}{' '}
-                      #{st.scope_id})
-                    </Typography.Text>
-                  </Flex>
-                </CardWrapper>
-              </Col>
-            );
-          })}
-        </Row>
-      )}
+      {statuses.length > 0 && <QuotaSummary items={statuses} />}
 
       <HeaderRight>
         <Flex align="center" gap={8}>
@@ -286,8 +208,11 @@ const QuotasTab: React.FC<{
       </HeaderRight>
       <section className={styles.panel}>
         <SealTable
+          tableName={PaginationKey.QuotaPolicies}
           rowKey="id"
-          emptyMinHeight={320}
+          pagination={paging}
+          loadend={!loading}
+          emptyMinHeight={POLICY_EMPTY_HEIGHT}
           empty={
             loading ? null : (
               <PolicyEmpty
@@ -305,66 +230,65 @@ const QuotasTab: React.FC<{
             {
               title: intl.formatMessage({ id: 'enterprise.governance.scope' }),
               dataIndex: 'scope_type',
-              key: 'scope',
-              render: (_: any, r: QuotaPolicyItem) => (
-                <Space size={4}>
-                  <ThemeTag>{label(r.scope_type)}</ThemeTag>
-                  <span>#{r.scope_id}</span>
-                </Space>
-              )
+              key: 'scope_type',
+              hideable: false,
+              minWidth: 235,
+              render: (_: unknown, r: QuotaPolicyItem) => <ScopeCell row={r} />
+            },
+            {
+              title: label('route'),
+              dataIndex: 'model_route_id',
+              key: 'model_route_id',
+              minWidth: 120,
+              render: (id: number) => (id ? '#' + id : label('allRoutes'))
             },
             {
               title: intl.formatMessage({
                 id: 'enterprise.governance.resource'
               }),
               dataIndex: 'resource_type',
+              key: 'resource_type',
+              minWidth: 128,
               render: label
             },
             {
               title: intl.formatMessage({ id: 'enterprise.governance.period' }),
               dataIndex: 'period',
+              key: 'period',
+              minWidth: 98,
               render: label
             },
             {
               title: intl.formatMessage({ id: 'enterprise.governance.usage' }),
               dataIndex: 'utilization_pct',
-              key: 'usage',
-              width: 220,
-              render: (_: any, r: QuotaPolicyItem) => {
-                const health = resolveQuotaHealth(
-                  r.utilization_pct,
-                  r.warn_threshold_pct,
-                  r.critical_threshold_pct
-                );
-                return (
-                  <Flex vertical gap={2}>
-                    <Progress
-                      size="small"
-                      percent={Math.min(
-                        100,
-                        Math.round(r.utilization_pct || 0)
-                      )}
-                      status={health === 'critical' ? 'exception' : 'normal'}
-                    />
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      {r.used_value} / {r.limit_value}
-                    </Typography.Text>
-                  </Flex>
-                );
-              }
+              key: 'utilization_pct',
+              minWidth: 238,
+              render: (_: unknown, r: QuotaPolicyItem) => <UsageCell row={r} />
             },
             {
-              title: intl.formatMessage({ id: 'enterprise.governance.action' }),
+              title: intl.formatMessage({
+                id: 'enterprise.policyLabel.exceed'
+              }),
               dataIndex: 'action',
-              render: (v: string) => (
-                <ThemeTag color={v === 'block' ? 'error' : 'warning'}>
-                  {label(v)}
-                </ThemeTag>
-              )
+              key: 'action',
+              minWidth: 125,
+              render: (v: string, row: QuotaPolicyItem) =>
+                row.enforcement_mode === 'unavailable' ||
+                row.enforcement_mode === 'monitor_only' ? (
+                  <ThemeTag color="blue">
+                    {label(row.enforcement_mode)}
+                  </ThemeTag>
+                ) : (
+                  <ThemeTag color={v === 'block' ? 'error' : 'warning'}>
+                    {label(v)}
+                  </ThemeTag>
+                )
             },
             {
-              title: intl.formatMessage({ id: 'common.status.enabled' }),
+              title: intl.formatMessage({ id: 'common.table.status' }),
               dataIndex: 'enabled',
+              key: 'enabled',
+              minWidth: 110,
               render: (enabled: boolean) => (
                 <StatusDot
                   statusValue={{
@@ -381,37 +305,67 @@ const QuotasTab: React.FC<{
             {
               title: intl.formatMessage({ id: 'common.table.operation' }),
               dataIndex: 'operation',
-              key: 'op',
+              key: 'operation',
+              fixed: 'right',
+              hideable: false,
+              resizable: false,
               width: 140,
-              render: (_: any, r: QuotaPolicyItem) => (
-                <Space size={4}>
-                  <Popconfirm
-                    title={intl.formatMessage({
-                      id: 'enterprise.governance.resetCounter'
-                    })}
-                    onConfirm={() => void handleReset(r.id)}
-                  >
-                    <Button type="text" size="small" icon={<UndoOutlined />} />
-                  </Popconfirm>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={icons.EditOutlined}
-                    onClick={() => openEdit(r)}
-                  />
-                  <Popconfirm
-                    title={intl.formatMessage({ id: 'common.button.delete' })}
-                    onConfirm={() => void handleDelete(r.id)}
-                  >
+              render: (_: any, r: QuotaPolicyItem) =>
+                !canWritePolicy(canSeeAdmin, r.scope_type) ? (
+                  <Typography.Text type="secondary">
+                    {label('readOnly')}
+                  </Typography.Text>
+                ) : (
+                  <Space size={4}>
+                    {r.resource_type === 'tokens' && (
+                      <Popconfirm
+                        title={intl.formatMessage({
+                          id: 'enterprise.governance.resetCounter'
+                        })}
+                        onConfirm={() => void handleReset(r.id)}
+                      >
+                        <Button
+                          type="text"
+                          size="small"
+                          aria-label={intl.formatMessage({
+                            id: 'common.button.reset'
+                          })}
+                          title={intl.formatMessage({
+                            id: 'common.button.reset'
+                          })}
+                          icon={<UndoOutlined />}
+                        />
+                      </Popconfirm>
+                    )}
                     <Button
                       type="text"
                       size="small"
-                      danger
-                      icon={icons.DeleteOutlined}
+                      aria-label={intl.formatMessage({
+                        id: 'common.button.edit'
+                      })}
+                      title={intl.formatMessage({ id: 'common.button.edit' })}
+                      icon={icons.EditOutlined}
+                      onClick={() => openEdit(r)}
                     />
-                  </Popconfirm>
-                </Space>
-              )
+                    <Popconfirm
+                      title={intl.formatMessage({ id: 'common.button.delete' })}
+                      onConfirm={() => void handleDelete(r.id)}
+                    >
+                      <Button
+                        type="text"
+                        size="small"
+                        danger
+                        aria-label={intl.formatMessage({
+                          id: 'common.button.delete'
+                        })}
+                        title={intl.formatMessage({
+                          id: 'common.button.delete'
+                        })}
+                        icon={icons.DeleteOutlined}
+                      />
+                    </Popconfirm>
+                  </Space>
+                )
             }
           ]}
         />
@@ -439,8 +393,29 @@ const QuotasTab: React.FC<{
               >
                 <Select
                   disabled={!!editing}
+                  onChange={(type) => {
+                    form.setFieldValue(
+                      'scope_id',
+                      type === 'organization' ? orgId : undefined
+                    );
+                    if (type !== 'organization' && liveResource) {
+                      form.setFieldsValue({
+                        resource_type: 'tokens',
+                        period: 'monthly',
+                        action: 'block',
+                        model_route_id: 0
+                      });
+                    }
+                  }}
                   options={[
-                    { value: 'organization', label: label('organization') },
+                    ...(editableOrg
+                      ? [
+                          {
+                            value: 'organization',
+                            label: label('organization')
+                          }
+                        ]
+                      : []),
                     { value: 'user', label: label('user') },
                     { value: 'api_key', label: label('api_key') },
                     { value: 'model_route', label: label('model_route') }
@@ -455,8 +430,12 @@ const QuotasTab: React.FC<{
                 rules={[{ required: true }]}
               >
                 <InputNumber
-                  min={0}
-                  disabled={!!editing}
+                  min={1}
+                  precision={0}
+                  disabled={
+                    !!editing ||
+                    (selectedType === 'organization' && orgId != null)
+                  }
                   style={{ width: '100%' }}
                 />
               </Form.Item>
@@ -473,12 +452,26 @@ const QuotasTab: React.FC<{
               >
                 <Select
                   disabled={!!editing}
+                  onChange={(value) => {
+                    form.setFieldsValue({
+                      period: value === 'tokens' ? 'monthly' : 'concurrent',
+                      model_route_id: 0,
+                      ...(value === 'gpu_memory_mib' && {
+                        action: 'alert_only'
+                      })
+                    });
+                  }}
                   options={[
-                    { value: 'tokens', label: label('tokens') },
-                    { value: 'gpu_count', label: label('gpu_count') },
-                    { value: 'gpu_memory_mib', label: label('gpu_memory_mib') },
-                    { value: 'gpu_instances', label: label('gpu_instances') }
-                  ]}
+                    'tokens',
+                    'gpu_count',
+                    'gpu_memory_mib',
+                    'gpu_instances'
+                  ].map((value) => ({
+                    value,
+                    label: label(value),
+                    disabled:
+                      value !== 'tokens' && selectedType !== 'organization'
+                  }))}
                 />
               </Form.Item>
             </Col>
@@ -491,12 +484,16 @@ const QuotasTab: React.FC<{
                 rules={[{ required: true }]}
               >
                 <Select
-                  disabled={!!editing}
+                  disabled={!!editing || !!liveResource}
                   options={[
                     { value: 'daily', label: label('daily') },
                     { value: 'monthly', label: label('monthly') },
                     { value: 'total', label: label('total') },
-                    { value: 'concurrent', label: label('concurrent') }
+                    {
+                      value: 'concurrent',
+                      label: label('concurrent'),
+                      disabled: true
+                    }
                   ]}
                 />
               </Form.Item>
@@ -511,21 +508,32 @@ const QuotasTab: React.FC<{
                 })}
                 rules={[{ required: true }]}
               >
-                <InputNumber min={1} style={{ width: '100%' }} />
+                <InputNumber min={1} precision={0} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item
                 name="action"
                 label={intl.formatMessage({
-                  id: 'enterprise.governance.action'
+                  id: 'enterprise.policyLabel.exceed'
                 })}
                 rules={[{ required: true }]}
               >
                 <Select
+                  disabled={memoryGauge}
                   options={[
-                    { value: 'block', label: label('block') },
-                    { value: 'alert_only', label: label('alert_only') }
+                    {
+                      value: 'block',
+                      label: memoryGauge
+                        ? label('monitor_only')
+                        : label('block')
+                    },
+                    {
+                      value: 'alert_only',
+                      label: memoryGauge
+                        ? label('monitor_only')
+                        : label('alert_only')
+                    }
                   ]}
                 />
               </Form.Item>
@@ -547,10 +555,20 @@ const QuotasTab: React.FC<{
             </Col>
             <Col span={8}>
               <Form.Item name="model_route_id" label={label('routeId')}>
-                <InputNumber min={0} style={{ width: '100%' }} />
+                <InputNumber
+                  min={0}
+                  precision={0}
+                  disabled={!!editing || !!liveResource}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </Col>
           </Row>
+          {memoryGauge && (
+            <Typography.Paragraph type="secondary">
+              {label('monitorNote')}
+            </Typography.Paragraph>
+          )}
           <Form.Item
             name="description"
             label={intl.formatMessage({ id: 'common.table.description' })}
@@ -577,9 +595,6 @@ const RateLimitsTab: React.FC<{
   const intl = useIntl();
   const { message } = App.useApp();
   const label = usePolicyLabel();
-  const [failed, setFailed] = useState(false);
-  const [items, setItems] = useState<RateLimitPolicyItem[]>([]);
-  const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<RateLimitPolicyItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -587,37 +602,36 @@ const RateLimitsTab: React.FC<{
   const [specData, setSpecData] = useState<Record<string, any> | null>(null);
   const [form] = Form.useForm();
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setFailed(false);
-    try {
-      const res = await queryRateLimits({
-        page: 1,
-        perPage: 100,
-        ...(initialScopeType ? { scope_type: initialScopeType } : {}),
-        ...(initialScopeId != null ? { scope_id: initialScopeId } : {})
-      });
-      setItems(res?.items || []);
-    } catch (err: any) {
-      setFailed(true);
-      message.error(
-        err?.message || intl.formatMessage({ id: 'common.message.failed' })
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [initialScopeType, initialScopeId, intl, message]);
-
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+  const { canSeeAdmin } = useAccess();
+  const scope = getCurrentTenantScope();
+  const orgId = scope.kind === 'organization' ? scope.id : undefined;
+  const editableOrg = canSeeAdmin && scope.kind !== 'personal';
+  const selectedType = Form.useWatch('scope_type', form);
+  const { items, loading, failed, paging, loadData, refreshAfterCreate } =
+    usePolicyPage({
+      query: queryRateLimits,
+      tableName: PaginationKey.RateLimits,
+      initialScopeType,
+      initialScopeId
+    });
+  const defaultType =
+    initialScopeType && canWritePolicy(editableOrg, initialScopeType)
+      ? initialScopeType
+      : editableOrg
+        ? 'organization'
+        : 'user';
 
   const openCreate = () => {
     setEditing(null);
     form.resetFields();
     form.setFieldsValue({
-      scope_type: initialScopeType || 'organization',
-      scope_id: initialScopeId ?? 1,
+      scope_type: defaultType,
+      scope_id:
+        defaultType === 'organization'
+          ? (orgId ?? initialScopeId)
+          : defaultType === initialScopeType
+            ? initialScopeId
+            : undefined,
       model_route_id: 0,
       window_seconds: 60,
       enabled: true
@@ -652,7 +666,8 @@ const RateLimitsTab: React.FC<{
       }
       message.success(intl.formatMessage({ id: 'common.message.success' }));
       setModalOpen(false);
-      await loadData();
+      if (editing) await loadData();
+      else await refreshAfterCreate();
     } catch (err: any) {
       message.error(
         err?.response?.data?.message ||
@@ -692,9 +707,14 @@ const RateLimitsTab: React.FC<{
     <Flex vertical gap={16}>
       <HeaderRight>
         <Flex align="center" gap={8}>
-          <Button icon={<CodeOutlined />} onClick={() => void handleOpenSpec()}>
-            {intl.formatMessage({ id: 'enterprise.governance.gatewaySpec' })}
-          </Button>
+          {canSeeAdmin && scope.kind === 'platform_all' && (
+            <Button
+              icon={<CodeOutlined />}
+              onClick={() => void handleOpenSpec()}
+            >
+              {intl.formatMessage({ id: 'enterprise.governance.gatewaySpec' })}
+            </Button>
+          )}
           <Button
             aria-label={intl.formatMessage({ id: 'common.button.refresh' })}
             loading={loading}
@@ -708,8 +728,11 @@ const RateLimitsTab: React.FC<{
       </HeaderRight>
       <section className={styles.panel}>
         <SealTable
+          tableName={PaginationKey.RateLimits}
           rowKey="id"
-          emptyMinHeight={320}
+          pagination={paging}
+          loadend={!loading}
+          emptyMinHeight={POLICY_EMPTY_HEIGHT}
           empty={
             loading ? null : (
               <PolicyEmpty
@@ -727,43 +750,77 @@ const RateLimitsTab: React.FC<{
             {
               title: intl.formatMessage({ id: 'enterprise.governance.scope' }),
               dataIndex: 'scope_type',
-              key: 'scope',
-              render: (_: any, r: RateLimitPolicyItem) => (
-                <Space size={4}>
-                  <ThemeTag>{label(r.scope_type)}</ThemeTag>
-                  <span>#{r.scope_id}</span>
-                </Space>
+              key: 'scope_type',
+              hideable: false,
+              minWidth: 235,
+              render: (_: unknown, r: RateLimitPolicyItem) => (
+                <ScopeCell row={r} />
               )
+            },
+            {
+              title: label('route'),
+              dataIndex: 'model_route_id',
+              key: 'model_route_id',
+              minWidth: 120,
+              render: (id: number) => (id ? '#' + id : label('allRoutes'))
             },
             {
               title: 'RPM',
               dataIndex: 'rpm',
-              render: (v?: number | null) => v ?? '-'
+              key: 'rpm',
+              minWidth: 108,
+              align: 'right',
+              render: (v?: number | null) => (
+                <span className={styles.number}>
+                  {v == null ? '—' : v.toLocaleString()}
+                </span>
+              )
             },
             {
               title: 'TPM',
               dataIndex: 'tpm',
-              render: (v?: number | null) => v ?? '-'
+              key: 'tpm',
+              minWidth: 124,
+              align: 'right',
+              render: (v?: number | null) => (
+                <span className={styles.number}>
+                  {v == null ? '—' : v.toLocaleString()}
+                </span>
+              )
             },
             {
               title: intl.formatMessage({
                 id: 'enterprise.governance.maxConcurrent'
               }),
               dataIndex: 'max_concurrent_requests',
-              render: (v?: number | null) => v ?? '-'
+              key: 'max_concurrent_requests',
+              minWidth: 112,
+              align: 'right',
+              render: (v?: number | null) => (
+                <span className={styles.number}>
+                  {v == null ? '—' : v.toLocaleString()}
+                </span>
+              )
             },
             {
               title: intl.formatMessage({
                 id: 'enterprise.governance.windowSeconds'
               }),
               dataIndex: 'window_seconds',
-              render: (v: number) => `${v}s`
+              key: 'window_seconds',
+              minWidth: 117,
+              align: 'right',
+              render: (v: number) => (
+                <span className={styles.number}>{v.toLocaleString()}</span>
+              )
             },
             {
               title: intl.formatMessage({
                 id: 'enterprise.governance.distributed'
               }),
               dataIndex: 'distributed',
+              key: 'distributed',
+              minWidth: 121,
               render: (v: boolean) => (
                 <ThemeTag color={v ? 'blue' : 'default'}>
                   {v ? 'Redis' : label('local')}
@@ -771,8 +828,10 @@ const RateLimitsTab: React.FC<{
               )
             },
             {
-              title: intl.formatMessage({ id: 'common.status.enabled' }),
+              title: intl.formatMessage({ id: 'common.table.status' }),
               dataIndex: 'enabled',
+              key: 'enabled',
+              minWidth: 110,
               render: (enabled: boolean) => (
                 <StatusDot
                   statusValue={{
@@ -789,29 +848,47 @@ const RateLimitsTab: React.FC<{
             {
               title: intl.formatMessage({ id: 'common.table.operation' }),
               dataIndex: 'operation',
-              key: 'op',
+              key: 'operation',
+              fixed: 'right',
+              hideable: false,
+              resizable: false,
               width: 100,
-              render: (_: any, r: RateLimitPolicyItem) => (
-                <Space size={4}>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={icons.EditOutlined}
-                    onClick={() => openEdit(r)}
-                  />
-                  <Popconfirm
-                    title={intl.formatMessage({ id: 'common.button.delete' })}
-                    onConfirm={() => void handleDelete(r.id)}
-                  >
+              render: (_: any, r: RateLimitPolicyItem) =>
+                !canWritePolicy(canSeeAdmin, r.scope_type) ? (
+                  <Typography.Text type="secondary">
+                    {label('readOnly')}
+                  </Typography.Text>
+                ) : (
+                  <Space size={4}>
                     <Button
                       type="text"
                       size="small"
-                      danger
-                      icon={icons.DeleteOutlined}
+                      aria-label={intl.formatMessage({
+                        id: 'common.button.edit'
+                      })}
+                      title={intl.formatMessage({ id: 'common.button.edit' })}
+                      icon={icons.EditOutlined}
+                      onClick={() => openEdit(r)}
                     />
-                  </Popconfirm>
-                </Space>
-              )
+                    <Popconfirm
+                      title={intl.formatMessage({ id: 'common.button.delete' })}
+                      onConfirm={() => void handleDelete(r.id)}
+                    >
+                      <Button
+                        type="text"
+                        size="small"
+                        danger
+                        aria-label={intl.formatMessage({
+                          id: 'common.button.delete'
+                        })}
+                        title={intl.formatMessage({
+                          id: 'common.button.delete'
+                        })}
+                        icon={icons.DeleteOutlined}
+                      />
+                    </Popconfirm>
+                  </Space>
+                )
             }
           ]}
         />
@@ -839,8 +916,21 @@ const RateLimitsTab: React.FC<{
               >
                 <Select
                   disabled={!!editing}
+                  onChange={(type) =>
+                    form.setFieldValue(
+                      'scope_id',
+                      type === 'organization' ? orgId : undefined
+                    )
+                  }
                   options={[
-                    { value: 'organization', label: label('organization') },
+                    ...(editableOrg
+                      ? [
+                          {
+                            value: 'organization',
+                            label: label('organization')
+                          }
+                        ]
+                      : []),
                     { value: 'user', label: label('user') },
                     { value: 'api_key', label: label('api_key') },
                     { value: 'model_route', label: label('model_route') }
@@ -855,8 +945,12 @@ const RateLimitsTab: React.FC<{
                 rules={[{ required: true }]}
               >
                 <InputNumber
-                  min={0}
-                  disabled={!!editing}
+                  min={1}
+                  precision={0}
+                  disabled={
+                    !!editing ||
+                    (selectedType === 'organization' && orgId != null)
+                  }
                   style={{ width: '100%' }}
                 />
               </Form.Item>
@@ -898,7 +992,12 @@ const RateLimitsTab: React.FC<{
             </Col>
           </Row>
           <Form.Item name="model_route_id" label={label('routeId')}>
-            <InputNumber min={0} style={{ width: '100%' }} />
+            <InputNumber
+              min={0}
+              precision={0}
+              disabled={!!editing}
+              style={{ width: '100%' }}
+            />
           </Form.Item>
           <Form.Item
             name="description"
@@ -917,6 +1016,7 @@ const RateLimitsTab: React.FC<{
       </Modal>
 
       <GSDrawer
+        destroyOnHidden
         open={specOpen}
         width={680}
         title={intl.formatMessage({ id: 'enterprise.governance.gatewaySpec' })}
@@ -978,7 +1078,11 @@ const GovernancePage: React.FC = () => {
           />
         </Flex>
       </HeaderLeft>
-      <Tab initialScopeType={scopeType} initialScopeId={scopeId} />
+      <Tab
+        key={[tab, scopeType, scopeId].join('-')}
+        initialScopeType={scopeType}
+        initialScopeId={scopeId}
+      />
     </PageBox>
   );
 };

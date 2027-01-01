@@ -161,6 +161,31 @@ export interface ManagementAuditLogItem {
   entry_hash?: string | null;
 }
 
+export type AuditCategory = 'login' | 'permission' | 'access';
+export type AuditResult = 'success' | 'denied' | 'error';
+
+export interface AccessAuditFilters {
+  start?: string;
+  end?: string;
+  category?: AuditCategory;
+  keyword?: string;
+  actor_ip?: string;
+  result?: AuditResult;
+  snapshot?: number;
+}
+
+export interface AccessAuditItem extends ManagementAuditLogItem {
+  result: AuditResult;
+  category: AuditCategory;
+  resource_name?: string | null;
+  tenant_name?: string | null;
+}
+
+export interface AccessAuditPage extends PaginatedResponse<AccessAuditItem> {
+  summary: Record<AuditResult | 'total', number>;
+  snapshot: number;
+}
+
 export interface ManagementAuditVerifyResult {
   valid: boolean;
   checked: number;
@@ -205,6 +230,8 @@ export interface QuotaPolicyItem {
 
 export interface QuotaStatusItem {
   policy_id: number;
+  warn_threshold_pct?: number;
+  critical_threshold_pct?: number;
   scope_type: string;
   scope_id: number;
   resource_type: string;
@@ -787,16 +814,40 @@ export const rotateApiKey = (
     data: data || {}
   });
 
+export const queryAccessAudit = (
+  params: AccessAuditFilters & { page: number; perPage: number },
+  signal?: AbortSignal
+) =>
+  request<AccessAuditPage>(`${API}/audit/access`, {
+    method: 'GET',
+    params,
+    signal,
+    skipErrorHandler: true
+  });
+
+export const exportAccessAudit = (
+  data: AccessAuditFilters & { format: 'csv' | 'xlsx' }
+) =>
+  downloadBlob(
+    `${FETCH_API}/audit/access/export`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    },
+    `TokenFlash-access-audit.${data.format}`
+  );
+
 export const queryManagementAuditLogs = (params?: Record<string, any>) =>
   request<PaginatedResponse<ManagementAuditLogItem>>(
     `${API}/audit/management`,
-    { method: 'GET', params }
+    { method: 'GET', params: { ...params, operations: true } }
   );
 
 export const queryManagementAuditMeta = () =>
   request<{ categories: string[]; actions: string[] }>(
     `${API}/audit/management/meta`,
-    { method: 'GET' }
+    { method: 'GET', params: { operations: true } }
   );
 
 export const verifyManagementAudit = (params?: {
@@ -822,7 +873,7 @@ export const exportManagementAudit = (data: {
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      body: JSON.stringify({ ...data, operations: true })
     },
     `management-audit.${data.format}`
   );

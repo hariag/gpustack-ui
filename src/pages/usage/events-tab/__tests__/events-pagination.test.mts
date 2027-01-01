@@ -24,6 +24,9 @@ mock.module('ahooks', {
 });
 mock.module('antd', {
   namedExports: {
+    App: { useApp: () => ({ message: { error: empty } }) },
+    Button: empty,
+    Dropdown: passChildren,
     Input: empty
   }
 });

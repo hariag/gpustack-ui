@@ -44,6 +44,7 @@ export default {
   'menu.resources.topology': 'Топология',
   'menu.models.modelfiles': 'Файлы моделей',
   'menu.accessControl': 'Управление доступом',
+  'menu.accessControl.accessAudit': 'Журнал аудита',
   'menu.accessControl.apikeys': 'API-ключи',
   'menu.accessControl.users': 'Пользователи',
   'menu.accessControl.organizations': 'Организации',

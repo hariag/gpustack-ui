@@ -17,6 +17,50 @@ export function parseGovernanceScopeParams(
 ): { scopeType?: string; scopeId?: number } {
   const scopeType = rawScopeType?.trim() || undefined;
   const numeric = rawScopeId != null ? Number(rawScopeId) : NaN;
-  const scopeId = Number.isInteger(numeric) && numeric > 0 ? numeric : undefined;
+  const scopeId =
+    Number.isInteger(numeric) && numeric > 0 ? numeric : undefined;
   return { scopeType, scopeId };
+}
+
+type PolicyStatus = {
+  utilization_pct: number;
+  warn_threshold_pct?: number;
+  critical_threshold_pct?: number;
+};
+
+export function quotaSummary(items: PolicyStatus[]) {
+  const counts = { enabled: items.length, normal: 0, warning: 0, critical: 0 };
+  for (const item of items) {
+    counts[
+      resolveQuotaHealth(
+        item.utilization_pct,
+        item.warn_threshold_pct,
+        item.critical_threshold_pct
+      )
+    ]++;
+  }
+  return counts;
+}
+
+export function policyUsage(
+  item: PolicyStatus & {
+    used_value: number;
+    reserved_value: number;
+    limit_value: number;
+  }
+) {
+  const occupied = item.used_value + item.reserved_value;
+  return {
+    occupied,
+    percent: Math.max(0, Math.min(item.utilization_pct, 100)),
+    health: resolveQuotaHealth(
+      item.utilization_pct,
+      item.warn_threshold_pct,
+      item.critical_threshold_pct
+    )
+  };
+}
+
+export function canWritePolicy(admin: boolean, scope: string) {
+  return admin || scope !== 'organization';
 }

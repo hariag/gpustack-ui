@@ -1,4 +1,6 @@
 import ToolbarConfigProvider from '@/components/toolbar-config-provider';
+import { PaginationKey } from '@/config/settings';
+import { usePaginationStatus } from '@/hooks/use-pagination-status';
 import FilterBarCss from '@/pages/usage/styles/filter-bar.less';
 import {
   exportManagementAudit,
@@ -8,6 +10,7 @@ import {
   type ManagementAuditLogItem,
   type ManagementAuditVerifyResult
 } from '@/services/enterprise/apis';
+import { getCurrentTenantScope } from '@/tenant/scope-store';
 import {
   DownloadOutlined,
   EyeOutlined,
@@ -16,12 +19,13 @@ import {
 } from '@ant-design/icons';
 import {
   AutoTooltip,
+  BaseSelect,
   GSDrawer,
   Table as SealTable,
   StatusDot,
   ThemeTag
 } from '@gpustack/core-ui';
-import { useIntl } from '@umijs/max';
+import { useAccess, useIntl } from '@umijs/max';
 import {
   Alert,
   App,
@@ -31,20 +35,29 @@ import {
   Dropdown,
   Flex,
   Input,
-  Select,
   Space,
   Typography
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const ManagementAuditTab: React.FC = () => {
   const intl = useIntl();
+  const t = (id: string) => intl.formatMessage({ id });
+  const status = (outcome: string) =>
+    t('enterprise.accessAudit.status.' + outcome);
+  const access = useAccess();
+  const canVerify =
+    access.canSeeAdmin && getCurrentTenantScope().kind === 'platform_all';
+  const { pagination, setPagination } = usePaginationStatus(
+    PaginationKey.OperationsAudit
+  );
+  const serial = useRef(0);
   const { message } = App.useApp();
   const [items, setItems] = useState<ManagementAuditLogItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(20);
+  const [perPage, setPerPage] = useState<number>(pagination.perPage || 20);
   const [loading, setLoading] = useState(false);
 
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>([
@@ -80,6 +93,7 @@ const ManagementAuditTab: React.FC = () => {
 
   const loadLogs = useCallback(
     async (targetPage = page, targetPerPage = perPage) => {
+      const ticket = ++serial.current;
       setLoading(true);
       try {
         const res = await queryManagementAuditLogs({
@@ -96,14 +110,18 @@ const ManagementAuditTab: React.FC = () => {
           ...(result ? { result } : {}),
           ...(actorIp.trim() ? { actor_ip: actorIp.trim() } : {})
         });
+        if (ticket !== serial.current) return;
         setItems(res?.items || []);
         setTotal(res?.pagination?.total || 0);
       } catch (err: any) {
+        if (ticket !== serial.current) return;
+        setItems([]);
+        setTotal(0);
         message.error(
           err?.message || intl.formatMessage({ id: 'common.message.failed' })
         );
       } finally {
-        setLoading(false);
+        if (ticket === serial.current) setLoading(false);
       }
     },
     [page, perPage, dateRange, category, action, result, actorIp, intl, message]
@@ -111,6 +129,9 @@ const ManagementAuditTab: React.FC = () => {
 
   useEffect(() => {
     void loadLogs(page, perPage);
+    return () => {
+      serial.current++;
+    };
   }, [page, perPage, loadLogs]);
 
   const handleVerify = async () => {
@@ -164,7 +185,7 @@ const ManagementAuditTab: React.FC = () => {
                 setPage(1);
               }}
             />
-            <Select
+            <BaseSelect
               allowClear
               style={{ width: 150 }}
               placeholder={intl.formatMessage({
@@ -177,7 +198,7 @@ const ManagementAuditTab: React.FC = () => {
               }}
               options={meta.categories.map((c) => ({ value: c, label: c }))}
             />
-            <Select
+            <BaseSelect
               allowClear
               showSearch
               style={{ width: 180 }}
@@ -191,7 +212,7 @@ const ManagementAuditTab: React.FC = () => {
               }}
               options={meta.actions.map((a) => ({ value: a, label: a }))}
             />
-            <Select
+            <BaseSelect
               allowClear
               style={{ width: 130 }}
               placeholder={intl.formatMessage({
@@ -203,9 +224,9 @@ const ManagementAuditTab: React.FC = () => {
                 setPage(1);
               }}
               options={[
-                { value: 'success', label: 'success' },
-                { value: 'denied', label: 'denied' },
-                { value: 'error', label: 'error' }
+                { value: 'success', label: status('success') },
+                { value: 'denied', label: status('denied') },
+                { value: 'error', label: status('error') }
               ]}
             />
             <Input
@@ -223,13 +244,15 @@ const ManagementAuditTab: React.FC = () => {
           </div>
           <div className={FilterBarCss.optionsWrapper}>
             <Space size={8}>
-              <Button
-                icon={<SafetyCertificateOutlined />}
-                loading={verifying}
-                onClick={() => void handleVerify()}
-              >
-                {intl.formatMessage({ id: 'enterprise.audit.verifyChain' })}
-              </Button>
+              {canVerify && (
+                <Button
+                  icon={<SafetyCertificateOutlined />}
+                  loading={verifying}
+                  onClick={() => void handleVerify()}
+                >
+                  {intl.formatMessage({ id: 'enterprise.audit.verifyChain' })}
+                </Button>
+              )}
               <Button
                 type="text"
                 icon={<ReloadOutlined />}
@@ -252,7 +275,12 @@ const ManagementAuditTab: React.FC = () => {
                   ]
                 }}
               >
-                <Button icon={<DownloadOutlined />} loading={exporting} />
+                <Button
+                  icon={<DownloadOutlined />}
+                  disabled={loading || !total}
+                  loading={exporting}
+                  aria-label={t('common.button.export')}
+                />
               </Dropdown>
             </Space>
           </div>
@@ -279,6 +307,7 @@ const ManagementAuditTab: React.FC = () => {
       )}
 
       <SealTable
+        tableName={PaginationKey.OperationsAudit}
         rowKey="id"
         loading={loading}
         dataSource={items}
@@ -292,13 +321,15 @@ const ManagementAuditTab: React.FC = () => {
           onChange: (p, ps) => {
             setPage(ps !== perPage ? 1 : p);
             setPerPage(ps);
+            setPagination({ perPage: ps });
           }
         }}
         columns={[
           {
             title: intl.formatMessage({ id: 'usage.events.col.time' }),
             dataIndex: 'created_at',
-            width: 170,
+            hideable: false,
+            minWidth: 182,
             render: (v: string) =>
               v ? dayjs(v).format('YYYY-MM-DD HH:mm:ss') : '-'
           },
@@ -342,7 +373,7 @@ const ManagementAuditTab: React.FC = () => {
                       : v === 'denied'
                         ? 'warning'
                         : 'error',
-                  text: v
+                  text: status(v)
                 }}
               />
             )
@@ -360,6 +391,8 @@ const ManagementAuditTab: React.FC = () => {
             title: intl.formatMessage({ id: 'common.table.operation' }),
             dataIndex: 'operation',
             key: 'detail',
+            hideable: false,
+            resizable: false,
             width: 80,
             render: (_: any, record: ManagementAuditLogItem) => (
               <Button
@@ -374,6 +407,7 @@ const ManagementAuditTab: React.FC = () => {
       />
 
       <GSDrawer
+        destroyOnHidden
         open={!!selected}
         width={640}
         title={
@@ -387,26 +421,31 @@ const ManagementAuditTab: React.FC = () => {
           <div style={{ paddingInline: 24 }}>
             <Flex vertical gap={16}>
               <Descriptions size="small" column={2} bordered>
-                <Descriptions.Item label="Category">
+                <Descriptions.Item label={t('enterprise.audit.category')}>
                   {selected.category}
                 </Descriptions.Item>
-                <Descriptions.Item label="Result">
-                  {selected.result} ({selected.status_code})
+                <Descriptions.Item label={t('enterprise.audit.result')}>
+                  {status(selected.result)} ({selected.status_code})
                 </Descriptions.Item>
-                <Descriptions.Item label="Actor">
+                <Descriptions.Item label={t('enterprise.audit.actor')}>
                   {selected.actor_name || selected.actor_id || '-'}
                 </Descriptions.Item>
-                <Descriptions.Item label="IP">
+                <Descriptions.Item label={t('enterprise.audit.actorIp')}>
                   {selected.actor_ip || '-'}
                 </Descriptions.Item>
-                <Descriptions.Item label="Resource" span={2}>
+                <Descriptions.Item
+                  label={t('enterprise.accessAudit.target')}
+                  span={2}
+                >
                   {selected.resource_type || '-'} /{' '}
                   {selected.resource_id || '-'}
                 </Descriptions.Item>
                 <Descriptions.Item label="Seal ID">
                   {selected.seal_id ?? '-'}
                 </Descriptions.Item>
-                <Descriptions.Item label="Request ID">
+                <Descriptions.Item
+                  label={t('enterprise.accessAudit.requestId')}
+                >
                   {selected.request_id || '-'}
                 </Descriptions.Item>
                 <Descriptions.Item label="Entry Hash" span={2}>

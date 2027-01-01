@@ -507,7 +507,7 @@ const Audit: React.FC = () => {
               </div>
             )
           },
-          ...(canManageUsers
+          ...(access.canSeeAccessAudit
             ? [
                 {
                   key: 'management',

@@ -36,6 +36,7 @@ export default {
   'menu.resources.topology': 'Topoloji',
   'menu.models.modelfiles': 'Model Dosyaları',
   'menu.accessControl': 'Erişim Kontrolü',
+  'menu.accessControl.accessAudit': 'Denetim kayıtları',
   'menu.accessControl.apikeys': 'API Anahtarları',
   'menu.accessControl.users': 'Kullanıcılar',
   'menu.accessControl.organizations': 'Organizasyonlar',

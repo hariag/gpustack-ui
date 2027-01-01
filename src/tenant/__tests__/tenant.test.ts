@@ -149,6 +149,14 @@ test('computeTenantAccess enforces 5-role access matrix', () => {
   assert.equal(adminAll.canSeeAdmin, true);
   assert.equal(adminAll.canSeeOrgAdmin, true);
   assert.equal(adminAll.canManageCurrentOrg, false);
+  assert.equal(adminAll.canSeeAccessAudit, true);
+  assert.equal(
+    computeTenantAccess(
+      { ...base, canSeeAdmin: true },
+      { kind: 'personal', id: 8, name: 'Admin' }
+    ).canSeeAccessAudit,
+    false
+  );
 
   const adminInOrg = computeTenantAccess(
     { ...base, canSeeAdmin: true },
@@ -167,6 +175,7 @@ test('computeTenantAccess enforces 5-role access matrix', () => {
   assert.equal(ownerInOrg.canSeeAdmin, false);
   assert.equal(ownerInOrg.canSeeOrgAdmin, true);
   assert.equal(ownerInOrg.canManageCurrentOrg, true);
+  assert.equal(ownerInOrg.canSeeAccessAudit, true);
 
   const memberInOrg = computeTenantAccess(base, {
     kind: 'organization',
@@ -177,6 +186,7 @@ test('computeTenantAccess enforces 5-role access matrix', () => {
   assert.equal(memberInOrg.canSeeAdmin, false);
   assert.equal(memberInOrg.canSeeOrgAdmin, false);
   assert.equal(memberInOrg.canManageCurrentOrg, false);
+  assert.equal(memberInOrg.canSeeAccessAudit, false);
 
   const personal = computeTenantAccess(base, {
     kind: 'personal',

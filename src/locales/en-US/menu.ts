@@ -38,6 +38,7 @@ export default {
   'menu.resources.topology': 'Topology',
   'menu.models.modelfiles': 'Model Files',
   'menu.accessControl': 'Access Control',
+  'menu.accessControl.accessAudit': 'Audit logs',
   'menu.accessControl.apikeys': 'API Keys',
   'menu.accessControl.users': 'Users',
   'menu.accessControl.organizations': 'Organizations',

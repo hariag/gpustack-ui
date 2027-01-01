@@ -45,6 +45,7 @@ export default {
   'menu.resources.topology': 'トポロジー',
   'menu.models.modelfiles': 'モデルファイル',
   'menu.accessControl': 'アクセス制御',
+  'menu.accessControl.accessAudit': '監査ログ',
   'menu.accessControl.apikeys': 'API キー',
   'menu.accessControl.users': 'ユーザー',
   'menu.accessControl.organizations': '組織',
