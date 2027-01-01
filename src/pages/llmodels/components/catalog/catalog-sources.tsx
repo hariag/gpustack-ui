@@ -6,6 +6,7 @@ import { Button, Segmented, Space } from 'antd';
 import type { ReactNode } from 'react';
 import styles from './catalog-sources.module.less';
 import type { CatalogSource, ExternalSource } from './external-catalog';
+import HFEndpointButton from './hf-endpoint-button';
 
 const links: Record<ExternalSource, string> = {
   model_scope: 'https://modelscope.cn/models',
@@ -71,6 +72,7 @@ export default function CatalogSources({
           { value: 'nvcr', label: providers.nvcr, icon: <NvidiaIcon /> }
         ]}
       />
+      {source === 'huggingface' && <HFEndpointButton />}
       {children}
       {source === 'builtin' ? (
         <Button icon={<SearchOutlined />} type="primary" onClick={onExplore}>

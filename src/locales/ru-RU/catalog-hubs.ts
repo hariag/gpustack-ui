@@ -1,4 +1,12 @@
 export default {
+  'catalog.hub.hfMirror': 'Зеркало Hugging Face',
+  'catalog.hub.hfMirrorHint':
+    'Можно скачивать только открытые модели целиком. При первом развёртывании фиксируется коммит. Не используйте HF_TOKEN и другие учётные данные.',
+  'catalog.hub.hfMirrorScope':
+    'Только для вашей учётной записи и текущей организации в этом браузере. Отключите, чтобы использовать настройки платформы.',
+  'catalog.hub.hfMirrorWriteError':
+    'Не удалось сохранить настройки зеркала. Проверьте вход в систему и разрешения на хранение данных в браузере.',
+  'catalog.hub.builtinSources': 'Настроить источники встроенных моделей',
   'catalog.hub.chooseVersion': 'Указать версию',
   'catalog.hub.notSupported': 'Не поддерживается',
   'catalog.hub.versionHint':

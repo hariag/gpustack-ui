@@ -27,6 +27,7 @@ import {
   validateDeployment,
   type CatalogRepository
 } from './external-catalog';
+import { getPublicHFEndpoint, usePublicHFEndpoint } from './hf-endpoint';
 
 const REVISION_KEY = 'TOKENFLASH_SOURCE_REVISION';
 const DISTRIBUTED = 'distributed_inference_across_workers';
@@ -61,10 +62,12 @@ function RepositoryFiles({
 function SnapshotControl({
   commit,
   locked,
+  endpoint,
   onChange
 }: {
   commit: string;
   locked: boolean;
+  endpoint: string;
   onChange: (locked: boolean) => void;
 }) {
   const intl = useIntl();
@@ -84,6 +87,7 @@ function SnapshotControl({
         <Typography.Text strong>{label}</Typography.Text>
         <Switch
           size="small"
+          disabled={!!endpoint}
           aria-label={label}
           checked={locked}
           onChange={onChange}
@@ -92,6 +96,11 @@ function SnapshotControl({
       <Typography.Text code copyable style={{ overflowWrap: 'anywhere' }}>
         {commit}
       </Typography.Text>
+      {endpoint && (
+        <Typography.Text type="secondary">
+          HF_ENDPOINT · {endpoint}
+        </Typography.Text>
+      )}
       <Typography.Text type="secondary">
         {intl.formatMessage({ id: 'catalog.hub.lockImpact' })}
       </Typography.Text>
@@ -114,6 +123,11 @@ export default function RepositoryDeployment(props: Props) {
 // the first result and would replace the catalog selection).
 function RepositoryForm({ model, onCancel, onSubmit }: Props) {
   const intl = useIntl();
+  const preference = usePublicHFEndpoint();
+  const [endpoint] = useState(() =>
+    model.source === 'huggingface' ? preference : ''
+  );
+  const [unavailable, setUnavailable] = useState(false);
   const { current: sameTenant, stale } = useDraftTenant();
   const { getClusterList, clusterList, clustersLoaded } =
     useFormInitialValues();
@@ -124,7 +138,7 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
   const [file, setFile] = useState<string>();
   const [confirmed, setConfirmed] = useState(false);
   const [commit, setCommit] = useState<string>();
-  const [locked, setLocked] = useState(false);
+  const [locked, setLocked] = useState(!!endpoint);
   useEffect(() => {
     if (model.isGGUF || !sameTenant()) return;
     const controller = new AbortController();
@@ -149,9 +163,10 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
           /^[a-fA-F0-9]{40}$/.test(detail.revision)
         )
           setCommit(detail.revision.toLowerCase());
+        else if (endpoint) setUnavailable(true);
       })
       .catch(() => {
-        // An unavailable commit only disables pinning, never normal deployment.
+        if (endpoint && !controller.signal.aborted) setUnavailable(true);
       });
     return () => controller.abort();
   }, []);
@@ -185,7 +200,24 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
     }),
     [model, file]
   );
-  if (stale) return <StaleDraft onCancel={onCancel} />;
+  if (stale || (model.source === 'huggingface' && preference !== endpoint))
+    return <StaleDraft onCancel={onCancel} />;
+  if (endpoint && (!commit || model.isGGUF)) {
+    return (
+      <GSDrawer open onClose={onCancel} title={model.name} destroyOnHidden>
+        {unavailable || model.isGGUF ? (
+          <Alert
+            showIcon
+            type="warning"
+            title={intl.formatMessage({ id: 'catalog.hub.hfMirrorHint' })}
+            description={intl.formatMessage({ id: 'catalog.hub.lockConflict' })}
+          />
+        ) : (
+          <Spin />
+        )}
+      </GSDrawer>
+    );
+  }
   const selecting = model.isGGUF && !confirmed;
   if (!clustersLoaded || status !== 'ready' || selecting) {
     return (
@@ -235,11 +267,18 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
   }
   const submit = async (draft: FormData) => {
     if (!sameTenant()) return;
-    if (!validateDeployment(model, draft, file)) {
+    if (
+      (model.source === 'huggingface' && endpoint !== getPublicHFEndpoint()) ||
+      !validateDeployment(model, draft, file)
+    ) {
       message.error(intl.formatMessage({ id: 'catalog.hub.mismatch' }));
       return;
     }
-    if (draft.env && Object.hasOwn(draft.env, REVISION_KEY)) {
+    if (
+      draft.env &&
+      (Object.hasOwn(draft.env, REVISION_KEY) ||
+        Object.hasOwn(draft.env, 'TOKENFLASH_HF_ENDPOINT'))
+    ) {
       message.error(intl.formatMessage({ id: 'catalog.hub.reservedRevision' }));
       return;
     }
@@ -260,7 +299,11 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
     await onSubmit({
       ...draft,
       [DISTRIBUTED]: false,
-      env: { ...draft.env, [REVISION_KEY]: commit }
+      env: {
+        ...draft.env,
+        [REVISION_KEY]: commit,
+        ...(endpoint ? { TOKENFLASH_HF_ENDPOINT: endpoint } : {})
+      }
     });
   };
   return (
@@ -276,11 +319,15 @@ function RepositoryForm({ model, onCancel, onSubmit }: Props) {
         commit
           ? {
               locked,
+              delivery: endpoint
+                ? { TOKENFLASH_HF_ENDPOINT: endpoint, [REVISION_KEY]: commit }
+                : undefined,
               control: (
                 <SnapshotControl
                   commit={commit}
+                  endpoint={endpoint}
                   locked={locked}
-                  onChange={setLocked}
+                  onChange={endpoint ? () => {} : setLocked}
                 />
               )
             }

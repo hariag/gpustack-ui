@@ -1,4 +1,12 @@
 export default {
+  'catalog.hub.hfMirror': 'Hugging Face 镜像',
+  'catalog.hub.hfMirrorHint':
+    '仅支持公开模型整仓下载，首次部署时锁定提交。禁止使用 HF_TOKEN 或其他凭据。',
+  'catalog.hub.hfMirrorScope':
+    '仅对当前浏览器中的本人和当前组织生效。关闭后沿用平台配置。',
+  'catalog.hub.hfMirrorWriteError':
+    '无法保存镜像设置，请检查登录状态和浏览器存储权限。',
+  'catalog.hub.builtinSources': '配置内置模型库来源',
   'catalog.hub.chooseVersion': '指定版本',
   'catalog.hub.notSupported': '暂不支持',
   'catalog.hub.versionHint':

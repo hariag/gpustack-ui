@@ -37,6 +37,7 @@ export interface DeploymentFields {
   source: Source;
   model: string;
   revision?: string;
+  hfEndpoint?: string;
   profile?: string;
   memoryPercent?: number;
   cluster_id: number;

@@ -12,6 +12,13 @@ let distributed = true;
 const changed = mock.fn();
 const commit = 'b'.repeat(40);
 let revision: string | null = commit;
+let mirror = '';
+mock.module(new URL('../hf-endpoint.ts', import.meta.url).href, {
+  namedExports: {
+    getPublicHFEndpoint: () => mirror,
+    usePublicHFEndpoint: () => mirror
+  }
+});
 const queryDetail = mock.fn(async (item: any) => ({ ...item, revision }));
 const error = mock.fn();
 const moduleMock = (file: string, exports: any) =>
@@ -265,6 +272,21 @@ test('locking uses only the detail commit, is opt-in, enforces a single node per
     }
     await render('huggingface', 'issuer/second');
     assert.equal(revisionSwitch.checked, false);
+    mirror = 'https://hf-mirror.com';
+    await render('huggingface', 'issuer/public');
+    assert.equal(revisionSwitch.disabled, true);
+    assert.equal(deployment.snapshot.locked, true);
+    const delivery = {
+      TOKENFLASH_HF_ENDPOINT: mirror,
+      TOKENFLASH_SOURCE_REVISION: commit
+    };
+    assert.deepEqual(deployment.snapshot.delivery, delivery);
+    await deployment.onOk(deployment.initialValues);
+    assert.deepEqual(onSubmit.mock.calls.at(-1)?.arguments[0].env, delivery);
+    const calls = onSubmit.mock.callCount();
+    mirror = '';
+    await deployment.onOk(deployment.initialValues);
+    assert.equal(onSubmit.mock.callCount(), calls);
     for (const invalid of ['main', 'a'.repeat(39), 'z'.repeat(40), null]) {
       revision = invalid;
       await render('huggingface', 'issuer/' + invalid);

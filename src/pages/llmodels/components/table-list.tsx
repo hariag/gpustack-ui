@@ -66,6 +66,7 @@ import { getDeploymentFormReplicas } from '../utils/deployment-lifecycle';
 import { instanceDeleteMessages } from '../utils/instance-recreation';
 import { getReplicasUpdate } from '../utils/manual-scaling';
 import { selectPrimaryActiveRouteTarget } from '../utils/model-routes';
+import { getPublicHFEndpoint } from './catalog/hf-endpoint';
 import DeployModal from './deployment/deploy-modal';
 import ImportYamlModal from './deployment/import-yaml-modal';
 import useModelRevisions from './deployment/revisions/hooks/use-model-revisions';
@@ -632,6 +633,13 @@ const Models: React.FC<ModelsProps> = ({
   );
 
   const handleClickDropdown = (item: any) => {
+    if (
+      item.key === modelSourceMap.huggingface_value &&
+      getPublicHFEndpoint()
+    ) {
+      navigate('/models/catalog?source=huggingface');
+      return;
+    }
     if (item.key === 'catalog') {
       navigate('/models/catalog');
       return;

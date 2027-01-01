@@ -99,7 +99,11 @@ type AddModalProps = {
   width?: string | number;
   initialValues?: any;
   deploymentType?: 'modelList' | 'modelFiles';
-  snapshot?: { locked: boolean; control: React.ReactNode };
+  snapshot?: {
+    locked: boolean;
+    control: React.ReactNode;
+    delivery?: Record<string, string>;
+  };
   clusterList: ClusterOption[];
   onOk: (values: FormData) => void;
   onCancel: () => void;
@@ -131,6 +135,14 @@ const AddModal: FC<AddModalProps> = (props) => {
     modelSourceMap.huggingface_value,
     modelSourceMap.modelscope_value
   ];
+  const evaluationValues = (values: any) =>
+    props.snapshot?.delivery
+      ? {
+          ...values,
+          distributed_inference_across_workers: false,
+          env: { ...values.env, ...props.snapshot.delivery }
+        }
+      : values;
 
   const { checkOnlyAscendNPU } = useCheckBackend();
   const {
@@ -252,7 +264,7 @@ const AddModal: FC<AddModalProps> = (props) => {
     const evaluateRes = await handleOnValuesChangeBefore({
       changedValues,
       allValues: prepareEvaluationValuesForDefaultParams(
-        allValues,
+        evaluationValues(allValues),
         requestDefaults
       ),
       source: data.source,
@@ -352,7 +364,7 @@ const AddModal: FC<AddModalProps> = (props) => {
       const evaluateRes = await handleOnValuesChangeBefore?.({
         changedValues: {},
         allValues: prepareEvaluationValuesForDefaultParams(
-          allValues,
+          evaluationValues(allValues),
           requestDefaults
         ),
         source: props.source,

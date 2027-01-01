@@ -127,6 +127,15 @@ export function buildSpec(data: DeploymentFields, recipe?: Recipe) {
     NIM_MODEL_PATH: '{{model_path}}'
   };
   const profile = data.profile?.trim();
+  if (data.hfEndpoint) {
+    requireValid(
+      data.source === 'huggingface' &&
+        data.hfEndpoint === 'https://hf-mirror.com',
+      'invalidModel'
+    );
+    requireValid(data.revision?.trim(), 'invalidRevision');
+    env.TOKENFLASH_HF_ENDPOINT = data.hfEndpoint;
+  }
   if (profile) {
     requireValid(
       /^[A-Za-z0-9][A-Za-z0-9_.+-]{0,255}$/.test(profile),

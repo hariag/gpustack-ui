@@ -20,6 +20,8 @@ let urlParams = '';
 let initialFilters: any;
 let querySource = async () => ({ items: [{ source: 'model_scope' }] });
 const navigate = mock.fn();
+const clearRows = mock.fn();
+const refetch = mock.fn();
 const writeAtom = mock.fn();
 const rows = [
   { origin: 'builtin', item: { id: 42, name: 'Built in' } },
@@ -146,8 +148,11 @@ moduleMock('../../../hooks/use-table-fetch.ts', {
       },
       queryParams: params,
       fetchData: empty,
-      handleQueryChange: (filters: any) =>
-        setParams((state: any) => ({ ...state, ...filters })),
+      setDataSource: clearRows,
+      handleQueryChange: (filters: any) => {
+        refetch(filters);
+        setParams((state: any) => ({ ...state, ...filters }));
+      },
       loadMore: empty,
       handleNameChange: empty
     };
@@ -199,12 +204,24 @@ moduleMock('../components/catalog/catalog-sources.tsx', {
 moduleMock('../components/catalog/catalog-details.tsx', {
   defaultExport: (props: any) => {
     details = props;
+    useEffect(
+      () => () => {
+        details = undefined;
+      },
+      []
+    );
     return null;
   }
 });
 moduleMock('../components/catalog/repository-deployment.tsx', {
   defaultExport: (props: any) => {
     repository = props;
+    useEffect(
+      () => () => {
+        repository = undefined;
+      },
+      []
+    );
     return null;
   }
 });
@@ -348,6 +365,80 @@ test('playground category opens the catalog and Explore waits for the configured
   } finally {
     querySource = original;
     urlParams = '';
+    await act(async () => root.unmount());
+    dom.window.close();
+  }
+});
+
+test('catalog deep link selects HF with category while unknown sources default to builtin', async () => {
+  for (const [source, expected] of [
+    ['huggingface', 'huggingface'],
+    ['untrusted', 'builtin']
+  ]) {
+    const dom = new JSDOM('<div id="root"></div>', {
+      url: 'http://localhost/'
+    });
+    Object.assign(globalThis, {
+      window: dom.window,
+      document: dom.window.document,
+      IS_REACT_ACT_ENVIRONMENT: true
+    });
+    const root = createRoot(document.getElementById('root')!);
+    urlParams = 'source=' + source + '&category=embedding';
+    try {
+      await act(async () => root.render(createElement(Catalog)));
+      assert.equal(initialFilters.origin, expected);
+      assert.equal(initialFilters.categories, 'embedding');
+      assert.equal(sourceControls.source, expected);
+    } finally {
+      urlParams = '';
+      await act(async () => root.unmount());
+      dom.window.close();
+    }
+  }
+});
+
+test('switching HF endpoints clears old details and draft, preserves filters and only refetches the HF tab', async () => {
+  const { setPublicHFEndpoint } =
+    await import('../components/catalog/hf-endpoint.ts');
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' });
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    IS_REACT_ACT_ENVIRONMENT: true
+  });
+  dom.window.localStorage.setItem(
+    'gpustack:userInfo',
+    JSON.stringify({ id: 19 })
+  );
+  const root = createRoot(document.getElementById('root')!);
+  try {
+    await act(async () => root.render(createElement(Catalog)));
+    refetch.mock.resetCalls();
+    await act(async () => {
+      setPublicHFEndpoint(true);
+    });
+    assert.equal(refetch.mock.callCount(), 0);
+    await act(async () => sourceControls.onChange('huggingface'));
+    await act(async () => card.onDetails());
+    assert.equal(details.row.origin, 'huggingface');
+    refetch.mock.resetCalls();
+    await act(async () => {
+      setPublicHFEndpoint(false);
+    });
+    assert.equal(details, undefined);
+    assert.equal(clearRows.mock.calls.at(-1)?.arguments[0].dataList.length, 0);
+    assert.equal(refetch.mock.callCount(), 1);
+    assert.equal(query.page, 1);
+    assert.equal(query.search, 'model');
+    assert.equal(query.categories, 'llm');
+    await act(async () => card.onDeploy());
+    assert.equal(repository.model.source, 'huggingface');
+    await act(async () => {
+      setPublicHFEndpoint(true);
+    });
+    assert.equal(repository, undefined);
+  } finally {
     await act(async () => root.unmount());
     dom.window.close();
   }

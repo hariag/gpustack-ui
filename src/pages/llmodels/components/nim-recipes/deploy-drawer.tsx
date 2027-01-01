@@ -26,11 +26,18 @@ import {
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { createModel, evaluationsModelSpec } from '../../apis';
-import { queryExternalCatalog } from '../../apis/external-catalog';
+import {
+  queryExternalCatalog,
+  queryExternalItem
+} from '../../apis/external-catalog';
 import { listRecipes, loadRecipe, publishRecipe } from '../../apis/nim-recipes';
 import { categoryOptions } from '../../config/categories';
 import type { FormData } from '../../config/types';
 import { deploymentTarget } from '../catalog/external-catalog';
+import {
+  getPublicHFEndpoint,
+  usePublicHFEndpoint
+} from '../catalog/hf-endpoint';
 import StaleDraft from '../deployment/stale-draft';
 import { useDraftTenant } from '../deployment/use-draft-tenant';
 import type { Plan } from './deployment';
@@ -69,6 +76,8 @@ function DeploymentForm({ image, preset, onSuccess, onCancel }: DeployProps) {
   const { getRuleMessage } = useAppUtils();
   const { canSeeOrgAdmin } = useAccess();
   const { orgId: scope, current: sameTenant, stale } = useDraftTenant();
+  const preference = usePublicHFEndpoint();
+  const [endpoint] = useState(() => preference);
   const [form] = Form.useForm<DeploymentFields>();
   const { loading, run, guard, release } = useSubmitLock();
   const [clusters, setClusters] = useState<ClusterListItem[]>([]);
@@ -220,9 +229,16 @@ function DeploymentForm({ image, preset, onSuccess, onCancel }: DeployProps) {
   };
   const inspect = (values: DeploymentFields) =>
     run(async () => {
-      const data = { ...values, recipeMode: values.recipeMode ?? 'auto' };
+      const data = {
+        ...values,
+        recipeMode: values.recipeMode ?? 'auto',
+        hfEndpoint: values.source === 'huggingface' ? endpoint : ''
+      };
       const ticket = ++session.current;
-      const current = () => session.current === ticket && sameTenant();
+      const current = () =>
+        session.current === ticket &&
+        sameTenant() &&
+        (data.source !== 'huggingface' || endpoint === getPublicHFEndpoint());
       setError('');
       let details = '';
       try {
@@ -231,6 +247,16 @@ function DeploymentForm({ image, preset, onSuccess, onCancel }: DeployProps) {
           throw new NimError('wrongOwner');
         if (data.recipeMode !== 'auto' && (!canSeeOrgAdmin || owner === null))
           throw new NimError('invalidRecipe');
+        if (data.hfEndpoint && !data.revision?.trim()) {
+          const id = data.model.trim();
+          const detail = await queryExternalItem(
+            { id, source: 'huggingface', repo_id: id, name: id },
+            new AbortController().signal
+          );
+          if (!current() || !detail.revision)
+            throw new NimError('invalidRevision');
+          data.revision = detail.revision;
+        }
         const result = await resolvePlan(
           data,
           owner,
@@ -274,7 +300,11 @@ function DeploymentForm({ image, preset, onSuccess, onCancel }: DeployProps) {
               { data: spec as unknown as FormData },
               { skipErrorHandler: true }
             ),
-          () => ticket === session.current && sameTenant()
+          () =>
+            ticket === session.current &&
+            sameTenant() &&
+            (plan.spec.source !== 'huggingface' ||
+              endpoint === getPublicHFEndpoint())
         );
         if (ticket === session.current && sameTenant()) onSuccess(result);
       } catch (err) {
@@ -296,7 +326,8 @@ function DeploymentForm({ image, preset, onSuccess, onCancel }: DeployProps) {
   ];
   const label = (value: string) =>
     value === 'dedicated' ? t('dedicated') : engineName(value);
-  if (stale) return <StaleDraft onCancel={onCancel} />;
+  if (stale || (source === 'huggingface' && endpoint !== preference))
+    return <StaleDraft onCancel={onCancel} />;
   return (
     <FormDrawer
       title={plan ? t('review') : t('deploy')}
@@ -459,7 +490,14 @@ function DeploymentForm({ image, preset, onSuccess, onCancel }: DeployProps) {
             <Form.Item
               name="revision"
               preserve={false}
-              extra={t('revisionHint')}
+              extra={
+                source === 'huggingface' && endpoint
+                  ? 'HF_ENDPOINT · ' +
+                    endpoint +
+                    ' · ' +
+                    t('catalog.hub.hfMirrorHint')
+                  : t('revisionHint')
+              }
               rules={[
                 { pattern: /^[a-fA-F0-9]{40}$/, message: t('invalidRevision') }
               ]}
@@ -660,6 +698,11 @@ function DeploymentForm({ image, preset, onSuccess, onCancel }: DeployProps) {
                 )
               )}
             </Descriptions.Item>
+            {plan.spec.env.TOKENFLASH_HF_ENDPOINT && (
+              <Descriptions.Item label="HF_ENDPOINT">
+                {plan.spec.env.TOKENFLASH_HF_ENDPOINT}
+              </Descriptions.Item>
+            )}
             {plan.spec.env.NIM_MODEL_PROFILE && (
               <Descriptions.Item label="NIM Profile">
                 <Typography.Text copyable>

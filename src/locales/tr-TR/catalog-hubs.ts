@@ -1,4 +1,12 @@
 export default {
+  'catalog.hub.hfMirror': 'Hugging Face yansısı',
+  'catalog.hub.hfMirrorHint':
+    'Yalnızca herkese açık model depolarının tamamı indirilebilir. İlk dağıtımda işleme sabitlenir. HF_TOKEN veya başka kimlik bilgileri kullanmayın.',
+  'catalog.hub.hfMirrorScope':
+    'Yalnızca bu tarayıcıdaki hesabınız ve geçerli kuruluşunuz için geçerlidir. Kapatıldığında platform ayarları kullanılır.',
+  'catalog.hub.hfMirrorWriteError':
+    'Yansı ayarı kaydedilemedi. Oturumunuzu ve tarayıcının depolama izinlerini kontrol edin.',
+  'catalog.hub.builtinSources': 'Yerleşik model kaynaklarını yapılandır',
   'catalog.hub.chooseVersion': 'Sürüm belirt',
   'catalog.hub.notSupported': 'Desteklenmiyor',
   'catalog.hub.versionHint':

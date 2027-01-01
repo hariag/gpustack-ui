@@ -32,6 +32,10 @@ import {
   type CatalogSource,
   type DeploymentTarget
 } from './components/catalog/external-catalog';
+import {
+  getPublicHFEndpoint,
+  usePublicHFEndpoint
+} from './components/catalog/hf-endpoint';
 import ImageVersionDialog from './components/catalog/image-version-dialog';
 import RepositoryDeployment from './components/catalog/repository-deployment';
 import DelopyBuiltInModal from './components/deployment/deploy-builtin-modal';
@@ -55,6 +59,8 @@ const ViewMap = {
 
 const Catalog: React.FC = () => {
   const [searchParams] = useSearchParams();
+  const initialSource =
+    searchParams.get('source') === 'huggingface' ? 'huggingface' : 'builtin';
   const initialCategory = categoryOptions.find(
     (item) => item.value === searchParams.get('category')
   )?.value;
@@ -70,6 +76,7 @@ const Catalog: React.FC = () => {
   const showSourceEntry = useSourceConfigVisible();
   const {
     dataSource,
+    setDataSource,
     queryParams,
     filterKey,
     emptyActions,
@@ -83,7 +90,7 @@ const Catalog: React.FC = () => {
     watch: false,
     isInfiniteScroll: true,
     defaultQueryParams: {
-      origin: 'builtin',
+      origin: initialSource,
       ...(initialCategory ? { categories: initialCategory } : {}),
       perPage: 24
     }
@@ -110,6 +117,39 @@ const Catalog: React.FC = () => {
     row?: RecipeVariantRow;
   }>({ open: false });
   const deployRequest = React.useRef(0);
+  const hfEndpoint = usePublicHFEndpoint();
+  const previousEndpoint = React.useRef(hfEndpoint);
+  React.useLayoutEffect(() => {
+    if (hfEndpoint === previousEndpoint.current) return;
+    previousEndpoint.current = hfEndpoint;
+    if (source !== 'huggingface') return;
+    deployRequest.current++;
+    setDetails(undefined);
+    if (
+      target?.kind === 'repository' &&
+      target.model.source === 'huggingface'
+    ) {
+      setTarget(undefined);
+      restoreScrollHeight();
+    }
+    // Never append a different provider's next page or leave stale cards
+    // interactive while reloading the user's existing search and filters.
+    setDataSource({
+      dataList: [],
+      loading: true,
+      loadend: false,
+      total: 0,
+      totalPage: 0
+    });
+    void handleQueryChange({ page: 1 });
+  }, [
+    hfEndpoint,
+    source,
+    target,
+    restoreScrollHeight,
+    setDataSource,
+    handleQueryChange
+  ]);
   useEffect(
     () => () => {
       deployRequest.current++;
@@ -127,6 +167,8 @@ const Catalog: React.FC = () => {
 
   const handleOnDeploy = (row: CatalogRow) => {
     if (row.origin !== source) return;
+    if (row.origin === 'huggingface' && hfEndpoint !== getPublicHFEndpoint())
+      return;
     deployRequest.current++;
     setDetails(undefined);
     saveScrollHeight();
@@ -161,6 +203,12 @@ const Catalog: React.FC = () => {
 
   const handleCreateModel = useCallback(
     async (data: FormData) => {
+      if (
+        target?.kind === 'repository' &&
+        target.model.source === 'huggingface' &&
+        hfEndpoint !== getPublicHFEndpoint()
+      )
+        return;
       try {
         const modelData = await createModel({
           data: {
@@ -175,7 +223,7 @@ const Catalog: React.FC = () => {
         created(modelData);
       } catch (error) {}
     },
-    [openDeployModal]
+    [openDeployModal, target, hfEndpoint]
   );
 
   const handleCategoryChange = (value: any) => {
@@ -421,7 +469,7 @@ const Catalog: React.FC = () => {
             }}
           >
             <CatalogList
-              key={source}
+              key={source === 'huggingface' ? source + hfEndpoint : source}
               dataList={loadingFirstPage ? [] : rows}
               loading={dataSource.loading}
               compact={compact}

@@ -139,6 +139,11 @@ test('each hub has a secondary external link and a labeled source management but
       h(Sources, { source, onChange: empty, onExplore: empty }, h(Manage))
     );
     assert.equal(doc.querySelectorAll('.ant-segmented-item').length, 4);
+    const mirror = doc.querySelector(
+      '[role="switch"][aria-label="HF_ENDPOINT"]'
+    );
+    assert.equal(!!mirror, source === 'huggingface');
+    if (mirror) assert.equal(mirror.getAttribute('aria-checked'), 'false');
     assert.ok(doc.querySelector('img[src="square-nvidia.svg"]'));
     assert.ok(
       doc

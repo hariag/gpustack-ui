@@ -1,4 +1,12 @@
 export default {
+  'catalog.hub.hfMirror': 'Hugging Face ミラー',
+  'catalog.hub.hfMirrorHint':
+    '公開モデルのリポジトリ全体のみダウンロードできます。初回デプロイ時にコミットを固定します。HF_TOKEN などの認証情報は使用できません。',
+  'catalog.hub.hfMirrorScope':
+    'このブラウザの自分のアカウントと現在の組織のみが対象です。オフにするとプラットフォームの設定を使用します。',
+  'catalog.hub.hfMirrorWriteError':
+    'ミラー設定を保存できません。ログイン状態とブラウザのストレージ権限を確認してください。',
+  'catalog.hub.builtinSources': '組み込みモデルのソースを設定',
   'catalog.hub.chooseVersion': 'バージョンを指定',
   'catalog.hub.notSupported': '未対応',
   'catalog.hub.versionHint':

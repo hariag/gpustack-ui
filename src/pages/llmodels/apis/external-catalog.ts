@@ -8,20 +8,41 @@ import {
   catalogQuery,
   sameArtifact
 } from '../components/catalog/external-catalog';
+import { getPublicHFEndpoint } from '../components/catalog/hf-endpoint';
 import { queryCatalogList } from './index';
 
 const EXTERNAL_CATALOG = '/model-catalog/external';
 
-export function queryExternalCatalog(
+function endpointFor(source: ExternalSource) {
+  return source === 'huggingface' ? getPublicHFEndpoint() : '';
+}
+
+export async function queryExternalCatalog(
   params: Global.SearchParams & { source: ExternalSource },
   options?: Global.ListRequestOptions
 ) {
-  return request<Global.PageResponse<ExternalItem>>(EXTERNAL_CATALOG, {
-    method: 'GET',
-    params,
-    cancelToken: options?.token,
-    skipErrorHandler: options?.skipErrorHandler
-  });
+  const endpoint = endpointFor(params.source);
+  // Keep the public mirror request limited to catalog filters. In particular
+  // callers cannot inject a different address or any private hub credentials.
+  const query = { ...params };
+  delete query.hf_endpoint;
+  const page = await request<Global.PageResponse<ExternalItem>>(
+    EXTERNAL_CATALOG,
+    {
+      method: 'GET',
+      params: endpoint
+        ? {
+            ...catalogQuery({ ...params, origin: params.source }),
+            hf_endpoint: endpoint
+          }
+        : query,
+      cancelToken: options?.token,
+      skipErrorHandler: options?.skipErrorHandler
+    }
+  );
+  if (endpoint !== endpointFor(params.source))
+    throw new Error('Hugging Face endpoint changed');
+  return page;
 }
 
 export async function queryCatalogPage(
@@ -50,12 +71,18 @@ export async function queryExternalItem(
   item: ExternalItem,
   signal: AbortSignal
 ) {
+  const endpoint = endpointFor(item.source);
   const detail = await request<ExternalItem>(EXTERNAL_CATALOG + '/detail', {
     method: 'GET',
-    params: { source: item.source, id: item.id },
+    params: {
+      source: item.source,
+      id: item.id,
+      ...(endpoint ? { hf_endpoint: endpoint } : {})
+    },
     signal,
     skipErrorHandler: true
   });
-  if (!sameArtifact(item, detail)) throw new Error('Catalog item changed');
+  if (endpoint !== endpointFor(item.source) || !sameArtifact(item, detail))
+    throw new Error('Catalog item changed');
   return detail;
 }

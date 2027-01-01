@@ -128,6 +128,23 @@ test('source, cluster and runtime changes clear dependent choices', () => {
   assert.equal(a.model_scope_model_id, undefined);
   assert.ok(!('TOKENFLASH_NIM_RECIPE_ID' in a.env));
 });
+test('public HF mirror deployment cannot silently fall back to a default branch or another host', () => {
+  const hf = {
+    ...data,
+    source: 'huggingface' as const,
+    hfEndpoint: 'https://hf-mirror.com'
+  };
+  assert.throws(() => buildSpec(hf, recipe), /invalidRevision/);
+  const pinned = { ...hf, revision: 'a'.repeat(40) };
+  assert.equal(
+    buildSpec(pinned, recipe).env.TOKENFLASH_HF_ENDPOINT,
+    hf.hfEndpoint
+  );
+  assert.throws(
+    () => buildSpec({ ...pinned, hfEndpoint: 'https://invalid' }, recipe),
+    /invalidModel/
+  );
+});
 test('including another tenant, disabled, temporary or mismatched version in a library is forbidden', () => {
   assert.equal(recipeMatches(recipe, 'vllm', 4), true);
   assert.equal(recipeMatches(recipe, 'vllm', 8), false);

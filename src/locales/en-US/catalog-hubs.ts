@@ -1,4 +1,12 @@
 export default {
+  'catalog.hub.hfMirror': 'Hugging Face mirror',
+  'catalog.hub.hfMirrorHint':
+    'Only complete public model repositories can be downloaded. The first deployment pins a commit. Do not use HF_TOKEN or other credentials.',
+  'catalog.hub.hfMirrorScope':
+    'Only for your account and current organization in this browser. Turn off to use platform settings.',
+  'catalog.hub.hfMirrorWriteError':
+    'Could not save the mirror setting. Check your login and browser storage permissions.',
+  'catalog.hub.builtinSources': 'Configure built-in model sources',
   'catalog.hub.chooseVersion': 'Specify version',
   'catalog.hub.notSupported': 'Unsupported',
   'catalog.hub.versionHint':

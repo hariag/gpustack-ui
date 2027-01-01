@@ -29,6 +29,32 @@
     }
   }
 }
+.endpointControl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ant-margin-xs);
+  padding-inline: var(--ant-padding-xs);
+  min-height: 36px;
+  color: var(--ant-color-text-secondary);
+  font-size: var(--ant-font-size-sm);
+  border-radius: var(--ant-border-radius);
+  &:hover,
+  &:focus-within {
+    color: var(--ant-color-primary-text);
+    background: var(--ais-soft);
+  }
+}
+.endpointLabel {
+  display: grid;
+  line-height: 16px;
+  > span {
+    color: var(--ant-color-primary-text);
+  }
+}
+.endpointInfo {
+  width: min(320px, 78vw);
+  overflow-wrap: anywhere;
+}
 .titleLink {
   display: block;
   width: 100%;
