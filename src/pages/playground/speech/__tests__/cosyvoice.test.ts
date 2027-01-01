@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   customVoice,
   isCosyVoice3,
+  refreshedVoice,
   voiceError,
   voiceLabel,
   voiceParams
@@ -10,6 +11,17 @@ import {
 
 const model = 'fun-cosyvoice3-0.5b-2512';
 const t = (key: string) => key;
+
+test('a same-size refresh preserves valid choices without substituting another speaker', () => {
+  const presets = ['tokenflash-female', 'tokenflash-male'];
+  assert.equal(refreshedVoice(presets[1], presets), presets[1]);
+  assert.equal(refreshedVoice(customVoice, presets), customVoice);
+  assert.equal(
+    refreshedVoice(presets[1], ['tokenflash-female', 'new']),
+    undefined
+  );
+  assert.equal(refreshedVoice(presets[1], []), customVoice);
+});
 
 test('CosyVoice3 detection supports routing aliases but not older engines', () => {
   assert.ok(isCosyVoice3(model));
@@ -103,5 +115,12 @@ test('voice validation failures use the current locale and preserve unrelated er
     'invalidReference'
   );
   assert.equal(voiceError('Unknown voice: foo', t), 'voiceMissing');
+  assert.equal(
+    voiceError(
+      'This voice preset is unavailable for the current deployment. Refresh the model list and select an available voice.',
+      t
+    ),
+    'presetUnavailable'
+  );
   assert.equal(voiceError('Server unavailable', t), 'Server unavailable');
 });

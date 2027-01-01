@@ -303,12 +303,14 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
                   </div>
                   <h3>{voiceText(loading ? 'creating' : 'studio')}</h3>
                   <p>
-                    {parameters.voice === customVoice
-                      ? voiceText('customHint')
-                      : intl.formatMessage(
-                          { id: 'speechVoice.selected' },
-                          { voice: currentVoice }
-                        )}
+                    {!parameters.voice
+                      ? voiceText('pick')
+                      : parameters.voice === customVoice
+                        ? voiceText('customHint')
+                        : intl.formatMessage(
+                            { id: 'speechVoice.selected' },
+                            { voice: currentVoice }
+                          )}
                   </p>
                   {!loading && !currentPrompt && (
                     <Button
@@ -396,7 +398,9 @@ const GroundTTS: React.FC<MessageProps> = forwardRef((props, ref) => {
               setCollapse(false);
               setTokenResult({
                 error: true,
-                errorMessage: voiceText('invalidReference')
+                errorMessage: voiceText(
+                  parameters.voice ? 'invalidReference' : 'pick'
+                )
               });
             }
           }}

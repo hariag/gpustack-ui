@@ -18,7 +18,7 @@ import React, {
 import ModelSelect from '../../components/model-select';
 import ParamsFields from '../../components/params-fields';
 import { FormContext } from '../../config/form-context';
-import { customVoice, isCosyVoice3 } from '../cosyvoice';
+import { customVoice, isCosyVoice3, refreshedVoice } from '../cosyvoice';
 import { TTSAdvancedParamsConfig } from '../params-config';
 import CosyVoiceFields from './cosyvoice-fields';
 import AdvanceConfig from './tts-advance';
@@ -60,7 +60,7 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
       Global.BaseOption<string>[]
     >([]);
     const [meta, setModelMeta] = useState<Record<string, any>>({});
-    const initializeRef = React.useRef<boolean>(false);
+    const initialized = React.useRef(false);
     const activeModel = Form.useWatch('model', form);
     const isStream = Form.useWatch('stream', form);
     const cosy = isCosyVoice3(activeModel, meta);
@@ -170,15 +170,50 @@ const ParamsSettings: React.FC<ParamsSettingsProps> = forwardRef(
       updatateParams(allValues);
     };
 
-    useEffect(() => {
-      if (initializeRef.current || !modelList.length) return;
-      const defaultModel = selectModel || modelList[0]?.value || '';
-
-      if (defaultModel && modelList.length) {
-        handleSelectModel(defaultModel);
-        initializeRef.current = true;
+    const syncModelList = useMemoizedFn(() => {
+      if (!initialized.current) {
+        if (!modelList.length) return;
+        initialized.current = true;
+        const initial = selectModel || modelList[0].value;
+        if (modelList.some((item) => item.value === initial)) {
+          handleSelectModel(initial);
+        }
+        return;
       }
-    }, [selectModel, modelList.length]);
+
+      const value = form.getFieldValue('model');
+      if (!value) return;
+      const model = modelList.find((item) => item.value === value);
+      if (!model) {
+        // A removed route must not silently send input to another model.
+        form.resetFields();
+        form.setFieldsValue({ model: undefined, voice: undefined });
+        setVoiceOptions([]);
+        setModelMeta({});
+        updatateParams({ response_format: 'mp3' });
+        return;
+      }
+      if (isCosyVoice3(value, model.meta) !== isCosyVoice3(value, meta)) {
+        handleSelectModel(value);
+        return;
+      }
+
+      const options = updateVoiceOptions(model);
+      setModelMeta(model.meta || {});
+      if (!isCosyVoice3(value, model.meta)) return;
+      const current = form.getFieldValue('voice');
+      const voice = refreshedVoice(
+        current,
+        options.map((item) => item.value)
+      );
+      if (current === voice) return;
+      form.setFieldValue('voice', voice);
+      updatateParams({ ...form.getFieldsValue(), voice });
+    });
+
+    useEffect(() => {
+      syncModelList();
+    }, [modelList, syncModelList]);
 
     return (
       <FormContext.Provider

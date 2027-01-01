@@ -1,6 +1,7 @@
 import { pcmToWav } from '@/utils/pcm-to-wav';
+import { useIntl } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { textToSpeech } from '../../apis';
 import { extractErrorMessage } from '../../config';
 
@@ -18,99 +19,74 @@ interface TTSParams {
   [key: string]: any;
 }
 
+async function playableAudio(blob: Blob, format: string) {
+  if (!blob.size) return;
+  const mime = blob.type.split(';')[0].trim().toLowerCase();
+  const binary = mime === 'application/octet-stream';
+  if (mime === 'audio/pcm' || (binary && format === 'pcm')) {
+    if (blob.size % 2) return;
+    return pcmToWav(await blob.arrayBuffer());
+  }
+  if (binary && (format === 'mp3' || format === 'wav')) {
+    return blob.slice(
+      0,
+      blob.size,
+      format === 'wav' ? 'audio/wav' : 'audio/mpeg'
+    );
+  }
+  return mime.startsWith('audio/') ? blob : undefined;
+}
+
 export const useNonStreamTTS = (params?: UseNonStreamTTSParams) => {
+  const intl = useIntl();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<any>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
-  const convertPCMToWav = async (ab: Blob) => {
-    let audioBlob = ab;
-    // Convert PCM to WAV for browser playback
-    const arrayBuffer = await audioBlob.arrayBuffer();
-    audioBlob = pcmToWav(arrayBuffer);
-
-    const audioUrl = audioBlob.size > 0 ? URL.createObjectURL(audioBlob) : '';
-    return {
-      url: audioUrl,
-      type: audioBlob.type
-    };
-  };
-
-  // handle non-pcm formats
-  const generateAudioUrl = async (audioBlob: Blob) => {
-    const audioUrl = audioBlob.size > 0 ? URL.createObjectURL(audioBlob) : '';
-    return {
-      url: audioUrl,
-      type: audioBlob.type
-    };
-  };
-
-  const isPCMFormat = (audioBlob: Blob) => {
-    return (
-      audioBlob.type === 'audio/pcm' ||
-      audioBlob.type === 'application/octet-stream'
-    );
-  };
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
   const generate = useMemoizedFn(async (ttsParams: TTSParams) => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    const { signal } = controller;
     try {
       setLoading(true);
       setError(null);
-
-      // Abort previous request if exists
-      controllerRef.current?.abort();
-      controllerRef.current = new AbortController();
-      const signal = controllerRef.current.signal;
 
       const res: any = await textToSpeech({
         data: ttsParams,
         signal
       });
+      if (signal.aborted) return null;
       if (!res?.audioBlob || res?.error) {
-        const errorMessage = extractErrorMessage(res);
-        setError({
-          error: true,
-          errorMessage
-        });
-        params?.onError?.(errorMessage);
-        return null;
+        throw new Error(extractErrorMessage(res));
       }
 
-      let result = {
-        url: '',
-        type: ''
-      };
-
-      if (res.audioBlob?.type?.indexOf('audio') === -1) {
-        result = {
-          url: '',
-          type: ''
-        };
-      } else if (
-        ttsParams.response_format === 'pcm' ||
-        isPCMFormat(res.audioBlob)
-      ) {
-        result = await convertPCMToWav(res.audioBlob);
-      } else {
-        result = await generateAudioUrl(res.audioBlob);
+      const audio = await playableAudio(
+        res.audioBlob,
+        ttsParams.response_format
+      );
+      if (signal.aborted) return null;
+      if (!audio) {
+        throw new Error(intl.formatMessage({ id: 'playground.audio.error' }));
       }
-
-      params?.onSuccess?.(result);
+      params?.onSuccess?.({
+        url: URL.createObjectURL(audio),
+        type: audio.type
+      });
       return res;
     } catch (err: any) {
-      console.log('TTS error', err);
-      const res = err?.response?.data;
-      if (res?.error) {
-        const errorMessage = extractErrorMessage(res);
-        setError({
-          error: true,
-          errorMessage
-        });
-        params?.onError?.(errorMessage);
-      }
+      if (signal.aborted || err?.name === 'AbortError') return null;
+      const errorMessage =
+        err instanceof TypeError
+          ? intl.formatMessage({ id: 'models.search.networkerror' })
+          : extractErrorMessage(err?.response?.data || err);
+      setError({ error: true, errorMessage });
+      params?.onError?.(errorMessage);
       return null;
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   });
 

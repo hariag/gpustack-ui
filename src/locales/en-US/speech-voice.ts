@@ -22,6 +22,8 @@ export default {
   'speechVoice.transcriptHint': 'Match the words spoken in the recording',
   'speechVoice.voiceMissing':
     'This voice is unavailable. Select another voice.',
+  'speechVoice.presetUnavailable':
+    'This preset is unavailable on the current deployment. Refresh the model list and choose an available voice.',
   'speechVoice.invalidReference':
     'Use a preset or provide both a recording and its transcript.',
   'speechVoice.studio': 'Turn text into speech',

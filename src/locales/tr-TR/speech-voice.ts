@@ -21,6 +21,8 @@ export default {
   'speechVoice.requiredText': 'Kayıt metnini girin',
   'speechVoice.transcriptHint': 'Kayıtta geçen sözleri yazın',
   'speechVoice.voiceMissing': 'Ses kullanılamıyor. Başka bir ses seçin.',
+  'speechVoice.presetUnavailable':
+    'Bu hazır ses mevcut dağıtımda kullanılamıyor. Model listesini yenileyip kullanılabilir bir ses seçin.',
   'speechVoice.invalidReference':
     'Hazır bir ses seçin veya kayıt ve metnini ekleyin.',
   'speechVoice.studio': 'Metni seslendir',
