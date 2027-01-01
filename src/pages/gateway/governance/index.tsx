@@ -56,7 +56,8 @@ import {
   QuotaSummary,
   ScopeCell,
   UsageCell,
-  usePolicyLabel
+  usePolicyLabel,
+  usePolicyLayout
 } from './policy-cells';
 import usePolicyPage from './use-policy-page';
 
@@ -67,6 +68,7 @@ const QuotasTab: React.FC<{
   const intl = useIntl();
   const { message } = App.useApp();
   const label = usePolicyLabel();
+  const { panelRef, compact } = usePolicyLayout();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<QuotaPolicyItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -206,7 +208,7 @@ const QuotasTab: React.FC<{
           </Button>
         </Flex>
       </HeaderRight>
-      <section className={`${styles.panel} ais-pinned-actions`}>
+      <section ref={panelRef} className={`${styles.panel} ais-pinned-actions`}>
         <SealTable
           tableName={PaginationKey.QuotaPolicies}
           rowKey="id"
@@ -234,12 +236,15 @@ const QuotasTab: React.FC<{
               hideable: false,
               minWidth: 166,
               span: 1.6,
-              render: (_: unknown, r: QuotaPolicyItem) => <ScopeCell row={r} />
+              render: (_: unknown, r: QuotaPolicyItem) => (
+                <ScopeCell row={r} compact={compact} />
+              )
             },
             {
               title: label('route'),
               dataIndex: 'model_route_id',
               key: 'model_route_id',
+              hidden: compact,
               minWidth: 88,
               span: 0.95,
               render: (id: number) => (id ? '#' + id : label('allRoutes'))
@@ -251,13 +256,22 @@ const QuotasTab: React.FC<{
               dataIndex: 'resource_type',
               key: 'resource_type',
               minWidth: 104,
-              span: 1.08,
-              render: label
+              span: compact ? 1.12 : 1.08,
+              render: (v: string, row: QuotaPolicyItem) =>
+                compact ? (
+                  <div className={styles.subject}>
+                    <span>{label(v)}</span>
+                    <span className={styles.caption}>{label(row.period)}</span>
+                  </div>
+                ) : (
+                  label(v)
+                )
             },
             {
               title: intl.formatMessage({ id: 'enterprise.governance.period' }),
               dataIndex: 'period',
               key: 'period',
+              hidden: compact,
               minWidth: 69,
               span: 0.75,
               render: label
@@ -267,7 +281,7 @@ const QuotasTab: React.FC<{
               dataIndex: 'utilization_pct',
               key: 'utilization_pct',
               minWidth: 162,
-              span: 1.9,
+              span: compact ? 1.69 : 1.9,
               render: (_: unknown, r: QuotaPolicyItem) => <UsageCell row={r} />
             },
             {
@@ -601,6 +615,7 @@ const RateLimitsTab: React.FC<{
   const intl = useIntl();
   const { message } = App.useApp();
   const label = usePolicyLabel();
+  const { panelRef, compact } = usePolicyLayout();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<RateLimitPolicyItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -732,7 +747,7 @@ const RateLimitsTab: React.FC<{
           </Button>
         </Flex>
       </HeaderRight>
-      <section className={`${styles.panel} ais-pinned-actions`}>
+      <section ref={panelRef} className={`${styles.panel} ais-pinned-actions`}>
         <SealTable
           tableName={PaginationKey.RateLimits}
           rowKey="id"
@@ -758,16 +773,17 @@ const RateLimitsTab: React.FC<{
               dataIndex: 'scope_type',
               key: 'scope_type',
               hideable: false,
-              minWidth: 166,
-              span: 1.7,
+              minWidth: compact ? 156 : 166,
+              span: compact ? 1.58 : 1.7,
               render: (_: unknown, r: RateLimitPolicyItem) => (
-                <ScopeCell row={r} />
+                <ScopeCell row={r} compact={compact} />
               )
             },
             {
               title: label('route'),
               dataIndex: 'model_route_id',
               key: 'model_route_id',
+              hidden: compact,
               minWidth: 88,
               span: 0.92,
               render: (id: number) => (id ? '#' + id : label('allRoutes'))
@@ -805,7 +821,7 @@ const RateLimitsTab: React.FC<{
               dataIndex: 'max_concurrent_requests',
               key: 'max_concurrent_requests',
               minWidth: 89,
-              span: 0.92,
+              span: compact ? 1 : 0.92,
               align: 'right',
               render: (v?: number | null) => (
                 <span className={styles.number}>
@@ -820,7 +836,7 @@ const RateLimitsTab: React.FC<{
               dataIndex: 'window_seconds',
               key: 'window_seconds',
               minWidth: 101,
-              span: 0.95,
+              span: compact ? 1.11 : 0.95,
               align: 'right',
               render: (v: number) => (
                 <span className={styles.number}>{v.toLocaleString()}</span>
@@ -832,6 +848,7 @@ const RateLimitsTab: React.FC<{
               }),
               dataIndex: 'distributed',
               key: 'distributed',
+              hidden: compact,
               minWidth: 91,
               span: 0.95,
               render: (v: boolean) => (
@@ -844,20 +861,36 @@ const RateLimitsTab: React.FC<{
               title: intl.formatMessage({ id: 'common.table.status' }),
               dataIndex: 'enabled',
               key: 'enabled',
-              minWidth: 90,
-              span: 0.96,
-              render: (enabled: boolean) => (
-                <StatusDot
-                  statusValue={{
-                    status: enabled ? 'success' : 'inactive',
-                    text: intl.formatMessage({
-                      id: enabled
-                        ? 'common.status.enabled'
-                        : 'common.status.disabled'
-                    })
-                  }}
-                />
-              )
+              minWidth: compact ? 94 : 90,
+              span: compact ? 1 : 0.96,
+              render: (enabled: boolean, row: RateLimitPolicyItem) => {
+                const status = (
+                  <StatusDot
+                    statusValue={{
+                      status: enabled ? 'success' : 'inactive',
+                      text: intl.formatMessage({
+                        id: enabled
+                          ? 'common.status.enabled'
+                          : 'common.status.disabled'
+                      })
+                    }}
+                  />
+                );
+                if (!compact) return status;
+                return (
+                  <div className={styles.subject}>
+                    {status}
+                    <span
+                      className={styles.caption}
+                      title={intl.formatMessage({
+                        id: 'enterprise.governance.distributed'
+                      })}
+                    >
+                      {row.distributed ? 'Redis' : label('local')}
+                    </span>
+                  </div>
+                );
+              }
             },
             {
               title: intl.formatMessage({ id: 'common.table.operation' }),

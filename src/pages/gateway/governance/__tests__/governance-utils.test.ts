@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   canWritePolicy,
+  compactPolicyColumns,
   parseGovernanceScopeParams,
   policyUsage,
   quotaSummary,
@@ -61,4 +62,14 @@ test('org owners can edit child policies but not the platform ceiling', () => {
   assert.equal(canWritePolicy(false, 'organization'), false);
   assert.equal(canWritePolicy(true, 'organization'), true);
   assert.equal(canWritePolicy(false, 'user'), true);
+});
+
+test('group secondary policy fields only when the visible table needs it', () => {
+  assert.equal(compactPolicyColumns(undefined), false);
+  assert.equal(compactPolicyColumns(0), false);
+  assert.equal(compactPolicyColumns(810), true);
+  assert.equal(compactPolicyColumns(959), true);
+  assert.equal(compactPolicyColumns(960), false);
+  assert.equal(compactPolicyColumns(970), false);
+  assert.equal(compactPolicyColumns(1610), false);
 });

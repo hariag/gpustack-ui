@@ -12,8 +12,14 @@ import {
 } from '@ant-design/icons';
 import { AutoTooltip, ThemeTag } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
+import { useSize } from 'ahooks';
 import { Progress, Tooltip } from 'antd';
-import { policyUsage, quotaSummary } from './governance-utils';
+import { useRef } from 'react';
+import {
+  compactPolicyColumns,
+  policyUsage,
+  quotaSummary
+} from './governance-utils';
 import styles from './governance.module.less';
 
 export const POLICY_EMPTY_HEIGHT = 'max(320px, calc(100vh - 254px))';
@@ -56,9 +62,17 @@ export function PolicyEmpty({
   );
 }
 
+export function usePolicyLayout() {
+  const panelRef = useRef<HTMLElement>(null);
+  const size = useSize(panelRef);
+  return { panelRef, compact: compactPolicyColumns(size?.width) };
+}
+
 export function ScopeCell({
-  row
+  row,
+  compact
 }: {
+  compact: boolean;
   row: QuotaPolicyItem | RateLimitPolicyItem;
 }) {
   const t = usePolicyLabel();
@@ -69,6 +83,12 @@ export function ScopeCell({
     row.scope_id === scope.id
       ? scope.displayName || scope.name
       : undefined;
+  const route = row.model_route_id
+    ? t('route') + ' #' + row.model_route_id
+    : t('allRoutes');
+  const caption = [compact && route, row.description]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <div className={styles.subject}>
       <div className={styles.identity}>
@@ -77,9 +97,9 @@ export function ScopeCell({
           {org ? org + ' · #' + row.scope_id : '#' + row.scope_id}
         </AutoTooltip>
       </div>
-      {row.description && (
+      {caption && (
         <div className={styles.caption}>
-          <AutoTooltip ghost>{row.description}</AutoTooltip>
+          <AutoTooltip ghost>{caption}</AutoTooltip>
         </div>
       )}
     </div>

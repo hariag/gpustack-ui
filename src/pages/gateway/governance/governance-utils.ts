@@ -64,3 +64,9 @@ export function policyUsage(
 export function canWritePolicy(admin: boolean, scope: string) {
   return admin || scope !== 'organization';
 }
+
+// Reserve space for the sequence and pinned actions as well as the data cells.
+// Measure the list itself so collapsing the sidebar restores full columns.
+export function compactPolicyColumns(panelWidth: number | undefined) {
+  return panelWidth !== undefined && panelWidth > 0 && panelWidth < 960;
+}
