@@ -177,14 +177,7 @@ function renderLayout(
       }
     },
     '../pages/_components/page-box': {
-      PageContainerInner: ({ children, assistantActionRef }: any) =>
-        h(
-          React.Fragment,
-          null,
-          assistantActionRef &&
-            h('span', { 'data-assistant-action-slot': true }),
-          children
-        )
+      PageContainerInner: passthrough
     },
     './Exception': { default: passthrough },
     './Logo': { LogoIcon: () => null, SLogoIcon: () => null },
@@ -246,7 +239,7 @@ for (const mode of ['normal', undefined]) {
     assert.ok(result.mounted.includes('organization-switcher'));
     assert.ok(result.mounted.includes('route'));
     assert.ok(result.mounted.includes('assistant'));
-    assert.match(result.html, /data-assistant-action-slot/);
+    assert.match(result.html, /data-assistant-launcher/);
   });
 }
 for (const [name, auth] of [
@@ -257,10 +250,10 @@ for (const [name, auth] of [
   ['required password change', { mustChangePassword: true }],
   ['stored password change requirement', { storedMustChangePassword: true }]
 ] as const) {
-  test(name + ' hides both the assistant and its header slot', () => {
+  test(name + ' hides both the assistant and its floating launcher', () => {
     const result = renderLayout(undefined, auth);
     assert.ok(!result.mounted.includes('assistant'));
-    assert.doesNotMatch(result.html, /data-assistant-action-slot/);
+    assert.doesNotMatch(result.html, /data-assistant-launcher/);
   });
 }
 test('does not mount the standalone assistant before the required password change', () => {

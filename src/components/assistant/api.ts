@@ -244,8 +244,31 @@ export type AssistantQuestion = {
   allow_other?: boolean;
 };
 
+export type InspectionKind =
+  | 'overview'
+  | 'alerts'
+  | 'gpu'
+  | 'instances'
+  | 'network'
+  | 'storage'
+  | 'cpu';
+
+export type Inspection = {
+  kind: InspectionKind;
+  checked_at: string;
+  destinations: (
+    | 'workers'
+    | 'gpus'
+    | 'deployments'
+    | 'cpus'
+    | 'storage'
+    | 'networks'
+  )[];
+};
+
 export type AssistantReply = {
   message: string;
+  inspection?: Inspection;
   actions: AssistantAction[];
   notice?:
     | 'tool_budget'
@@ -361,7 +384,8 @@ export const sendAssistantChat = async (
   locale?: string,
   mentions?: AssistantMention[],
   conversationId?: string,
-  restrictTools = false
+  restrictTools = false,
+  inspection?: InspectionKind
 ): Promise<AssistantReply> => {
   const response = await fetch(
     `/${GPUSTACK_API_BASE_URL}/assistant/chat/stream`,
@@ -374,6 +398,7 @@ export const sendAssistantChat = async (
       signal,
       body: JSON.stringify({
         conversation_id: conversationId,
+        ...(!restrictTools && inspection && { inspection }),
         ...(restrictTools && { restrict_tools: true }),
         messages,
         context,

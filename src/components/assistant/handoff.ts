@@ -20,7 +20,7 @@ export type ChatEntry = ChatMessage &
   Partial<
     Pick<
       AssistantReply,
-      'actions' | 'sources' | 'notice' | 'choices' | 'questions'
+      'actions' | 'sources' | 'notice' | 'choices' | 'questions' | 'inspection'
     >
   > & {
     id: number;

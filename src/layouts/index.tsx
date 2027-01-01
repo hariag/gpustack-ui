@@ -117,11 +117,7 @@ const MainContentShell = memo(
             unAccessible={unAccessible}
             noAccessible={noAccessible}
           >
-            <PageContainerInner
-              assistantActionRef={
-                showAssistant ? setAssistantActionContainer : undefined
-              }
-            >
+            <PageContainerInner>
               <div style={standaloneAssistant ? { height: '100%' } : undefined}>
                 {renderOutlet && <Outlet />}
               </div>
@@ -129,7 +125,14 @@ const MainContentShell = memo(
           </Exception>
         </Flex>
         {showAssistant && (
-          <Assistant actionContainer={assistantActionContainer} />
+          <>
+            <span
+              data-assistant-launcher
+              ref={setAssistantActionContainer}
+              style={{ display: 'contents' }}
+            />
+            <Assistant actionContainer={assistantActionContainer} />
+          </>
         )}
       </Flex>
     </Flex>

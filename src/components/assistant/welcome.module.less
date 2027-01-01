@@ -2,14 +2,79 @@
   overflow-x: hidden;
 }
 
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(
+    108deg,
+    var(--ais-soft, var(--ant-color-primary-bg)),
+    color-mix(in srgb, var(--ant-color-info) 9%, var(--ant-color-bg-container))
+  );
+  padding: 18px 20px;
+  gap: 8px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.copy {
+  min-width: 0;
+  p {
+    color: var(--ant-color-text-secondary);
+    font-size: 13px;
+    margin: 4px 0 12px;
+    line-height: 1.5;
+  }
+}
+.character {
+  flex: none;
+  filter: drop-shadow(0 7px 8px rgb(32 74 215 / 17%));
+}
 .title {
   margin: 0;
+  font-size: 22px;
+  line-height: 1.35;
   color: var(--ant-color-text-heading);
-  font-weight: var(--ant-font-weight-strong);
-  font-size: var(--ant-font-size-heading-4);
-  line-height: var(--ant-line-height-heading-4);
+  font-weight: var(--font-weight-medium, 500);
 }
-
+.quick {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.quickItem {
+  border: 1px solid var(--ant-color-border-secondary);
+  color: var(--ant-color-text);
+  background: var(--ant-color-bg-container);
+  border-radius: 12px;
+  padding: 11px 4px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  :global(.anticon) {
+    font-size: 20px;
+    color: var(--ant-color-primary-text);
+  }
+  &:hover {
+    background: var(--ant-color-fill-quaternary);
+    border-color: var(--ant-color-primary-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ant-color-primary);
+    outline-offset: -3px;
+  }
+}
+.suggestions {
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+  margin-bottom: -6px;
+}
 .welcome .scenario {
   padding: 10px 12px;
   border-color: var(--ant-color-border-secondary);
@@ -33,19 +98,13 @@
   }
 
   &:hover .scenarioIcon,
-  &:focus-visible .scenarioIcon,
-  &:hover .example :global(.anticon),
-  &:focus-visible .example :global(.anticon) {
+  &:focus-visible .scenarioIcon {
     color: var(--ant-color-text);
-  }
-
-  &:hover .example :global(.anticon),
-  &:focus-visible .example :global(.anticon) {
-    transform: translateX(2px);
   }
 }
 
 .scenarioTitle {
+  width: 100%;
   color: var(--ant-color-text);
   font-weight: var(--ant-font-weight-medium, 500);
 }
@@ -60,31 +119,14 @@
 }
 
 .welcome .description {
-  color: var(--ant-color-text-tertiary);
+  color: var(--ant-color-text-secondary);
 }
 
 .description,
-.example,
 .moreContent :global(.ant-typography) {
   font-size: var(--ant-font-size-sm);
   line-height: 1.45;
   overflow-wrap: anywhere;
-}
-
-.example {
-  margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ant-color-split);
-  color: var(--ant-color-text);
-}
-
-.example :global(.anticon) {
-  flex: none;
-  color: var(--ant-color-text-tertiary);
-  font-size: var(--ant-font-size-sm);
-  transition:
-    color 0.15s ease,
-    transform 0.15s ease;
 }
 
 .moreContent :global(.anticon) {

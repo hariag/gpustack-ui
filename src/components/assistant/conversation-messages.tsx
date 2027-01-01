@@ -13,6 +13,7 @@ import {
   pickDefaultAssistantModel,
   type AssistantAction,
   type AssistantModel,
+  type InspectionKind,
   type OperationReceipt
 } from './api';
 import AssistantIcon from './assistant-icon';
@@ -23,6 +24,7 @@ import DeployModelCard from './deploy-model-card';
 import type { DeploymentTarget } from './deployment-observation';
 import type { CardHandoff, CardState, ChatEntry } from './handoff';
 import styles from './index.module.less';
+import InspectionActions from './inspection-actions';
 import ModelActionCard from './model-action-card';
 import QuestionCard from './question-card';
 import ToolActivity, { ThinkingActivity } from './tool-activity';
@@ -69,6 +71,7 @@ const ConversationEntry = memo(function ConversationEntry({
   isLast,
   theme,
   sending,
+  checkDisabled,
   canDeploy,
   active,
   getCardHandoff,
@@ -82,13 +85,18 @@ const ConversationEntry = memo(function ConversationEntry({
   isLast: boolean;
   theme: 'light' | 'dark';
   sending: boolean;
+  checkDisabled: boolean;
   canDeploy: boolean;
   active: boolean;
   getCardHandoff: (action: AssistantAction, initial?: CardState) => CardHandoff;
   onAdjustAction: (entry: ChatEntry, actionIndex: number) => void;
   onReceipt: (text: string, receipt?: OperationReceipt) => void;
   onCreated: (target: DeploymentTarget) => void;
-  onSend: (override: { content: string; questionEntry?: ChatEntry }) => void;
+  onSend: (override: {
+    content: string;
+    questionEntry?: ChatEntry;
+    inspection?: InspectionKind;
+  }) => void;
 }) {
   const intl = useIntl();
   const t = (id: string) => intl.formatMessage({ id: 'assistant.' + id });
@@ -210,6 +218,15 @@ const ConversationEntry = memo(function ConversationEntry({
           ))}
         </Flex>
       )}
+      {entry.inspection && !entry.restrictTools && (
+        <InspectionActions
+          inspection={entry.inspection}
+          disabled={checkDisabled || !active}
+          onCheck={(kind) =>
+            onSend({ content: t('buddy.prompt.' + kind), inspection: kind })
+          }
+        />
+      )}
       {!!entry.sources?.length && (
         <details className={styles.sourcesDetails}>
           <summary className={styles.sourcesSummary}>
@@ -330,6 +347,7 @@ export default function ConversationMessages({
   messages,
   open,
   visibleOpen,
+  restricted,
   drawerWidth,
   modelList,
   selection,
@@ -340,6 +358,7 @@ export default function ConversationMessages({
   messages: ReturnType<typeof useConversation>['messages'];
   open: boolean;
   visibleOpen: boolean;
+  restricted: boolean;
   drawerWidth: number;
   modelList: AssistantModelList;
   selection?: AssistantModel;
@@ -410,7 +429,11 @@ export default function ConversationMessages({
     [conversationId]
   );
   const onSendStable = useCallback(
-    (override: { content: string; questionEntry?: ChatEntry }) => {
+    (override: {
+      content: string;
+      questionEntry?: ChatEntry;
+      inspection?: InspectionKind;
+    }) => {
       if (handlersRef.current.conversationId !== conversationId) return;
       void handlersRef.current.handleSend(override);
     },
@@ -502,6 +525,15 @@ export default function ConversationMessages({
             compact={drawerWidth < 460}
             canSeeOrgAdmin={canSeeOrgAdmin}
             canSeeAdmin={canSeeAdmin}
+            onCheck={
+              restricted
+                ? undefined
+                : (kind) =>
+                    onSendStable({
+                      content: t('buddy.prompt.' + kind),
+                      inspection: kind
+                    })
+            }
             onChoose={onChooseExample}
           />
         )}
@@ -578,6 +610,10 @@ export default function ConversationMessages({
               isLast={isLast}
               theme={theme}
               sending={hasInteractive ? sending : false}
+              checkDisabled={
+                Boolean(entry.inspection) &&
+                (sending || restricted || !selection)
+              }
               canDeploy={canDeploy}
               active={entryActive}
               getCardHandoff={getCardHandoff}

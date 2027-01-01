@@ -34,6 +34,7 @@ function releaseDockDrag({ handle, pointerId, frame }: DockDrag) {
 type ShellProps = {
   standalone: boolean;
   docked: boolean;
+  left: boolean;
   dockWidth: number;
   maxPanelWidth: number;
   setPanelWidth: (width: number) => void;
@@ -76,6 +77,7 @@ export default function AssistantShell({
 
 function AssistantDrawer({
   docked,
+  left,
   dockWidth,
   maxPanelWidth,
   setPanelWidth,
@@ -227,18 +229,28 @@ function AssistantDrawer({
         rootClassName={
           docked
             ? `gpustack-assistant-drawer ${styles.dockedDrawer}`
-            : 'gpustack-assistant-drawer'
+            : `gpustack-assistant-drawer ${styles.floatingDrawer}`
         }
         open={visibleOpen}
         closable={false}
-        size={docked ? '100%' : 720}
+        size="100%"
+        placement={!docked && left ? 'left' : 'right'}
         getContainer={false}
-        zIndex={docked ? 600 : 1000}
-        rootStyle={{ position: docked ? 'absolute' : 'fixed' }}
-        mask={!docked}
+        zIndex={docked ? 600 : 850}
+        rootStyle={
+          docked
+            ? { position: 'absolute' }
+            : {
+                position: 'fixed',
+                inset: left ? 'auto auto 16px 16px' : 'auto 16px 16px auto',
+                width: 'min(480px, calc(100vw - 32px))',
+                height: 'min(740px, calc(100dvh - 40px))'
+              }
+        }
+        mask={false}
         keyboard={!docked}
         focusable={{
-          trap: !docked,
+          trap: false,
           focusTriggerAfterClose: restoreFocus
         }}
         afterOpenChange={afterOpenChange}
@@ -264,7 +276,8 @@ function AssistantDrawer({
         styles={{
           wrapper: {
             maxWidth: '100vw',
-            ...(docked && { boxShadow: 'none' })
+            boxShadow: 'none',
+            padding: 0
           },
           header: docked
             ? {
@@ -283,7 +296,11 @@ function AssistantDrawer({
                 border: '1px solid var(--color-border-container)',
                 overflow: 'hidden'
               }
-            : undefined,
+            : {
+                borderRadius: 22,
+                background: 'var(--ant-color-bg-container)',
+                boxShadow: 'var(--ant-box-shadow-secondary)'
+              },
           body: {
             height: 'auto',
             paddingBlock: 0,

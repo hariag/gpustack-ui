@@ -1,7 +1,13 @@
 // Compose the drawer and standalone workspace. Keep turn state in useConversation
 // and message rendering in ConversationMessages.
 
-import { CloseOutlined, ExportOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  ExportOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  PushpinFilled,
+  PushpinOutlined
+} from '@ant-design/icons';
 import { IconFont } from '@gpustack/core-ui';
 import { preloadYamlEditor } from '@gpustack/core-ui/yaml-editor';
 import { useAccess, useIntl, useLocation, useNavigate } from '@umijs/max';
@@ -26,7 +32,7 @@ import {
   type AssistantModel,
   type ToolRounds
 } from './api';
-import AssistantIcon from './assistant-icon';
+import AssistantLauncher from './assistant-launcher';
 import { AssistantNavigationContext, hashUrl } from './assistant-link';
 import AssistantSettings from './assistant-settings';
 import AssistantShell from './assistant-shell';
@@ -37,6 +43,7 @@ import {
   DeploymentLogsContext,
   type DeploymentLogTarget
 } from './deployment-progress';
+import FlashMascot from './flash-mascot';
 import styles from './index.module.less';
 import { useAssistantModel } from './use-assistant-model';
 import { useConversation } from './use-conversation';
@@ -48,7 +55,8 @@ const ViewLogsModal = lazy(
 const computeAssistantLayout = (
   width: number,
   panelWidth: number,
-  standalone: boolean
+  standalone: boolean,
+  pinned: boolean
 ) => {
   // Reserve the expanded console sidebar, page gutters and a comfortable main content area.
   const maxPanelWidth = Math.min(600, width - 220 - 48 - 680);
@@ -56,9 +64,9 @@ const computeAssistantLayout = (
   const dockWidth = Math.min(panelWidth, maxPanelWidth);
   const drawerWidth = standalone
     ? width
-    : canPin
+    : canPin && pinned
       ? dockWidth
-      : Math.min(720, width);
+      : Math.min(480, width - 32);
   return { maxPanelWidth, canPin, dockWidth, drawerWidth };
 };
 
@@ -132,12 +140,14 @@ function AssistantWorkspace({
   const [viewport, setViewport] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth
   );
+  const [pinned, setPinned] = useState(false);
+  const [left, setLeft] = useState(false);
   const [panelWidth, setPanelWidth] = useState(460);
   const [otherDrawerOpen, setOtherDrawerOpen] = useState(false);
   const visibleOpen = open && !otherDrawerOpen;
   const { maxPanelWidth, canPin, dockWidth, drawerWidth } =
-    computeAssistantLayout(viewport, panelWidth, standalone);
-  const docked = !standalone && visibleOpen && canPin;
+    computeAssistantLayout(viewport, panelWidth, standalone, pinned);
+  const docked = !standalone && visibleOpen && canPin && pinned;
 
   const {
     draft,
@@ -221,8 +231,18 @@ function AssistantWorkspace({
       const next = window.innerWidth;
       setViewport((previous) => {
         if (previous === next) return previous;
-        const before = computeAssistantLayout(previous, panelWidth, standalone);
-        const after = computeAssistantLayout(next, panelWidth, standalone);
+        const before = computeAssistantLayout(
+          previous,
+          panelWidth,
+          standalone,
+          pinned
+        );
+        const after = computeAssistantLayout(
+          next,
+          panelWidth,
+          standalone,
+          pinned
+        );
         return before.maxPanelWidth === after.maxPanelWidth &&
           before.canPin === after.canPin &&
           before.dockWidth === after.dockWidth &&
@@ -234,7 +254,7 @@ function AssistantWorkspace({
     syncViewport();
     window.addEventListener('resize', syncViewport);
     return () => window.removeEventListener('resize', syncViewport);
-  }, [open, panelWidth, standalone]);
+  }, [open, panelWidth, standalone, pinned]);
   useLayoutEffect(() => {
     if (standalone || !open) return;
     const update = () => {
@@ -323,20 +343,12 @@ function AssistantWorkspace({
       {!standalone &&
         actionContainer &&
         createPortal(
-          <Tooltip
-            title={<span style={{ whiteSpace: 'nowrap' }}>{t('title')}</span>}
-          >
-            <Button
-              type="text"
-              size="small"
-              icon={<AssistantIcon size={20} />}
-              className={styles.headerAction}
-              style={{ width: 28, height: 28 }}
-              aria-label={t('title')}
-              aria-pressed={open}
-              onClick={open ? handleClose : handleOpen}
-            />
-          </Tooltip>,
+          <AssistantLauncher
+            open={open}
+            sending={sending}
+            onSide={setLeft}
+            onToggle={open ? handleClose : handleOpen}
+          />,
           actionContainer
         )}
       <AssistantNavigationContext.Provider
@@ -344,7 +356,8 @@ function AssistantWorkspace({
       >
         <AssistantShell
           standalone={standalone}
-          docked={canPin}
+          docked={canPin && pinned}
+          left={left}
           dockWidth={dockWidth}
           maxPanelWidth={maxPanelWidth}
           setPanelWidth={setPanelWidth}
@@ -357,7 +370,10 @@ function AssistantWorkspace({
           }}
           title={
             <Flex justify="space-between" align="center" gap="small">
-              <span style={{ whiteSpace: 'nowrap' }}>{t('title')}</span>
+              <Flex align="center" gap={8} className={styles.heading}>
+                <FlashMascot size={36} face={sending ? 'busy' : 'ready'} />
+                <span>{t('title')}</span>
+              </Flex>
               <Flex gap={6} align="center" style={{ marginInlineEnd: -5 }}>
                 <Tooltip title={t('newConversation')}>
                   <Button
@@ -387,6 +403,21 @@ function AssistantWorkspace({
                 </Tooltip>
                 {!standalone && (
                   <>
+                    {canPin && (
+                      <Tooltip title={t(pinned ? 'buddy.float' : 'buddy.pin')}>
+                        <Button
+                          type="text"
+                          size="small"
+                          className={styles.drawerAction}
+                          aria-label={t(pinned ? 'buddy.float' : 'buddy.pin')}
+                          aria-pressed={pinned}
+                          icon={
+                            pinned ? <PushpinFilled /> : <PushpinOutlined />
+                          }
+                          onClick={() => setPinned(!pinned)}
+                        />
+                      </Tooltip>
+                    )}
                     <Tooltip title={t('openInNewTab')}>
                       <Button
                         size="small"
@@ -399,12 +430,12 @@ function AssistantWorkspace({
                       />
                     </Tooltip>
                     <span className={styles.headerDivider} aria-hidden="true" />
-                    <Tooltip title={t('close')}>
+                    <Tooltip title={t('buddy.minimize')}>
                       <Button
                         size="small"
                         type="text"
                         className={styles.drawerAction}
-                        icon={<CloseOutlined />}
+                        icon={<MinusOutlined />}
                         aria-label={t('close')}
                         onClick={handleClose}
                       />
@@ -470,6 +501,7 @@ function AssistantWorkspace({
             messages={messages}
             open={open}
             visibleOpen={visibleOpen}
+            restricted={Boolean(restricted)}
             drawerWidth={drawerWidth}
             modelList={modelList}
             selection={selection}

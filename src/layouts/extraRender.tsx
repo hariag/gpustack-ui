@@ -180,13 +180,7 @@ export function AccountMenu({ collapsed }: { collapsed?: boolean }) {
   );
 }
 
-export const ExtraContent = ({
-  isDarkTheme,
-  assistantActionRef
-}: {
-  isDarkTheme?: boolean;
-  assistantActionRef?: (element: HTMLSpanElement | null) => void;
-}) => {
+export const ExtraContent = ({ isDarkTheme }: { isDarkTheme?: boolean }) => {
   const plugin = getGPUStackPlugin();
   const { saveScrollHeight, restoreScrollHeight } = useBodyScroll();
   const [modal, contextHolder] = Modal.useModal();
@@ -287,9 +281,6 @@ export const ExtraContent = ({
   return (
     <Wrapper className={styles.actions}>
       {contextHolder}
-      {assistantActionRef && (
-        <span ref={assistantActionRef} className={styles.assistantActionSlot} />
-      )}
       {!plugin?.components?.OrgSwitcher && <OrgSwitcher />}
       <PluginExtraField name="OrgSwitcher" isDarkTheme={isDarkTheme} />
       <AlertBell />

@@ -15,6 +15,7 @@ import {
   type AssistantReply,
   type ChatContext,
   type ChatMessage,
+  type InspectionKind,
   type OperationReceipt,
   type ToolRounds
 } from './api';
@@ -38,6 +39,7 @@ type ChatTurn = {
   entry: ChatEntry;
   context: ChatContext;
   mode: AssistantMode;
+  inspection?: InspectionKind;
   draftText?: string;
   questionEntry?: ChatEntry;
   clearExcerpt?: () => void;
@@ -129,6 +131,7 @@ function completeTurn(
     choices: turn.entry.restrictTools ? undefined : reply.choices,
     questions: turn.entry.restrictTools ? undefined : reply.questions,
     sources: reply.sources,
+    inspection: turn.entry.restrictTools ? undefined : reply.inspection,
     notice: reply.notice,
     timeline: completeTimeline(turn.partial?.timeline)
   };
@@ -335,10 +338,13 @@ export function useConversation({
   const handleSend = (override?: {
     content?: string;
     mode?: AssistantMode;
+    inspection?: InspectionKind;
     questionEntry?: ChatEntry;
   }) => {
     const { excerpt, captured_at, restart, ...pageContext } = context;
     const fromComposer = override?.content === undefined;
+    if (override?.inspection && (restricted || hasExternalSearch(references)))
+      return;
     if (fromComposer && welcomeReplacement) return;
     const selectedMentions = fromComposer ? mentions : [];
     const draftText = override?.content ?? input;
@@ -413,6 +419,7 @@ export function useConversation({
       {
         entry,
         mode: override?.mode ?? 'auto',
+        inspection: override?.inspection,
         draftText: fromComposer ? draftText : undefined,
         context: {
           ...(hasContext
@@ -523,7 +530,8 @@ export function useConversation({
         intl.locale,
         entry.mentions,
         conversationId,
-        restrictTools
+        restrictTools,
+        turn.inspection
       );
       if (controller.signal.aborted) return;
       turn.clearExcerpt?.();

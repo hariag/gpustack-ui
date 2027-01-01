@@ -235,9 +235,44 @@ export default {
   'assistant.composer.deployments': 'Dağıtılmış modeller',
   'assistant.composer.providers': 'Harici sağlayıcılar',
   'assistant.composer.retry': 'Tekrar dene',
-  'assistant.welcome.title': 'Nasıl yardımcı olabilirim?',
+  'assistant.welcome.title': 'Merhaba, ben Flash',
   'assistant.welcome.intro':
-    'Bir örnek seçin ve göndermeden önce sorunuzu ayrıntılandırın.',
+    'Platformu kontrol edip sorunları bulmanıza yardımcı olabilirim.',
+  'assistant.buddy.hint': 'Açmak için tıklayın veya sürükleyerek taşıyın',
+  'assistant.buddy.move':
+    'Ok tuşlarıyla taşıyın. Sıfırlamak için Home tuşuna basın.',
+  'assistant.buddy.busy': 'Flash kontrol ediyor…',
+  'assistant.buddy.reply': 'Flash yanıt verdi',
+  'assistant.buddy.pin': 'Sağa sabitle',
+  'assistant.buddy.float': 'Yüzen pencere',
+  'assistant.buddy.minimize': 'Küçült',
+  'assistant.buddy.start.overview': 'Platformu denetle',
+  'assistant.buddy.start.cpu': 'CPU’yu denetle',
+  'assistant.buddy.start.storage': 'Depolamayı denetle',
+  'assistant.buddy.start.network': 'Ağı denetle',
+  'assistant.buddy.start.gpu': 'VRAM’i denetle',
+  'assistant.buddy.start.instances': 'Örnekleri denetle',
+  'assistant.buddy.quick.overview': 'Platform',
+  'assistant.buddy.quick.alerts': 'Uyarılar',
+  'assistant.buddy.quick.gpu': 'Boş VRAM',
+  'assistant.buddy.quick.instances': 'Model sorunları',
+  'assistant.buddy.examples': 'Örnek sorular',
+  'assistant.buddy.checked': 'Kontrol saati',
+  'assistant.buddy.recheck': 'Tekrar denetle',
+  'assistant.buddy.prompt.overview':
+    'Düğümleri, uyarıları, model örneklerini ve GPU belleğini denetle.',
+  'assistant.buddy.prompt.alerts':
+    'Güncel kaynak uyarılarını ve çözüm önerilerini göster.',
+  'assistant.buddy.prompt.gpu':
+    'GPU’ların fiziksel ve tahsis edilebilir boş belleğini karşılaştır.',
+  'assistant.buddy.prompt.instances':
+    'Hatalı veya hazır olmayan model örneklerini bul.',
+  'assistant.buddy.prompt.storage':
+    'Depolama kullanımını, boş alanı ve uyarıları kontrol et.',
+  'assistant.buddy.prompt.network':
+    'Paket kaybını, bant genişliği kullanımını ve uyarıları kontrol et.',
+  'assistant.buddy.prompt.cpu':
+    'CPU kullanımını, yükü ve uyarıları kontrol et.',
   'assistant.welcome.deploy.title': 'Model dağıt',
   'assistant.welcome.deploy.description':
     'Kullanılabilir GPU’larla model dağıtımını planlayın.',

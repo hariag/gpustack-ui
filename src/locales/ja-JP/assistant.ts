@@ -233,9 +233,42 @@ export default {
   'assistant.composer.deployments': 'デプロイ済みモデル',
   'assistant.composer.providers': '外部プロバイダー',
   'assistant.composer.retry': '再試行',
-  'assistant.welcome.title': '何をお手伝いしましょうか？',
-  'assistant.welcome.intro':
-    '現在のクラスターを対象に、例を選んで質問を補足してから送信できます。',
+  'assistant.welcome.title': 'こんにちは、Flash です',
+  'assistant.welcome.intro': '稼働状況の確認と問題の切り分けをお手伝いします。',
+  'assistant.buddy.hint': 'クリックで開く、ドラッグで移動',
+  'assistant.buddy.move': '矢印キーで移動、Home で元の位置に戻ります。',
+  'assistant.buddy.busy': '確認中…',
+  'assistant.buddy.reply': '新しい返信があります',
+  'assistant.buddy.pin': '右側に固定',
+  'assistant.buddy.float': 'フローティング表示',
+  'assistant.buddy.minimize': '最小化',
+  'assistant.buddy.start.overview': 'システムを確認',
+  'assistant.buddy.start.cpu': 'CPU を確認',
+  'assistant.buddy.start.storage': 'ストレージを確認',
+  'assistant.buddy.start.network': 'ネットワークを確認',
+  'assistant.buddy.start.gpu': 'VRAM を確認',
+  'assistant.buddy.start.instances': 'インスタンスを確認',
+  'assistant.buddy.quick.overview': '稼働状況',
+  'assistant.buddy.quick.alerts': 'アラート',
+  'assistant.buddy.quick.gpu': '空き VRAM',
+  'assistant.buddy.quick.instances': 'モデル異常',
+  'assistant.buddy.examples': '質問の例',
+  'assistant.buddy.checked': '確認時刻',
+  'assistant.buddy.recheck': '再確認',
+  'assistant.buddy.prompt.overview':
+    'ノード、アラート、モデルのインスタンス、GPU メモリを確認してください。',
+  'assistant.buddy.prompt.alerts':
+    '現在のリソースアラートと対処方法を確認してください。',
+  'assistant.buddy.prompt.gpu':
+    '空き VRAM と割り当て可能な容量を比較してください。',
+  'assistant.buddy.prompt.instances':
+    '異常または準備中のインスタンスを確認してください。',
+  'assistant.buddy.prompt.storage':
+    'ストレージの使用量、空き容量、アラートを確認してください。',
+  'assistant.buddy.prompt.network':
+    'パケット損失、帯域使用率、アラートを確認してください。',
+  'assistant.buddy.prompt.cpu':
+    'CPU 使用率、負荷、アラートを確認してください。',
   'assistant.welcome.deploy.title': 'モデルをデプロイ',
   'assistant.welcome.deploy.description':
     '利用可能な GPU に合わせてデプロイ方法を検討します。',

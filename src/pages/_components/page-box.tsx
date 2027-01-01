@@ -100,12 +100,11 @@ function CommandBar({
 
 export const PageContainerInner: React.FC<
   PageContainerProps & {
-    assistantActionRef?: (element: HTMLSpanElement | null) => void;
     styles?: {
       containerWrapper?: React.CSSProperties;
     };
   }
-> = ({ children, styles, title, assistantActionRef, ...rest }) => {
+> = ({ children, styles, title, ...rest }) => {
   const { initialize: initialize } = useOverlayScroller({
     defer: false
   });
@@ -191,7 +190,7 @@ export const PageContainerInner: React.FC<
           }}
         >
           <CommandBar title={pageContext.title}>
-            <ExtraContent assistantActionRef={assistantActionRef} />
+            <ExtraContent />
           </CommandBar>
           <div className={pageBoxCss.title}>
             <div className={pageBoxCss.left}>

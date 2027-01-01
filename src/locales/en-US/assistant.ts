@@ -242,9 +242,41 @@ export default {
   'assistant.composer.deployments': 'Deployed models',
   'assistant.composer.providers': 'External providers',
   'assistant.composer.retry': 'Retry',
-  'assistant.welcome.title': 'How can I help?',
+  'assistant.welcome.title': 'Hello, I’m Flash',
   'assistant.welcome.intro':
-    'Choose an example and add details before sending it.',
+    'I can check your platform and help diagnose issues.',
+  'assistant.buddy.hint': 'Flash · Click to open or drag to move',
+  'assistant.buddy.move': 'Use the arrow keys to move. Press Home to reset.',
+  'assistant.buddy.busy': 'Flash is checking…',
+  'assistant.buddy.reply': 'New reply from Flash',
+  'assistant.buddy.pin': 'Pin to the right',
+  'assistant.buddy.float': 'Float the assistant',
+  'assistant.buddy.minimize': 'Minimize',
+  'assistant.buddy.start.overview': 'Check platform',
+  'assistant.buddy.start.cpu': 'Check CPU',
+  'assistant.buddy.start.storage': 'Check storage',
+  'assistant.buddy.start.network': 'Check network',
+  'assistant.buddy.start.gpu': 'Check VRAM',
+  'assistant.buddy.start.instances': 'Check instances',
+  'assistant.buddy.quick.overview': 'Platform check',
+  'assistant.buddy.quick.alerts': 'Alerts',
+  'assistant.buddy.quick.gpu': 'Free VRAM',
+  'assistant.buddy.quick.instances': 'Model issues',
+  'assistant.buddy.examples': 'Try asking',
+  'assistant.buddy.checked': 'Checked',
+  'assistant.buddy.recheck': 'Recheck',
+  'assistant.buddy.prompt.overview':
+    'Check workers, alerts, model instances and GPU memory.',
+  'assistant.buddy.prompt.alerts':
+    'Which resource alerts are active? What should I check?',
+  'assistant.buddy.prompt.gpu':
+    'Which GPU has the most free VRAM? Compare physical and allocatable memory.',
+  'assistant.buddy.prompt.instances':
+    'Check for failed or unready model instances.',
+  'assistant.buddy.prompt.storage': 'Check disk usage, free space and alerts.',
+  'assistant.buddy.prompt.network':
+    'Check packet drops, bandwidth usage and alerts.',
+  'assistant.buddy.prompt.cpu': 'Check CPU utilization, load and alerts.',
   'assistant.welcome.deploy.title': 'Deploy a model',
   'assistant.welcome.deploy.description':
     'Plan a model deployment using available GPUs.',

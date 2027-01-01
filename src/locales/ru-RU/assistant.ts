@@ -236,9 +236,43 @@ export default {
   'assistant.composer.deployments': 'Развёрнутые модели',
   'assistant.composer.providers': 'Внешние провайдеры',
   'assistant.composer.retry': 'Повторить',
-  'assistant.welcome.title': 'Чем помочь?',
+  'assistant.welcome.title': 'Привет, я Флэш',
   'assistant.welcome.intro':
-    'Выберите пример и уточните вопрос перед отправкой.',
+    'Помогу проверить состояние платформы и найти неполадки.',
+  'assistant.buddy.hint': 'Нажмите, чтобы открыть, или перетащите',
+  'assistant.buddy.move': 'Стрелки перемещают кнопку, Home сбрасывает позицию.',
+  'assistant.buddy.busy': 'Флэш проверяет…',
+  'assistant.buddy.reply': 'Новый ответ',
+  'assistant.buddy.pin': 'Закрепить справа',
+  'assistant.buddy.float': 'Плавающее окно',
+  'assistant.buddy.minimize': 'Свернуть',
+  'assistant.buddy.start.overview': 'Проверить платформу',
+  'assistant.buddy.start.cpu': 'Проверить ЦП',
+  'assistant.buddy.start.storage': 'Проверить диски',
+  'assistant.buddy.start.network': 'Проверить сеть',
+  'assistant.buddy.start.gpu': 'Проверить VRAM',
+  'assistant.buddy.start.instances': 'Проверить экземпляры',
+  'assistant.buddy.quick.overview': 'Обзор',
+  'assistant.buddy.quick.alerts': 'Оповещения',
+  'assistant.buddy.quick.gpu': 'Память GPU',
+  'assistant.buddy.quick.instances': 'Сбои моделей',
+  'assistant.buddy.examples': 'Примеры вопросов',
+  'assistant.buddy.checked': 'Проверено',
+  'assistant.buddy.recheck': 'Повторить',
+  'assistant.buddy.prompt.overview':
+    'Проверь узлы, оповещения, экземпляры моделей и память GPU.',
+  'assistant.buddy.prompt.alerts':
+    'Покажи текущие оповещения и способы устранения проблем.',
+  'assistant.buddy.prompt.gpu':
+    'Сравни свободную память GPU и память для планирования.',
+  'assistant.buddy.prompt.instances':
+    'Найди сбои и неготовые экземпляры моделей.',
+  'assistant.buddy.prompt.storage':
+    'Проверь использование и свободное место на дисках.',
+  'assistant.buddy.prompt.network':
+    'Проверь потерю пакетов, загрузку сети и оповещения.',
+  'assistant.buddy.prompt.cpu':
+    'Проверь использование и нагрузку ЦП и оповещения.',
   'assistant.welcome.deploy.title': 'Развернуть модель',
   'assistant.welcome.deploy.description':
     'Спланируйте развёртывание на доступных GPU.',

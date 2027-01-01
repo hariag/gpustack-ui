@@ -360,6 +360,9 @@ mock.module('@ant-design/icons', {
     BarChartOutlined: noop,
     BulbOutlined: noop,
     CloseOutlined: noop,
+    MinusOutlined: noop,
+    PushpinFilled: noop,
+    PushpinOutlined: noop,
     ExclamationCircleOutlined: noop,
     ExportOutlined: noop,
     FileTextOutlined: noop,
@@ -1102,6 +1105,7 @@ test('public search requires two separate confirmations and restricts only the r
   await click('attach');
   assert.equal(chatRequests.length, 0);
   assert.equal(composer().value, 'private draft');
+  assert.doesNotMatch(chatBody().textContent!, /assistant\.buddy\.quick/);
   await act(async () => findButton('assistant.send').click());
   assert.equal(chatRequests[0].data.restrict_tools, true);
   assert.doesNotMatch(
@@ -3128,6 +3132,7 @@ async function mountDock(t: TestContext, visibleOpen = true) {
         h(AssistantShell, {
           standalone: false,
           docked: true,
+          left: false,
           dockWidth: 600,
           maxPanelWidth: 652,
           setPanelWidth,
@@ -3305,6 +3310,81 @@ test('syncs the logs inset on dock activation and coalesces and deduplicates lat
   assert.equal(rootStyle.getPropertyValue(inset), '');
 });
 
+test('runs a page-specific check and rechecks without sharing or clearing the draft', async (t) => {
+  const before = currentPath;
+  currentPath = '/resources/storage';
+  t.after(() => {
+    currentPath = before;
+  });
+  await mount(t);
+  await enterText(composer(), 'private draft');
+  chatResponse = Promise.resolve({
+    message: 'Read the disk counters.',
+    sources: [],
+    actions: [],
+    inspection: {
+      kind: 'storage' as const,
+      checked_at: '2026-12-31T13:15:32+00:00',
+      destinations: ['storage', 'https://invalid.example' as 'gpus']
+    }
+  } as AssistantReply);
+  await act(async () => findButton('assistant.buddy.start.storage').click());
+  assert.equal(chatRequests[0].data.inspection, 'storage');
+  assert.equal(
+    chatRequests[0].data.messages.at(-1).content,
+    'assistant.buddy.prompt.storage'
+  );
+  assert.doesNotMatch(JSON.stringify(chatRequests[0].data), /private draft/);
+  assert.equal(composer().value, 'private draft');
+  assert.match(chatBody().textContent!, /menu\.resources\.storage/);
+  assert.doesNotMatch(chatBody().innerHTML, /invalid\.example/);
+  assert.equal(
+    chatBody().querySelector('time')?.dateTime,
+    '2026-12-31T13:15:32+00:00'
+  );
+  await act(async () => findButton('assistant.buddy.recheck').click());
+  assert.equal(chatRequests[1].data.inspection, 'storage');
+  assert.equal(composer().value, 'private draft');
+});
+
+test('keeps inspection links to admin-only pages out of a member conversation', async (t) => {
+  await mount(t);
+  canSeeAdmin = canSeeOrgAdmin = false;
+  chatResponse = Promise.resolve({
+    message: 'Checked visible GPUs',
+    actions: [],
+    sources: [],
+    inspection: {
+      kind: 'gpu',
+      checked_at: '2026-12-31T13:15:32+00:00',
+      destinations: ['gpus']
+    }
+  } as AssistantReply);
+  await act(async () => findButton('assistant.buddy.quick.gpu').click());
+  assert.equal(chatRequests[0].data.inspection, 'gpu');
+  assert.ok(findButton('assistant.buddy.recheck'));
+  assert.doesNotMatch(chatBody().innerHTML, /resources\/gpus/);
+});
+
+test('moves the floating launcher with the keyboard and restores its default position', async (t) => {
+  await mount(t, undefined, savedModel, false);
+  const launcher = findButton('assistant.title');
+  assert.equal(launcher.getAttribute('aria-expanded'), 'false');
+  const key = (key: string) =>
+    act(async () => {
+      launcher.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', { key, bubbles: true })
+      );
+    });
+  await key('ArrowLeft');
+  assert.equal(launcher.style.left, '18px');
+  await key('Home');
+  assert.equal(launcher.style.left, window.innerWidth - 86 + 'px');
+  await act(async () => launcher.click());
+  assert.equal(launcher.getAttribute('aria-expanded'), 'true');
+  assert.ok(composer());
+});
+
 test('keeps the draft when the viewport switches between docked and floating layouts', async (t) => {
   await mount(t);
   const defaultWidth = window.innerWidth;
@@ -3316,6 +3396,13 @@ test('keeps the draft when the viewport switches between docked and floating lay
   });
   const draft = composer();
   await enterText(draft, question);
+  assert.equal(dockHandle(), null);
+  assert.equal(
+    document.querySelector('aside')?.getAttribute('data-z-index'),
+    '850'
+  );
+  await act(async () => findButton('assistant.buddy.pin').click());
+  assert.equal(composer().value, question);
   assert.ok(dockHandle());
   assert.equal(
     document.querySelector('aside')?.getAttribute('data-mask'),
@@ -3335,9 +3422,9 @@ test('keeps the draft when the viewport switches between docked and floating lay
   assert.equal(dockHandle(), null);
   assert.equal(
     document.querySelector('aside')?.getAttribute('data-mask'),
-    'true'
+    'false'
   );
-  assert.equal(drawerLayer(), '1000');
+  assert.equal(drawerLayer(), '850');
   await act(async () => findButton('assistant.close').click());
   assert.equal(document.querySelector('aside'), null);
   await act(async () => findButton('assistant.title').click());
@@ -3346,6 +3433,7 @@ test('keeps the draft when the viewport switches between docked and floating lay
 
 test('hides the dock behind page drawers and restores the same chat and draft', async (t) => {
   await mount(t);
+  await act(async () => findButton('assistant.buddy.pin').click());
   await submitQuestion();
   await enterText(composer(), 'draft');
   const pageDrawer = document.createElement('div');
@@ -3412,7 +3500,7 @@ test('keeps send and stop actions named and usable in a compact composer', async
   );
 });
 
-test('keeps the same open conversation when the header action slot is replaced', async (t) => {
+test('keeps the same open conversation when the launcher host is replaced', async (t) => {
   const root = await mount(t);
   await submitQuestion();
   await enterText(composer(), 'Next draft');
