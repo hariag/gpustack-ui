@@ -10,6 +10,7 @@ import {
   fromOffer,
   getPeak,
   IMAGE,
+  includedQuantity,
   lang,
   MACHINE,
   makeTerm,
@@ -157,6 +158,36 @@ test('the sample rate cards keep real unit scales and separate the illustrative 
   );
   const plan = demoScenario('plan');
   assert.equal(plan.monthly_fee, 39);
-  assert.equal(plan.items[0].included_units, 10000);
+  const allowance = plan.items[0];
+  assert.equal(
+    Number(allowance.included_units) * Number(allowance.unit_scale),
+    10000
+  );
+  assert.equal(includedQuantity(allowance, zh), '10,000 次');
+  assert.equal(includedQuantity({ ...allowance, unit_scale: 1 }, zh), '');
+  assert.equal(
+    includedQuantity(
+      {
+        ...allowance,
+        unit_scale: 1000000,
+        meter_type: TOKENS[0],
+        included_units: '123456789.00000001'
+      },
+      zh
+    ),
+    '123,456,789,000,000.01 Token'
+  );
+  assert.equal(
+    includedQuantity(
+      {
+        ...allowance,
+        unit_scale: 100,
+        meter_type: IMAGE,
+        included_units: '1.25'
+      },
+      zh
+    ),
+    '125 张'
+  );
   assert.equal(plan.events[0].requests, 14000);
 });

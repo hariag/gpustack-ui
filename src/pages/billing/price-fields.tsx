@@ -27,6 +27,7 @@ import { useEffect, useState } from 'react';
 import { billingLabel } from './billing-labels';
 import {
   getPeak,
+  includedQuantity,
   kindOf,
   lang,
   makeTerm,
@@ -195,6 +196,7 @@ export const PriceFields = ({
         const meter = data.meter_type;
         const kind = kindOf(meter);
         const peak = data.peak;
+        const allowance = plan && includedQuantity(data, l);
         const options = scales(meter, l).map(([value, label]) => ({
           label,
           value
@@ -301,9 +303,18 @@ export const PriceFields = ({
                   <Form.Item
                     name={field('included_units')}
                     label={l('每月额度', 'Included units')}
+                    extra={
+                      allowance
+                        ? l('折合 ', 'Includes ') + allowance
+                        : undefined
+                    }
                     rules={need}
                   >
-                    <InputNumber {...decimalProps} placeholder="0" />
+                    <InputNumber
+                      {...decimalProps}
+                      suffix={unit(meter, data.unit_scale, l)}
+                      placeholder="0"
+                    />
                   </Form.Item>
                 </Col>
               )}

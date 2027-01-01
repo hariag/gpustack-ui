@@ -141,6 +141,23 @@ export function makeTerm(
     peak: null
   };
 }
+// Show a raw count below scaled allowances. Keep exact decimal digits in
+// the same formatter used for invoices, even for very large token quotas.
+export function includedQuantity(item: ContractItem, l: Translate): string {
+  const scale = Number(item.unit_scale);
+  const power = Math.log10(scale);
+  const units = String(item.included_units ?? '');
+  if (
+    kindOf(item.meter_type) !== 'model' ||
+    !Number.isInteger(power) ||
+    power < 1 ||
+    power > 12 ||
+    !/^\d+(?:\.\d+)?$/.test(units)
+  )
+    return '';
+  return quantity(units + 'e' + power) + ' ' + unit(item.meter_type, 1, l);
+}
+
 export function getPeak(unit_price: BillingValue = ''): PeakWindow {
   return { start_hour: 9, end_hour: 18, weekdays: [1, 2, 3, 4, 5], unit_price };
 }
@@ -267,7 +284,8 @@ export function demoScenario(key: Scenario): TrialRequest {
     images: [makeTerm(IMAGE, '0.10')],
     tokens: flash(false),
     peak: flash(true),
-    plan: [{ ...search, included_units: 10000 }]
+    // Contract allowances use the selected price unit, not raw request counts.
+    plan: [{ ...search, included_units: 10 }]
   };
   const items = definitions[key];
   const event = makeEvent(items[0], items);
