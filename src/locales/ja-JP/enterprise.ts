@@ -1,4 +1,6 @@
 export default {
+  'enterprise.billing.plans': '月額プラン',
+  'enterprise.billing.trial': '料金試算',
   'enterprise.policyLabel.scopeId': 'スコープ ID',
   'enterprise.policyLabel.warning': '警告しきい値 (%)',
   'enterprise.policyLabel.critical': '重大しきい値 (%)',
@@ -65,7 +67,8 @@ export default {
   'enterprise.tenant.organizations': '組織',
   'enterprise.tenant.personal': '個人',
   'enterprise.tenant.switchOrg': '組織を切り替え',
-  'enterprise.tenant.reloadFailed': '組織情報を更新できません。一覧を開き直してください。',
+  'enterprise.tenant.reloadFailed':
+    '組織情報を更新できません。一覧を開き直してください。',
   'enterprise.org.overview': '概要',
   'enterprise.org.slug': '組織識別子',
   'enterprise.org.selectUser': 'ユーザーを選択',
@@ -76,7 +79,8 @@ export default {
   'enterprise.org.accessGranted': '直接付与あり',
   'enterprise.org.accessNone': '直接付与なし',
   'enterprise.org.accessUnknown': '不明',
-  'enterprise.org.clusterScope': '組織の所有権と直接付与された権限を表示します。グループやプラットフォーム共有を通じて利用できる場合もあります。',
+  'enterprise.org.clusterScope':
+    '組織の所有権と直接付与された権限を表示します。グループやプラットフォーム共有を通じて利用できる場合もあります。',
   'enterprise.org.members': 'メンバー',
   'enterprise.org.groups': 'グループ',
   'enterprise.org.clusters': 'クラスター',

@@ -1,4 +1,6 @@
 export default {
+  'enterprise.billing.plans': 'Aylık paketler',
+  'enterprise.billing.trial': 'Ücret önizleme',
   'enterprise.policyLabel.scopeId': 'Kapsam kimliği',
   'enterprise.policyLabel.warning': 'Uyarı eşiği (%)',
   'enterprise.policyLabel.critical': 'Kritik eşik (%)',
@@ -65,7 +67,8 @@ export default {
   'enterprise.tenant.organizations': 'Organizasyonlar',
   'enterprise.tenant.personal': 'Kişisel',
   'enterprise.tenant.switchOrg': 'Organizasyon Değiştir',
-  'enterprise.tenant.reloadFailed': 'Üyelik bilgileri yenilenemedi. Listeyi yeniden açın.',
+  'enterprise.tenant.reloadFailed':
+    'Üyelik bilgileri yenilenemedi. Listeyi yeniden açın.',
   'enterprise.org.overview': 'Genel Bakış',
   'enterprise.org.slug': 'Kuruluş tanımlayıcısı',
   'enterprise.org.selectUser': 'Kullanıcı seçin',
@@ -76,7 +79,8 @@ export default {
   'enterprise.org.accessGranted': 'Doğrudan yetki var',
   'enterprise.org.accessNone': 'Doğrudan yetki yok',
   'enterprise.org.accessUnknown': 'Bilinmiyor',
-  'enterprise.org.clusterScope': 'Burada kuruluş sahipliği ve doğrudan izinler gösterilir. Kullanıcılara gruplar veya platform paylaşımı yoluyla da erişim verilebilir.',
+  'enterprise.org.clusterScope':
+    'Burada kuruluş sahipliği ve doğrudan izinler gösterilir. Kullanıcılara gruplar veya platform paylaşımı yoluyla da erişim verilebilir.',
   'enterprise.org.members': 'Üyeler',
   'enterprise.org.groups': 'Gruplar',
   'enterprise.org.clusters': 'Kümeler',

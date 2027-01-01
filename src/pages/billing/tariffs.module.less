@@ -1,0 +1,242 @@
+.stack,
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.dim,
+.note {
+  color: var(--ant-color-text-secondary);
+  line-height: 1.65;
+  font-size: 13px;
+}
+.cost,
+.price,
+.receipt,
+.term {
+  font-variant-numeric: tabular-nums;
+}
+.cost {
+  line-height: 1.8;
+}
+.price,
+.included {
+  color: var(--ant-color-primary-text);
+}
+.panel,
+.empty,
+.result,
+.receipt {
+  border-radius: 18px;
+  background: var(--ant-color-bg-container);
+  min-width: 0;
+  h3 {
+    font-size: 17px;
+    color: var(--ant-color-text);
+    margin: 0;
+    line-height: 28px;
+  }
+  p {
+    margin: 8px 0 16px;
+  }
+}
+.panel,
+.empty,
+.receipt {
+  padding: 22px 24px;
+  border: 1px solid var(--ant-color-border-secondary);
+}
+.receipt {
+  padding: 0;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+}
+.result {
+  padding: 18px 20px 20px;
+}
+.truncate {
+  max-width: 206px;
+  overflow: hidden;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+}
+.planHead {
+  margin-bottom: 16px;
+}
+.note,
+.peak,
+.term {
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--ais-soft, var(--ant-color-fill-quaternary));
+}
+.term {
+  border: 1px solid var(--ant-color-border-secondary);
+}
+.note {
+  margin-bottom: 14px;
+  color: var(--ant-color-primary-text);
+}
+.scheduleToggle,
+.totalLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.scheduleToggle {
+  font-size: 13px;
+  min-height: 24px;
+}
+.peak {
+  margin-top: 12px;
+  background: var(--ant-color-bg-container);
+  padding: 12px 12px 1px;
+}
+.form {
+  :global(.ant-form-item) {
+    margin-bottom: 14px;
+  }
+  :global(.ant-picker) {
+    width: 100%;
+  }
+  :global(.ant-form-item-label) {
+    padding-bottom: 5px;
+  }
+  :global(.ant-form-item-label) > label {
+    font-size: 13px;
+  }
+  :global(.ant-select-disabled) :global(.ant-select-selection-item) {
+    color: var(--ant-color-text);
+  }
+}
+.scenarios {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  button {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: 50px;
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 12px;
+    color: var(--ant-color-text);
+    background: var(--ant-color-bg-container);
+    font-weight: 500;
+    padding: 0 12px;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+    :global(.anticon) {
+      font-size: 17px;
+      color: var(--ant-color-primary);
+    }
+    &:hover {
+      border-color: var(--ant-color-primary-hover);
+      color: var(--ant-color-primary-text);
+    }
+    &[aria-pressed='true'] {
+      background: var(--ant-color-primary);
+      color: white;
+      border-color: transparent;
+      :global(.anticon) {
+        color: white;
+      }
+    }
+  }
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(566px, 1.08fr) minmax(500px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.trialHead {
+  padding: 12px 0;
+  border-block: 1px solid var(--ant-color-split);
+}
+.compact {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ant-color-split);
+  :global(.ant-form-item) {
+    margin-bottom: 8px;
+  }
+}
+.subhead {
+  margin: 16px 0 10px;
+}
+.event {
+  border-radius: 12px;
+  background: var(--ais-soft, var(--ant-color-fill-quaternary));
+  padding: 10px 14px 0;
+  margin-bottom: 12px;
+  :global(.ant-form-item) {
+    margin-bottom: 12px;
+  }
+}
+.eventHead {
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+.total {
+  background:
+    radial-gradient(circle at 103% -20%, #38bbee 0%, transparent 55%),
+    linear-gradient(118deg, #324ee0, #326ef3);
+  padding: 20px 24px;
+  color: white;
+}
+.totalLabel {
+  font-size: 15px;
+  font-weight: 600;
+  span {
+    font-size: 13px;
+    font-weight: 400;
+  }
+}
+.totalNum {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 60px;
+  overflow-wrap: anywhere;
+  small {
+    font-size: 20px;
+  }
+}
+.totalFoot {
+  font-size: 13px;
+}
+.formula {
+  white-space: nowrap;
+}
+.blank {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 32px 0;
+  color: var(--ant-color-text-secondary);
+  :global(.anticon) {
+    font-size: 32px;
+  }
+}
+@media (max-width: 1480px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .receipt {
+    position: static;
+  }
+}
+@media (max-height: 800px) {
+  .receipt {
+    position: static;
+  }
+}

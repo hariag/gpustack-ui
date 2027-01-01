@@ -5,11 +5,9 @@ import {
   createBillingBudget,
   createCostCenter,
   createCostCenterAssignment,
-  createPricingRate,
   deleteBillingBudget,
   deleteCostCenter,
   deleteCostCenterAssignment,
-  deletePricingRate,
   exportBillingBreakdown,
   exportBillingInvoice,
   generateBillingInvoice,
@@ -19,18 +17,15 @@ import {
   queryBillingInvoices,
   queryCostCenterAssignments,
   queryCostCenters,
-  queryOrganizations,
-  queryPricingRates,
   recalculateBillingInvoice,
   updateBillingBudget,
   updateCostCenter,
-  updatePricingRate,
   type BillingBudgetItem,
   type BillingInvoiceItem,
   type BillingLineItem,
+  type BillingPlan,
   type CostCenterAssignmentItem,
   type CostCenterItem,
-  type OrganizationItem,
   type PricingRateItem
 } from '@/services/enterprise/apis';
 import {
@@ -45,10 +40,10 @@ import {
   CardWrapper,
   GSDrawer,
   HeaderLeft,
+  icons,
   Table as SealTable,
   StatusDot,
-  ThemeTag,
-  icons
+  ThemeTag
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import {
@@ -79,6 +74,25 @@ import BillingOverview, { BillingEmpty } from './billing-overview';
 import { formatCurrencyAmount } from './billing-utils';
 import css from './billing.module.less';
 
+import { PlansTab } from './plans-tab';
+import {
+  failureText,
+  orgName,
+  orgOptions,
+  useBillableOrgs,
+  usePricing
+} from './price-fields';
+import { RatesTab } from './rates-tab';
+import {
+  beijing,
+  fromOffer,
+  METER_TYPES,
+  periodNow,
+  quantity,
+  unit
+} from './tariffs';
+import { TrialTab, type TrialSelection } from './trial-tab';
+
 export const REPORT_DIMENSIONS = [
   'meter_type',
   'day',
@@ -89,17 +103,7 @@ export const REPORT_DIMENSIONS = [
   'cost_center'
 ];
 
-export const METER_TYPES = [
-  'token_prompt',
-  'token_completion',
-  'token_cached_prompt',
-  'media_image',
-  'media_video_second',
-  'media_audio_second',
-  'media_tts_char',
-  'gpu_instance_sku',
-  'storage_sku'
-];
+export { METER_TYPES };
 
 const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
   initialPeriod
@@ -107,6 +111,7 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
   const intl = useIntl();
   const t = billingLabel(intl.locale);
   const { message } = App.useApp();
+  const { l } = usePricing();
   const [items, setItems] = useState<BillingLineItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -190,7 +195,10 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
                 setMeterType(v);
                 setPage(1);
               }}
-              options={METER_TYPES.map((m) => ({ value: m, label: t(m) }))}
+              options={[...METER_TYPES, 'monthly_fee'].map((m) => ({
+                value: m,
+                label: t(m)
+              }))}
             />
           </div>
           <div className={FilterBarCss.optionsWrapper}>
@@ -235,7 +243,19 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
           }
         }}
         columns={[
-          { title: t('day'), dataIndex: 'billing_date', width: 120 },
+          {
+            title: l('时间 · 北京时间', 'Time · UTC+08'),
+            dataIndex: 'billing_date',
+            render: (v: string, r: BillingLineItem) =>
+              r.measured_at
+                ? beijing(r.measured_at).format('YYYY-MM-DD HH:mm')
+                : v
+          },
+          {
+            title: l('时段', 'Band'),
+            dataIndex: 'time_band',
+            render: (v: string) => t(v || 'standard')
+          },
           {
             title: intl.formatMessage({ id: 'enterprise.billing.meterType' }),
             dataIndex: 'meter_type',
@@ -256,8 +276,25 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
             dataIndex: 'api_key_id',
             render: (v: number) => v ?? '-'
           },
-          { title: t('quantity'), dataIndex: 'raw_quantity', align: 'right' },
-          { title: t('scale'), dataIndex: 'unit_scale', align: 'right' },
+          {
+            title: t('quantity'),
+            dataIndex: 'raw_quantity',
+            align: 'right',
+            render: (v: string, r: BillingLineItem) =>
+              quantity(v) + ' ' + unit(r.meter_type, 1, l)
+          },
+          {
+            title: l('套餐抵扣', 'Included'),
+            dataIndex: 'included_quantity',
+            align: 'right',
+            render: (v: string, r: BillingLineItem) =>
+              Number(v) > 0 ? quantity(v) + ' ' + unit(r.meter_type, 1, l) : '—'
+          },
+          {
+            title: l('计价单位', 'Price unit'),
+            dataIndex: 'unit_scale',
+            render: (v: string, r: BillingLineItem) => unit(r.meter_type, v, l)
+          },
           {
             title: t('price'),
             dataIndex: 'unit_price',
@@ -283,7 +320,8 @@ const InvoicesTab: React.FC = () => {
   const t = billingLabel(intl.locale);
   const { message } = App.useApp();
   const [items, setItems] = useState<BillingInvoiceItem[]>([]);
-  const [orgs, setOrgs] = useState<OrganizationItem[]>([]);
+  const orgs = useBillableOrgs();
+  const { org, write, l } = usePricing();
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [genOpen, setGenOpen] = useState(false);
@@ -309,16 +347,15 @@ const InvoicesTab: React.FC = () => {
   useEffect(() => {
     void loadData();
   }, [loadData]);
-  useEffect(() => {
-    void queryOrganizations({ page: 1, perPage: 100 })
-      .then((res) => setOrgs(res?.items || []))
-      .catch(() => setOrgs([]));
-  }, []);
 
   const handleGenerate = async () => {
-    const values = await form.validateFields();
+    const values = await form.validateFields().catch(() => null);
+    if (!values) return;
     try {
-      await generateBillingInvoice(values);
+      await generateBillingInvoice({
+        ...values,
+        billing_period: values.billing_period.format('YYYY-MM')
+      });
       message.success(intl.formatMessage({ id: 'common.message.success' }));
       setGenOpen(false);
       await loadData();
@@ -341,21 +378,23 @@ const InvoicesTab: React.FC = () => {
           icon={<ReloadOutlined />}
           onClick={() => void loadData()}
         />
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            form.resetFields();
-            form.setFieldsValue({
-              owner_principal_id: orgs[0]?.id,
-              billing_period: dayjs().subtract(1, 'month').format('YYYY-MM'),
-              currency: 'USD'
-            });
-            setGenOpen(true);
-          }}
-        >
-          {intl.formatMessage({ id: 'enterprise.billing.generateInvoice' })}
-        </Button>
+        {write && (
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              form.resetFields();
+              form.setFieldsValue({
+                owner_principal_id: org,
+                billing_period: beijing().subtract(1, 'month'),
+                currency: 'CNY'
+              });
+              setGenOpen(true);
+            }}
+          >
+            {intl.formatMessage({ id: 'enterprise.billing.generateInvoice' })}
+          </Button>
+        )}
       </Flex>
       <SealTable
         rowKey="id"
@@ -363,7 +402,17 @@ const InvoicesTab: React.FC = () => {
         dataSource={items}
         scroll={{ x: true }}
         empty={
-          <BillingEmpty title={t('invoicesEmpty')} hint={t('invoicesHint')} />
+          <BillingEmpty
+            title={t('invoicesEmpty')}
+            hint={
+              write
+                ? t('invoicesHint')
+                : l(
+                    '每月结算后在此查看组织账单。',
+                    'Invoices appear after month end.'
+                  )
+            }
+          />
         }
         pagination={{
           current: page,
@@ -378,7 +427,11 @@ const InvoicesTab: React.FC = () => {
         }}
         columns={[
           { title: t('period'), dataIndex: 'billing_period' },
-          { title: t('principal'), dataIndex: 'owner_principal_id' },
+          {
+            title: t('principal'),
+            dataIndex: 'owner_principal_id',
+            render: (id: number) => orgName(orgs, id)
+          },
           {
             title: intl.formatMessage({ id: 'common.table.status' }),
             dataIndex: 'status',
@@ -408,7 +461,7 @@ const InvoicesTab: React.FC = () => {
             key: 'op',
             render: (_: any, r: BillingInvoiceItem) => (
               <Space size={4}>
-                {r.status === 'draft' && (
+                {write && r.status === 'draft' && (
                   <>
                     <Button
                       type="text"
@@ -417,7 +470,9 @@ const InvoicesTab: React.FC = () => {
                       title={t('recalculate')}
                       aria-label={t('recalculate')}
                       onClick={() =>
-                        void recalculateBillingInvoice(r.id).then(loadData)
+                        void recalculateBillingInvoice(r.id)
+                          .then(loadData)
+                          .catch((e) => message.error(failureText(e, l)))
                       }
                     />
                     <Popconfirm
@@ -425,14 +480,21 @@ const InvoicesTab: React.FC = () => {
                         id: 'enterprise.billing.issueConfirm'
                       })}
                       onConfirm={() =>
-                        void issueBillingInvoice(r.id).then(loadData)
+                        void issueBillingInvoice(r.id)
+                          .then(loadData)
+                          .catch((e) => message.error(failureText(e, l)))
                       }
                     >
                       <Button
                         type="text"
                         size="small"
+                        disabled={r.billing_period >= periodNow()}
                         icon={<CheckOutlined />}
-                        title={t('issue')}
+                        title={
+                          r.billing_period >= periodNow()
+                            ? l('账期结束后可签发', 'Available after month end')
+                            : t('issue')
+                        }
                         aria-label={t('issue')}
                       />
                     </Popconfirm>
@@ -481,26 +543,21 @@ const InvoicesTab: React.FC = () => {
             label={t('principal')}
             rules={[{ required: true }]}
           >
-            {orgs.length > 0 ? (
-              <Select
-                showSearch
-                optionFilterProp="label"
-                options={orgs.map((o) => ({
-                  value: o.id,
-                  label: `${o.display_name || o.name} (#${o.id})`
-                }))}
-              />
-            ) : (
-              <InputNumber min={1} style={{ width: '100%' }} />
-            )}
+            <Select
+              disabled={Boolean(org)}
+              showSearch={{ optionFilterProp: 'label' }}
+              options={orgOptions(orgs)}
+            />
           </Form.Item>
           <Form.Item
             name="billing_period"
             label={t('period') + ' (YYYY-MM)'}
             rules={[{ required: true }]}
           >
-            <Input
-              placeholder={dayjs().subtract(1, 'month').format('YYYY-MM')}
+            <DatePicker
+              picker="month"
+              style={{ width: '100%' }}
+              disabledDate={(d) => d.format('YYYY-MM') > periodNow()}
             />
           </Form.Item>
           <Form.Item
@@ -521,307 +578,14 @@ const InvoicesTab: React.FC = () => {
   );
 };
 
-const RatesTab: React.FC = () => {
-  const intl = useIntl();
-  const t = billingLabel(intl.locale);
-  const { message } = App.useApp();
-  const [items, setItems] = useState<PricingRateItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<PricingRateItem | null>(null);
-  const [form] = Form.useForm();
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await queryPricingRates();
-      setItems(Array.isArray(res) ? res : []);
-    } catch {
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
-
-  const handleSave = async () => {
-    const values = await form.validateFields();
-    try {
-      if (editing) {
-        await updatePricingRate(editing.id, {
-          unit_scale: values.unit_scale,
-          unit_price: values.unit_price,
-          enabled: values.enabled
-        });
-      } else {
-        const rawEff = String(values.effective_from || '').trim();
-        const effectiveFrom = /^\d{4}-\d{2}-\d{2}$/.test(rawEff)
-          ? `${rawEff}T00:00:00Z`
-          : rawEff;
-        await createPricingRate({
-          ...values,
-          effective_from: effectiveFrom
-        });
-      }
-      message.success(intl.formatMessage({ id: 'common.message.success' }));
-      setOpen(false);
-      await loadData();
-    } catch (err: any) {
-      message.error(
-        err?.response?.data?.message ||
-          err?.message ||
-          intl.formatMessage({ id: 'common.message.failed' })
-      );
-    }
-  };
-
-  return (
-    <Flex vertical gap={16}>
-      <Flex justify="end" gap={8}>
-        <Button
-          title={t('refresh')}
-          aria-label={t('refresh')}
-          loading={loading}
-          icon={<ReloadOutlined />}
-          onClick={() => void loadData()}
-        />
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            setEditing(null);
-            form.resetFields();
-            form.setFieldsValue({
-              scope_type: 'platform',
-              scope_id: 0,
-              meter_type: 'token_prompt',
-              target_key: '*',
-              unit_scale: 1000000,
-              unit_price: '0.50',
-              currency: 'USD',
-              effective_from: dayjs().format('YYYY-MM-DD'),
-              enabled: true
-            });
-            setOpen(true);
-          }}
-        >
-          {intl.formatMessage({ id: 'common.button.create' })}
-        </Button>
-      </Flex>
-      <SealTable
-        rowKey="id"
-        loading={loading}
-        dataSource={items}
-        empty={<BillingEmpty title={t('rateEmpty')} hint={t('rateHint')} />}
-        scroll={{ x: true }}
-        columns={[
-          {
-            title: t('scope'),
-            dataIndex: 'scope_type',
-            render: (v: string) => <ThemeTag>{t(v)}</ThemeTag>
-          },
-          {
-            title: t('meter_type'),
-            dataIndex: 'meter_type',
-            render: (v: string) => t(v)
-          },
-          {
-            title: t('target'),
-            dataIndex: 'target_key',
-            render: (v: string) => (v === '*' ? t('wildcard') : v)
-          },
-          { title: t('scale'), dataIndex: 'unit_scale' },
-          {
-            title: t('price'),
-            dataIndex: 'unit_price',
-            render: (v: string, r: PricingRateItem) =>
-              formatCurrencyAmount(v, r.currency)
-          },
-          { title: t('effective'), dataIndex: 'effective_from' },
-          {
-            title: intl.formatMessage({ id: 'common.status.enabled' }),
-            dataIndex: 'enabled',
-            render: (v: boolean) => (
-              <StatusDot
-                statusValue={{
-                  status: v ? 'success' : 'inactive',
-                  text: intl.formatMessage({
-                    id: v ? 'common.status.enabled' : 'common.status.disabled'
-                  })
-                }}
-              />
-            )
-          },
-          {
-            title: intl.formatMessage({ id: 'common.table.operation' }),
-            dataIndex: 'operation',
-            key: 'op',
-            width: 100,
-            render: (_: any, r: PricingRateItem) => (
-              <Space size={4}>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={icons.EditOutlined}
-                  aria-label={intl.formatMessage({ id: 'common.button.edit' })}
-                  title={intl.formatMessage({ id: 'common.button.edit' })}
-                  onClick={() => {
-                    setEditing(r);
-                    form.setFieldsValue(r);
-                    setOpen(true);
-                  }}
-                />
-                <Popconfirm
-                  title={intl.formatMessage({ id: 'common.button.delete' })}
-                  onConfirm={() => void deletePricingRate(r.id).then(loadData)}
-                >
-                  <Button
-                    type="text"
-                    size="small"
-                    danger
-                    icon={icons.DeleteOutlined}
-                    aria-label={intl.formatMessage({
-                      id: 'common.button.delete'
-                    })}
-                    title={intl.formatMessage({ id: 'common.button.delete' })}
-                  />
-                </Popconfirm>
-              </Space>
-            )
-          }
-        ]}
-      />
-      <Modal
-        open={open}
-        title={intl.formatMessage({
-          id: editing ? 'common.button.edit' : 'common.button.create'
-        })}
-        onOk={() => void handleSave()}
-        onCancel={() => setOpen(false)}
-        destroyOnHidden
-      >
-        <Form form={form} layout="vertical">
-          <Row gutter={12}>
-            <Col span={12}>
-              <Form.Item
-                name="scope_type"
-                label={t('scope')}
-                rules={[{ required: true }]}
-              >
-                <Select
-                  disabled={!!editing}
-                  options={[
-                    { value: 'platform', label: t('platform') },
-                    { value: 'organization', label: t('organization') }
-                  ]}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="scope_id"
-                label={t('scopeId')}
-                rules={[{ required: true }]}
-              >
-                <InputNumber
-                  min={0}
-                  disabled={!!editing}
-                  style={{ width: '100%' }}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={12}>
-            <Col span={12}>
-              <Form.Item
-                name="meter_type"
-                label={t('meter_type')}
-                rules={[{ required: true }]}
-              >
-                <Select
-                  disabled={!!editing}
-                  options={METER_TYPES.map((m) => ({ value: m, label: t(m) }))}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="target_key"
-                label={t('target')}
-                rules={[{ required: true }]}
-              >
-                <Input disabled={!!editing} placeholder={t('targetHint')} />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={12}>
-            <Col span={8}>
-              <Form.Item
-                name="unit_scale"
-                label={t('scale')}
-                rules={[{ required: true }]}
-              >
-                <InputNumber min={1} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item
-                name="unit_price"
-                label={t('price')}
-                rules={[{ required: true }]}
-              >
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item
-                name="currency"
-                label={intl.formatMessage({
-                  id: 'enterprise.billing.currency'
-                })}
-                rules={[{ required: true }]}
-              >
-                <Select
-                  disabled={!!editing}
-                  options={[
-                    { value: 'USD', label: 'USD' },
-                    { value: 'CNY', label: 'CNY' },
-                    { value: 'EUR', label: 'EUR' }
-                  ]}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Form.Item
-            name="effective_from"
-            label={t('effective')}
-            rules={[{ required: true }]}
-          >
-            <Input disabled={!!editing} placeholder="YYYY-MM-DD" />
-          </Form.Item>
-          <Form.Item
-            name="enabled"
-            valuePropName="checked"
-            label={t('enabled')}
-          >
-            <Switch />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Flex>
-  );
-};
-
 const BudgetsAndCostCentersTab: React.FC = () => {
   const intl = useIntl();
   const t = billingLabel(intl.locale);
   const { message } = App.useApp();
   const [budgets, setBudgets] = useState<BillingBudgetItem[]>([]);
   const [centers, setCenters] = useState<CostCenterItem[]>([]);
-  const [orgs, setOrgs] = useState<OrganizationItem[]>([]);
+  const orgs = useBillableOrgs();
+  const { org } = usePricing();
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<BillingBudgetItem | null>(
     null
@@ -851,9 +615,6 @@ const BudgetsAndCostCentersTab: React.FC = () => {
 
   useEffect(() => {
     void loadAll();
-    void queryOrganizations({ page: 1, perPage: 100 })
-      .then((res) => setOrgs(res?.items || []))
-      .catch(() => setOrgs([]));
   }, [loadAll]);
 
   const loadAssignments = async (cc: CostCenterItem) => {
@@ -939,8 +700,8 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               setEditingBudget(null);
               budgetForm.resetFields();
               budgetForm.setFieldsValue({
-                owner_principal_id: orgs[0]?.id,
-                currency: 'USD',
+                owner_principal_id: org,
+                currency: 'CNY',
                 warn_threshold_pct: 80,
                 critical_threshold_pct: 95,
                 enabled: true
@@ -1150,18 +911,11 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                 label={t('principal')}
                 rules={[{ required: true }]}
               >
-                {orgs.length > 0 ? (
-                  <Select
-                    showSearch
-                    optionFilterProp="label"
-                    options={orgs.map((o) => ({
-                      value: o.id,
-                      label: `${o.display_name || o.name} (#${o.id})`
-                    }))}
-                  />
-                ) : (
-                  <InputNumber min={1} style={{ width: '100%' }} />
-                )}
+                <Select
+                  disabled={Boolean(org || editingBudget)}
+                  showSearch={{ optionFilterProp: 'label' }}
+                  options={orgOptions(orgs)}
+                />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -1334,8 +1088,32 @@ const BudgetsAndCostCentersTab: React.FC = () => {
 };
 
 const Billing: React.FC = () => {
-  const intl = useIntl();
+  const { scope, manage, write } = usePricing();
+  return (
+    <BillingView
+      key={JSON.stringify([
+        scope.kind,
+        scope.kind === 'platform_all' ? 0 : scope.id,
+        manage,
+        write
+      ])}
+    />
+  );
+};
+const BillingView: React.FC = () => {
+  const { manage } = usePricing();
   const [active, setActive] = useState('overview');
+  const [trial, setTrial] = useState<TrialSelection>({ id: 0 });
+  const onTry = (offer?: BillingPlan | PricingRateItem, plan = false) => {
+    setTrial((prev) => ({
+      id: prev.id + 1,
+      offer: offer ? fromOffer(offer) : undefined,
+      scenario: plan ? 'plan' : 'machine'
+    }));
+    setActive('trial');
+  };
+  const intl = useIntl();
+
   const [period, setPeriod] = useState<[Dayjs, Dayjs]>(() => [
     dayjs().startOf('month'),
     dayjs()
@@ -1369,13 +1147,25 @@ const Billing: React.FC = () => {
       children: <BreakdownTab key={detailKey} initialPeriod={detailPeriod} />
     },
     { key: 'invoices', title: 'invoices', children: <InvoicesTab /> },
-    { key: 'rates', title: 'rates', children: <RatesTab /> },
+    { key: 'rates', title: 'rates', children: <RatesTab onTry={onTry} /> },
+    {
+      key: 'plans',
+      title: 'plans',
+      children: <PlansTab onTry={(row) => onTry(row, true)} />
+    },
+    {
+      key: 'trial',
+      title: 'trial',
+      children: <TrialTab key={trial.id} initial={trial} />
+    },
     {
       key: 'budgets',
       title: 'budgetsCenters',
       children: <BudgetsAndCostCentersTab />
     }
-  ];
+  ].filter(
+    ({ key }) => manage || !['invoices', 'budgets', 'plans'].includes(key)
+  );
   const title = intl.formatMessage({ id: 'menu.billingAndUsage.billing' });
   return (
     <PageBox>
@@ -1398,6 +1188,7 @@ const Billing: React.FC = () => {
       </HeaderLeft>
       <div className={css.billing}>
         <Tabs
+          destroyOnHidden
           renderTabBar={() => <></>}
           activeKey={active}
           items={tabs.map(({ key, children, title }) => ({

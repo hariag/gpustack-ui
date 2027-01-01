@@ -1,4 +1,6 @@
 export default {
+  'enterprise.billing.plans': 'Подписки',
+  'enterprise.billing.trial': 'Расчёт стоимости',
   'enterprise.policyLabel.scopeId': 'ID области',
   'enterprise.policyLabel.warning': 'Порог предупреждения (%)',
   'enterprise.policyLabel.critical': 'Критический порог (%)',
@@ -65,7 +67,8 @@ export default {
   'enterprise.tenant.organizations': 'Организации',
   'enterprise.tenant.personal': 'Личное',
   'enterprise.tenant.switchOrg': 'Сменить организацию',
-  'enterprise.tenant.reloadFailed': 'Не удалось обновить организации. Откройте список снова.',
+  'enterprise.tenant.reloadFailed':
+    'Не удалось обновить организации. Откройте список снова.',
   'enterprise.org.overview': 'Обзор',
   'enterprise.org.slug': 'Идентификатор организации',
   'enterprise.org.selectUser': 'Выберите пользователя',
@@ -76,7 +79,8 @@ export default {
   'enterprise.org.accessGranted': 'Прямой доступ',
   'enterprise.org.accessNone': 'Нет прямого доступа',
   'enterprise.org.accessUnknown': 'Неизвестно',
-  'enterprise.org.clusterScope': 'Здесь показано владение и прямые разрешения организации. Пользователь также может получить доступ через группу или общий доступ платформы.',
+  'enterprise.org.clusterScope':
+    'Здесь показано владение и прямые разрешения организации. Пользователь также может получить доступ через группу или общий доступ платформы.',
   'enterprise.org.members': 'Участники',
   'enterprise.org.groups': 'Группы',
   'enterprise.org.clusters': 'Кластеры',

@@ -85,17 +85,24 @@ test('enterprise request() helpers omit /v2 baseURL while fetch exports include 
   const plain = (v: unknown) => JSON.parse(JSON.stringify(v));
   assert.deepEqual(
     plain(
-      requestCalls.find((c) => c.url === '/system/settings/branding' && c.options.method === 'PATCH')
-        ?.options.data
+      requestCalls.find(
+        (c) =>
+          c.url === '/system/settings/branding' && c.options.method === 'PATCH'
+      )?.options.data
     ),
     { expected_revision: 3, changes: { product_name: 'Acme' } }
   );
   assert.deepEqual(
-    plain(requestCalls.find((c) => c.url === '/organizations/10/members')?.options.data),
+    plain(
+      requestCalls.find((c) => c.url === '/organizations/10/members')?.options
+        .data
+    ),
     { principal_ids: [7], role: 'owner' }
   );
   assert.deepEqual(
-    plain(requestCalls.find((c) => c.url === '/groups/5/members')?.options.data),
+    plain(
+      requestCalls.find((c) => c.url === '/groups/5/members')?.options.data
+    ),
     { user_ids: [9] }
   );
   assert.deepEqual(
@@ -103,7 +110,8 @@ test('enterprise request() helpers omit /v2 baseURL while fetch exports include 
     { name: 'ml-team', description: 'ML' }
   );
   assert.equal(
-    requestCalls.find((c) => c.url === '/alerts/events')?.options.skipErrorHandler,
+    requestCalls.find((c) => c.url === '/alerts/events')?.options
+      .skipErrorHandler,
     true
   );
   assert.equal(
@@ -153,7 +161,14 @@ test('billing page uses backend-matching MeterTypeEnum and ReportDimension value
     assert.ok(src.includes(`'${dim}'`), `Missing report dimension: ${dim}`);
   }
   assert.equal(src.includes("'date',\n"), false);
+  const tariffs = readFileSync(
+    new URL('../../../pages/billing/tariffs.ts', import.meta.url),
+    'utf8'
+  );
+  assert.match(src, /METER_TYPES/);
   for (const meter of [
+    'machine_uptime',
+    'model_request',
     'token_prompt',
     'token_completion',
     'token_cached_prompt',
@@ -164,7 +179,7 @@ test('billing page uses backend-matching MeterTypeEnum and ReportDimension value
     'gpu_instance_sku',
     'storage_sku'
   ]) {
-    assert.ok(src.includes(`'${meter}'`), `Missing meter type: ${meter}`);
+    assert.ok(tariffs.includes(`'${meter}'`), `Missing meter type: ${meter}`);
   }
   assert.equal(src.includes("'prompt_token'"), false);
   assert.equal(src.includes("'completion_token'"), false);

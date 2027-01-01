@@ -1,4 +1,6 @@
 export default {
+  'enterprise.billing.plans': '包月套餐',
+  'enterprise.billing.trial': '费用试算',
   'enterprise.policyLabel.scopeId': '作用域 ID',
   'enterprise.policyLabel.warning': '预警阈值 (%)',
   'enterprise.policyLabel.critical': '严重阈值 (%)',
@@ -75,7 +77,8 @@ export default {
   'enterprise.org.accessGranted': '已直接授权',
   'enterprise.org.accessNone': '未直接授权',
   'enterprise.org.accessUnknown': '状态未知',
-  'enterprise.org.clusterScope': '此处仅显示组织所有权和直接授权。用户还可能通过用户组或平台共享获得使用权。',
+  'enterprise.org.clusterScope':
+    '此处仅显示组织所有权和直接授权。用户还可能通过用户组或平台共享获得使用权。',
   'enterprise.org.members': '成员',
   'enterprise.org.groups': '用户组',
   'enterprise.org.clusters': '集群',

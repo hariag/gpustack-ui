@@ -281,7 +281,87 @@ export interface AlertEventItem {
   delivery_status?: string | null;
 }
 
+export type BillingValue = string | number;
+export interface PeakWindow {
+  start_hour: number;
+  end_hour: number;
+  weekdays: number[];
+  unit_price: BillingValue;
+}
+
+export interface ContractItem {
+  meter_type: string;
+  target_key: string;
+  unit_scale: BillingValue;
+  unit_price: BillingValue;
+  included_units?: BillingValue;
+  peak?: PeakWindow | null;
+}
+
+export interface BillingPlanDraft {
+  owner_principal_id: number;
+  name: string;
+  currency: string;
+  monthly_fee: BillingValue;
+  first_month: string;
+  last_month?: string | null;
+  items: ContractItem[];
+}
+export interface BillingPlan extends BillingPlanDraft {
+  id: number;
+  enabled: boolean;
+  current_month: string;
+  used_units: BillingValue[];
+}
+export type BillingKind = 'compute' | 'model' | 'storage';
+export interface BillingTarget {
+  kind: BillingKind;
+  name: string;
+  key: string;
+}
+export interface TrialEvent {
+  at: string;
+  kind: BillingKind;
+  target_key: string;
+  seconds?: number;
+  cards?: BillingValue;
+  mib?: number;
+  successful?: boolean;
+  requests?: number;
+  input_tokens?: number;
+  cached_tokens?: number;
+  output_tokens?: number;
+  images?: number;
+  video_seconds?: BillingValue;
+  audio_seconds?: BillingValue;
+  tts_characters?: number;
+}
+export interface TrialRequest {
+  currency: string;
+  monthly_fee?: BillingValue | null;
+  items: ContractItem[];
+  events: TrialEvent[];
+}
+export interface TrialResult {
+  currency: string;
+  lines: (Pick<
+    ContractItem,
+    'meter_type' | 'target_key' | 'unit_scale' | 'unit_price'
+  > & {
+    at: string;
+    raw_quantity: BillingValue;
+    included_quantity: BillingValue;
+    billable_quantity: BillingValue;
+    time_band: string;
+    amount: BillingValue;
+  })[];
+  unmatched: number;
+  excluded: number;
+  total_amount: BillingValue;
+}
+
 export interface PricingRateItem {
+  peak?: PeakWindow | null;
   id: number;
   scope_type: 'platform' | 'organization';
   scope_id: number;
@@ -327,6 +407,10 @@ export interface BillingBudgetItem {
 }
 
 export interface BillingLineItem {
+  measured_at?: string | null;
+  plan_id?: number | null;
+  time_band: string;
+  included_quantity: string | number;
   id: number;
   source_table: string;
   source_key: string;
@@ -561,7 +645,8 @@ export const createOrganization = (data: {
   name: string;
   display_name?: string;
   description?: string;
-}) => request<OrganizationItem>(`${API}/organizations`, { method: 'POST', data });
+}) =>
+  request<OrganizationItem>(`${API}/organizations`, { method: 'POST', data });
 
 export const updateOrganization = (
   id: number,
@@ -589,7 +674,8 @@ export const addOrganizationMember = (
   }
 ) => {
   const principalIds =
-    data.principal_ids ?? (data.principal_id != null ? [data.principal_id] : []);
+    data.principal_ids ??
+    (data.principal_id != null ? [data.principal_id] : []);
   return request<OrganizationMember[]>(
     `${API}/organizations/${orgId}/members`,
     {
@@ -692,7 +778,10 @@ export const ldapLogin = (data: { username: string; password: string }) =>
     data
   });
 
-export const rotateApiKey = (id: number, data?: { expires_in?: number | null }) =>
+export const rotateApiKey = (
+  id: number,
+  data?: { expires_in?: number | null }
+) =>
   request<any>(`${API}/api-keys/${id}/rotate`, {
     method: 'POST',
     data: data || {}
@@ -832,7 +921,10 @@ export const queryRateLimitGatewaySpec = () =>
     method: 'GET'
   });
 
-export const queryAlertChannels = (params?: { page?: number; perPage?: number }) =>
+export const queryAlertChannels = (params?: {
+  page?: number;
+  perPage?: number;
+}) =>
   request<PaginatedResponse<AlertChannelItem>>(`${API}/alerts/channels`, {
     method: 'GET',
     params
@@ -900,6 +992,29 @@ export const ackAlertEvent = (id: number) =>
   });
 
 // ---- Billing & Reports ----
+export const queryBillingTargets = () =>
+  request<BillingTarget[]>(`${API}/billing/targets`, { method: 'GET' });
+export const queryBillingPlans = () =>
+  request<BillingPlan[]>(`${API}/billing/plans`, { method: 'GET' });
+export const createBillingPlan = (data: BillingPlanDraft) =>
+  request<BillingPlan>(`${API}/billing/plans`, {
+    method: 'POST',
+    data: { ...data, enabled: false }
+  });
+export const activateBillingPlan = (id: number) =>
+  request<BillingPlan>(`${API}/billing/plans/${id}/activate`, {
+    method: 'POST'
+  });
+export const endBillingPlan = (id: number, last_month: string) =>
+  request<BillingPlan>(`${API}/billing/plans/${id}/end`, {
+    method: 'PUT',
+    data: { last_month }
+  });
+export const deleteBillingPlan = (id: number) =>
+  request<void>(`${API}/billing/plans/${id}`, { method: 'DELETE' });
+export const previewBilling = (data: TrialRequest) =>
+  request<TrialResult>(`${API}/billing/preview`, { method: 'POST', data });
+
 export const queryPricingRates = (params?: { meter_type?: string }) =>
   request<PricingRateItem[]>(`${API}/billing/rates`, { method: 'GET', params });
 
@@ -1073,7 +1188,10 @@ export const issueBillingInvoice = (id: number) =>
     method: 'POST'
   });
 
-export const exportBillingInvoice = (id: number, format: 'csv' | 'xlsx' = 'csv') =>
+export const exportBillingInvoice = (
+  id: number,
+  format: 'csv' | 'xlsx' = 'csv'
+) =>
   downloadBlob(
     `${FETCH_API}/billing/invoices/${id}/export?format=${format}`,
     { method: 'GET' },

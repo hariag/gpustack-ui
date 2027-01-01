@@ -1,0 +1,309 @@
+import type {
+  BillingKind,
+  BillingPlan,
+  BillingValue,
+  ContractItem,
+  PeakWindow,
+  PricingRateItem,
+  TrialEvent,
+  TrialRequest
+} from '@/services/enterprise/apis';
+import type { TenantScope } from '@/tenant/scope-store';
+import dayjs, { type Dayjs } from 'dayjs';
+import { displayAmount } from './billing-utils';
+
+export const MACHINE = 'machine_uptime';
+export const CARD = 'gpu_instance_sku';
+export const REQUEST = 'model_request';
+export const IMAGE = 'media_image';
+export const STORAGE = 'storage_sku';
+export const TOKENS = [
+  'token_prompt',
+  'token_cached_prompt',
+  'token_completion'
+];
+export const METER_TYPES = [
+  MACHINE,
+  CARD,
+  REQUEST,
+  IMAGE,
+  ...TOKENS,
+  'media_video_second',
+  'media_audio_second',
+  'media_tts_char',
+  STORAGE
+];
+export const SCENARIOS = [
+  'machine',
+  'cards',
+  'requests',
+  'images',
+  'tokens',
+  'peak',
+  'plan'
+] as const;
+export type Scenario = (typeof SCENARIOS)[number];
+export type Translate = (cn: string, en: string) => string;
+export const lang =
+  (locale: string): Translate =>
+  (cn, en) =>
+    locale.startsWith('zh') ? cn : en;
+
+export const rightsFor = (admin: boolean, scope: TenantScope) => ({
+  write: admin && scope.kind !== 'personal',
+  manage:
+    scope.kind !== 'personal' &&
+    (admin || (scope.kind === 'organization' && scope.role === 'owner')),
+  org: scope.kind === 'organization' ? scope.id : undefined
+});
+
+// DatePicker edits wall-clock values. Use a fixed +08:00 offset even on overseas workstations.
+export const beijing = (value?: string | number | Date): Dayjs => {
+  const date = dayjs(value);
+  const offset = 8 * 60 - date.utcOffset();
+  return date.add(offset, 'minute');
+};
+export const atBeijing = (d: Dayjs) =>
+  d.format('YYYY-MM-DDTHH:mm:ss') + '+08:00';
+export const periodNow = () => beijing().format('YYYY-MM');
+export function quantity(value: BillingValue) {
+  return displayAmount(value)
+    .replace(/\.00$/, '')
+    .replace(/(\.\d*[1-9])0+$/, '$1');
+}
+export function kindOf(meter: string): BillingKind {
+  if (meter === MACHINE || meter === CARD) return 'compute';
+  return meter === STORAGE ? 'storage' : 'model';
+}
+export function scales(meter: string, l: Translate): [number, string][] {
+  if (meter === CARD || meter === MACHINE) {
+    const card = meter === CARD;
+    return [
+      [3600, card ? l('卡时', 'card hour') : l('台时', 'machine hour')],
+      [86400, card ? l('卡天', 'card day') : l('台天', 'machine day')],
+      [1, card ? l('卡秒', 'card second') : l('台秒', 'machine second')]
+    ];
+  }
+  if (TOKENS.includes(meter))
+    return [
+      [1000000, l('百万 Token', '1M tokens')],
+      [1000, l('千 Token', '1K tokens')],
+      [1, 'Token']
+    ];
+  if (meter === STORAGE)
+    return [
+      [1024 * 3600, l('GiB·时', 'GiB-hour')],
+      [1024 * 86400, l('GiB·天', 'GiB-day')],
+      [1, l('MiB·秒', 'MiB-second')]
+    ];
+  if (meter === REQUEST)
+    return [
+      [1, l('次', 'request')],
+      [1000, l('千次', '1K requests')]
+    ];
+  if (meter === IMAGE)
+    return [
+      [1, l('张', 'image')],
+      [100, l('百张', '100 images')]
+    ];
+  if (meter === 'media_tts_char')
+    return [
+      [1, l('字符', 'character')],
+      [1000, l('千字符', '1K characters')],
+      [10000, l('万字符', '10K characters')]
+    ];
+  if (meter === 'monthly_fee') return [[1, l('月', 'month')]];
+  return [
+    [1, l('秒', 'second')],
+    [60, l('分钟', 'minute')],
+    [3600, l('小时', 'hour')]
+  ];
+}
+export const baseScale = (m: string) => scales(m, lang('en'))[0][0];
+export function unit(meter: string, scale: BillingValue, l: Translate) {
+  const choices = scales(meter, l);
+  return (
+    choices.find(([s]) => s === Number(scale))?.[1] ??
+    quantity(scale) + ' ' + choices.find(([s]) => s === 1)?.[1]
+  );
+}
+export function makeTerm(
+  meter: string,
+  price?: BillingValue,
+  target = '*'
+): ContractItem {
+  return {
+    meter_type: meter,
+    unit_scale: baseScale(meter),
+    unit_price: price ?? '',
+    target_key: target,
+    included_units: 0,
+    peak: null
+  };
+}
+export function getPeak(unit_price: BillingValue = ''): PeakWindow {
+  return { start_hour: 9, end_hour: 18, weekdays: [1, 2, 3, 4, 5], unit_price };
+}
+export const timeString = (h: number) => String(h).padStart(2, '0') + ':00';
+export const weekNames = (l: Translate) =>
+  l('周一 周二 周三 周四 周五 周六 周日', 'Mon Tue Wed Thu Fri Sat Sun').split(
+    ' '
+  );
+export function windowText(p: PeakWindow, l: Translate) {
+  const week = weekNames(l);
+  const days = [...p.weekdays].sort().join('');
+  const label =
+    days === '1234567'
+      ? l('每天', 'Daily')
+      : days === '12345'
+        ? l('周一至周五', 'Mon–Fri')
+        : [...days].map((n) => week[Number(n) - 1]).join(' ');
+  return (
+    label +
+    ' ' +
+    timeString(p.start_hour) +
+    ' – ' +
+    (p.start_hour > p.end_hour ? l('次日 ', 'next day ') : '') +
+    timeString(p.end_hour)
+  );
+}
+export function cleanTerm(item: ContractItem, plan = false): ContractItem {
+  const p = item.peak;
+  return {
+    meter_type: item.meter_type,
+    target_key: item.target_key.trim(),
+    unit_price: item.unit_price,
+    unit_scale: item.unit_scale,
+    ...(plan ? { included_units: item.included_units ?? 0 } : {}),
+    peak: p
+      ? {
+          start_hour: p.start_hour,
+          end_hour: p.end_hour,
+          weekdays: p.weekdays,
+          unit_price: p.unit_price
+        }
+      : null
+  };
+}
+export function priceError(items: ContractItem[], plan: boolean, l: Translate) {
+  const modes = new Map<string, string>();
+  const seen = new Set<string>();
+  if (!items.length) return l('请至少添加一个计费项', 'Add a price');
+  for (const item of items) {
+    const { meter_type: meter, peak } = item;
+    const kind = kindOf(meter);
+    const key = JSON.stringify([kind, item.target_key.trim()]);
+    const mode =
+      kind === 'model' ? (meter === REQUEST ? 'calls' : 'volume') : meter;
+    if (seen.has(key + meter))
+      return l(
+        '同一对象的计费项不能重复',
+        'Duplicate meter for the same target'
+      );
+    if (modes.has(key) && modes.get(key) !== mode)
+      return l(
+        '同一对象的按次和按量互斥，整机和卡时互斥。',
+        'Select one mode per target. Requests or volume, machine or card hours.'
+      );
+    if (peak && peak.start_hour === peak.end_hour)
+      return l('忙时起止时间不能相同', 'Start and end hours must differ');
+    modes.set(key, mode);
+    seen.add(key + meter);
+  }
+  if (plan && !items.some((it) => Number(it.included_units) > 0))
+    return l(
+      '请为套餐设置至少一项月度额度',
+      'Set at least one monthly allowance'
+    );
+  return '';
+}
+export const defaultAt = '2027-01-04T17:30:00+08:00';
+export function makeEvent(
+  item: ContractItem,
+  items: ContractItem[],
+  at = defaultAt
+): TrialEvent {
+  const { meter_type: meter, target_key } = item;
+  const kind = kindOf(meter);
+  const result: TrialEvent = { kind, target_key, at };
+  if (kind === 'compute') return { ...result, cards: 4, seconds: 5400 };
+  if (kind === 'storage') return { ...result, mib: 10240, seconds: 3600 };
+  result.successful = true;
+  const matching = items.filter(
+    (it) =>
+      (it.target_key === target_key || it.target_key === '*') &&
+      kindOf(it.meter_type) === 'model'
+  );
+  const fields = matching.map((it) => it.meter_type);
+  if (fields.includes(REQUEST)) result.requests = 1;
+  if (fields.includes(IMAGE)) result.images = 3;
+  if (fields.some((m) => TOKENS.includes(m)))
+    Object.assign(result, {
+      input_tokens: 1000,
+      cached_tokens: 400,
+      output_tokens: 500
+    });
+  if (fields.includes('media_video_second')) result.video_seconds = 8;
+  if (fields.includes('media_audio_second')) result.audio_seconds = 60;
+  if (fields.includes('media_tts_char')) result.tts_characters = 500;
+  return result;
+}
+export function demoScenario(key: Scenario): TrialRequest {
+  const definitions: Record<Scenario, ContractItem[]> = {
+    machine: [makeTerm(MACHINE, 8)],
+    cards: [makeTerm(CARD, 3)],
+    requests: [makeTerm(REQUEST, '0.1')],
+    images: [makeTerm(IMAGE, '0.4')],
+    tokens: TOKENS.map((meter, i) => ({
+      ...makeTerm(meter, ['1', '0.25', '2'][i]),
+      unit_scale: 1000
+    })),
+    peak: [
+      {
+        ...makeTerm(CARD, 2),
+        peak: { ...getPeak(5), start_hour: 18, end_hour: 23 }
+      }
+    ],
+    plan: [{ ...makeTerm(REQUEST, '0.5'), included_units: 10 }]
+  };
+  const items = definitions[key];
+  const event = makeEvent(items[0], items);
+  const events: TrialEvent[] = [event];
+  if (key === 'requests' || key === 'images') {
+    event.images = 3;
+    event.requests = 1;
+    events.push({
+      ...event,
+      at: '2027-01-04T17:35:00+08:00',
+      successful: false
+    });
+  }
+  if (key === 'plan') event.requests = 14;
+  return {
+    items,
+    events,
+    currency: 'CNY',
+    monthly_fee: key === 'plan' ? 39 : null
+  };
+}
+export function fromOffer(offer: PricingRateItem | BillingPlan): TrialRequest {
+  const plan = 'items' in offer;
+  const items = plan
+    ? offer.items.map((it) => cleanTerm(it, true))
+    : [cleanTerm(offer)];
+  const unique = new Map<string, ContractItem>();
+  for (const term of items) {
+    unique.set(
+      JSON.stringify([kindOf(term.meter_type), term.target_key]),
+      term
+    );
+  }
+  return {
+    items,
+    currency: offer.currency,
+    monthly_fee: plan ? offer.monthly_fee : null,
+    events: [...unique.values()].map((it) =>
+      makeEvent(it, items, atBeijing(beijing()))
+    )
+  };
+}

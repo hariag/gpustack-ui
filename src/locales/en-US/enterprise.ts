@@ -1,4 +1,6 @@
 export default {
+  'enterprise.billing.plans': 'Subscriptions',
+  'enterprise.billing.trial': 'Cost preview',
   'enterprise.policyLabel.scopeId': 'Scope ID',
   'enterprise.policyLabel.warning': 'Warning (%)',
   'enterprise.policyLabel.critical': 'Critical (%)',
@@ -65,7 +67,8 @@ export default {
   'enterprise.tenant.organizations': 'Organizations',
   'enterprise.tenant.personal': 'Personal',
   'enterprise.tenant.switchOrg': 'Switch Organization',
-  'enterprise.tenant.reloadFailed': 'Unable to refresh memberships. Reopen the list to retry.',
+  'enterprise.tenant.reloadFailed':
+    'Unable to refresh memberships. Reopen the list to retry.',
   'enterprise.org.overview': 'Overview',
   'enterprise.org.slug': 'Organization slug',
   'enterprise.org.selectUser': 'Select a user',
@@ -76,7 +79,8 @@ export default {
   'enterprise.org.accessGranted': 'Direct grant',
   'enterprise.org.accessNone': 'No direct grant',
   'enterprise.org.accessUnknown': 'Unknown',
-  'enterprise.org.clusterScope': 'This view shows ownership and direct grants to the organization. Users may also have access through groups or platform sharing.',
+  'enterprise.org.clusterScope':
+    'This view shows ownership and direct grants to the organization. Users may also have access through groups or platform sharing.',
   'enterprise.org.members': 'Members',
   'enterprise.org.groups': 'Groups',
   'enterprise.org.clusters': 'Clusters',
