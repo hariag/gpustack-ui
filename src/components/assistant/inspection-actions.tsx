@@ -48,7 +48,7 @@ export default function InspectionActions({
         <Button
           type="text"
           size="small"
-          icon={<ReloadOutlined />}
+          icon={<ReloadOutlined aria-hidden />}
           onClick={() => onCheck(inspection.kind)}
           disabled={disabled}
         >

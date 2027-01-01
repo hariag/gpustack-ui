@@ -8,6 +8,7 @@ import {
   MAX_IMAGE_URL_LENGTH,
   MAX_MESSAGE_LENGTH,
   getRequestError,
+  isNetworkFailure,
   sendAssistantChat,
   type AssistantAction,
   type AssistantMode,
@@ -562,7 +563,11 @@ export function useConversation({
         partial: failed,
         restoredDraftRevision: restoreDraft ? submittedDraftRevision : undefined
       });
-      setError(getRequestError(error, t('chat.error')));
+      setError(
+        isNetworkFailure(error)
+          ? t('chat.connectionError')
+          : getRequestError(error, t('chat.error'))
+      );
     } finally {
       if (activeRequest.current === controller) {
         activeRequest.current = undefined;

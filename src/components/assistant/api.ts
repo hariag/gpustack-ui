@@ -372,6 +372,10 @@ export const testAssistantModel = (
     skipErrorHandler: true
   });
 
+export const isNetworkFailure = (error: unknown) =>
+  error instanceof TypeError &&
+  /failed to fetch|networkerror|load failed|network error/i.test(error.message);
+
 export const sendAssistantChat = async (
   messages: ChatMessage[],
   context: ChatContext,
@@ -387,9 +391,8 @@ export const sendAssistantChat = async (
   restrictTools = false,
   inspection?: InspectionKind
 ): Promise<AssistantReply> => {
-  const response = await fetch(
-    `/${GPUSTACK_API_BASE_URL}/assistant/chat/stream`,
-    {
+  const send = () =>
+    fetch(`/${GPUSTACK_API_BASE_URL}/assistant/chat/stream`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -415,8 +418,19 @@ export const sendAssistantChat = async (
           }))
         })
       })
-    }
-  );
+    });
+  // Retry only explicit read-only checks if the connection ended before
+  // headers arrived. Never replay model turns, HTTP errors or open streams.
+  const response = await send().catch((error) => {
+    if (
+      inspection &&
+      !restrictTools &&
+      !signal.aborted &&
+      isNetworkFailure(error)
+    )
+      return send();
+    throw error;
+  });
   if (!response.ok || !response.body) {
     const data = await response.json().catch(() => undefined);
     throw new Error(requestErrorMessage(data) || `HTTP ${response.status}`);

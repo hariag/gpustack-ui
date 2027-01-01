@@ -257,6 +257,8 @@ export default {
   'assistant.buddy.quick.gpu': 'Память GPU',
   'assistant.buddy.quick.instances': 'Сбои моделей',
   'assistant.buddy.examples': 'Примеры вопросов',
+  'assistant.chat.connectionError':
+    'Не удалось подключиться к помощнику. Проверьте сеть и повторите попытку.',
   'assistant.buddy.checked': 'Проверено',
   'assistant.buddy.recheck': 'Повторить',
   'assistant.buddy.prompt.overview':

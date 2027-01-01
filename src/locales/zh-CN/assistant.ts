@@ -226,7 +226,7 @@ export default {
   'assistant.buddy.quick.gpu': '找可用显存',
   'assistant.buddy.quick.instances': '查模型异常',
   'assistant.buddy.examples': '试试这样问',
-  'assistant.buddy.checked': '系统实查',
+  'assistant.buddy.checked': '查询时间',
   'assistant.buddy.recheck': '复查',
   'assistant.buddy.prompt.overview':
     '请检查当前平台的节点、告警、模型实例和显存余量。',
@@ -240,15 +240,15 @@ export default {
   'assistant.buddy.prompt.cpu': '请检查 CPU 使用率、负载和告警。',
   'assistant.welcome.deploy.title': '部署模型',
   'assistant.welcome.deploy.description': '根据可用 GPU，规划模型和部署方式。',
-  'assistant.welcome.deploy.example': '根据我的 GPU 推荐模型和部署方案。',
+  'assistant.welcome.deploy.example': '我的 GPU 能部署哪些模型？',
   'assistant.welcome.troubleshoot.title': '排查异常',
   'assistant.welcome.troubleshoot.description':
     '结合实例状态和日志，定位部署问题。',
-  'assistant.welcome.troubleshoot.example': '哪些模型实例异常？帮我找出原因。',
+  'assistant.welcome.troubleshoot.example': '哪些模型实例异常？',
   'assistant.welcome.optimize.title': '分析性能',
   'assistant.welcome.optimize.description':
     '查看模型指标，判断延迟和吞吐瓶颈。',
-  'assistant.welcome.optimize.example': '帮我看看近期哪些模型的请求变慢了。',
+  'assistant.welcome.optimize.example': '哪些模型最近响应变慢了？',
   'assistant.welcome.resources.title': '查看资源',
   'assistant.welcome.resources.description':
     '查看集群、Worker 和 GPU 的资源余量。',
@@ -271,6 +271,7 @@ export default {
   'assistant.send': '发送',
   'assistant.waiting': '等待助手回答…',
   'assistant.sources': '参考来源',
+  'assistant.chat.connectionError': '暂时连不上助手，请检查网络后重试。',
   'assistant.chat.error': '获取回答失败，请重试。',
   'assistant.deploy.confirm': '部署模型',
   'assistant.deploy.created': '已创建模型部署',

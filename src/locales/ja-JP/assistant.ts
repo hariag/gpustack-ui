@@ -253,6 +253,8 @@ export default {
   'assistant.buddy.quick.gpu': '空き VRAM',
   'assistant.buddy.quick.instances': 'モデル異常',
   'assistant.buddy.examples': '質問の例',
+  'assistant.chat.connectionError':
+    'アシスタントに接続できません。ネットワークを確認して再試行してください。',
   'assistant.buddy.checked': '確認時刻',
   'assistant.buddy.recheck': '再確認',
   'assistant.buddy.prompt.overview':

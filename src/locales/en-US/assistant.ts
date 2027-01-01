@@ -263,6 +263,8 @@ export default {
   'assistant.buddy.quick.gpu': 'Free VRAM',
   'assistant.buddy.quick.instances': 'Model issues',
   'assistant.buddy.examples': 'Try asking',
+  'assistant.chat.connectionError':
+    'Could not reach the assistant. Check your connection and retry.',
   'assistant.buddy.checked': 'Checked',
   'assistant.buddy.recheck': 'Recheck',
   'assistant.buddy.prompt.overview':

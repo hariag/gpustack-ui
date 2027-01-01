@@ -3347,6 +3347,42 @@ test('runs a page-specific check and rechecks without sharing or clearing the dr
   assert.equal(composer().value, 'private draft');
 });
 
+test('reconnects once on a network failure for an explicit check only', async (t) => {
+  await mount(t);
+  const calls = streamFetch.mock.callCount();
+  streamFetch.mock.mockImplementationOnce(async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  await act(async () => findButton('assistant.buddy.quick.gpu').click());
+  assert.equal(streamFetch.mock.callCount(), calls + 2);
+  assert.equal(chatRequests[0].data.inspection, 'gpu');
+  assert.doesNotMatch(chatBody().textContent!, /Failed to fetch/);
+});
+
+test('keeps an interrupted model turn for explicit retry and localizes the error', async (t) => {
+  await mount(t);
+  const calls = streamFetch.mock.callCount();
+  streamFetch.mock.mockImplementationOnce(async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  await submitQuestion();
+  assert.equal(streamFetch.mock.callCount(), calls + 1);
+  assert.equal(composer().value, question);
+  assert.match(chatBody().textContent!, /assistant\.chat\.connectionError/);
+  assert.doesNotMatch(chatBody().textContent!, /Failed to fetch/);
+});
+
+test('never retries a server rejection of a quick check', async (t) => {
+  await mount(t);
+  const calls = streamFetch.mock.callCount();
+  streamFetch.mock.mockImplementationOnce(
+    async () => new Response('', { status: 403 })
+  );
+  await act(async () => findButton('assistant.buddy.quick.gpu').click());
+  assert.equal(streamFetch.mock.callCount(), calls + 1);
+  assert.match(chatBody().textContent!, /HTTP 403/);
+});
+
 test('keeps inspection links to admin-only pages out of a member conversation', async (t) => {
   await mount(t);
   canSeeAdmin = canSeeOrgAdmin = false;

@@ -257,6 +257,8 @@ export default {
   'assistant.buddy.quick.gpu': 'Boş VRAM',
   'assistant.buddy.quick.instances': 'Model sorunları',
   'assistant.buddy.examples': 'Örnek sorular',
+  'assistant.chat.connectionError':
+    'Asistana ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.',
   'assistant.buddy.checked': 'Kontrol saati',
   'assistant.buddy.recheck': 'Tekrar denetle',
   'assistant.buddy.prompt.overview':
