@@ -6,7 +6,6 @@ import { localize } from '@/utils/localize';
 import {
   AutoTooltip,
   DropdownButtons,
-  IconFont,
   StatusTag,
   type TableColumnProps
 } from '@gpustack/core-ui';
@@ -15,6 +14,7 @@ import { Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
+import CacheIcon from '../components/cache-icon';
 import {
   isHttpUrl,
   rowActionList,
@@ -50,15 +50,7 @@ const useServiceColumns = (
       const iconUrl = provider?.icon;
       return (
         <div className="flex-center gap-8">
-          {iconUrl ? (
-            <img
-              src={iconUrl}
-              alt={`${value} icon`}
-              style={{ width: 16, height: 16 }}
-            />
-          ) : (
-            <IconFont type="icon-storage-outlined" />
-          )}
+          <CacheIcon icon={iconUrl} />
           <AutoTooltip ghost minWidth={20}>
             {localize(provider?.display_name) || value}
           </AutoTooltip>

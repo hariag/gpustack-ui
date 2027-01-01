@@ -1,6 +1,6 @@
-import { IconFont } from '@gpustack/core-ui';
 import React from 'react';
 import styled from 'styled-components';
+import CacheIcon from '../components/cache-icon';
 
 export const GroupTitle = styled.div`
   font-size: var(--font-size-base);
@@ -29,11 +29,7 @@ export const OptionWithIcon: React.FC<{
   label: React.ReactNode;
 }> = ({ icon, fallbackGlyph, label }) => (
   <span className="flex-center gap-8">
-    {icon ? (
-      <img src={icon} alt="" style={{ width: 16, height: 16 }} />
-    ) : (
-      <IconFont type={fallbackGlyph} />
-    )}
+    <CacheIcon icon={icon} fallbackGlyph={fallbackGlyph} />
     <span>{label}</span>
   </span>
 );

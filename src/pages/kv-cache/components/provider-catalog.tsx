@@ -19,6 +19,7 @@ import {
 } from '../config';
 import { CacheProviderItem } from '../config/types';
 import '../style/provider-catalog.less';
+import CacheIcon from './cache-icon';
 
 // four-pointed sparkle: the certification cue; a five-pointed star reads
 // as favorite/rating
@@ -112,11 +113,11 @@ const ProviderCard: React.FC<{
     >
       <div className="title">
         <span className="img">
-          {data.icon ? (
-            <img src={data.icon} alt="" />
-          ) : (
-            <IconFont type="icon-storage-outlined" className="fallback-icon" />
-          )}
+          <CacheIcon
+            icon={data.icon}
+            size={32}
+            fallbackClassName="fallback-icon"
+          />
         </span>
         <AutoTooltip ghost>
           {localize(data.display_name) || data.name}

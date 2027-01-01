@@ -20,6 +20,7 @@ import {
   profileRamGib
 } from '../config';
 import { CacheProviderItem, ListItem } from '../config/types';
+import CacheIcon from './cache-icon';
 import styles from './service-overview.module.less';
 
 interface ServiceOverviewProps {
@@ -129,11 +130,7 @@ const ServiceOverview: React.FC<ServiceOverviewProps> = ({
       <Flex align="center" gap={24} wrap>
         <Flex vertical align="center" gap={12} className={styles.identity}>
           <Flex align="center" justify="center" className={styles.logo}>
-            {provider?.icon ? (
-              <img src={provider.icon} alt={`${data.provider_name} icon`} />
-            ) : (
-              <IconFont type="icon-storage-outlined" />
-            )}
+            <CacheIcon icon={provider?.icon} size={40} />
           </Flex>
           <div className="status">
             <StatusTag
