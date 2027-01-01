@@ -5,7 +5,11 @@ import {
   WechatWorkOutlined
 } from '@ant-design/icons';
 import { IconFont, ThemeTag } from '@gpustack/core-ui';
-import { categoryOptions } from '../llmodels/config/categories';
+import { Flex } from 'antd';
+import {
+  categoryOptions,
+  normalizeModelCategories
+} from '../llmodels/config/categories';
 
 const categoryIcons = {
   files: <IconFont type="icon-files" />,
@@ -30,7 +34,7 @@ export const categoryConfig = Object.fromEntries(
 );
 
 interface ModelTagProps {
-  categoryKey: keyof typeof categoryConfig;
+  categories?: string[] | null;
   size?: number;
 }
 
@@ -41,9 +45,14 @@ const categoryAccent: Record<string, string> = {
   video: 'var(--ant-color-success)',
   text_to_speech: 'var(--ant-orange-6)',
   speech_to_text: 'var(--ant-orange-6)',
-  decision: 'var(--ant-geekblue-6)'
+  decision: 'var(--ant-geekblue-6)',
+  ocr: 'var(--ant-magenta-6)'
 };
-const ModelTag: React.FC<ModelTagProps> = ({ categoryKey, size }) => {
+
+const SingleModelTag: React.FC<{
+  categoryKey: string;
+  size?: number;
+}> = ({ categoryKey, size }) => {
   const config = categoryConfig[categoryKey];
 
   if (!config) return null;
@@ -70,6 +79,26 @@ const ModelTag: React.FC<ModelTagProps> = ({ categoryKey, size }) => {
     >
       {config.label}
     </ThemeTag>
+  );
+};
+
+const ModelTag: React.FC<ModelTagProps> = ({ categories, size }) => {
+  const keys = normalizeModelCategories(categories || []).filter((key) =>
+    Boolean(categoryConfig[key])
+  );
+
+  if (keys.length === 0) return null;
+
+  if (keys.length === 1) {
+    return <SingleModelTag categoryKey={keys[0]} size={size} />;
+  }
+
+  return (
+    <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
+      {keys.map((key) => (
+        <SingleModelTag key={key} categoryKey={key} size={size} />
+      ))}
+    </Flex>
   );
 };
 

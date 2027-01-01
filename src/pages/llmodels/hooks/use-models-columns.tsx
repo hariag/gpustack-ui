@@ -352,23 +352,23 @@ const useModelsColumns = ({
               >
                 {text}
               </Link>
-              <Flex
-                align="center"
-                gap={4}
-                style={{
-                  fontSize: 'var(--font-size-small)',
-                  color: 'var(--ant-color-text-secondary)'
-                }}
-              >
-                <ModelTag categoryKey={record.categories?.[0] || ''} />
-                {record.source && (
-                  <AutoTooltip ghost>
-                    {record.source === modelSourceMap.local_path_value
-                      ? intl.formatMessage({ id: 'models.form.localPath' })
-                      : modelSourceValueMap[record.source] || record.source}
-                  </AutoTooltip>
-                )}
-              </Flex>
+            </AutoTooltip>
+            <Flex
+              align="center"
+              gap={4}
+              style={{
+                fontSize: 'var(--font-size-small)',
+                color: 'var(--ant-color-text-secondary)'
+              }}
+            >
+              <ModelTag categories={record.categories} />
+              {record.source && (
+                <AutoTooltip ghost>
+                  {record.source === modelSourceMap.local_path_value
+                    ? intl.formatMessage({ id: 'models.form.localPath' })
+                    : modelSourceValueMap[record.source] || record.source}
+                </AutoTooltip>
+              )}
             </Flex>
             {/* 🔴 The «xPyD» tag lived here, with the transport mode on its
                 tooltip. Both moved into the replica cell: the shape is now

@@ -1,5 +1,10 @@
 import { Table as SealTable } from '@gpustack/core-ui';
-import { useState, type ComponentProps, type CSSProperties } from 'react';
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties
+} from 'react';
 import { traceRecordKey } from './presentation';
 import type { TraceRecord } from './requests';
 import styles from './trace-table.module.less';
@@ -9,6 +14,7 @@ import styles from './trace-table.module.less';
 const rowHeight = 80;
 const blockSize = 8;
 const windowSize = blockSize * 4;
+const bodyHeight = 'clamp(280px, 60vh, 800px)';
 
 type Props = Pick<
   ComponentProps<typeof SealTable>,
@@ -19,6 +25,8 @@ type Props = Pick<
 
 export default function TraceTable({ rows, ...props }: Props) {
   const [offset, setOffset] = useState(0);
+  // Scroll can reverse direction before React commits the previous block.
+  const pendingOffset = useRef(0);
   const first = Math.min(offset, Math.max(0, rows.length - windowSize));
   const visible = rows.slice(first, first + windowSize);
   const spacing = {
@@ -34,11 +42,14 @@ export default function TraceTable({ rows, ...props }: Props) {
       onScrollCapture={({ target }) => {
         if (
           !(target instanceof HTMLElement) ||
-          !target.classList.contains('seal-table-scroll-y')
+          !target.classList.contains(styles.scrollClass)
         )
           return;
         const block = Math.floor(target.scrollTop / (blockSize * rowHeight));
-        setOffset(Math.max(0, block - 1) * blockSize);
+        const nextOffset = Math.max(0, block - 1) * blockSize;
+        if (nextOffset === pendingOffset.current) return;
+        pendingOffset.current = nextOffset;
+        setOffset(nextOffset);
       }}
     >
       <SealTable
@@ -48,8 +59,8 @@ export default function TraceTable({ rows, ...props }: Props) {
           ...row,
           key: traceRecordKey(row)
         }))}
-        emptyMinHeight="max(240px, calc(100vh - 520px))"
-        scroll={{ x: true, y: 'clamp(280px, 60vh, 800px)' }}
+        emptyMinHeight={`clamp(240px, calc(100vh - 520px), ${bodyHeight})`}
+        scroll={{ x: true, y: bodyHeight }}
       />
     </div>
   );

@@ -12,7 +12,7 @@ const proxyTableList = [
   'help',
   // backend-served static assets (e.g. cache-provider catalog icons under
   // /static/catalog_icons); without this the dev server 404s them
-  'static'
+  'static/catalog_icons'
 ];
 
 // @ts-ingore

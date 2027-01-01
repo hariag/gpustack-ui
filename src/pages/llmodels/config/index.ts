@@ -336,10 +336,15 @@ export const placementStrategyOptions = [
 ];
 
 export {
+  categoriesToSelectValue,
   categoryOptions,
   categoryOptionsWithOther,
+  isLlmDecisionCategories,
+  LLM_DECISION_CATEGORY_VALUE,
   modelCategories,
-  modelCategoriesMap
+  modelCategoriesMap,
+  normalizeModelCategories,
+  selectValueToCategories
 } from './categories';
 
 export const getbackendParameters = (data: any) => {
@@ -466,7 +471,7 @@ export const RequestPriorityModeValueMap = {
 export const defaultFormValues = {
   replicas: 1,
   description: '',
-  categories: null,
+  categories: [] as string[],
   env: {},
   scheduleType: ScheduleValueMap.Auto,
   manualGpuMode: ManualGPUModeMap.FullGPU,

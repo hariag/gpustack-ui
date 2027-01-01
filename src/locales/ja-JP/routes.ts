@@ -7,6 +7,10 @@ export default {
   'routes.table.routeTargets': 'ルーティング先',
   'routes.table.traffic': 'トラフィックの割合',
   'routes.table.setAsFallback': 'フォールバックに設定',
+  'routes.form.target.categoryIncompatible':
+    'Decision サービスのターゲットは Decision 専用ルートでのみ使用できます。対象を変更するか削除してください。',
+  'routes.form.target.providerUnavailable':
+    '選択したプロバイダーを現在の一覧で確認できません。一覧を更新するか、対象を変更してください。',
   'routes.form.target.title': 'ルーティング先',
   'routes.form.target.add': 'ルーティング先を追加',
   'routes.form.target.fallback': 'フォールバック',

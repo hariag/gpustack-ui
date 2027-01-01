@@ -7,6 +7,10 @@ export default {
   'routes.table.routeTargets': '路由目标',
   'routes.table.traffic': '流量',
   'routes.table.setAsFallback': 'Fallback',
+  'routes.form.target.categoryIncompatible':
+    '决策服务目标仅兼容纯 Decision 路由，请替换或移除该目标。',
+  'routes.form.target.providerUnavailable':
+    '当前列表无法确认所选服务提供商，请刷新列表或替换该目标。',
   'routes.form.target.title': '路由目标',
   'routes.form.target.add': '添加路由目标',
   'routes.form.target.fallback': '兜底',

@@ -1,5 +1,4 @@
 import { PageAction } from '@/config';
-import { modelCategoriesMap } from '@/pages/llmodels/config';
 import ProviderLogo from '@/pages/maas-provider/components/provider-logo';
 import { isDecisionServiceType } from '@/pages/maas-provider/config/providers';
 import {
@@ -42,6 +41,10 @@ import {
 } from '../config/types';
 import useTargetSourceModels from '../hooks/use-target-source-models';
 import { isFallbackTarget } from '../utils/fallback-target';
+import {
+  isDecisionOnlyRoute,
+  providerTargetCategoryValidationKey
+} from '../utils/target-category';
 const OptionWrapper = styled.span`
   display: flex;
   align-items: center;
@@ -247,9 +250,7 @@ const TargetsForm = forwardRef((props, ref) => {
   // provider's "models" are decision engines — never inference backends — and
   // an ordinary LLM route must not be saved with one as its target.
   const routeCategories = Form.useWatch('categories', form);
-  const isDecisionRoute = !!routeCategories?.includes?.(
-    modelCategoriesMap.decision
-  );
+  const isDecisionRoute = isDecisionOnlyRoute(routeCategories);
   const selectableSourceModels = useMemo(
     () =>
       isDecisionRoute
@@ -665,7 +666,7 @@ const TargetsForm = forwardRef((props, ref) => {
   const renderPrefix = (value: any[]) => {
     // Reserve space for the logo in both the selected label and search input.
     const providerType = _.get(
-      selectableSourceModels.find((model) => model.value === value?.[0]),
+      sourceModels.find((model) => model.value === value?.[0]),
       'providerType'
     );
 
@@ -785,14 +786,18 @@ const TargetsForm = forwardRef((props, ref) => {
         dash
       );
     }
-    const parent = selectableSourceModels.find(
-      (model) => model.value === value[0]
-    );
+    // The selected row may no longer be eligible after a category edit.
+    // Resolve its label from the original catalogue so it remains visible
+    // and can be explicitly replaced, rather than showing undefined/undefined.
+    const parent = sourceModels.find((model) => model.value === value[0]);
     const child = parent?.children?.find((option) => option.value === value[1]);
     const providerLabel = (parent as any)?.locale
       ? intl.formatMessage({ id: (parent as any).label as string })
-      : parent?.label;
-    const modelLabel = child?.data?.label ?? child?.label;
+      : (parent?.label ?? String(value[0]));
+    const modelLabel =
+      child?.data?.label ?? child?.label ?? String(value[1] ?? '');
+    const incompatible =
+      !isDecisionRoute && isDecisionServiceType((parent as any)?.providerType);
     return (
       <Flex align="center" gap={8} style={{ minWidth: 0 }}>
         {renderPrefix(value)}
@@ -805,6 +810,17 @@ const TargetsForm = forwardRef((props, ref) => {
             {providerLabel} / {modelLabel}
           </span>
         </AutoTooltip>
+        {incompatible && (
+          <Tooltip
+            title={intl.formatMessage({
+              id: 'routes.form.target.categoryIncompatible'
+            })}
+          >
+            <ExclamationCircleFilled
+              style={{ color: 'var(--ant-color-error)', fontSize: 14 }}
+            />
+          </Tooltip>
+        )}
       </Flex>
     );
   };
@@ -1101,6 +1117,19 @@ const TargetsForm = forwardRef((props, ref) => {
         rules={[
           {
             validator(rule, value) {
+              // Read the store at validation time, not the previous render's
+              // watched category. Include fallback targets too.
+              const categoryError = providerTargetCategoryValidationKey(
+                (field) => form.getFieldValue(field),
+                sourceModels,
+                value || []
+              );
+              if (categoryError) {
+                setValidTriggered(true);
+                return Promise.reject(
+                  intl.formatMessage({ id: categoryError })
+                );
+              }
               if (value && value?.length > 0) {
                 if (
                   _.some(

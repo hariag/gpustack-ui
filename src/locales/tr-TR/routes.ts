@@ -7,6 +7,10 @@ export default {
   'routes.table.routeTargets': 'Yönlendirme Hedefleri',
   'routes.table.traffic': 'Trafik Payı',
   'routes.table.setAsFallback': 'Yedek Olarak Ayarla',
+  'routes.form.target.categoryIncompatible':
+    'Decision hizmeti hedefleri yalnızca Decision kategorisindeki rotalarla uyumludur. Hedefi değiştirin veya kaldırın.',
+  'routes.form.target.providerUnavailable':
+    'Seçilen sağlayıcı mevcut listede doğrulanamıyor. Listeyi yenileyin veya hedefi değiştirin.',
   'routes.form.target.title': 'Yönlendirme Hedefleri',
   'routes.form.target.add': 'Yönlendirme Hedefi Ekle',
   'routes.form.target.fallback': 'Fallback',

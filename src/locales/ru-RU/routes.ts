@@ -7,6 +7,10 @@ export default {
   'routes.table.routeTargets': 'Цели маршрута',
   'routes.table.traffic': 'Доля трафика',
   'routes.table.setAsFallback': 'Назначить резервной целью',
+  'routes.form.target.categoryIncompatible':
+    'Цель сервиса Decision совместима только с маршрутами категории Decision. Замените или удалите эту цель.',
+  'routes.form.target.providerUnavailable':
+    'Выбранный провайдер недоступен в текущем списке. Обновите список или замените цель.',
   'routes.form.target.title': 'Цели маршрута',
   'routes.form.target.add': 'Добавить цель маршрута',
   'routes.form.target.fallback': 'Резервный',

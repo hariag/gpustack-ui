@@ -11,7 +11,7 @@ import { createStyles } from 'antd-style';
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { queryModelSpanningRoles, resolvePDMode } from '../apis';
-import type { queryPDRecipes } from '../apis/pd-deployments';
+import type { PDResolvedPlan, queryPDRecipes } from '../apis/pd-deployments';
 import {
   ManualGPUModeMap,
   PD_CAPABLE_BACKENDS,
@@ -39,7 +39,10 @@ import useQueryPDModes, { transportLabel } from '../hooks/use-query-pd-modes';
 import { isBackendDefinitionMissing } from '../utils/backend-engine';
 import { shouldSkipModelEvaluation } from '../utils/model-evaluation';
 import { pdBackendVersionWarning } from '../utils/pd-cache-services';
-import { membershipUpdateNotice } from '../utils/pd-membership';
+import {
+  formMembershipUpdateNotice,
+  type MembershipUpdatePolicy
+} from '../utils/pd-membership';
 import {
   intersectPDResolutions,
   pdEngineConfigs,
@@ -234,6 +237,8 @@ interface PDDisaggregationProps {
   loraCleared?: boolean;
   schedulingCleared?: boolean;
   recipes?: Awaited<ReturnType<typeof queryPDRecipes>>['items'];
+  previewPlan?: PDResolvedPlan;
+  previewMembershipUpdate?: MembershipUpdatePolicy | null;
 }
 
 const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
@@ -243,6 +248,8 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
     onModeChange,
     toggleRef,
     recipes,
+    previewPlan,
+    previewMembershipUpdate,
     variant = 'toggle'
   } = props;
   const intl = useIntl();
@@ -265,6 +272,9 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
   Form.useWatch('backend_version', { form, preserve: true });
   Form.useWatch('image_name', { form, preserve: true });
   const mode = Form.useWatch(['disaggregation', 'mode'], form);
+  const topology =
+    Form.useWatch(['disaggregation', 'topology'], { form, preserve: true }) ??
+    form.getFieldValue(['disaggregation', 'topology']);
   const skipRecipeEligibility =
     Form.useWatch((values) => shouldSkipModelEvaluation(values.env), {
       form,
@@ -296,14 +306,18 @@ const PDDisaggregation: React.FC<PDDisaggregationProps> = (props) => {
   };
   const membershipNotice =
     !isDynamoPDMode(mode) &&
-    membershipUpdateNotice(
-      findMode(mode),
-      membershipRoles,
-      findBackendOption(
+    formMembershipUpdateNotice({
+      mode: findMode(mode),
+      topology,
+      roles: membershipRoles,
+      definition: findBackendOption(
         flatBackendOptions,
         membershipRoles?.find((role) => role.name === 'router')?.backend
-      )
-    );
+      ),
+      recipes,
+      previewPlan,
+      previewMembershipUpdate
+    });
 
   /**
    * On/off is DERIVED from `roles`, not held in local state.

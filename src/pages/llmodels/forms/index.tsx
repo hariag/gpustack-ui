@@ -42,6 +42,7 @@ import {
   RoleValueMap,
   ScheduleValueMap
 } from '../config';
+import { normalizeModelCategories } from '../config/categories';
 import { FormContext } from '../config/form-context';
 import {
   BackendOption,
@@ -281,6 +282,9 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     };
   });
   const [previewPlan, setPreviewPlan] = React.useState<PDResolvedPlan>();
+  const [previewMembershipUpdate, setPreviewMembershipUpdate] = React.useState<
+    'dynamic' | 'restart' | 'manual' | null | undefined
+  >();
   const [pdRecipes, setPDRecipes] =
     React.useState<Awaited<ReturnType<typeof queryPDRecipes>>['items']>();
   const pdPlanReviewRef = React.useRef<PDPlanReview>(null);
@@ -832,7 +836,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     }
     // Catalog metadata is stored without a visible Form.Item.
     data.meta = form.getFieldValue('meta');
-    data.categories = data.categories ? [data.categories] : [];
+    data.categories = normalizeModelCategories(data.categories);
     const gpuSelector = generateGPUIds(data);
     const allValues = {
       // `pdMode` joins the UI-only pair: it says which Segmented state is
@@ -1612,7 +1616,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
             placement_strategy: 'spread',
             scheduleType: ScheduleValueMap.Auto,
             manualGpuMode: ManualGPUModeMap.FullGPU,
-            categories: null,
+            categories: [],
             native_anthropic_api: false,
             restart_on_error: true,
             distributed_inference_across_workers: true,
@@ -1742,6 +1746,10 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
                                       pdEffects.schedulingCleared
                                     }
                                     recipes={pdRecipes}
+                                    previewPlan={previewPlan}
+                                    previewMembershipUpdate={
+                                      previewMembershipUpdate
+                                    }
                                     // The transport picker is in here, so the
                                     // choice is made here — but the switch above
                                     // owns `enabled`. Only the choice comes back,
@@ -1771,6 +1779,9 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
                                     }
                                     saveReviewRef={pdPlanReviewRef}
                                     onPlanChange={setPreviewPlan}
+                                    onMembershipUpdateChange={
+                                      setPreviewMembershipUpdate
+                                    }
                                     onRecipesChange={setPDRecipes}
                                     onRouterFamiliesChange={setRouterFamilies}
                                     onTopologyChange={(topology) =>
