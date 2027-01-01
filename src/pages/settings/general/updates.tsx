@@ -27,19 +27,27 @@ function resultLabel({ status, latest_version }: UpdateResult) {
 export default function Updates() {
   const intl = useIntl();
   const canManage = useSourceConfigVisible();
-  const { version } = useAtomValue(GPUStackVersionAtom);
-  const [fallback, setFallback] = useState<string>();
+  const { version, git_commit } = useAtomValue(GPUStackVersionAtom);
+  const [fallback, setFallback] = useState<{
+    version: string;
+    git_commit?: string;
+  }>();
+  const current = version || fallback?.version;
+  const displayVersion =
+    current && !/^v?0\.0\.0$/.test(current)
+      ? current
+      : git_commit || fallback?.git_commit || '—';
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<UpdateResult>();
 
   useEffect(() => {
     if (!version) {
-      request<{ version: string }>('/version', {
+      request<{ version: string; git_commit?: string }>('/version', {
         method: 'GET',
         skipErrorHandler: true
       })
-        .then((data) => setFallback(data.version))
-        .catch(() => setFallback(''));
+        .then(setFallback)
+        .catch(() => setFallback(undefined));
     }
   }, []);
 
@@ -78,7 +86,7 @@ export default function Updates() {
           <Typography.Text strong>
             {intl.formatMessage(
               { id: 'settings.updates.version' },
-              { version: version || fallback || '—' }
+              { version: displayVersion }
             )}
           </Typography.Text>
           <span role="status">

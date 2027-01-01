@@ -3,10 +3,11 @@ import { DownloadOutlined, ScanOutlined } from '@ant-design/icons';
 import { CopyButton } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Segmented, Space, Spin, Tooltip } from 'antd';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import ThinkContent from '../components/multiple-chat/think-content';
 import { normalizeOCRResult } from '../config/ocr';
 import type { Preview } from './preview';
+import { ocrPreviewSections } from './table';
 
 export type Result = ReturnType<typeof normalizeOCRResult>;
 
@@ -35,6 +36,7 @@ export default function OCRResult({
   const [view, setView] = useState('rendered');
   const tab = view === 'layout' && !value?.blocks.length ? 'rendered' : view;
   const markdown = value?.markdown ?? value?.raw ?? '';
+  const sections = useMemo(() => ocrPreviewSections(markdown), [markdown]);
   const text =
     tab === 'json' || tab === 'layout'
       ? JSON.stringify(
@@ -100,7 +102,34 @@ export default function OCRResult({
           <>
             {value.reasoning && <ThinkContent content={value.reasoning} />}
             {tab === 'rendered' ? (
-              <FullMarkdown content={markdown} />
+              sections.map((section, key) =>
+                typeof section === 'string' ? (
+                  <FullMarkdown content={section} key={key} />
+                ) : (
+                  <div className="tf-ocr-table ais-scroll-region" key={key}>
+                    <table>
+                      <tbody>
+                        {section.map((row, rowIndex) => (
+                          <tr key={rowIndex}>
+                            {row.map((cell, columnIndex) => {
+                              const Cell = cell.header ? 'th' : 'td';
+                              return (
+                                <Cell
+                                  key={columnIndex}
+                                  rowSpan={cell.rows}
+                                  colSpan={cell.cols}
+                                >
+                                  {cell.text}
+                                </Cell>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              )
             ) : tab === 'layout' ? (
               pages.map((page, index) => (
                 <figure className="tf-ocr-layout" key={page.page}>

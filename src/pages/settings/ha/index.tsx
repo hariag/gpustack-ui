@@ -204,12 +204,14 @@ const HASettings: React.FC = () => {
                         ' / ' +
                         intl.formatMessage({ id: 'enterprise.ha.version' }) +
                         ' · ' +
-                        row.version
+                        (row.version && !/^v?0\.0\.0$/.test(row.version)
+                          ? row.version
+                          : '—')
                       }
                       showTitle
                     >
                       {row.hostname || '—'}
-                      {row.version
+                      {row.version && !/^v?0\.0\.0$/.test(row.version)
                         ? ' · v' + row.version.replace(/^v/i, '')
                         : ''}
                     </AutoTooltip>
