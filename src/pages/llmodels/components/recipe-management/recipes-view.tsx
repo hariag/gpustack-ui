@@ -54,6 +54,7 @@ import {
   variantTitle,
   verificationLabel
 } from '../../config/recipes';
+import type { RecipeRowSelection } from '../recipe/pick-default';
 import RecipeSource from '../recipe/recipe-source';
 import ContributeRecipe from './contribute-recipe';
 import {
@@ -119,7 +120,10 @@ interface DrawerState {
  */
 const RecipesView: React.FC<{
   onBrowse: (row: RecipeVariantRow) => void;
-  onDeploy?: (recipe: { id: string; title: string }, variant: string) => void;
+  onDeploy?: (
+    recipe: { id: string; title: string },
+    variant: RecipeRowSelection
+  ) => void;
 }> = ({ onBrowse, onDeploy }) => {
   const intl = useIntl();
   const canManage = !!useAccess().canSeeOrgAdmin;
@@ -427,7 +431,13 @@ const RecipesView: React.FC<{
       if (row.generic) return;
       onDeploy?.(
         { id: row.recipe_id, title: row.recipe_title },
-        row.variant.name
+        {
+          recipeId: row.recipe_id,
+          variant: row.variant.name,
+          backend: row.variant.backend,
+          rowVariant: row.variant,
+          choices: {}
+        }
       );
       return;
     }

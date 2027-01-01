@@ -2,20 +2,30 @@ import ModelTag, { categoryConfig } from '@/pages/_components/model-tag';
 import { PlusOutlined } from '@ant-design/icons';
 import {
   AutoTooltip,
+  CopyButton,
   IconFont,
   TemplateCard,
   ThemeTag
 } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { Flex, Typography } from 'antd';
+import { Button, Flex, Typography } from 'antd';
 import classNames from 'classnames';
-import type { CatalogItem as CatalogItemType } from '../../config/types';
 import styles from '../../style/model-surface.module.less';
 import ModelMark from '../model-mark';
+import { NvidiaIcon, providers } from './catalog-sources';
+import css from './catalog-sources.module.less';
+import {
+  catalogBlockReason,
+  catalogCategoryLabels,
+  catalogImageLabel,
+  deploymentTarget,
+  type CatalogRow
+} from './external-catalog';
 
 interface CatalogItemProps {
-  data: CatalogItemType;
-  onClick: (data: CatalogItemType) => void;
+  row: CatalogRow;
+  onDetails: () => void;
+  onDeploy: () => void;
   compact?: boolean;
 }
 
@@ -44,41 +54,87 @@ function capabilityLabel(
     : label;
 }
 
-const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
+const CatalogItem = ({
+  row,
+  onDetails,
+  onDeploy,
+  compact
+}: CatalogItemProps) => {
   const intl = useIntl();
-  const origin = data.source_name || data.source_type;
-  const source =
-    origin === 'builtin'
-      ? intl.formatMessage({ id: 'models.catalog.builtin' })
-      : origin;
-  const licenses = data.licenses?.join(' · ');
+  const data = row.item;
+  const builtin = row.origin === 'builtin' ? row.item : undefined;
+  const external = row.origin === 'builtin' ? undefined : row.item;
+  const origin = builtin?.source_name || builtin?.source_type;
+  const image = external?.source === 'nvcr' ? external.image_name : undefined;
+  const label = image ? catalogImageLabel(image) : undefined;
+  const categories = catalogCategoryLabels(data.categories);
+  const address = image || external?.repo_id;
+  const source = image
+    ? 'NVIDIA NIM'
+    : external
+      ? [providers[external.source], external.author]
+          .filter(Boolean)
+          .join(' · ')
+      : origin === 'builtin'
+        ? intl.formatMessage({ id: 'models.catalog.builtin' })
+        : origin;
+  const licenses = builtin?.licenses?.join(' · ');
   const size =
-    data.size > 0
-      ? `${data.size}${data.size_unit || 'B'}${data.activated_size ? `-A${data.activated_size}B` : ''}`
+    builtin && builtin.size > 0
+      ? `${builtin.size}${builtin.size_unit || 'B'}${builtin.activated_size ? `-A${builtin.activated_size}B` : ''}`
       : undefined;
+  const target = external && deploymentTarget(external);
+  const unavailable = !!external && !target;
+  const action =
+    target?.kind === 'version'
+      ? 'catalog.hub.chooseVersion'
+      : unavailable
+        ? 'catalog.hub.notSupported'
+        : 'common.button.deploy';
+  const tags = label
+    ? [label.tag || label.digest]
+    : target?.kind === 'repository' && target.model.isGGUF
+      ? ['GGUF']
+      : [];
   return (
     <TemplateCard
       className={classNames(styles.tile, compact && styles.compact)}
-      clickable
       hoverable
       height="100%"
-      onClick={() => onClick(data)}
       header={
         <Flex align="center" gap={12} style={{ width: '100%', minWidth: 0 }}>
-          <ModelMark
-            icon={data.icon}
-            name={data.name}
-            categories={data.categories}
-          />
+          {image ? (
+            <span className={css.provider}>
+              <NvidiaIcon size={28} />
+            </span>
+          ) : (
+            <ModelMark
+              icon={builtin?.icon}
+              name={data.name}
+              categories={data.categories}
+            />
+          )}
           <Flex vertical gap={4} className={styles.title}>
-            <AutoTooltip ghost>{data.name}</AutoTooltip>
+            <button
+              type="button"
+              className={css.titleLink}
+              onClick={onDetails}
+              title={data.name}
+            >
+              <AutoTooltip ghost>{data.name}</AutoTooltip>
+            </button>
             {source && (
-              <div className={styles.subTitle}>
+              <Flex className={styles.subTitle} align="center" gap={8}>
                 <AutoTooltip ghost>{source}</AutoTooltip>
-              </div>
+                {label?.domestic && (
+                  <span className={css.domestic}>
+                    {intl.formatMessage({ id: 'catalog.hub.domestic' })}
+                  </span>
+                )}
+              </Flex>
             )}
           </Flex>
-          {data.experimental && (
+          {builtin?.experimental && (
             <ThemeTag color="blue" opacity={1}>
               {intl.formatMessage({ id: 'common.tag.experimental' })}
             </ThemeTag>
@@ -99,7 +155,17 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
             className={styles.subTitle}
             style={{ flex: 1 }}
           >
-            {data.release_date && (
+            {address && (
+              <CopyButton
+                type="link"
+                size="small"
+                text={address}
+                btnText={intl.formatMessage({
+                  id: image ? 'catalog.hub.copyImage' : 'catalog.hub.copyRepo'
+                })}
+              />
+            )}
+            {builtin?.release_date && (
               <Flex
                 align="center"
                 gap={4}
@@ -109,7 +175,7 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
               >
                 <IconFont type="icon-new_release_outlined" />
                 <span className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>
-                  {data.release_date}
+                  {builtin.release_date}
                 </span>
               </Flex>
             )}
@@ -120,24 +186,50 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
               </Flex>
             )}
           </Flex>
-          <Flex className={styles.cta} align="center" gap={4}>
-            <PlusOutlined />
-            {intl.formatMessage({ id: 'common.button.deploy' })}
-          </Flex>
+          <Button
+            type="text"
+            className={styles.cta}
+            icon={unavailable ? undefined : <PlusOutlined />}
+            onClick={onDeploy}
+            disabled={unavailable}
+            title={
+              external && !target
+                ? intl.formatMessage({ id: catalogBlockReason(external) })
+                : target?.kind === 'version'
+                  ? intl.formatMessage({ id: 'catalog.hub.versionHint' })
+                  : undefined
+            }
+          >
+            {intl.formatMessage({ id: action })}
+          </Button>
         </Flex>
       }
     >
       <Flex vertical className={styles.body} gap={8}>
-        {data.description && (
-          <Typography.Paragraph
-            className={styles.description}
-            ellipsis={{ rows: 2, tooltip: data.description }}
-          >
-            {data.description}
-          </Typography.Paragraph>
+        {label && image ? (
+          <div className={css.image} title={image}>
+            {label.namespace && (
+              <span className={css.namespace}>{label.namespace}/</span>
+            )}
+            <span className={css.imageName}>{label.name}</span>
+          </div>
+        ) : (
+          (data.description || address) && (
+            <Typography.Paragraph
+              className={styles.description}
+              ellipsis={{ rows: 2, tooltip: data.description }}
+            >
+              {data.description || address}
+            </Typography.Paragraph>
+          )
         )}
         <Flex wrap align="center" gap={4} className={styles.metadata}>
-          {data.categories?.map((key) =>
+          {!categories.length && (!!external || !!data.categories?.length) && (
+            <ThemeTag opacity={1}>
+              {intl.formatMessage({ id: 'catalog.hub.unclassified' })}
+            </ThemeTag>
+          )}
+          {categories.map((key) =>
             categoryConfig[key] ? (
               <ModelTag key={key} categories={[key]} />
             ) : (
@@ -154,7 +246,23 @@ const CatalogItem = ({ data, onClick, compact }: CatalogItemProps) => {
               {size}
             </ThemeTag>
           )}
-          {data.capabilities?.map((item) => (
+          {tags.map(
+            (tag) =>
+              tag && (
+                <ThemeTag
+                  key={tag}
+                  opacity={1}
+                  style={{
+                    whiteSpace: 'normal',
+                    overflowWrap: 'anywhere',
+                    maxWidth: '100%'
+                  }}
+                >
+                  {tag}
+                </ThemeTag>
+              )
+          )}
+          {builtin?.capabilities?.map((item) => (
             <ThemeTag
               key={item}
               color="purple"

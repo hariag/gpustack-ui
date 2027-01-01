@@ -2,7 +2,7 @@ import { BackendOption } from '@/pages/llmodels/config/types';
 import { atom, getDefaultStore } from 'jotai';
 
 // models expand keys: create, update , delete,
-export const modelsExpandKeysAtom = atom<string[]>([]);
+export const modelsExpandKeysAtom = atom<number[]>([]);
 
 export const modelsSessionAtom = atom<Record<string, any>>({});
 

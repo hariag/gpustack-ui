@@ -1,21 +1,30 @@
 import { getCurrentOrg } from '@/atoms/user';
 import { useIntl } from '@umijs/max';
 import { message } from 'antd';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { queryGPUList, queryModelsInstances } from '../../apis';
 import { identifyRecipes, queryRecipe } from '../../apis/recipes';
 import { RecipeDetail } from '../../config/recipes';
 import { ListItem } from '../../config/types';
+import { captureDraftTenant } from '../deployment/use-draft-tenant';
+import { savedRecipe } from '../nim-recipes/deployment';
+import type { RecipeDocument } from '../nim-recipes/types';
 import {
-  MemberPlacement,
-  VariantFormValues,
   deploymentToForm,
   gpuModel,
   hasOmittedRoleSettings,
+  MemberPlacement,
+  VariantFormValues,
   withoutDeploymentEnv
 } from './custom-recipe';
 import RecipeVariantDrawer from './recipe-variant-drawer';
 import { saveCustomVariant } from './save-variant';
+
+const NimEditor = lazy(() =>
+  import('../nim-recipes/add-recipe-modal').then((mod) => ({
+    default: mod.RecipeEditor
+  }))
+);
 
 interface SaveState {
   open: boolean;
@@ -35,6 +44,7 @@ const useSaveAsRecipe = () => {
   const [state, setState] = useState<SaveState>({ open: false });
   // Mounted on first use: most lists never save one.
   const [mounted, setMounted] = useState(false);
+  const [nim, setNim] = useState<RecipeDocument>();
 
   const request = useRef(0);
   useEffect(
@@ -46,6 +56,7 @@ const useSaveAsRecipe = () => {
   const close = () => {
     request.current++;
     setState({ open: false });
+    setNim(undefined);
   };
   const initialValues = useMemo(
     () => state.initialValues && withoutDeploymentEnv(state.initialValues),
@@ -82,6 +93,29 @@ const useSaveAsRecipe = () => {
 
   const open = async (model: ListItem) => {
     const ticket = ++request.current;
+    if (model.env?.TOKENFLASH_NIM_MODE) {
+      const tenant = captureDraftTenant();
+      try {
+        const env = model.env;
+        if (!env.TOKENFLASH_NIM_RECIPE_ID || !model.ready_replicas)
+          throw new Error();
+        const { loadRecipe } = await import('../../apis/nim-recipes');
+        if (ticket !== request.current || !tenant.valid()) return;
+        const doc = await loadRecipe(env.TOKENFLASH_NIM_RECIPE_ID);
+        if (ticket !== request.current || !tenant.valid()) return;
+        const initial = savedRecipe(
+          env,
+          doc,
+          tenant.orgId ?? model.owner_principal_id ?? null
+        );
+        if (!initial) throw new Error();
+        setNim(initial);
+      } catch {
+        if (ticket === request.current)
+          message.error(intl.formatMessage({ id: 'nim.invalidRecipe' }));
+      }
+      return;
+    }
     try {
       const [placed, identified] = await Promise.all([
         placements(model),
@@ -140,20 +174,33 @@ const useSaveAsRecipe = () => {
     close();
   };
 
-  const drawer = mounted && (
-    <RecipeVariantDrawer
-      open={state.open}
-      title={intl.formatMessage({
-        id: 'models.recipe.manage.saveFromDeployment'
-      })}
-      recipe={state.recipe}
-      initialValues={initialValues}
-      deployment={state.initialValues}
-      takenNames={(state.recipe?.variants || []).map((v) => v.name)}
-      notice={state.notice}
-      onCancel={close}
-      onOk={handleOk}
-    />
+  const drawer = nim ? (
+    <Suspense fallback={null}>
+      <NimEditor
+        initial={nim}
+        onCancel={close}
+        onPublished={() => {
+          message.success(intl.formatMessage({ id: 'nim.publishSuccess' }));
+          close();
+        }}
+      />
+    </Suspense>
+  ) : (
+    mounted && (
+      <RecipeVariantDrawer
+        open={state.open}
+        title={intl.formatMessage({
+          id: 'models.recipe.manage.saveFromDeployment'
+        })}
+        recipe={state.recipe}
+        initialValues={initialValues}
+        deployment={state.initialValues}
+        takenNames={(state.recipe?.variants || []).map((v) => v.name)}
+        notice={state.notice}
+        onCancel={close}
+        onOk={handleOk}
+      />
+    )
   );
 
   return { open, drawer };

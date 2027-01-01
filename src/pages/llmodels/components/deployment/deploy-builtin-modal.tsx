@@ -59,6 +59,8 @@ import DeploymentEvaluationPanel, {
   type PDEvaluationState
 } from './evaluation-panel';
 import { resolveRuntimeChoice } from './runtime-choice';
+import StaleDraft from './stale-draft';
+import { useDraftTenant } from './use-draft-tenant';
 
 // Stable empty defaults: inline `[]` literals would be a new reference on every
 // render, invalidating the context value and the form's `fields` prop.
@@ -135,6 +137,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
   } = useCheckCompatibility();
   const { getClusterList, clusterList } = useFormInitialValues();
   const intl = useIntl();
+  const tenant = useDraftTenant(open);
   const form = useRef<any>({});
   const [isGGUF, setIsGGUF] = useState<boolean>(false);
   const [sourceList, setSourceList] = useState<Global.BaseOption<string>[]>([]);
@@ -187,7 +190,12 @@ const AddModal: React.FC<AddModalProps> = (props) => {
     )?.default_backend_param || [];
 
   const handleSumit = () => {
-    if (blocked || submitloadingRef.current || !isClusterReady()) {
+    if (
+      !tenant.current() ||
+      blocked ||
+      submitloadingRef.current ||
+      !isClusterReady()
+    ) {
       return;
     }
     beginSubmission();
@@ -197,7 +205,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
   };
 
   const handleSubmitAnyway = async () => {
-    if (!isClusterReady()) {
+    if (!tenant.current() || !isClusterReady()) {
       return;
     }
     if (noCompatibleGPUs()) {
@@ -216,13 +224,15 @@ const AddModal: React.FC<AddModalProps> = (props) => {
     changedValues: any,
     allValues: any,
     options?: EvaluationChangeOptions
-  ) =>
-    handleOnValuesChange({
+  ) => {
+    if (!tenant.current()) return;
+    return handleOnValuesChange({
       changedValues,
       allValues: getCatalogFormValues(form.current, allValues),
       source: props.source,
       options
     });
+  };
 
   const handleCheckFormData = () => {
     const values =
@@ -285,6 +295,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
     const pickId = pickRef.current;
     const isCurrent = () =>
       pickId === pickRef.current &&
+      tenant.current() &&
       form.current?.getFieldValue('cluster_id') === clusterId;
     if (!isCurrent()) return;
     await leaveRecipeGroup(form.current, isCurrent);
@@ -410,21 +421,30 @@ const AddModal: React.FC<AddModalProps> = (props) => {
         if (landing()) setRecipeConfig({ loading: false });
       }
     };
-    if (!recipeId) return fallback();
-    const fromBuilder = typeof preferredRef.current === 'object';
+    const preferred = preferredRef.current;
+    const explicit = preferred != null;
+    if (!recipeId) {
+      if (!explicit) return fallback();
+      clearSelection();
+      setRecipeConfig({
+        loading: false,
+        notices: [intl.formatMessage({ id: 'models.recipe.manage.changed' })]
+      });
+      return;
+    }
     try {
       const detail = await queryRecipe(recipeId, {
         clusterId,
-        skipErrorHandler: !fromBuilder && current?.id != null
+        skipErrorHandler: !explicit && current?.id != null
       });
       if (!landing()) return;
-      if (!fromBuilder && detail.variants?.length === 0 && current?.id != null)
+      if (!explicit && detail.variants?.length === 0 && current?.id != null)
         return fallback();
       recipeRef.current = detail;
       const { picked, unfit, options, missingSelection } =
         await pickRecipeDefault(recipeId, detail, {
           clusterId,
-          preferred: preferredRef.current
+          preferred
         });
       if (!landing()) {
         return;
@@ -485,13 +505,14 @@ const AddModal: React.FC<AddModalProps> = (props) => {
       if (
         landing() &&
         !request.ready &&
-        !fromBuilder &&
+        !explicit &&
         current?.id != null &&
         _.get(error, 'response.status') !== 409
       )
         return fallback();
       if (landing()) {
-        if (fromBuilder && !_.get(error, 'response.status')) {
+        if (explicit && !request.ready) clearSelection();
+        if (explicit && !_.get(error, 'response.status')) {
           message.error(
             intl.formatMessage({ id: 'models.recipe.manage.loadFailed' })
           );
@@ -513,6 +534,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
     ]) as RecipeModelSource;
 
   const handleRecipeSelect = async (item: RecipeOptionItem) => {
+    if (!tenant.current()) return;
     let detail = item.generic ? genericRef.current : recipeRef.current;
     const clusterId = form.current?.getFieldValue?.('cluster_id');
     const spec = legacy.current.find(
@@ -531,7 +553,6 @@ const AddModal: React.FC<AddModalProps> = (props) => {
       return;
     }
     const pickId = ++pickRef.current;
-    preferredRef.current = undefined;
     setRecipeConfig((state) => ({ ...state, loading: true }));
     try {
       if (!detail) {
@@ -539,7 +560,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
           clusterId,
           skipErrorHandler: item.generic
         });
-        if (pickId !== pickRef.current) return;
+        if (pickId !== pickRef.current || !tenant.current()) return;
         if (item.generic) genericRef.current = detail;
         else recipeRef.current = detail;
       }
@@ -547,10 +568,11 @@ const AddModal: React.FC<AddModalProps> = (props) => {
         clusterId,
         source: item.generic ? formModelSource() : undefined
       });
-      if (pickId !== pickRef.current) {
+      if (pickId !== pickRef.current || !tenant.current()) {
         return;
       }
       selectionRef.current = picked.selection;
+      preferredRef.current = picked.selection;
       await applyRendered(picked.rendered, clusterId, item.variant, picked.fit);
     } catch {
       if (pickId === pickRef.current) {
@@ -569,6 +591,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
     adjusted
   }: RecipeApplied) => {
     if (
+      !tenant.current() ||
       !variant ||
       !clusterId ||
       clusterId !== form.current?.getFieldValue('cluster_id')
@@ -578,7 +601,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
     // A configuration picked by hand outranks a pick still on its way; the
     // one the drawer was opened with no longer holds on a cluster change.
     const pickId = ++pickRef.current;
-    preferredRef.current = undefined;
+    preferredRef.current = selection;
     selectionRef.current = selection;
     const value = optionKey(appliedRecipeId, variant.name);
     if (
@@ -632,7 +655,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
    * it. Changing the cluster again, or closing, discards what is on its way.
    */
   const handleOnClusterChange = async (clusterId: number) => {
-    if (!open || !current) return;
+    if (!open || !current || !tenant.current()) return;
 
     cancelClusterRequest();
     cancelEvaluate();
@@ -647,6 +670,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
     };
     const isCurrent = () =>
       clusterRequestRef.current === request &&
+      tenant.current() &&
       form.current?.getFieldValue?.('cluster_id') === clusterId;
     clusterRequestRef.current = request;
     setClusterLoading(true);
@@ -682,6 +706,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
   const handleOk = async (values: FormData) => {
     const data = getCatalogFormValues(form.current, values);
     if (
+      !tenant.current() ||
       blocked ||
       !isSubmissionCurrent() ||
       !isClusterReady() ||
@@ -748,6 +773,8 @@ const AddModal: React.FC<AddModalProps> = (props) => {
       });
     };
   }, [open, current]);
+
+  if (tenant.stale) return <StaleDraft onCancel={handleCancel} />;
 
   return (
     <GSDrawer

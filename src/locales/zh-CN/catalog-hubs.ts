@@ -1,0 +1,48 @@
+export default {
+  'catalog.hub.chooseVersion': '指定版本',
+  'catalog.hub.notSupported': '暂不支持',
+  'catalog.hub.versionHint':
+    '此镜像需要固定版本。请填写已发布的标签或 SHA256 摘要，不能使用 latest。',
+  'catalog.hub.versionInput': '镜像标签或 sha256:…',
+  'catalog.hub.badVersion':
+    '请输入有效的固定标签或 sha256: 后跟 64 位小写十六进制字符。',
+  'catalog.hub.unsupportedFamily':
+    '当前只支持 vLLM 和 SGLang 的标准 Model-Free NIM 镜像。此镜像系列暂不支持部署。',
+  'catalog.hub.invalidReference':
+    '镜像仓库路径或版本格式不受支持。请核对原始地址。',
+  'catalog.hub.domestic': '国内源',
+  'catalog.hub.unclassified': '待识别',
+  'catalog.hub.lockRevision': '锁定仓库版本',
+  'catalog.hub.lockImpact':
+    '锁定后将下载此提交的完整仓库。每个副本限单节点运行，自动关闭跨节点推理，不支持多角色、预填充与解码分离、LoRA 和推测解码。',
+  'catalog.hub.lockConflict':
+    '当前配置与版本锁定冲突。请使用整仓部署，关闭多角色、预填充与解码分离、LoRA 和推测解码，或取消锁定。',
+  'catalog.hub.reservedRevision':
+    '请移除环境变量 TOKENFLASH_SOURCE_REVISION。仓库版本只能通过“锁定仓库版本”设置。',
+  'catalog.hub.loaded': '已加载 {count} 条',
+  'catalog.hub.builtin': '系统内置',
+  'catalog.hub.visit': '前往 {name}',
+  'catalog.hub.searchImage': '镜像名称或地址',
+  'catalog.hub.searchRepo': '模型名称或仓库 ID',
+  'catalog.hub.images': 'NVIDIA NIM 镜像 · nvcr.io',
+  'catalog.hub.emptyImages': '当前目录没有可用的 NVIDIA NIM 镜像。',
+  'catalog.hub.emptyRepo': '当前来源暂无可用模型。',
+  'catalog.hub.copyImage': '复制地址',
+  'catalog.hub.copyRepo': '复制仓库 ID',
+  'catalog.hub.image': '运行镜像',
+  'catalog.hub.details': '模型详情',
+  'catalog.hub.imageDetails': '镜像详情',
+  'catalog.hub.author': '发布者',
+  'catalog.hub.tags': '标签',
+  'catalog.hub.categories': '任务类型',
+  'catalog.hub.license': '许可证',
+  'catalog.hub.updated': '更新时间',
+  'catalog.hub.downloads': '下载量',
+  'catalog.hub.notes': '部署说明',
+  'catalog.hub.unavailable':
+    '缺少有效的仓库 ID 或完整镜像地址，请刷新目录后重试。',
+  'catalog.hub.mismatch': '部署来源或所选文件已变化，请返回目录重新选择。',
+  'catalog.hub.detailError': '无法加载详情，请重试或刷新目录。',
+  'catalog.hub.platformRecipes': '平台配方',
+  'catalog.hub.nimRecipes': 'NIM 服务配方'
+};

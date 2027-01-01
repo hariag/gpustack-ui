@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
-import { act, createElement, Fragment, useEffect } from 'react';
+import { act, createElement, Fragment, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const empty = () => null;
@@ -9,6 +9,39 @@ const passChildren = ({ children }: any) =>
   createElement(Fragment, null, children);
 
 let segmentedOnChange: ((value: string) => void) | undefined;
+let sourceControls: any;
+let card: any;
+let details: any;
+let repository: any;
+let nim: any;
+let builtin: any;
+let query: any;
+let urlParams = '';
+let initialFilters: any;
+let querySource = async () => ({ items: [{ source: 'model_scope' }] });
+const navigate = mock.fn();
+const writeAtom = mock.fn();
+const rows = [
+  { origin: 'builtin', item: { id: 42, name: 'Built in' } },
+  ...['model_scope', 'huggingface'].map((origin) => ({
+    origin,
+    item: {
+      source: origin,
+      id: 'org/model',
+      repo_id: 'org/model',
+      name: 'model'
+    }
+  })),
+  {
+    origin: 'nvcr',
+    item: {
+      id: 'nim/org/model',
+      name: 'Model',
+      source: 'nvcr',
+      image_name: 'nvcr.io/nim/org/model:2.1.7'
+    }
+  }
+];
 let onBrowse: ((row: any) => void) | undefined;
 let pickerProps: any;
 let pickerMounts = 0;
@@ -41,18 +74,21 @@ mock.module(
 mock.module(
   new URL('../components/catalog/catalog-item.tsx', import.meta.url).href,
   {
-    defaultExport: () => null
+    defaultExport: (props: any) => {
+      card = props;
+      return null;
+    }
   }
 );
 mock.module('@umijs/max', {
   namedExports: {
     useIntl: () => ({ formatMessage: ({ id }: any) => id }),
-    useNavigate: () => empty,
-    useSearchParams: () => [new URLSearchParams()]
+    useNavigate: () => navigate,
+    useSearchParams: () => [new URLSearchParams(urlParams)]
   }
 });
 mock.module('jotai', {
-  namedExports: { useAtom: () => [null, empty] }
+  namedExports: { useAtom: () => [null, writeAtom] }
 });
 mock.module('@ant-design/icons', {
   namedExports: { SearchOutlined: empty }
@@ -62,7 +98,8 @@ mock.module('antd', {
     Button: empty,
     Space: passChildren,
     Segmented: (props: any) => {
-      segmentedOnChange = props.onChange;
+      if (props.options[0].value === 'models')
+        segmentedOnChange = props.onChange;
       return null;
     },
     message: { success: empty, error: empty }
@@ -91,17 +128,40 @@ moduleMock('../../../config/index.ts', {
   namedExports: { PageAction: { CREATE: 'create' } }
 });
 moduleMock('../../../hooks/use-table-fetch.ts', {
-  defaultExport: () => ({
-    dataSource: { dataList: [], loading: false, loadend: false, totalPage: 0 },
-    queryParams: { page: 1 },
-    fetchData: empty,
-    handleQueryChange: empty,
-    loadMore: empty,
-    handleNameChange: empty
-  })
+  defaultExport: ({ defaultQueryParams }: any) => {
+    initialFilters = defaultQueryParams;
+    const [params, setParams] = useState({
+      ...defaultQueryParams,
+      page: 4,
+      search: 'model',
+      categories: 'llm'
+    });
+    query = params;
+    return {
+      dataSource: {
+        dataList: rows,
+        loading: false,
+        loadend: true,
+        totalPage: 4
+      },
+      queryParams: params,
+      fetchData: empty,
+      handleQueryChange: (filters: any) =>
+        setParams((state: any) => ({ ...state, ...filters })),
+      loadMore: empty,
+      handleNameChange: empty
+    };
+  }
 });
 moduleMock('../../_components/category-select.tsx', {
   namedExports: { categorySelectRenderProps: {} }
+});
+let emptyProps: any;
+moduleMock('../../_components/inventory-empty.tsx', {
+  defaultExport: (props: any) => {
+    emptyProps = props;
+    return null;
+  }
 });
 moduleMock('../../../utils/localstore/index.ts', {
   namedExports: { IS_FIRST_LOGIN: 'is_first_login', writeState: empty }
@@ -119,22 +179,58 @@ moduleMock('../../_components/source-config/index.tsx', {
 });
 moduleMock('../apis/index.ts', {
   namedExports: {
-    createModel: mock.fn(),
-    queryCatalogItemSpec: mock.fn(),
+    createModel: mock.fn(async () => ({ id: 71 })),
+    queryCatalogItemSpec: () => querySource(),
     queryCatalogList: mock.fn(async () => ({ items: [] }))
   }
 });
 moduleMock('../apis/recipes.ts', {
   namedExports: { queryRecipe: mock.fn() }
 });
+moduleMock('../apis/external-catalog.ts', {
+  namedExports: { queryCatalogPage: mock.fn() }
+});
+moduleMock('../components/catalog/catalog-sources.tsx', {
+  defaultExport: (props: any) => {
+    sourceControls = props;
+    return null;
+  }
+});
+moduleMock('../components/catalog/catalog-details.tsx', {
+  defaultExport: (props: any) => {
+    details = props;
+    return null;
+  }
+});
+moduleMock('../components/catalog/repository-deployment.tsx', {
+  defaultExport: (props: any) => {
+    repository = props;
+    return null;
+  }
+});
+moduleMock('../components/nim-recipes/index.tsx', {
+  namedExports: {
+    NimDeployDrawer: (props: any) => {
+      nim = props;
+      return null;
+    },
+    NimRecipeManager: empty
+  }
+});
 moduleMock('../components/catalog/catalog-list.tsx', {
-  defaultExport: empty
+  defaultExport: ({ dataList, renderItem }: any) => {
+    assert.equal(dataList.length, 1);
+    return renderItem(dataList[0]);
+  }
 });
 moduleMock('../components/catalog/catalog-source-entry.tsx', {
   defaultExport: empty
 });
 moduleMock('../components/deployment/deploy-builtin-modal.tsx', {
-  defaultExport: empty
+  defaultExport: (props: any) => {
+    builtin = props;
+    return null;
+  }
 });
 moduleMock('../components/recipe-management/recipes-view.tsx', {
   defaultExport: (props: any) => {
@@ -160,7 +256,10 @@ moduleMock('../components/recipe/recipe-picker.tsx', {
 moduleMock('../config/index.ts', {
   namedExports: {
     categoryOptions: [],
-    modelSourceMap: { huggingface_value: 'huggingface' }
+    modelSourceMap: {
+      huggingface_value: 'huggingface',
+      modelscope_value: 'model_scope'
+    }
   }
 });
 moduleMock('../config/recipes.ts', {
@@ -211,6 +310,84 @@ test('RecipePicker stays mounted on close so ScrollerModal restores body scroll'
     assert.equal(pickerUnmounts, 0);
     assert.equal(pickerProps.open, false);
     assert.deepEqual(openTransitions, [false, true, false]);
+  } finally {
+    await act(async () => root.unmount());
+    dom.window.close();
+  }
+});
+
+test('playground category opens the catalog and Explore waits for the configured hub', async () => {
+  const dom = new JSDOM('<div id="root"></div>');
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    IS_REACT_ACT_ENVIRONMENT: true
+  });
+  const root = createRoot(document.getElementById('root')!);
+  const original = querySource;
+  let resolve!: (v: { items: { source: string }[] }) => void;
+  querySource = () =>
+    new Promise((r) => {
+      resolve = r;
+    });
+  urlParams = 'category=embedding';
+  try {
+    await act(async () => root.render(createElement(Catalog)));
+    assert.equal(initialFilters.categories, 'embedding');
+    const pending = sourceControls.onExplore();
+    resolve({ items: [{ source: 'model_scope' }] });
+    await act(async () => {
+      await pending;
+    });
+    assert.deepEqual(writeAtom.mock.calls.at(-1)?.arguments, [
+      { source: 'model_scope' }
+    ]);
+    assert.deepEqual(navigate.mock.calls.at(-1)?.arguments, [
+      '/models/deployments'
+    ]);
+  } finally {
+    querySource = original;
+    urlParams = '';
+    await act(async () => root.unmount());
+    dom.window.close();
+  }
+});
+
+test('catalog keeps filters across hubs and passes the active card to the matching deployment drawer', async () => {
+  const dom = new JSDOM('<div id="root"></div>');
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    IS_REACT_ACT_ENVIRONMENT: true
+  });
+  const root = createRoot(document.getElementById('root')!);
+  try {
+    await act(async () => root.render(createElement(Catalog)));
+    assert.equal(sourceControls.source, 'builtin');
+    await act(async () => card.onDeploy());
+    assert.equal(builtin.current.id, 42);
+    await act(async () => builtin.onCancel());
+    assert.equal(query.page, 4);
+    await act(async () => emptyProps.onRetry());
+    assert.equal(query.page, 1);
+    for (const source of ['model_scope', 'huggingface', 'nvcr']) {
+      await act(async () => sourceControls.onChange(source));
+      assert.equal(query.search, 'model');
+      assert.equal(query.categories, 'llm');
+      assert.equal(query.page, 1);
+      assert.equal(card.row.origin, source);
+      await act(async () => card.onDetails());
+      assert.equal(details.row.origin, source);
+      await act(async () => details.onDeploy(details.row));
+      if (source === 'nvcr') {
+        assert.equal(nim.image.image, 'nvcr.io/nim/org/model:2.1.7');
+        await act(async () => nim.onCancel());
+      } else {
+        assert.equal(repository.model.name, 'org/model');
+        assert.equal(repository.model.source, source);
+        await act(async () => repository.onCancel());
+      }
+    }
   } finally {
     await act(async () => root.unmount());
     dom.window.close();

@@ -89,3 +89,65 @@ test('direct deployment from the list retains the variant defaults', async () =>
   assert.equal(picked?.adjusted, false);
   assert.deepEqual(picked?.rendered.backend_parameters, ['--max-num-seqs=64']);
 });
+
+test('a named deployment never substitutes an available variant for a missing one', async () => {
+  const count = renderRecipe.mock.callCount();
+  const missing = await pickDefault('model', detail, {
+    clusterId: 8,
+    preferred: 'removed'
+  });
+  assert.equal(missing.missingSelection, true);
+  assert.equal(missing.picked, undefined);
+  assert.equal(missing.options.length, 2);
+  assert.equal(renderRecipe.mock.callCount(), count);
+  const explicit = await pickDefault('model', detail, {
+    clusterId: 8,
+    preferred: 'selected'
+  });
+  assert.equal(explicit.picked?.variant.name, 'selected');
+  assert.equal(explicit.picked?.fit, 'incompatible');
+  const automatic = await pickDefault('model', detail, { clusterId: 8 });
+  assert.equal(automatic.picked?.variant.name, 'first');
+});
+
+test('a list row keeps its checkpoint and revision while using current feature defaults', async () => {
+  const rowVariant = {
+    ...detail.variants[0],
+    repo_id: 'org/chosen',
+    origin: { source: 'custom', custom_recipe_id: 2, revision: 1 }
+  };
+  const choice = {
+    recipeId: 'model',
+    variant: rowVariant.name,
+    backend: rowVariant.backend,
+    rowVariant,
+    choices: {}
+  };
+  const pick = (variant: any) =>
+    pickDefault(
+      'model',
+      { ...detail, variants: [variant] },
+      {
+        clusterId: 8,
+        preferred: choice
+      }
+    );
+  const count = renderRecipe.mock.callCount();
+  for (const change of [
+    { repo_id: 'org/other' },
+    { backend: 'SGLang' },
+    { origin: { ...rowVariant.origin, revision: 2 } },
+    { origin: { ...rowVariant.origin, custom_recipe_id: 3 } }
+  ]) {
+    assert.equal(
+      (await pick({ ...rowVariant, ...change })).missingSelection,
+      true
+    );
+  }
+  assert.equal(renderRecipe.mock.callCount(), count);
+  const { picked } = await pick(rowVariant);
+  assert.deepEqual(picked?.selection.choices, {
+    tool: { enabled: false, mode: null }
+  });
+  assert.equal(picked?.adjusted, false);
+});

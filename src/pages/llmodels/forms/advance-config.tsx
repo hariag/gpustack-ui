@@ -21,9 +21,11 @@ import VolumeMountsList from './volume-mounts-list';
 
 const AdvanceConfig = ({
   pdActive,
+  singleNode,
   getEnvValueFromEvent
 }: {
   pdActive?: boolean;
+  singleNode?: boolean;
   getEnvValueFromEvent?: (env: FormData['env']) => FormData['env'];
 } = {}) => {
   const intl = useIntl();
@@ -185,6 +187,7 @@ const AdvanceConfig = ({
           style={{ marginBottom: 8 }}
         >
           <CheckboxField
+            disabled={singleNode}
             description={intl.formatMessage({
               id: 'models.form.distribution.tips'
             })}

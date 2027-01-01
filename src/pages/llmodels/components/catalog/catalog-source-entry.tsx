@@ -1,7 +1,11 @@
-import SourceConfigEntry from '@/pages/_components/source-config';
+import SourceConfigDrawer from '@/pages/_components/source-config/drawer';
 import { querySourceProbe } from '@/pages/_components/source-config/probe';
 import type { SourceScopeConfig } from '@/pages/_components/source-config/types';
-import React from 'react';
+import { SettingOutlined } from '@ant-design/icons';
+import { useBodyScroll } from '@gpustack/core-ui';
+import { useIntl } from '@umijs/max';
+import { Button } from 'antd';
+import React, { useState } from 'react';
 import { catalogSourceTemplate } from '../../config';
 
 // The catalog is the one kind that accepts an inline file, so its custom branch
@@ -23,6 +27,34 @@ export const catalogSourceScope: SourceScopeConfig = {
 
 const CatalogSourceEntry: React.FC<{ onSaved?: () => void }> = ({
   onSaved
-}) => <SourceConfigEntry config={catalogSourceScope} onSaved={onSaved} />;
+}) => {
+  const intl = useIntl();
+  const [open, setOpen] = useState(false);
+  const { saveScrollHeight, restoreScrollHeight } = useBodyScroll();
+  return (
+    <>
+      <Button
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        icon={<SettingOutlined />}
+        onClick={() => {
+          saveScrollHeight();
+          setOpen(true);
+        }}
+      >
+        {intl.formatMessage({ id: 'common.source.manage' })}
+      </Button>
+      <SourceConfigDrawer
+        open={open}
+        config={catalogSourceScope}
+        onSaved={onSaved}
+        onCancel={() => {
+          setOpen(false);
+          restoreScrollHeight();
+        }}
+      />
+    </>
+  );
+};
 
 export default CatalogSourceEntry;

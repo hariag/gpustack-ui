@@ -9,6 +9,8 @@ interface CategoriesProps {
   onChange: (value?: string) => void;
 }
 interface CatalogViewProps {
+  hint?: string;
+  loaded?: number;
   total?: number;
   compact: boolean;
   onCompact: (compact: boolean) => void;
@@ -50,6 +52,8 @@ const Categories = ({ value, onChange }: CategoriesProps) => {
   );
 };
 export const CatalogView = ({
+  hint,
+  loaded,
   total,
   compact,
   onCompact
@@ -59,6 +63,12 @@ export const CatalogView = ({
   const list = intl.formatMessage({ id: 'models.view.list' });
   return (
     <Flex align="center" gap={14}>
+      {hint && <span className={styles.total}>{hint}</span>}
+      {loaded !== undefined && (
+        <span className={styles.total}>
+          {intl.formatMessage({ id: 'catalog.hub.loaded' }, { count: loaded })}
+        </span>
+      )}
       {total !== undefined && (
         <span className={styles.total}>
           {intl.formatMessage({ id: 'common.table.total' }, { total })}

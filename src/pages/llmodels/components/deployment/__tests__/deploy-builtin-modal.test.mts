@@ -489,6 +489,32 @@ function resetCatalogRequests() {
   getCatalogSpecs = async () => ({ items: clone(specs) });
 }
 
+test('catalog blocks both the footer and a pending form validation after a tenant switch', async () => {
+  const {setCurrentTenantScope,clearTenantScope} = await import('../../../../../tenant/scope-store.ts');
+  setCurrentTenantScope({kind:'organization',id:17,name:'A',role:'owner'},{emit:false});
+  getBackendOptions = async () => backendOptions('--max-model-len=2048');
+  getCatalogSpecs = async () => ({items:[specB]});
+  store = { replicas: 1 };
+  autoSeedCluster = 1;
+  const submitted = mock.fn(clone);
+  const { root } = await renderCatalog(submitted);
+  try {
+    assert.equal(footerProps.okBtnProps.disabled, false);
+    const validated = childProps.onOk;
+    setCurrentTenantScope({kind:'personal',id:19,name:'B'},{emit:false});
+    await act(async () => {
+      footerProps.onOk();
+      await validated(clone(store));
+    });
+    assert.equal(submitted.mock.callCount(), 0);
+    assert.match(dom.window.document.body.textContent!, /nim.stale/);
+  } finally {
+    await act(async () => root.unmount());
+    clearTenantScope();
+    resetCatalogRequests();
+  }
+});
+
 test('catalog submission stays disabled before a cluster is selected', async () => {
   store = { replicas: 1 };
   const submitted = mock.fn(clone);
@@ -929,6 +955,81 @@ for (const manual of [false, true]) {
     }
   });
 }
+
+test('a cluster switch keeps the replacement chosen in the deployment drawer', async () => {
+  resetCatalogRequests();
+  autoSeedCluster = 1;
+  store = { replicas: 1 };
+  const { root } = await renderCatalog(empty, 'catalog-model', 'first');
+  try {
+    await act(async () =>
+      catalog.onRecipeSelect({
+        recipeId: 'catalog-model',
+        variant: { name: 'replacement' }
+      })
+    );
+    await act(async () => selectCluster(2));
+    assert.equal(
+      pickDefault.mock.calls.at(-1)?.arguments[2].preferred?.variant,
+      'replacement'
+    );
+  } finally {
+    await act(async () => root.unmount());
+    resetCatalogRequests();
+  }
+});
+
+test('only automatic deployment may fall back after a recipe lookup fails', async () => {
+  resetCatalogRequests();
+  autoSeedCluster = 1;
+  store = { replicas: 1 };
+  const fallback = mock.fn(async () => ({ items: [specB] }));
+  getCatalogSpecs = fallback;
+  queryRecipe.mock.mockImplementationOnce(async () => {
+    throw new Error('offline');
+  });
+  const { root } = await renderCatalog(empty);
+  try {
+    assert.equal(fallback.mock.callCount(), 1);
+    assert.equal(footerProps.okBtnProps.disabled, false);
+    assert.equal(store.huggingface_repo_id, specB.huggingface_repo_id);
+  } finally {
+    await act(async () => root.unmount());
+    resetCatalogRequests();
+  }
+});
+
+test('an explicit name never falls back to a catalog spec after lookup errors or empty results', async () => {
+  resetCatalogRequests();
+  autoSeedCluster = 1;
+  store = { replicas: 1 };
+  const fallback = mock.fn(async () => ({ items: [specB] }));
+  getCatalogSpecs = fallback;
+  const submit = mock.fn();
+  queryRecipe.mock.mockImplementationOnce(async () => {
+    throw new Error('offline');
+  });
+  const { root } = await renderCatalog(submit, 'catalog-model', 'removed');
+  try {
+    assert.equal(fallback.mock.callCount(), 0);
+    assert.equal(footerProps.okBtnProps.disabled, true);
+    assert.equal(queryRecipe.mock.calls.at(-1)?.arguments[1].skipErrorHandler, false);
+    await act(async () => footerProps.onOk());
+    assert.equal(submit.mock.callCount(), 0);
+    queryRecipe.mock.mockImplementationOnce(async () => ({ variants: [] }));
+    pickDefault.mock.mockImplementationOnce(async () => ({
+      missingSelection: true,
+      options: []
+    }));
+    await act(async () => selectCluster(2));
+    assert.equal(fallback.mock.callCount(), 0);
+    assert.deepEqual(catalog.recipeConfig.notices, ['models.recipe.manage.changed']);
+    assert.equal(store.huggingface_repo_id, undefined);
+  } finally {
+    await act(async () => root.unmount());
+    resetCatalogRequests();
+  }
+});
 
 test('a failed builder lookup cannot fall back to a different catalog spec', async () => {
   resetCatalogRequests();

@@ -21,6 +21,36 @@ export interface RecipeDefault {
   adjusted?: boolean;
 }
 
+/** A list row identifies a configuration without overriding its feature defaults. */
+export interface RecipeRowSelection extends RecipeSelection {
+  rowVariant: RecipeVariant;
+}
+
+const isRowSelection = (
+  selection?: RecipeSelection
+): selection is RecipeRowSelection => !!selection && 'rowVariant' in selection;
+
+// Labels and fit diagnostics can differ by cluster. The checkpoint, execution
+// settings and custom recipe revision must still describe the selected row.
+const rowIdentity = (variant: RecipeVariant) =>
+  _.pick(variant, [
+    'backend',
+    'backend_version',
+    'repo_id',
+    'source',
+    'quantization',
+    'mode',
+    'strategy',
+    'backend_parameters',
+    'env',
+    'deployment',
+    'disaggregation',
+    'origin.source',
+    'origin.custom_recipe_id',
+    'origin.owner_principal_id',
+    'origin.revision'
+  ]);
+
 type LoadOptions = {
   clusterId: number;
   source?: RecipeModelSource;
@@ -144,6 +174,9 @@ export const pickDefault = async (
   missingSelection?: boolean;
   options: RecipeOptionItem[];
 }> => {
+  if (options.preferred != null && !detail.variants?.length) {
+    return { missingSelection: true, options: [] };
+  }
   const offered = await loadRecipeOptions(recipeId, detail, options);
   const selection =
     typeof options.preferred === 'object' ? options.preferred : undefined;
@@ -152,13 +185,15 @@ export const pickDefault = async (
       ? options.preferred
       : selection?.variant;
   const preferred = offered.find((o) => o.variant.name === name);
+  const row = isRowSelection(selection) ? selection.rowVariant : undefined;
   // A cluster may expose a different organization's configurations. Never
-  // transfer builder settings to a different variant.
+  // replace a named configuration with the first compatible one.
   if (
-    selection &&
+    options.preferred != null &&
     (!preferred ||
-      (selection.recipeId && selection.recipeId !== recipeId) ||
-      preferred.variant.backend !== selection.backend)
+      (selection?.recipeId && selection.recipeId !== recipeId) ||
+      (selection && preferred.variant.backend !== selection.backend) ||
+      (row && !_.isEqual(rowIdentity(row), rowIdentity(preferred.variant))))
   ) {
     return { missingSelection: true, options: offered };
   }
@@ -170,7 +205,12 @@ export const pickDefault = async (
     return { options: offered };
   }
   return {
-    picked: await renderOption(item, detail, options, selection),
+    picked: await renderOption(
+      item,
+      detail,
+      options,
+      row ? undefined : selection
+    ),
     options: offered
   };
 };

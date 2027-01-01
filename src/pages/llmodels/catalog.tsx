@@ -3,7 +3,6 @@ import { PageAction } from '@/config';
 import useTableFetch from '@/hooks/use-table-fetch';
 import InventoryEmpty from '@/pages/_components/inventory-empty';
 import { IS_FIRST_LOGIN, writeState } from '@/utils/localstore/index';
-import { SearchOutlined } from '@ant-design/icons';
 import {
   FilterBar,
   IconFont,
@@ -11,19 +10,32 @@ import {
   useBodyScroll
 } from '@gpustack/core-ui';
 import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
-import { Button, Segmented, Space, message } from 'antd';
+import { Segmented, message } from 'antd';
 import { useAtom } from 'jotai';
 import _ from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
 import PageBox, { HeaderLeft, HeaderRight } from '../_components/page-box';
 import { useSourceConfigVisible } from '../_components/source-config';
 import { createModel, queryCatalogItemSpec, queryCatalogList } from './apis';
+import { queryCatalogPage } from './apis/external-catalog';
 import { queryRecipe } from './apis/recipes';
+import CatalogDetails from './components/catalog/catalog-details';
 import CatalogItem from './components/catalog/catalog-item';
 import CatalogList from './components/catalog/catalog-list';
 import CatalogSourceEntry from './components/catalog/catalog-source-entry';
+import CatalogSources from './components/catalog/catalog-sources';
 import Categories, { CatalogView } from './components/catalog/categories';
+import {
+  catalogCount,
+  deploymentTarget,
+  type CatalogRow,
+  type CatalogSource,
+  type DeploymentTarget
+} from './components/catalog/external-catalog';
+import ImageVersionDialog from './components/catalog/image-version-dialog';
+import RepositoryDeployment from './components/catalog/repository-deployment';
 import DelopyBuiltInModal from './components/deployment/deploy-builtin-modal';
+import { NimDeployDrawer, NimRecipeManager } from './components/nim-recipes';
 import RecipesView from './components/recipe-management/recipes-view';
 import RecipePicker from './components/recipe/recipe-picker';
 import { modelSourceMap } from './config';
@@ -33,7 +45,7 @@ import {
   RecipeVariantRow,
   recipeCard
 } from './config/recipes';
-import { CatalogItem as CatalogItemType, FormData } from './config/types';
+import { FormData } from './config/types';
 import styles from './style/model-surface.module.less';
 
 const ViewMap = {
@@ -48,6 +60,9 @@ const Catalog: React.FC = () => {
   )?.value;
   const intl = useIntl();
   const [compact, setCompact] = useState(false);
+  const [details, setDetails] = useState<CatalogRow>();
+  const [target, setTarget] = useState<DeploymentTarget>();
+  const [recipeType, setRecipeType] = useState('platform');
   // The cards to browse and deploy, or the recipes behind them to manage.
   const [view, setView] = useState(ViewMap.Models);
   // Gated here rather than inside the entry: a `Space` item that renders
@@ -62,17 +77,21 @@ const Catalog: React.FC = () => {
     handleQueryChange,
     loadMore,
     handleNameChange
-  } = useTableFetch<CatalogItemType>({
+  } = useTableFetch<CatalogRow>({
     inlineErrors: true,
-    fetchAPI: queryCatalogList,
+    fetchAPI: queryCatalogPage,
     watch: false,
     isInfiniteScroll: true,
     defaultQueryParams: {
+      origin: 'builtin',
       ...(initialCategory ? { categories: initialCategory } : {}),
       perPage: 24
     }
   });
   const { saveScrollHeight, restoreScrollHeight } = useBodyScroll();
+  const source: CatalogSource = queryParams.origin;
+  const rows = dataSource.dataList.filter((row) => row.origin === source);
+  const loadingFirstPage = dataSource.loading && queryParams.page === 1;
   const navigate = useNavigate();
 
   const [openDeployModal, setOpenDeployModal] = useState<any>({
@@ -84,6 +103,7 @@ const Catalog: React.FC = () => {
   const [, setModelsExpandKeys] = useAtom(modelsExpandKeysAtom);
   const [, setModelsSession] = useAtom(modelsSessionAtom);
   const sourceRef = React.useRef<string>('');
+  const sourceLookup = React.useRef<Promise<string> | null>(null);
 
   const [browsing, setBrowsing] = useState<{
     open: boolean;
@@ -105,16 +125,39 @@ const Catalog: React.FC = () => {
     restoreScrollHeight();
   };
 
-  const handleOnDeploy = useCallback(async (item: CatalogItemType) => {
+  const handleOnDeploy = (row: CatalogRow) => {
+    if (row.origin !== source) return;
     deployRequest.current++;
+    setDetails(undefined);
     saveScrollHeight();
+    if (row.origin !== 'builtin') {
+      const next = deploymentTarget(row.item);
+      if (!next) {
+        message.error(intl.formatMessage({ id: 'catalog.hub.unavailable' }));
+        restoreScrollHeight();
+        return;
+      }
+      setTarget(next);
+      return;
+    }
     setOpenDeployModal({
       show: true,
       source: sourceRef.current,
-      current: item,
+      current: row.item,
       width: 600
     });
-  }, []);
+  };
+
+  const created = ({ id }: { id: number }) => {
+    writeState(IS_FIRST_LOGIN, false);
+    setTarget(undefined);
+    setModelsExpandKeys([id]);
+    navigate('/models/deployments');
+  };
+  const cancelExternal = () => {
+    setTarget(undefined);
+    restoreScrollHeight();
+  };
 
   const handleCreateModel = useCallback(
     async (data: FormData) => {
@@ -124,14 +167,12 @@ const Catalog: React.FC = () => {
             ..._.omit(data, ['size', 'quantization'])
           }
         });
-        writeState(IS_FIRST_LOGIN, false);
         setOpenDeployModal({
           ...openDeployModal,
           show: false
         });
         message.success(intl.formatMessage({ id: 'common.message.success' }));
-        setModelsExpandKeys([modelData.id]);
-        navigate('/models/deployments');
+        created(modelData);
       } catch (error) {}
     },
     [openDeployModal]
@@ -145,11 +186,17 @@ const Catalog: React.FC = () => {
   };
 
   const handleDeployFromOtherHubs = async () => {
-    try {
-      setModelsSession({
-        source: sourceRef.current || modelSourceMap.huggingface_value
-      });
-    } catch (error) {}
+    const ticket = ++deployRequest.current;
+    const lookup = sourceLookup.current;
+    const configured = await lookup;
+    if (ticket !== deployRequest.current || lookup !== sourceLookup.current)
+      return;
+    setModelsSession({
+      source:
+        configured === modelSourceMap.modelscope_value
+          ? configured
+          : modelSourceMap.huggingface_value
+    });
     navigate('/models/deployments');
   };
 
@@ -157,24 +204,33 @@ const Catalog: React.FC = () => {
     fetchData({ query: { ...queryParams, page: 1 } });
   };
 
+  const changeSource = (origin: CatalogSource) => {
+    deployRequest.current++;
+    setDetails(undefined);
+    handleQueryChange({ origin, page: 1 });
+  };
+
+  const firstBuiltin = rows.find(
+    (row) => row.origin === 'builtin' && row.item.id
+  );
   useEffect(() => {
-    if (dataSource.loadend) {
-      const getCatalogSource = async () => {
-        try {
-          // A model only upstream has no catalog id.
-          const id = dataSource.dataList?.find((item) => item.id)?.id;
-          if (id) {
-            const res: any = await queryCatalogItemSpec({
-              id,
-              cluster_id: null
-            });
-            sourceRef.current = res?.items?.[0]?.source;
-          }
-        } catch (error) {}
-      };
-      getCatalogSource();
-    }
-  }, [dataSource.loadend]);
+    const firstId =
+      firstBuiltin?.origin === 'builtin' ? firstBuiltin.item.id : undefined;
+    sourceRef.current = '';
+    if (!firstId) return;
+    // A fast click on Explore must not default to HF while the configured
+    // hub is still loading. A refreshed catalog supersedes this lookup.
+    const lookup = queryCatalogItemSpec({ id: firstId, cluster_id: null })
+      .then((res) => res?.items?.[0]?.source || '')
+      .catch(() => '');
+    sourceLookup.current = lookup;
+    void lookup.then((configured) => {
+      if (sourceLookup.current === lookup) sourceRef.current = configured;
+    });
+    return () => {
+      sourceLookup.current = null;
+    };
+  }, [firstBuiltin]);
 
   const title = (
     <div className="flex items-center">
@@ -263,40 +319,89 @@ const Catalog: React.FC = () => {
     <PageBox filterKey={filterKey}>
       <HeaderLeft>{title}</HeaderLeft>
       {view === ViewMap.Recipes ? (
-        <RecipesView
-          onBrowse={(row) => {
-            deployRequest.current++;
-            setBrowsing({ open: true, row });
-          }}
-          onDeploy={handleDeployRecipe}
-        />
+        <>
+          <HeaderRight>
+            <Segmented
+              value={recipeType}
+              onChange={(next) => {
+                deployRequest.current++;
+                setRecipeType(next);
+              }}
+              options={[
+                {
+                  value: 'platform',
+                  label: intl.formatMessage({
+                    id: 'catalog.hub.platformRecipes'
+                  })
+                },
+                {
+                  value: 'nim',
+                  label: intl.formatMessage({ id: 'catalog.hub.nimRecipes' })
+                }
+              ]}
+            />
+          </HeaderRight>
+          {recipeType === 'nim' ? (
+            <NimRecipeManager />
+          ) : (
+            <RecipesView
+              onBrowse={(row) => {
+                deployRequest.current++;
+                setBrowsing({ open: true, row });
+              }}
+              onDeploy={handleDeployRecipe}
+            />
+          )}
+        </>
       ) : (
         <>
           <HeaderRight>
-            <Space size={12}>
+            <CatalogSources
+              source={source}
+              onChange={changeSource}
+              onExplore={handleDeployFromOtherHubs}
+            >
               {showSourceEntry && <CatalogSourceEntry onSaved={handleSearch} />}
-              <Button
-                icon={<SearchOutlined />}
-                type="primary"
-                onClick={handleDeployFromOtherHubs}
-              >
-                {intl.formatMessage({ id: 'models.catalog.button.explore' })}
-              </Button>
-            </Space>
+            </CatalogSources>
           </HeaderRight>
           <FilterBar
             key={filterKey}
             showSelect={false}
+            inputProps={{
+              defaultValue: queryParams.search,
+              maxLength: source === 'builtin' ? undefined : 160
+            }}
+            inputHolder={
+              source === 'builtin'
+                ? undefined
+                : intl.formatMessage({
+                    id:
+                      source === 'nvcr'
+                        ? 'catalog.hub.searchImage'
+                        : 'catalog.hub.searchRepo'
+                  })
+            }
             handleSearch={handleSearch}
             handleInputChange={handleNameChange}
             widths={{ input: 300, select: 200 }}
             right={
               <CatalogView
-                total={
-                  dataSource.loadend && !dataSource.loadError
-                    ? dataSource.total
+                hint={
+                  source === 'nvcr'
+                    ? intl.formatMessage({ id: 'catalog.hub.images' })
                     : undefined
                 }
+                {...(dataSource.loadend &&
+                !dataSource.loadError &&
+                !loadingFirstPage
+                  ? catalogCount(
+                      source,
+                      rows.length,
+                      dataSource.total,
+                      queryParams.page,
+                      dataSource.totalPage
+                    )
+                  : {})}
                 compact={compact}
                 onCompact={setCompact}
               />
@@ -308,7 +413,7 @@ const Catalog: React.FC = () => {
           />
           <InfiniteScrollerProvider
             value={{
-              total: dataSource.totalPage,
+              total: loadingFirstPage ? 0 : dataSource.totalPage,
               current: queryParams.page,
               loading: dataSource.loading,
               refresh: loadMore,
@@ -316,32 +421,44 @@ const Catalog: React.FC = () => {
             }}
           >
             <CatalogList
-              dataList={dataSource.dataList}
+              key={source}
+              dataList={loadingFirstPage ? [] : rows}
               loading={dataSource.loading}
               compact={compact}
               renderItem={(item) => (
                 <CatalogItem
-                  data={item}
+                  row={item}
                   compact={compact}
-                  onClick={handleOnDeploy}
+                  onDetails={() => setDetails(item)}
+                  onDeploy={() => handleOnDeploy(item)}
                 />
               )}
-              isFirst={!dataSource.loadend}
+              isFirst={!dataSource.loadend || loadingFirstPage}
             ></CatalogList>
             <InventoryEmpty
               {...emptyActions}
+              onRetry={() => handleQueryChange({ page: 1 })}
               minHeight="calc(100vh - 300px)"
               loading={dataSource.loading}
               loadend={dataSource.loadend}
-              dataSource={dataSource.dataList}
+              dataSource={rows}
               image={<IconFont type="icon-layers" />}
-              filters={_.omit(queryParams, ['sort_by'])}
-              onReset={() => emptyActions.onReset({ categories: undefined })}
+              filters={_.omit(queryParams, ['sort_by', 'origin'])}
+              onReset={() =>
+                emptyActions.onReset({ origin: source, categories: undefined })
+              }
               noFoundText={intl.formatMessage({
                 id: 'noresult.catalog.nofound'
               })}
               title={intl.formatMessage({ id: 'noresult.catalog.title' })}
-              subTitle={intl.formatMessage({ id: 'noresult.catalog.subTitle' })}
+              subTitle={intl.formatMessage({
+                id:
+                  source === 'builtin'
+                    ? 'noresult.catalog.subTitle'
+                    : source === 'nvcr'
+                      ? 'catalog.hub.emptyImages'
+                      : 'catalog.hub.emptyRepo'
+              })}
             ></InventoryEmpty>
           </InfiniteScrollerProvider>
         </>
@@ -365,6 +482,35 @@ const Catalog: React.FC = () => {
         onCancel={() => setBrowsing((state) => ({ ...state, open: false }))}
       />
       {deployModal}
+      {details && (
+        <CatalogDetails
+          row={details}
+          onClose={() => setDetails(undefined)}
+          onDeploy={handleOnDeploy}
+        />
+      )}
+      {target?.kind === 'repository' && (
+        <RepositoryDeployment
+          model={target.model}
+          onCancel={cancelExternal}
+          onSubmit={handleCreateModel}
+        />
+      )}
+      {target?.kind === 'version' && (
+        <ImageVersionDialog
+          target={target}
+          onCancel={cancelExternal}
+          onConfirm={setTarget}
+        />
+      )}
+      {target?.kind === 'nim' && (
+        <NimDeployDrawer
+          open
+          image={target.image}
+          onCancel={cancelExternal}
+          onSuccess={created}
+        />
+      )}
     </PageBox>
   );
 };

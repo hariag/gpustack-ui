@@ -45,6 +45,8 @@ import DeploymentEvaluationPanel, {
   type PDEvaluationState
 } from './evaluation-panel';
 import { resolveRuntimeChoice } from './runtime-choice';
+import StaleDraft from './stale-draft';
+import { useDraftTenant } from './use-draft-tenant';
 
 const pickFieldsFromSpec = [
   'meta',
@@ -97,6 +99,7 @@ type AddModalProps = {
   width?: string | number;
   initialValues?: any;
   deploymentType?: 'modelList' | 'modelFiles';
+  snapshot?: { locked: boolean; control: React.ReactNode };
   clusterList: ClusterOption[];
   onOk: (values: FormData) => void;
   onCancel: () => void;
@@ -145,6 +148,7 @@ const AddModal: FC<AddModalProps> = (props) => {
   const { onSelectModel } = useSelectModel({ gpuOptions: [] });
   const form = useRef<any>({});
   const intl = useIntl();
+  const tenant = useDraftTenant(open);
   const [selectedModel, setSelectedModel] = useState<any>({});
   const [collapsed, setCollapsed] = useState<boolean>(false);
   const [isGGUF, setIsGGUF] = useState<boolean>(false);
@@ -208,6 +212,7 @@ const AddModal: FC<AddModalProps> = (props) => {
     forceRefreshDefaults?: boolean;
     options?: EvaluationChangeOptions;
   }) => {
+    if (!tenant.current()) return;
     if (
       data.options?.policyChanged &&
       evaluateStateRef.current.state === EvaluateProccess.model
@@ -263,6 +268,7 @@ const AddModal: FC<AddModalProps> = (props) => {
 
     if (
       requestDefaults &&
+      tenant.current() &&
       evaluateRes &&
       !evaluateRes.error &&
       !userEditedBackendParamsRef.current &&
@@ -325,7 +331,7 @@ const AddModal: FC<AddModalProps> = (props) => {
 
   const { run: onSelectFile } = useDeferredRequest(
     async (item: any, modelInfo: any, requestId: number) => {
-      if (requestId !== requestModelIdRef.current) return;
+      if (requestId !== requestModelIdRef.current || !tenant.current()) return;
       unlockWarningStatus();
 
       const requestModelId = updateRequestModelId();
@@ -354,7 +360,11 @@ const AddModal: FC<AddModalProps> = (props) => {
       });
 
       // for cancel evaluate request case or stale session
-      if (!evaluateRes || requestModelId !== requestModelIdRef.current) {
+      if (
+        !evaluateRes ||
+        requestModelId !== requestModelIdRef.current ||
+        !tenant.current()
+      ) {
         return;
       }
 
@@ -618,7 +628,7 @@ const AddModal: FC<AddModalProps> = (props) => {
   };
 
   const handleOnOk = async (allValues: FormData) => {
-    if (blocked || !isSubmissionCurrent()) {
+    if (!tenant.current() || blocked || !isSubmissionCurrent()) {
       onFinishFailed();
       return;
     }
@@ -632,7 +642,7 @@ const AddModal: FC<AddModalProps> = (props) => {
   };
 
   const handleSumit = () => {
-    if (blocked || submitloadingRef.current) {
+    if (!tenant.current() || blocked || submitloadingRef.current) {
       return;
     }
     beginSubmission();
@@ -735,7 +745,7 @@ const AddModal: FC<AddModalProps> = (props) => {
     await new Promise((resolve) => {
       setTimeout(resolve, 100);
     });
-    if (sessionId !== openSessionIdRef.current) {
+    if (sessionId !== openSessionIdRef.current || !tenant.current()) {
       return;
     }
     const clusterId = initClusterId();
@@ -747,7 +757,7 @@ const AddModal: FC<AddModalProps> = (props) => {
         clusterId: clusterId
       })
     ]);
-    if (sessionId !== openSessionIdRef.current) {
+    if (sessionId !== openSessionIdRef.current || !tenant.current()) {
       return;
     }
 
@@ -855,6 +865,8 @@ const AddModal: FC<AddModalProps> = (props) => {
       });
     };
   }, [open, clusterList, initialValues?.cluster_id, isGGUFProp]);
+
+  if (tenant.stale) return <StaleDraft onCancel={handleCancel} />;
 
   return (
     <GSDrawer
@@ -969,6 +981,7 @@ const AddModal: FC<AddModalProps> = (props) => {
                 )}
               <DataForm
                 open={open}
+                snapshot={props.snapshot}
                 formKey={DeployFormKeyMap.DEPLOYMENT}
                 initialValues={initialValues}
                 source={source}

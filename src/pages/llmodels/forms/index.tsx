@@ -149,6 +149,7 @@ const getCatalogModelFields = (values: Partial<FormData>) => ({
 
 interface DataFormProps {
   open?: boolean;
+  snapshot?: { locked: boolean; control: React.ReactNode };
   modelId?: number;
   deploymentReplicas?: number;
   expectedSavedRevision?: number;
@@ -1672,6 +1673,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
             onClusterSeed={handleClusterSeed}
             onSourceChange={onSourceChange}
           ></BasicForm>
+          {props.snapshot?.control}
           <CollapsePanel
             activeKey={activeKey}
             accordion={false}
@@ -1844,6 +1846,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
                 children: (
                   <AdvanceConfig
                     pdActive={pdEffects.enabled}
+                    singleNode={props.snapshot?.locked}
                     getEnvValueFromEvent={
                       formKey === DeployFormKeyMap.CATALOG
                         ? recordCatalogEnvEdit

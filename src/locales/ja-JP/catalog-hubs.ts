@@ -1,0 +1,51 @@
+export default {
+  'catalog.hub.chooseVersion': 'バージョンを指定',
+  'catalog.hub.notSupported': '未対応',
+  'catalog.hub.versionHint':
+    '公開済みのタグまたは SHA256 ダイジェストを入力してください。固定バージョンが必要なため latest は使用できません。',
+  'catalog.hub.versionInput': 'イメージタグまたは sha256:…',
+  'catalog.hub.badVersion':
+    '固定タグ、または sha256: に続けて小文字の 16 進数 64 桁を入力してください。',
+  'catalog.hub.unsupportedFamily':
+    '標準の vLLM および SGLang Model-Free NIM のみ対応しています。この系列はデプロイできません。',
+  'catalog.hub.invalidReference':
+    'イメージのリポジトリパスまたはバージョン形式に対応していません。元のアドレスを確認してください。',
+  'catalog.hub.domestic': '中国ミラー',
+  'catalog.hub.unclassified': '未分類',
+  'catalog.hub.lockRevision': 'リポジトリのバージョンを固定',
+  'catalog.hub.lockImpact':
+    'このコミットのリポジトリ全体を取得します。各レプリカは単一ノードで実行し、ノード間推論はオフになります。複数ロール、プリフィルとデコードの分離、LoRA、投機的デコードは使用できません。',
+  'catalog.hub.lockConflict':
+    'リポジトリ全体を選び、複数ロール、プリフィルとデコードの分離、LoRA、投機的デコードを無効にするか、バージョンの固定を解除してください。',
+  'catalog.hub.reservedRevision':
+    '環境変数 TOKENFLASH_SOURCE_REVISION を削除し、バージョン固定スイッチを使用してください。',
+  'catalog.hub.loaded': '{count} 件を読み込み済み',
+  'catalog.hub.builtin': 'システム標準',
+  'catalog.hub.visit': '{name} を開く',
+  'catalog.hub.searchImage': 'イメージ名または参照先',
+  'catalog.hub.searchRepo': 'モデル名またはリポジトリ ID',
+  'catalog.hub.images': 'NVIDIA NIM イメージ · nvcr.io',
+  'catalog.hub.emptyImages':
+    'このカタログには利用可能な NVIDIA NIM イメージはありません。',
+  'catalog.hub.emptyRepo': 'この提供元に利用可能なモデルはありません。',
+  'catalog.hub.copyImage': '参照をコピー',
+  'catalog.hub.copyRepo': 'リポジトリ ID をコピー',
+  'catalog.hub.image': '実行イメージ',
+  'catalog.hub.details': 'モデル詳細',
+  'catalog.hub.imageDetails': 'イメージ詳細',
+  'catalog.hub.author': '公開元',
+  'catalog.hub.tags': 'タグ',
+  'catalog.hub.categories': 'タスク種別',
+  'catalog.hub.license': 'ライセンス',
+  'catalog.hub.updated': '最終更新',
+  'catalog.hub.downloads': 'ダウンロード数',
+  'catalog.hub.notes': 'デプロイ手順',
+  'catalog.hub.unavailable':
+    '有効なリポジトリ ID または完全なイメージ参照がありません。カタログを更新してください。',
+  'catalog.hub.mismatch':
+    'デプロイ元またはファイルが変わりました。カタログで再選択してください。',
+  'catalog.hub.detailError':
+    '詳細を読み込めません。再試行するかカタログを更新してください。',
+  'catalog.hub.platformRecipes': 'プラットフォームレシピ',
+  'catalog.hub.nimRecipes': 'NIM レシピ'
+};

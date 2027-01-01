@@ -24,7 +24,7 @@ import { Flex, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
-import _ from 'lodash';
+
 import { useMemo, type CSSProperties } from 'react';
 import ModelTag from '../../_components/model-tag';
 import { MarkerReasons, markerTexts } from '../components/pd/pd-markers';
@@ -50,7 +50,7 @@ import {
 import { getDeploymentStatus } from '../utils/deployment-status';
 import { selectPrimaryActiveRouteTarget } from '../utils/model-routes';
 
-interface ActionItem {
+type ActionItem = {
   label: string;
   key: string;
   icon: React.ReactNode;
@@ -58,7 +58,7 @@ interface ActionItem {
     danger?: boolean;
     disabled?: boolean;
   };
-}
+};
 
 const useStyles = createStyles(({ css }) => ({
   cellText: css`
@@ -243,7 +243,7 @@ const useModelsColumns = ({
   const { styles } = useStyles();
 
   const setModelActionList = useMemoizedFn((record: any) => {
-    const filteredActions = _.filter(ActionList, (action: any) => {
+    const filteredActions = ActionList.filter((action) => {
       if (action.key === 'chat') {
         // `isModelServable` is the whole servability half of this gate: under
         // PD a running-instance count no longer implies the model can answer
@@ -279,6 +279,14 @@ const useModelsColumns = ({
         return systemConfig?.showMonitoring;
       }
       if (action.key === 'saveRecipe') {
+        if (record.env?.TOKENFLASH_NIM_MODE) {
+          return (
+            !!canSaveRecipe &&
+            record.ready_replicas > 0 &&
+            !!record.env.TOKENFLASH_NIM_RECIPE_ID &&
+            !!record.env.TOKENFLASH_NIM_RECIPE_SHA256
+          );
+        }
         return (
           !!canSaveRecipe &&
           record.backend !== backendOptionsMap.custom &&

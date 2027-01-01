@@ -1,0 +1,103 @@
+.sources:global(.ant-segmented) {
+  background: color-mix(
+    in srgb,
+    var(--ant-color-bg-container) 64%,
+    transparent
+  );
+  border: 1px solid var(--ant-color-border-secondary);
+  padding: 3px;
+  border-radius: var(--ant-border-radius-lg);
+  color: var(--ant-color-text-secondary);
+  :global(.ant-segmented-item-label) {
+    line-height: 32px;
+    padding-inline: 14px;
+    display: flex;
+    align-items: center;
+  }
+  :global(.ant-segmented-item-selected) {
+    position: relative;
+    font-weight: 500;
+    color: var(--ant-color-primary-text);
+    background: var(--ant-color-bg-container);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 36% 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--ant-color-primary);
+    }
+  }
+}
+.titleLink {
+  display: block;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  &:hover,
+  &:focus-visible {
+    color: var(--ant-color-primary-text);
+  }
+}
+.image {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--ant-padding-xs);
+  color: var(--ant-color-text-secondary);
+  border-radius: var(--ant-border-radius-sm);
+  background: var(--ais-soft);
+  font: 13px/18px var(--ant-font-family-code);
+}
+.namespace,
+.imageName {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.namespace {
+  flex: 0 2 auto;
+}
+.imageName {
+  flex: 0 0 auto;
+  max-width: 100%;
+  color: var(--ant-color-text);
+  font-weight: 500;
+}
+.domestic {
+  flex: none;
+  color: var(--ant-color-primary-text);
+  background: var(--ais-soft);
+  font-size: var(--ant-font-size-sm);
+  padding-inline: 6px;
+  border-radius: var(--ant-border-radius-sm);
+}
+.nvidia {
+  display: inline-block;
+  vertical-align: middle;
+}
+.detail {
+  overflow-wrap: anywhere;
+  :global(.ant-descriptions-item-label) {
+    min-width: 108px;
+  }
+}
+.description {
+  white-space: pre-line;
+  color: var(--ant-color-text-secondary);
+}
+.provider {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 44px;
+  width: 44px;
+  border-radius: 28%;
+  background: var(--ais-soft);
+}

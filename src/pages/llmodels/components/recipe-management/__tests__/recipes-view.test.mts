@@ -242,6 +242,8 @@ test('any-model recipes keep Deploy disabled and Edit in the menu', async (t) =>
       recipe_title: 'Model',
       variant: {
         name: 'custom',
+        backend: 'vLLM',
+        repo_id: 'org/model',
         origin: { source: 'custom', custom_recipe_id: 1, revision: 'rev' }
       }
     };
@@ -257,6 +259,15 @@ test('any-model recipes keep Deploy disabled and Edit in the menu', async (t) =>
     assert.equal(items[1].key, 'edit');
     await onSelect('deploy');
     assert.equal(onDeploy.mock.callCount(), generic ? 0 : 1);
+    if (!generic) {
+      assert.deepEqual(onDeploy.mock.calls[0].arguments[1], {
+        recipeId: row.recipe_id,
+        variant: row.variant.name,
+        backend: row.variant.backend,
+        rowVariant: row.variant,
+        choices: {}
+      });
+    }
   }
 });
 
