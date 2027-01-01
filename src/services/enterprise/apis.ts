@@ -53,6 +53,16 @@ export interface BrandingConfig {
   hide_update_check: boolean;
 }
 
+export interface SettingPublic {
+  key: string;
+  revision: number;
+  source: 'default' | 'deployment' | 'settings';
+  editable: boolean;
+  value: Record<string, any>;
+  secrets_set: string[];
+  locked_by: string[];
+}
+
 export interface BrandingPublic extends BrandingConfig {
   assets: Record<string, string | null>;
   etag: string;
@@ -94,11 +104,14 @@ export interface OrganizationMember {
   id?: number;
   principal_id: number;
   principal_kind?: string;
+  principal_name?: string;
+  principal_display_name?: string;
+  principal_description?: string | null;
   name?: string;
   display_name?: string;
   role: 'owner' | 'member';
   source?: string;
-  effective_via_group?: string | null;
+  effective_via_group?: boolean | string | null;
 }
 
 export interface UserGroupItem {
@@ -442,7 +455,10 @@ export interface HAStatus {
   replicas: ServerReplicaInfo[];
 }
 
-const API = '/v2';
+// Umi `request` already uses `baseURL: '/v2'` (see src/app.tsx).
+// Native `fetch` helpers (downloadBlob) need the explicit '/v2' prefix.
+const API = '';
+const FETCH_API = '/v2';
 
 // Helper for downloading authenticated binary exports (CSV / XLSX).
 export async function downloadBlob(
@@ -482,10 +498,22 @@ export const queryBranding = () =>
     skipErrorHandler: true
   });
 
-export const updateBranding = (data: Partial<BrandingConfig>) =>
-  request<BrandingConfig>(`${API}/system/settings/branding`, {
+export const queryBrandingSetting = () =>
+  request<SettingPublic>(`${API}/system/settings/branding`, {
+    method: 'GET',
+    skipErrorHandler: true
+  });
+
+export const updateBranding = (
+  expectedRevision: number,
+  changes: Partial<BrandingConfig>
+) =>
+  request<SettingPublic>(`${API}/system/settings/branding`, {
     method: 'PATCH',
-    data
+    data: {
+      expected_revision: expectedRevision,
+      changes
+    }
   });
 
 export const uploadBrandingAsset = (slot: BrandingSlot, file: File) => {
@@ -554,12 +582,25 @@ export const queryOrganizationMembers = (orgId: number) =>
 
 export const addOrganizationMember = (
   orgId: number,
-  data: { principal_id: number; role: 'owner' | 'member' }
-) =>
-  request<OrganizationMember>(`${API}/organizations/${orgId}/members`, {
-    method: 'POST',
-    data
-  });
+  data: {
+    principal_id?: number;
+    principal_ids?: number[];
+    role: 'owner' | 'member';
+  }
+) => {
+  const principalIds =
+    data.principal_ids ?? (data.principal_id != null ? [data.principal_id] : []);
+  return request<OrganizationMember[]>(
+    `${API}/organizations/${orgId}/members`,
+    {
+      method: 'POST',
+      data: {
+        principal_ids: principalIds,
+        role: data.role
+      }
+    }
+  );
+};
 
 export const updateOrganizationMember = (
   orgId: number,
@@ -598,13 +639,12 @@ export const queryUserGroups = (params?: {
 
 export const createUserGroup = (data: {
   name: string;
-  display_name?: string;
-  description?: string;
+  description?: string | null;
 }) => request<UserGroupItem>(`${API}/groups`, { method: 'POST', data });
 
 export const updateUserGroup = (
   id: number,
-  data: { display_name?: string; description?: string }
+  data: { name: string; description?: string | null }
 ) => request<UserGroupItem>(`${API}/groups/${id}`, { method: 'PUT', data });
 
 export const deleteUserGroup = (id: number) =>
@@ -615,10 +655,10 @@ export const queryGroupMembers = (groupId: number) =>
     method: 'GET'
   });
 
-export const addGroupMember = (groupId: number, user_id: number) =>
-  request<any>(`${API}/groups/${groupId}/members`, {
+export const addGroupMember = (groupId: number, userId: number | number[]) =>
+  request<UserGroupMember[]>(`${API}/groups/${groupId}/members`, {
     method: 'POST',
-    data: { user_id }
+    data: { user_ids: Array.isArray(userId) ? userId : [userId] }
   });
 
 export const removeGroupMember = (groupId: number, userId: number) =>
@@ -689,7 +729,7 @@ export const exportManagementAudit = (data: {
   actor_ip?: string;
 }) =>
   downloadBlob(
-    `${API}/audit/management/export`,
+    `${FETCH_API}/audit/management/export`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -839,15 +879,19 @@ export const updateAlertRule = (id: number, data: Partial<AlertRuleItem>) =>
 export const deleteAlertRule = (id: number) =>
   request<void>(`${API}/alerts/rules/${id}`, { method: 'DELETE' });
 
-export const queryAlertEvents = (params?: {
-  page?: number;
-  perPage?: number;
-  status?: string;
-  severity?: string;
-}) =>
+export const queryAlertEvents = (
+  params?: {
+    page?: number;
+    perPage?: number;
+    status?: string;
+    severity?: string;
+  },
+  options?: { skipErrorHandler?: boolean }
+) =>
   request<PaginatedResponse<AlertEventItem>>(`${API}/alerts/events`, {
     method: 'GET',
-    params
+    params,
+    ...(options?.skipErrorHandler ? { skipErrorHandler: true } : {})
   });
 
 export const ackAlertEvent = (id: number) =>
@@ -965,7 +1009,7 @@ export const exportBillingBreakdown = (data: {
   meter_type?: string;
 }) =>
   downloadBlob(
-    `${API}/billing/breakdown/export`,
+    `${FETCH_API}/billing/breakdown/export`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -990,7 +1034,7 @@ export const exportBillingReport = (data: {
   currency?: string;
 }) =>
   downloadBlob(
-    `${API}/billing/report/export`,
+    `${FETCH_API}/billing/report/export`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1031,7 +1075,7 @@ export const issueBillingInvoice = (id: number) =>
 
 export const exportBillingInvoice = (id: number, format: 'csv' | 'xlsx' = 'csv') =>
   downloadBlob(
-    `${API}/billing/invoices/${id}/export?format=${format}`,
+    `${FETCH_API}/billing/invoices/${id}/export?format=${format}`,
     { method: 'GET' },
     `invoice-${id}.${format}`
   );
@@ -1045,7 +1089,7 @@ export const exportResourceEvents = (data: {
   event_types?: string;
 }) =>
   downloadBlob(
-    `${API}/usage/resource-events/export`,
+    `${FETCH_API}/usage/resource-events/export`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

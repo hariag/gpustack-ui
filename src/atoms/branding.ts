@@ -1,3 +1,4 @@
+import { setAtomStorage } from '@/atoms/utils';
 import {
   COMPANY_WEBSITE,
   PRODUCT_NAME,
@@ -116,6 +117,11 @@ export async function refreshBranding(): Promise<BrandingPublic> {
     if (remote && typeof remote === 'object') {
       const merged = { ...DEFAULT_BRANDING, ...remote };
       persistBrandingCache(merged);
+      try {
+        setAtomStorage(brandingAtom, merged);
+      } catch {
+        // Ignore if store is unavailable in isolated test contexts.
+      }
       applyBrandingToDocument(merged);
       return merged;
     }
@@ -123,6 +129,11 @@ export async function refreshBranding(): Promise<BrandingPublic> {
     // Keep hydrated/default branding when endpoint fails.
   }
   const fallback = readInitialBranding();
+  try {
+    setAtomStorage(brandingAtom, fallback);
+  } catch {
+    // Ignore if store is unavailable in isolated test contexts.
+  }
   applyBrandingToDocument(fallback);
   return fallback;
 }

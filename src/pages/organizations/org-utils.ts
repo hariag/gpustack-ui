@@ -23,7 +23,7 @@ export function filterAvailablePrincipals(
 
 export function isInheritedOrgMember(member: {
   source?: string | null;
-  effective_via_group?: string | null;
+  effective_via_group?: boolean | string | null;
 }): boolean {
   return Boolean(member.effective_via_group || member.source === 'group');
 }

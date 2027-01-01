@@ -7,6 +7,7 @@ import {
 import {
   deleteBrandingAsset,
   queryBranding,
+  queryBrandingSetting,
   updateBranding,
   uploadBrandingAsset,
   type BrandingConfig,
@@ -43,19 +44,86 @@ const ASSET_SLOTS: Array<{ slot: BrandingSlot; labelId: string }> = [
   { slot: 'login_bg', labelId: 'enterprise.branding.slotLoginBg' }
 ];
 
+const BRANDING_CONFIG_FIELDS: ReadonlyArray<keyof BrandingConfig> = [
+  'product_name',
+  'product_tagline',
+  'company_name',
+  'copyright_text',
+  'login_layout',
+  'login_title',
+  'login_subtitle',
+  'show_login_footer',
+  'color_primary',
+  'color_link',
+  'color_accent',
+  'custom_domain',
+  'default_theme_mode',
+  'custom_css',
+  'docs_url',
+  'website_url',
+  'support_url',
+  'changelog_url',
+  'hide_community_links',
+  'hide_version_info',
+  'hide_update_check'
+];
+
+const NULLABLE_STRING_FIELDS = new Set<keyof BrandingConfig>([
+  'copyright_text',
+  'login_title',
+  'login_subtitle',
+  'color_primary',
+  'color_link',
+  'color_accent',
+  'custom_domain',
+  'custom_css',
+  'docs_url',
+  'website_url',
+  'support_url',
+  'changelog_url'
+]);
+
+export function buildBrandingChanges(
+  values: Partial<BrandingConfig>
+): Partial<BrandingConfig> {
+  const changes: Record<string, any> = {};
+  for (const field of BRANDING_CONFIG_FIELDS) {
+    if (!(field in values)) continue;
+    const raw = values[field];
+    if (NULLABLE_STRING_FIELDS.has(field)) {
+      if (typeof raw === 'string') {
+        const trimmed = raw.trim();
+        changes[field] = trimmed ? trimmed : null;
+      } else {
+        changes[field] = raw ?? null;
+      }
+    } else if (raw !== undefined) {
+      changes[field] = raw;
+    }
+  }
+  return changes as Partial<BrandingConfig>;
+}
+
 const BrandingSettings: React.FC = () => {
   const { styles } = useEditorStyles();
   const intl = useIntl();
   const [form] = Form.useForm<BrandingConfig>();
   const [branding, setBranding] = useAtom(brandingAtom);
+  const [revision, setRevision] = useState(0);
   const [saving, setSaving] = useState(false);
   const [busySlot, setBusySlot] = useState<string | null>(null);
   const watched = Form.useWatch([], form);
 
   const load = async () => {
     try {
-      const data = await queryBranding();
+      const [data, setting] = await Promise.all([
+        queryBranding(),
+        queryBrandingSetting().catch(() => null)
+      ]);
       const merged = { ...DEFAULT_BRANDING, ...data };
+      if (setting && typeof setting.revision === 'number') {
+        setRevision(setting.revision);
+      }
       setBranding(merged);
       persistBrandingCache(merged);
       applyBrandingToDocument(merged);
@@ -73,13 +141,19 @@ const BrandingSettings: React.FC = () => {
     try {
       const values = await form.validateFields();
       setSaving(true);
-      await updateBranding(values);
+      const changes = buildBrandingChanges(values);
+      const updated = await updateBranding(revision, changes);
+      if (updated && typeof updated.revision === 'number') {
+        setRevision(updated.revision);
+      }
       await load();
       message.success(intl.formatMessage({ id: 'common.message.success' }));
     } catch (err: any) {
       if (err?.errorFields) return;
       message.error(
-        err?.message || intl.formatMessage({ id: 'common.message.failed' })
+        err?.response?.data?.message ||
+          err?.message ||
+          intl.formatMessage({ id: 'common.message.failed' })
       );
     } finally {
       setSaving(false);

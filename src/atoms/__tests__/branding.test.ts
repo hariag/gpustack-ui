@@ -26,11 +26,20 @@ function loadBranding(options?: {
     (dom.window as any).__TOKENFLASH_BRANDING__ = options.injected;
   }
   const exports: any = {};
+  const atomWrites: Array<{ atom: any; value: any }> = [];
   runInNewContext(outputText, {
     exports,
     window: dom.window,
     document: dom.window.document,
     require: (id: string) => {
+      if (id === '@/atoms/utils') {
+        return {
+          __esModule: true,
+          setAtomStorage: (atom: any, value: any) => {
+            atomWrites.push({ atom, value });
+          }
+        };
+      }
       if (id === '@/constants/brand') {
         return {
           __esModule: true,
@@ -51,7 +60,12 @@ function loadBranding(options?: {
       throw new Error(`Unexpected import: ${id}`);
     }
   });
-  return { exports, window: dom.window, document: dom.window.document };
+  return {
+    exports,
+    window: dom.window,
+    document: dom.window.document,
+    atomWrites
+  };
 }
 
 test('readInitialBranding prefers window.__TOKENFLASH_BRANDING__', () => {
@@ -98,4 +112,15 @@ test('applyBrandingToDocument updates title, favicon, CSS vars, and custom CSS',
       ?.getAttribute('href')
       ?.endsWith('/v2/branding/assets/favicon')
   );
+});
+
+test('refreshBranding commits merged remote branding into brandingAtom', async () => {
+  const { exports, atomWrites } = loadBranding({
+    remote: { product_name: 'RemoteBrand', color_primary: '#123456' }
+  });
+  const merged = await exports.refreshBranding();
+  assert.equal(merged.product_name, 'RemoteBrand');
+  assert.equal(atomWrites.length, 1);
+  assert.equal(atomWrites[0].atom, exports.brandingAtom);
+  assert.equal(atomWrites[0].value.product_name, 'RemoteBrand');
 });

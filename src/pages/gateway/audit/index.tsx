@@ -507,13 +507,17 @@ const Audit: React.FC = () => {
               </div>
             )
           },
-          {
-            key: 'management',
-            label: intl.formatMessage({
-              id: 'enterprise.audit.managementTab'
-            }),
-            children: <ManagementAuditTab />
-          }
+          ...(canManageUsers
+            ? [
+                {
+                  key: 'management',
+                  label: intl.formatMessage({
+                    id: 'enterprise.audit.managementTab'
+                  }),
+                  children: <ManagementAuditTab />
+                }
+              ]
+            : [])
         ]}
       />
     </PageBox>

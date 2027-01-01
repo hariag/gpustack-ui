@@ -170,7 +170,11 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
             dataIndex: 'name',
             render: (_: any, r: OrganizationMember) => (
               <AutoTooltip ghost>
-                {r.display_name || r.name || `#${r.principal_id}`}
+                {r.principal_display_name ||
+                  r.principal_name ||
+                  r.display_name ||
+                  r.name ||
+                  `#${r.principal_id}`}
               </AutoTooltip>
             )
           },
@@ -206,7 +210,11 @@ export const OrganizationMembersPanel: React.FC<{ orgId: number }> = ({
             dataIndex: 'source',
             render: (src: string, r: OrganizationMember) =>
               r.effective_via_group ? (
-                <ThemeTag color="purple">via {r.effective_via_group}</ThemeTag>
+                <ThemeTag color="purple">
+                  {typeof r.effective_via_group === 'string'
+                    ? `via ${r.effective_via_group}`
+                    : 'group'}
+                </ThemeTag>
               ) : (
                 <ThemeTag>{src || 'direct'}</ThemeTag>
               )
@@ -250,7 +258,7 @@ const ClusterAccessPanel: React.FC<{ orgId: number }> = ({ orgId }) => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await request<any>('/v2/clusters', {
+      const res = await request<any>('/clusters', {
         method: 'GET',
         params: { page: 1, perPage: 100 }
       });

@@ -6,7 +6,7 @@ import {
 } from '@/services/enterprise/apis';
 import { CheckOutlined } from '@ant-design/icons';
 import { IconFont, StatusDot, ThemeTag } from '@gpustack/core-ui';
-import { history, useIntl } from '@umijs/max';
+import { history, useAccess, useIntl } from '@umijs/max';
 import {
   App,
   Badge,
@@ -57,35 +57,43 @@ const severityStatus = (severity: string) =>
 
 const AlertBell: React.FC = () => {
   const intl = useIntl();
+  const access = useAccess();
   const { message } = App.useApp();
   const capabilities = useAtomValue(capabilitiesAtom);
+  const canReadAlerts = !!(
+    capabilities?.alerts &&
+    (access.canSeeAdmin || access.canSeeOrgAdmin || access.canManageCurrentOrg)
+  );
   const [events, setEvents] = useState<AlertEventItem[]>([]);
   const [total, setTotal] = useState(0);
   const [open, setOpen] = useState(false);
 
   const loadFiring = useCallback(async () => {
-    if (!capabilities?.alerts) return;
+    if (!canReadAlerts) return;
     try {
-      const res = await queryAlertEvents({
-        page: 1,
-        perPage: 10,
-        status: 'firing'
-      });
+      const res = await queryAlertEvents(
+        {
+          page: 1,
+          perPage: 10,
+          status: 'firing'
+        },
+        { skipErrorHandler: true }
+      );
       setEvents(res?.items || []);
       setTotal(res?.pagination?.total || 0);
     } catch {
       // Non-critical background poll.
     }
-  }, [capabilities?.alerts]);
+  }, [canReadAlerts]);
 
   useEffect(() => {
-    if (!capabilities?.alerts) return;
+    if (!canReadAlerts) return;
     void loadFiring();
     const timer = window.setInterval(() => void loadFiring(), POLL_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [capabilities?.alerts, loadFiring]);
+  }, [canReadAlerts, loadFiring]);
 
-  if (!capabilities?.alerts) {
+  if (!canReadAlerts) {
     return null;
   }
 

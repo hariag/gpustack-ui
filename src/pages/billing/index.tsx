@@ -25,6 +25,7 @@ import {
   queryBillingSummary,
   queryCostCenterAssignments,
   queryCostCenters,
+  queryOrganizations,
   queryPricingRates,
   recalculateBillingInvoice,
   updateBillingBudget,
@@ -37,6 +38,7 @@ import {
   type BillingSummary,
   type CostCenterAssignmentItem,
   type CostCenterItem,
+  type OrganizationItem,
   type PricingRateItem
 } from '@/services/enterprise/apis';
 import {
@@ -80,9 +82,9 @@ import dayjs, { type Dayjs } from 'dayjs';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { buildMeterChartData, formatCurrencyAmount } from './billing-utils';
 
-const REPORT_DIMENSIONS = [
+export const REPORT_DIMENSIONS = [
   'meter_type',
-  'date',
+  'day',
   'model',
   'organization',
   'user',
@@ -90,12 +92,16 @@ const REPORT_DIMENSIONS = [
   'cost_center'
 ];
 
-const METER_TYPES = [
-  'prompt_token',
-  'completion_token',
-  'gpu_instance_hour',
-  'cpu_instance_hour',
-  'storage_gb_hour'
+export const METER_TYPES = [
+  'token_prompt',
+  'token_completion',
+  'token_cached_prompt',
+  'media_image',
+  'media_video_second',
+  'media_audio_second',
+  'media_tts_char',
+  'gpu_instance_sku',
+  'storage_sku'
 ];
 
 const OverviewTab: React.FC = () => {
@@ -516,6 +522,7 @@ const InvoicesTab: React.FC = () => {
   const intl = useIntl();
   const { message } = App.useApp();
   const [items, setItems] = useState<BillingInvoiceItem[]>([]);
+  const [orgs, setOrgs] = useState<OrganizationItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [genOpen, setGenOpen] = useState(false);
@@ -538,6 +545,9 @@ const InvoicesTab: React.FC = () => {
 
   useEffect(() => {
     void loadData();
+    void queryOrganizations({ page: 1, perPage: 100 })
+      .then((res) => setOrgs(res?.items || []))
+      .catch(() => setOrgs([]));
   }, [loadData]);
 
   const handleGenerate = async () => {
@@ -566,7 +576,7 @@ const InvoicesTab: React.FC = () => {
           onClick={() => {
             form.resetFields();
             form.setFieldsValue({
-              owner_principal_id: 1,
+              owner_principal_id: orgs[0]?.id,
               billing_period: dayjs().subtract(1, 'month').format('YYYY-MM'),
               currency: 'USD'
             });
@@ -676,7 +686,18 @@ const InvoicesTab: React.FC = () => {
             label="Organization / Principal ID"
             rules={[{ required: true }]}
           >
-            <InputNumber min={1} style={{ width: '100%' }} />
+            {orgs.length > 0 ? (
+              <Select
+                showSearch
+                optionFilterProp="label"
+                options={orgs.map((o) => ({
+                  value: o.id,
+                  label: `${o.display_name || o.name} (#${o.id})`
+                }))}
+              />
+            ) : (
+              <InputNumber min={1} style={{ width: '100%' }} />
+            )}
           </Form.Item>
           <Form.Item
             name="billing_period"
@@ -729,16 +750,29 @@ const RatesTab: React.FC = () => {
     const values = await form.validateFields();
     try {
       if (editing) {
-        await updatePricingRate(editing.id, values);
+        await updatePricingRate(editing.id, {
+          unit_scale: values.unit_scale,
+          unit_price: values.unit_price,
+          enabled: values.enabled
+        });
       } else {
-        await createPricingRate(values);
+        const rawEff = String(values.effective_from || '').trim();
+        const effectiveFrom = /^\d{4}-\d{2}-\d{2}$/.test(rawEff)
+          ? `${rawEff}T00:00:00Z`
+          : rawEff;
+        await createPricingRate({
+          ...values,
+          effective_from: effectiveFrom
+        });
       }
       message.success(intl.formatMessage({ id: 'common.message.success' }));
       setOpen(false);
       await loadData();
     } catch (err: any) {
       message.error(
-        err?.message || intl.formatMessage({ id: 'common.message.failed' })
+        err?.response?.data?.message ||
+          err?.message ||
+          intl.formatMessage({ id: 'common.message.failed' })
       );
     }
   };
@@ -756,7 +790,7 @@ const RatesTab: React.FC = () => {
             form.setFieldsValue({
               scope_type: 'platform',
               scope_id: 0,
-              meter_type: 'prompt_token',
+              meter_type: 'token_prompt',
               target_key: '*',
               unit_scale: 1000000,
               unit_price: '0.50',
@@ -886,6 +920,7 @@ const RatesTab: React.FC = () => {
                 rules={[{ required: true }]}
               >
                 <Select
+                  disabled={!!editing}
                   options={METER_TYPES.map((m) => ({ value: m, label: m }))}
                 />
               </Form.Item>
@@ -896,7 +931,10 @@ const RatesTab: React.FC = () => {
                 label="Target Key"
                 rules={[{ required: true }]}
               >
-                <Input placeholder="* or model/instance name" />
+                <Input
+                  disabled={!!editing}
+                  placeholder="* or model/instance name"
+                />
               </Form.Item>
             </Col>
           </Row>
@@ -926,6 +964,7 @@ const RatesTab: React.FC = () => {
                 rules={[{ required: true }]}
               >
                 <Select
+                  disabled={!!editing}
                   options={[
                     { value: 'USD', label: 'USD' },
                     { value: 'CNY', label: 'CNY' },
@@ -940,7 +979,7 @@ const RatesTab: React.FC = () => {
             label="Effective From"
             rules={[{ required: true }]}
           >
-            <Input placeholder="YYYY-MM-DD" />
+            <Input disabled={!!editing} placeholder="YYYY-MM-DD" />
           </Form.Item>
           <Form.Item name="enabled" valuePropName="checked" label="Enabled">
             <Switch />
@@ -956,6 +995,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
   const { message } = App.useApp();
   const [budgets, setBudgets] = useState<BillingBudgetItem[]>([]);
   const [centers, setCenters] = useState<CostCenterItem[]>([]);
+  const [orgs, setOrgs] = useState<OrganizationItem[]>([]);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<BillingBudgetItem | null>(
     null
@@ -985,6 +1025,9 @@ const BudgetsAndCostCentersTab: React.FC = () => {
 
   useEffect(() => {
     void loadAll();
+    void queryOrganizations({ page: 1, perPage: 100 })
+      .then((res) => setOrgs(res?.items || []))
+      .catch(() => setOrgs([]));
   }, [loadAll]);
 
   const loadAssignments = async (cc: CostCenterItem) => {
@@ -1067,7 +1110,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               setEditingBudget(null);
               budgetForm.resetFields();
               budgetForm.setFieldsValue({
-                owner_principal_id: 1,
+                owner_principal_id: orgs[0]?.id,
                 currency: 'USD',
                 warn_threshold_pct: 80,
                 critical_threshold_pct: 95,
@@ -1249,7 +1292,18 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                 label="Org Principal ID"
                 rules={[{ required: true }]}
               >
-                <InputNumber min={1} style={{ width: '100%' }} />
+                {orgs.length > 0 ? (
+                  <Select
+                    showSearch
+                    optionFilterProp="label"
+                    options={orgs.map((o) => ({
+                      value: o.id,
+                      label: `${o.display_name || o.name} (#${o.id})`
+                    }))}
+                  />
+                ) : (
+                  <InputNumber min={1} style={{ width: '100%' }} />
+                )}
               </Form.Item>
             </Col>
             <Col span={12}>

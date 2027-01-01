@@ -89,10 +89,14 @@ const UserGroupsPage: React.FC = () => {
     const values = await form.validateFields();
     setSubmitting(true);
     try {
+      const payload = {
+        name: values.name,
+        description: values.description ? values.description : null
+      };
       if (editing) {
-        await updateUserGroup(editing.id, values);
+        await updateUserGroup(editing.id, payload);
       } else {
-        await createUserGroup(values);
+        await createUserGroup(payload);
       }
       setDrawerOpen(false);
       setEditing(null);
@@ -245,18 +249,10 @@ const UserGroupsPage: React.FC = () => {
         }
       >
         <Form form={form} layout="vertical">
-          {!editing && (
-            <Form.Item
-              name="name"
-              label={intl.formatMessage({ id: 'common.table.name' })}
-              rules={[{ required: true }]}
-            >
-              <Input />
-            </Form.Item>
-          )}
           <Form.Item
-            name="display_name"
-            label={intl.formatMessage({ id: 'enterprise.org.displayName' })}
+            name="name"
+            label={intl.formatMessage({ id: 'common.table.name' })}
+            rules={[{ required: true }]}
           >
             <Input />
           </Form.Item>

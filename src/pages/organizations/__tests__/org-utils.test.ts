@@ -21,6 +21,8 @@ test('filterAvailablePrincipals excludes already-added principal IDs', () => {
 
 test('isInheritedOrgMember returns true only when member is effective via a group', () => {
   assert.equal(isInheritedOrgMember({ effective_via_group: 'ml-team' }), true);
+  assert.equal(isInheritedOrgMember({ effective_via_group: true }), true);
+  assert.equal(isInheritedOrgMember({ effective_via_group: false }), false);
   assert.equal(isInheritedOrgMember({ effective_via_group: null }), false);
   assert.equal(isInheritedOrgMember({}), false);
 });

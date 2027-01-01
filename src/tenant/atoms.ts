@@ -1,3 +1,4 @@
+import { setAtomStorage } from '@/atoms/utils';
 import {
   queryMyOrganizations,
   type MyOrganization
@@ -36,6 +37,12 @@ export function getCachedMyOrganizations(): MyOrganization[] {
 export function clearTenantScope(): void {
   activeOrgs = [];
   clearStoredScope();
+  try {
+    setAtomStorage(myOrganizationsAtom, []);
+    setAtomStorage(tenantScopeAtom, getCurrentTenantScope());
+  } catch {
+    // Ignore if store is unavailable.
+  }
 }
 
 export async function hydrateTenantContext(user?: {
@@ -53,5 +60,11 @@ export async function hydrateTenantContext(user?: {
   activeOrgs = orgs;
   const nextScope = reconcileTenantScope(user, orgs, readStoredTenantScope());
   setCurrentTenantScope(nextScope, { emit: false });
+  try {
+    setAtomStorage(myOrganizationsAtom, orgs);
+    setAtomStorage(tenantScopeAtom, nextScope);
+  } catch {
+    // Ignore if store is unavailable.
+  }
   return { scope: nextScope, organizations: orgs };
 }
