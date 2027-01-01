@@ -137,7 +137,8 @@ mockSource('../services/system/query-system-config.ts', {
     requests.push('system-config');
   }
 });
-mockSource('../utils/index.ts', { isOnline: () => false });
+let firstVisit = false;
+mockSource('../utils/index.ts', { isOnline: () => firstVisit });
 mockSource('../utils/access-probes.ts', {
   markInitialStateProbed: () => requests.push('mark-probed'),
   probeAccessFlags: async () => {
@@ -150,7 +151,7 @@ mockSource('../utils/localstore/index.ts', {
   IS_FIRST_LOGIN: 'first-login',
   readState: async () => {
     requests.push('initial-page-check');
-    return true;
+    return firstVisit ? null : true;
   },
   writeState: () => {}
 });
@@ -174,6 +175,7 @@ const {
 } = await import('../app.tsx');
 
 beforeEach(() => {
+  firstVisit = false;
   manager = new Manager();
   location.pathname = '/public/example';
   redirects.length = 0;
@@ -225,6 +227,26 @@ test('public cold startup performs no plugin or management initialization', asyn
   assert.deepEqual(writes, []);
   assert.deepEqual(redirects, []);
 });
+
+for (const basename of ['/', '/console/']) {
+  test(`an admin's first visit keeps an explicit speech link under ${basename}`, async () => {
+    firstVisit = true;
+    modifyClientRenderOpts({ basename });
+    queryUser = async () => ({ ...user, is_admin: true });
+    location.pathname = basename + 'playground/speech';
+    await getInitialState();
+    assert.ok(requests.includes('initial-page-check'));
+    assert.deepEqual(redirects, []);
+  });
+  test(`the first admin visit at ${basename} still opens workers`, async () => {
+    firstVisit = true;
+    modifyClientRenderOpts({ basename });
+    queryUser = async () => ({ ...user, is_admin: true });
+    location.pathname = basename;
+    await getInitialState();
+    assert.deepEqual(redirects, ['/resources/workers']);
+  });
+}
 
 for (const permission of [false, 'error'] as const) {
   test(`public entry skips the console guard while private entry respects it (${permission})`, async () => {

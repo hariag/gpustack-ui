@@ -64,13 +64,16 @@ export function modifyClientRenderOpts<T extends { basename?: string }>(
   return options;
 }
 
-// only for the first login and access from http://localhost
-
 const checkDefaultPage = async (userInfo: any) => {
   const isFirstLogin = await readState(IS_FIRST_LOGIN);
   if (isFirstLogin === null && isOnline()) {
     writeState(IS_FIRST_LOGIN, true);
-    if (userInfo && userInfo?.is_admin && !isCurrentPublicPage()) {
+    // An authenticated session can outlive local storage. Only choose the
+    // default landing page when the user opened the console root.
+    const atRoot =
+      history.location.pathname.replace(/\/+$/, '') ===
+      routerBasename.replace(/\/+$/, '');
+    if (atRoot && userInfo?.is_admin && !isCurrentPublicPage()) {
       history.push(DEFAULT_ENTER_PAGE.adminForFirst);
     }
   }
