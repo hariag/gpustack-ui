@@ -6,6 +6,8 @@ export default {
   'enterprise.policyLabel.exceed': '超過時',
   'enterprise.policyLabel.readOnly': '閲覧のみ',
   'enterprise.policyLabel.consumed': '使用済み',
+  'enterprise.accounts.loginFailed': 'ユーザー名またはパスワードが正しくありません。もう一度入力してください。',
+  'enterprise.accounts.keepOwner': '組織には所有者が少なくとも 1 人必要です。先に別の所有者を指定してください。',
   'enterprise.policyLabel.monitor_only': '監視のみ',
   'enterprise.policyLabel.unavailable': '対象外',
   'enterprise.policyLabel.monitorNote': '現在のモデルインスタンスに割り当てられた VRAM を集計します。しきい値を超えると使用状況が変わりますが、デプロイは停止しません。',

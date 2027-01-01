@@ -6,6 +6,8 @@ export default {
   'enterprise.policyLabel.exceed': 'Aşım işlemi',
   'enterprise.policyLabel.readOnly': 'Salt okunur',
   'enterprise.policyLabel.consumed': 'Kullanılan',
+  'enterprise.accounts.loginFailed': 'Kullanıcı adı veya parola yanlış. Lütfen tekrar deneyin.',
+  'enterprise.accounts.keepOwner': 'Kuruluşta en az bir sahip bulunmalıdır. Önce başka bir sahip atayın.',
   'enterprise.policyLabel.monitor_only': 'Yalnızca izleme',
   'enterprise.policyLabel.unavailable': 'Uygulanamaz',
   'enterprise.policyLabel.monitorNote': 'Mevcut model örneklerine ayrılan VRAM ölçülür. Eşik aşılınca kullanım durumu değişir ve dağıtım engellenmez.',

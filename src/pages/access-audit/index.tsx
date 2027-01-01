@@ -256,58 +256,60 @@ function AuditList({ orgScope }: { orgScope: boolean }) {
           </Button>
         </Flex>
       </ToolbarConfigProvider>
-      <SealTable
-        tableName={PaginationKey.AccessAudit}
-        rowKey="id"
-        columns={auditColumns(intl, t, setSelected)}
-        dataSource={page?.items || []}
-        loading={pending}
-        loadend={!pending}
-        scroll={{ x: true }}
-        emptyMinHeight={emptyHeight}
-        empty={
-          <InventoryEmpty
-            minHeight={emptyHeight}
-            loading={pending}
-            loadend={!pending}
-            dataSource={page?.items || []}
-            image={<SafetyCertificateOutlined />}
-            title={t('empty')}
-            subTitle={t(orgScope ? 'orgHelp' : 'globalHelp')}
-            noFoundText={t('empty')}
-            filterHint={
-              orgScope && query.category === 'login'
-                ? t('orgHelp')
-                : t('emptyHint')
-            }
-            filters={{ search: resettable ? 'filtered' : '' }}
-            onReset={() => {
-              setKeyword('');
-              setQuery({ ...initialQuery(query.perPage), range: null });
-            }}
-            loadError={failure}
-            onRetry={() => restart()}
-          />
-        }
-        pagination={{
-          size: 'middle',
-          current: query.page,
-          pageSize: query.perPage,
-          total: total ?? 0,
-          showSizeChanger: true,
-          hideOnSinglePage: query.perPage === DEFAULT_PAGE_SIZE,
-          onChange: (next, perPage) => {
-            if (pending) return;
-            setPagination({ perPage });
-            setQuery((prev) => ({
-              ...prev,
-              page: perPage === prev.perPage ? next : 1,
-              perPage,
-              snapshot
-            }));
+      <section className="ais-pinned-actions">
+        <SealTable
+          tableName={PaginationKey.AccessAudit}
+          rowKey="id"
+          columns={auditColumns(intl, t, setSelected)}
+          dataSource={page?.items || []}
+          loading={pending}
+          loadend={!pending}
+          scroll={{ x: true }}
+          emptyMinHeight={emptyHeight}
+          empty={
+            <InventoryEmpty
+              minHeight={emptyHeight}
+              loading={pending}
+              loadend={!pending}
+              dataSource={page?.items || []}
+              image={<SafetyCertificateOutlined />}
+              title={t('empty')}
+              subTitle={t(orgScope ? 'orgHelp' : 'globalHelp')}
+              noFoundText={t('empty')}
+              filterHint={
+                orgScope && query.category === 'login'
+                  ? t('orgHelp')
+                  : t('emptyHint')
+              }
+              filters={{ search: resettable ? 'filtered' : '' }}
+              onReset={() => {
+                setKeyword('');
+                setQuery({ ...initialQuery(query.perPage), range: null });
+              }}
+              loadError={failure}
+              onRetry={() => restart()}
+            />
           }
-        }}
-      />
+          pagination={{
+            size: 'middle',
+            current: query.page,
+            pageSize: query.perPage,
+            total: total ?? 0,
+            showSizeChanger: true,
+            hideOnSinglePage: query.perPage === DEFAULT_PAGE_SIZE,
+            onChange: (next, perPage) => {
+              if (pending) return;
+              setPagination({ perPage });
+              setQuery((prev) => ({
+                ...prev,
+                page: perPage === prev.perPage ? next : 1,
+                perPage,
+                snapshot
+              }));
+            }
+          }}
+        />
+      </section>
       <EventDrawer item={selected} t={t} onClose={() => setSelected(null)} />
     </PageBox>
   );

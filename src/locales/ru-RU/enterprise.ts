@@ -6,6 +6,8 @@ export default {
   'enterprise.policyLabel.exceed': 'При превышении',
   'enterprise.policyLabel.readOnly': 'Просмотр',
   'enterprise.policyLabel.consumed': 'Использовано',
+  'enterprise.accounts.loginFailed': 'Неверное имя пользователя или пароль. Попробуйте ещё раз.',
+  'enterprise.accounts.keepOwner': 'В организации должен остаться хотя бы один владелец. Сначала назначьте другого владельца.',
   'enterprise.policyLabel.monitor_only': 'Мониторинг',
   'enterprise.policyLabel.unavailable': 'Неприменимо',
   'enterprise.policyLabel.monitorNote': 'Учитывается видеопамять, выделенная текущим экземплярам моделей. При превышении порога меняется статус, но развёртывание не блокируется.',

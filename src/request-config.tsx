@@ -77,12 +77,16 @@ export const requestConfig: RequestConfig = {
           !serverMessage &&
           (!errorMessage ||
             errorMessage === `Request failed with status code ${status}`);
-        const errMsg = unavailableRead
-          ? getIntl().formatMessage(
-              { id: 'common.request.readUnavailable' },
-              { status }
-            )
-          : serverMessage || errorMessage;
+        const invalidLogin =
+          status === 401 && serverMessage === 'Incorrect username or password';
+        const errMsg = invalidLogin
+          ? getIntl().formatMessage({ id: 'enterprise.accounts.loginFailed' })
+          : unavailableRead
+            ? getIntl().formatMessage(
+                { id: 'common.request.readUnavailable' },
+                { status }
+              )
+            : serverMessage || errorMessage;
         message.error({
           ...(unavailableRead && { key: `read-unavailable-${status}` }),
           content: <ErrorMessageContent errMsg={errMsg} />

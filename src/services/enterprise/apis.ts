@@ -706,6 +706,7 @@ export const addOrganizationMember = (
   return request<OrganizationMember[]>(
     `${API}/organizations/${orgId}/members`,
     {
+      skipErrorHandler: true,
       method: 'POST',
       data: {
         principal_ids: principalIds,
@@ -722,11 +723,12 @@ export const updateOrganizationMember = (
 ) =>
   request<OrganizationMember>(
     `${API}/organizations/${orgId}/members/${principalId}`,
-    { method: 'PUT', data }
+    { skipErrorHandler: true, method: 'PUT', data }
   );
 
 export const deleteOrganizationMember = (orgId: number, principalId: number) =>
   request<void>(`${API}/organizations/${orgId}/members/${principalId}`, {
+    skipErrorHandler: true,
     method: 'DELETE'
   });
 
@@ -935,16 +937,30 @@ export const queryQuotaStatus = (params?: {
   });
 
 export const createQuota = (data: Partial<QuotaPolicyItem>) =>
-  request<QuotaPolicyItem>(`${API}/quotas`, { method: 'POST', data });
+  request<QuotaPolicyItem>(`${API}/quotas`, {
+    skipErrorHandler: true,
+    method: 'POST',
+    data
+  });
 
 export const updateQuota = (id: number, data: Partial<QuotaPolicyItem>) =>
-  request<QuotaPolicyItem>(`${API}/quotas/${id}`, { method: 'PUT', data });
+  request<QuotaPolicyItem>(`${API}/quotas/${id}`, {
+    skipErrorHandler: true,
+    method: 'PUT',
+    data
+  });
 
 export const deleteQuota = (id: number) =>
-  request<void>(`${API}/quotas/${id}`, { method: 'DELETE' });
+  request<void>(`${API}/quotas/${id}`, {
+    skipErrorHandler: true,
+    method: 'DELETE'
+  });
 
 export const resetQuota = (id: number) =>
-  request<QuotaPolicyItem>(`${API}/quotas/${id}/reset`, { method: 'POST' });
+  request<QuotaPolicyItem>(`${API}/quotas/${id}/reset`, {
+    skipErrorHandler: true,
+    method: 'POST'
+  });
 
 export const queryRateLimits = (params?: Record<string, any>) =>
   request<PaginatedResponse<RateLimitPolicyItem>>(`${API}/rate-limits`, {
@@ -953,22 +969,31 @@ export const queryRateLimits = (params?: Record<string, any>) =>
   });
 
 export const createRateLimit = (data: Partial<RateLimitPolicyItem>) =>
-  request<RateLimitPolicyItem>(`${API}/rate-limits`, { method: 'POST', data });
+  request<RateLimitPolicyItem>(`${API}/rate-limits`, {
+    skipErrorHandler: true,
+    method: 'POST',
+    data
+  });
 
 export const updateRateLimit = (
   id: number,
   data: Partial<RateLimitPolicyItem>
 ) =>
   request<RateLimitPolicyItem>(`${API}/rate-limits/${id}`, {
+    skipErrorHandler: true,
     method: 'PUT',
     data
   });
 
 export const deleteRateLimit = (id: number) =>
-  request<void>(`${API}/rate-limits/${id}`, { method: 'DELETE' });
+  request<void>(`${API}/rate-limits/${id}`, {
+    skipErrorHandler: true,
+    method: 'DELETE'
+  });
 
 export const queryRateLimitGatewaySpec = () =>
   request<Record<string, any>>(`${API}/rate-limits/gateway-spec`, {
+    skipErrorHandler: true,
     method: 'GET'
   });
 

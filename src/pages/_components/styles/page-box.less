@@ -13,6 +13,15 @@
   background: var(--ant-color-bg-container);
   color: var(--ant-color-primary-text);
 }
+// The floating assistant is 68px wide, inset 18px from the window edge.
+// Keep the last page and Next clickable even when rows above also have actions.
+:global(body:has([data-assistant-launcher])) .containerWrapper {
+  :global(.pagination-wrapper) {
+    box-sizing: border-box;
+    padding-inline-end: 72px;
+  }
+}
+
 .containerWrapper {
   display: flex;
   flex-direction: column;

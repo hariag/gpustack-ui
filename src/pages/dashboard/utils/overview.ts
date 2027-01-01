@@ -11,7 +11,14 @@ export function compactCount(value: number): string {
     [1e3, 'K']
   ];
   const match = units.find(([size]) => Math.abs(value) >= size);
-  return match ? `${(value / match[0]).toFixed(2)}${match[1]}` : String(value);
+  if (!match) return String(value);
+  // Preserve decimal ties such as 475,815 -> 475.82K in the summary.
+  const digits = (value / match[0]).toLocaleString('en-US', {
+    useGrouping: false,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  return digits + match[1];
 }
 
 /** Empty intervals count too. Keep sparse 24-hour and 30-day activity visible. */

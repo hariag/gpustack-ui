@@ -11,6 +11,10 @@
 .panel {
   min-width: 0;
 }
+.actions {
+  width: 100%;
+  justify-content: flex-end;
+}
 .subject {
   display: flex;
   flex-direction: column;
@@ -30,12 +34,12 @@
   line-height: 18px;
 }
 .usage {
-  --meter: var(--ant-color-primary);
+  --meter: var(--ant-color-primary-text);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 202px;
-  max-width: 330px;
+  min-width: 0;
+  max-width: 420px;
   width: 100%;
   font-variant-numeric: tabular-nums;
   padding-block: 3px;
@@ -56,10 +60,12 @@
   justify-content: space-between;
   gap: 8px;
   align-items: baseline;
+  flex-wrap: wrap;
+  row-gap: 0;
 }
 .measure > span:last-child {
   font-size: 13px;
-  color: var(--meter);
+  color: var(--ant-color-text-secondary);
 }
 .number {
   font-variant-numeric: tabular-nums;

@@ -109,10 +109,15 @@ export const OrganizationMembersPanel: React.FC<OrganizationPanelProps> = ({
       await Promise.all([load(), onChanged?.()]);
       message.success(intl.formatMessage({ id: 'common.message.success' }));
     } catch (err: any) {
+      const detail = err?.response?.data?.message || err?.message || '';
+      const lastOwner =
+        /^Cannot (demote|remove) the only owner of this organization$/i.test(
+          detail
+        );
       message.error(
-        err?.response?.data?.message ||
-          err?.message ||
-          intl.formatMessage({ id: 'common.message.failed' })
+        lastOwner
+          ? intl.formatMessage({ id: 'enterprise.accounts.keepOwner' })
+          : detail || intl.formatMessage({ id: 'common.message.failed' })
       );
     } finally {
       setSaving(false);

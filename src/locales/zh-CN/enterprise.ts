@@ -6,6 +6,8 @@ export default {
   'enterprise.policyLabel.exceed': '超额处理',
   'enterprise.policyLabel.readOnly': '只读',
   'enterprise.policyLabel.consumed': '已使用',
+  'enterprise.accounts.loginFailed': '用户名或密码不正确，请重新输入。',
+  'enterprise.accounts.keepOwner': '组织至少要保留一位所有者。请先指定另一位所有者，再调整这位成员。',
   'enterprise.policyLabel.monitor_only': '仅监测',
   'enterprise.policyLabel.unavailable': '不适用',
   'enterprise.policyLabel.monitorNote': '按当前模型实例已分配的显存统计。超出阈值时更新用量状态，不阻止部署。',

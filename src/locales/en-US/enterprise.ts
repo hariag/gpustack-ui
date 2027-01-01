@@ -6,6 +6,8 @@ export default {
   'enterprise.policyLabel.exceed': 'On excess',
   'enterprise.policyLabel.readOnly': 'Read only',
   'enterprise.policyLabel.consumed': 'Used',
+  'enterprise.accounts.loginFailed': 'Incorrect username or password. Please try again.',
+  'enterprise.accounts.keepOwner': 'An organization needs at least one owner. Assign another owner before changing this member.',
   'enterprise.policyLabel.monitor_only': 'Monitor only',
   'enterprise.policyLabel.unavailable': 'Not applicable',
   'enterprise.policyLabel.monitorNote': 'Measures the VRAM assigned to current model instances. Crossing a threshold changes the usage status without blocking deployment.',

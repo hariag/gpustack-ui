@@ -206,7 +206,7 @@ const QuotasTab: React.FC<{
           </Button>
         </Flex>
       </HeaderRight>
-      <section className={styles.panel}>
+      <section className={`${styles.panel} ais-pinned-actions`}>
         <SealTable
           tableName={PaginationKey.QuotaPolicies}
           rowKey="id"
@@ -232,14 +232,16 @@ const QuotasTab: React.FC<{
               dataIndex: 'scope_type',
               key: 'scope_type',
               hideable: false,
-              minWidth: 235,
+              minWidth: 190,
+              span: 1.6,
               render: (_: unknown, r: QuotaPolicyItem) => <ScopeCell row={r} />
             },
             {
               title: label('route'),
               dataIndex: 'model_route_id',
               key: 'model_route_id',
-              minWidth: 120,
+              minWidth: 92,
+              span: 0.95,
               render: (id: number) => (id ? '#' + id : label('allRoutes'))
             },
             {
@@ -248,21 +250,24 @@ const QuotasTab: React.FC<{
               }),
               dataIndex: 'resource_type',
               key: 'resource_type',
-              minWidth: 128,
+              minWidth: 107,
+              span: 1.08,
               render: label
             },
             {
               title: intl.formatMessage({ id: 'enterprise.governance.period' }),
               dataIndex: 'period',
               key: 'period',
-              minWidth: 98,
+              minWidth: 76,
+              span: 0.75,
               render: label
             },
             {
               title: intl.formatMessage({ id: 'enterprise.governance.usage' }),
               dataIndex: 'utilization_pct',
               key: 'utilization_pct',
-              minWidth: 238,
+              minWidth: 198,
+              span: 1.9,
               render: (_: unknown, r: QuotaPolicyItem) => <UsageCell row={r} />
             },
             {
@@ -271,7 +276,8 @@ const QuotasTab: React.FC<{
               }),
               dataIndex: 'action',
               key: 'action',
-              minWidth: 125,
+              minWidth: 105,
+              span: 1.02,
               render: (v: string, row: QuotaPolicyItem) =>
                 row.enforcement_mode === 'unavailable' ||
                 row.enforcement_mode === 'monitor_only' ? (
@@ -288,7 +294,8 @@ const QuotasTab: React.FC<{
               title: intl.formatMessage({ id: 'common.table.status' }),
               dataIndex: 'enabled',
               key: 'enabled',
-              minWidth: 110,
+              minWidth: 96,
+              span: 0.92,
               render: (enabled: boolean) => (
                 <StatusDot
                   statusValue={{
@@ -306,17 +313,16 @@ const QuotasTab: React.FC<{
               title: intl.formatMessage({ id: 'common.table.operation' }),
               dataIndex: 'operation',
               key: 'operation',
-              fixed: 'right',
               hideable: false,
               resizable: false,
-              width: 140,
+              width: 132,
               render: (_: any, r: QuotaPolicyItem) =>
                 !canWritePolicy(canSeeAdmin, r.scope_type) ? (
                   <Typography.Text type="secondary">
                     {label('readOnly')}
                   </Typography.Text>
                 ) : (
-                  <Space size={4}>
+                  <Space className={styles.actions} size={4}>
                     {r.resource_type === 'tokens' && (
                       <Popconfirm
                         title={intl.formatMessage({
@@ -726,7 +732,7 @@ const RateLimitsTab: React.FC<{
           </Button>
         </Flex>
       </HeaderRight>
-      <section className={styles.panel}>
+      <section className={`${styles.panel} ais-pinned-actions`}>
         <SealTable
           tableName={PaginationKey.RateLimits}
           rowKey="id"
@@ -752,7 +758,8 @@ const RateLimitsTab: React.FC<{
               dataIndex: 'scope_type',
               key: 'scope_type',
               hideable: false,
-              minWidth: 235,
+              minWidth: 190,
+              span: 1.7,
               render: (_: unknown, r: RateLimitPolicyItem) => (
                 <ScopeCell row={r} />
               )
@@ -761,14 +768,16 @@ const RateLimitsTab: React.FC<{
               title: label('route'),
               dataIndex: 'model_route_id',
               key: 'model_route_id',
-              minWidth: 120,
+              minWidth: 92,
+              span: 0.92,
               render: (id: number) => (id ? '#' + id : label('allRoutes'))
             },
             {
               title: 'RPM',
               dataIndex: 'rpm',
               key: 'rpm',
-              minWidth: 108,
+              minWidth: 84,
+              span: 0.84,
               align: 'right',
               render: (v?: number | null) => (
                 <span className={styles.number}>
@@ -780,7 +789,8 @@ const RateLimitsTab: React.FC<{
               title: 'TPM',
               dataIndex: 'tpm',
               key: 'tpm',
-              minWidth: 124,
+              minWidth: 95,
+              span: 1.07,
               align: 'right',
               render: (v?: number | null) => (
                 <span className={styles.number}>
@@ -794,7 +804,8 @@ const RateLimitsTab: React.FC<{
               }),
               dataIndex: 'max_concurrent_requests',
               key: 'max_concurrent_requests',
-              minWidth: 112,
+              minWidth: 96,
+              span: 0.92,
               align: 'right',
               render: (v?: number | null) => (
                 <span className={styles.number}>
@@ -808,7 +819,8 @@ const RateLimitsTab: React.FC<{
               }),
               dataIndex: 'window_seconds',
               key: 'window_seconds',
-              minWidth: 117,
+              minWidth: 104,
+              span: 0.95,
               align: 'right',
               render: (v: number) => (
                 <span className={styles.number}>{v.toLocaleString()}</span>
@@ -820,7 +832,8 @@ const RateLimitsTab: React.FC<{
               }),
               dataIndex: 'distributed',
               key: 'distributed',
-              minWidth: 121,
+              minWidth: 103,
+              span: 0.95,
               render: (v: boolean) => (
                 <ThemeTag color={v ? 'blue' : 'default'}>
                   {v ? 'Redis' : label('local')}
@@ -831,7 +844,8 @@ const RateLimitsTab: React.FC<{
               title: intl.formatMessage({ id: 'common.table.status' }),
               dataIndex: 'enabled',
               key: 'enabled',
-              minWidth: 110,
+              minWidth: 96,
+              span: 0.96,
               render: (enabled: boolean) => (
                 <StatusDot
                   statusValue={{
@@ -849,7 +863,6 @@ const RateLimitsTab: React.FC<{
               title: intl.formatMessage({ id: 'common.table.operation' }),
               dataIndex: 'operation',
               key: 'operation',
-              fixed: 'right',
               hideable: false,
               resizable: false,
               width: 100,
@@ -859,7 +872,7 @@ const RateLimitsTab: React.FC<{
                     {label('readOnly')}
                   </Typography.Text>
                 ) : (
-                  <Space size={4}>
+                  <Space className={styles.actions} size={4}>
                     <Button
                       type="text"
                       size="small"

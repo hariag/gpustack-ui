@@ -29,19 +29,18 @@ const state = {
 } as const;
 
 function scopeName(row: Event, t: Translate) {
-  if (row.tenant_name) return row.tenant_name;
   if (row.tenant_principal_id == null)
     return t(row.category === 'login' || row.actor_id ? 'platform' : 'unknown');
   const scope = getCurrentTenantScope();
   return scope.kind === 'organization' && row.tenant_principal_id === scope.id
     ? scope.displayName || scope.name
-    : '#' + row.tenant_principal_id;
+    : row.tenant_name || '#' + row.tenant_principal_id;
 }
 
 function actor(row: Event, t: Translate, detail = false) {
   const name = actorName(row, t);
   return (
-    <Flex align="center" gap={6}>
+    <Flex align="center" gap={6} wrap style={{ minWidth: 0, maxWidth: '100%' }}>
       <AutoTooltip ghost title={name}>
         {name}
       </AutoTooltip>
@@ -82,10 +81,12 @@ export function auditColumns(
       dataIndex: 'created_at',
       key: 'created_at',
       hideable: false,
-      minWidth: 182,
+      minWidth: 116,
+      span: 1.2,
       render: (date: string) => (
         <span className={css.time}>
-          {dayjs(date).format('YYYY-MM-DD HH:mm:ss')}
+          <span>{dayjs(date).format('YYYY-MM-DD')}</span>{' '}
+          <span>{dayjs(date).format('HH:mm:ss')}</span>
         </span>
       )
     },
@@ -93,7 +94,8 @@ export function auditColumns(
       title: msg('enterprise.audit.category'),
       dataIndex: 'category',
       key: 'category',
-      minWidth: 118,
+      minWidth: 96,
+      span: 0.84,
       render: (_: string, row: Event) => category(row, t)
     },
     {
@@ -101,7 +103,8 @@ export function auditColumns(
       dataIndex: 'action',
       key: 'action',
       hideable: false,
-      minWidth: 156,
+      minWidth: 117,
+      span: 1.03,
       render: (_: string, row: Event) => (
         <AutoTooltip ghost>{describe(row, t)}</AutoTooltip>
       )
@@ -110,14 +113,16 @@ export function auditColumns(
       title: msg('enterprise.audit.actor'),
       dataIndex: 'actor_name',
       key: 'actor_name',
-      minWidth: 152,
+      minWidth: 122,
+      span: 1.19,
       render: (_: unknown, row: Event) => actor(row, t)
     },
     {
       title: t('scope'),
       dataIndex: 'tenant_name',
       key: 'tenant_name',
-      minWidth: 132,
+      minWidth: 102,
+      span: 1,
       render: (_: unknown, row: Event) => (
         <AutoTooltip ghost>{scopeName(row, t)}</AutoTooltip>
       )
@@ -126,7 +131,8 @@ export function auditColumns(
       title: t('target'),
       dataIndex: 'resource_name',
       key: 'resource_name',
-      minWidth: 172,
+      minWidth: 113,
+      span: 1.14,
       render: (_: unknown, row: Event) => (
         <AutoTooltip ghost>{targetName(row, t)}</AutoTooltip>
       )
@@ -135,25 +141,26 @@ export function auditColumns(
       title: msg('enterprise.audit.actorIp'),
       dataIndex: 'actor_ip',
       key: 'actor_ip',
-      minWidth: 138,
+      minWidth: 118,
+      span: 1,
       render: (v: string | null) => <AutoTooltip ghost>{v || '—'}</AutoTooltip>
     },
     {
       title: msg('enterprise.audit.result'),
       dataIndex: 'result',
       key: 'result',
-      minWidth: 130,
+      minWidth: 104,
+      span: 0.85,
       render: (_: unknown, row: Event) => result(row, t)
     },
     {
-      title: msg('common.table.operation'),
+      title: msg('common.button.detail'),
       dataIndex: 'operation',
       key: 'operation',
       minWidth: 76,
       width: 86,
       hideable: false,
       resizable: false,
-      fixed: 'right',
       render: (_: unknown, row: Event) => (
         <Button
           type="link"

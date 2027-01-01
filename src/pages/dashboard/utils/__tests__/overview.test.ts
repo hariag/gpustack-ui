@@ -12,6 +12,13 @@ import {
   routeDistribution
 } from '../overview';
 
+test('compact counts round decimal ties consistently with the full list', () => {
+  assert.equal(compactCount(475815), '475.82K');
+  assert.equal(compactCount(403255), '403.26K');
+  assert.equal(compactCount(72288), '72.29K');
+  assert.equal(compactCount(5273), '5.27K');
+});
+
 test('cached input is a subset of input and an empty denominator is absent', () => {
   assert.equal(cachedShare(100, 60), 60);
   assert.equal(cachedShare(0, 0), null);
