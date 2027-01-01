@@ -112,7 +112,10 @@ function spanPhase(span: PhaseSpan): TraceSpan['phase'] {
 
 export function defaultCollapsedSpanIds(rows: SpanTimelineRow<PhaseSpan>[]) {
   const path: string[] = [];
-  const phasePaths = [];
+  const phasePaths: Array<{
+    phase: NonNullable<TraceSpan['phase']>;
+    path: string[];
+  }> = [];
   for (const { span, depth } of rows) {
     path.length = depth;
     path.push(span.id);

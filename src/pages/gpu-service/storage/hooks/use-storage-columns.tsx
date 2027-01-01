@@ -139,7 +139,7 @@ const useStorageColumns = ({
         hideable: false,
         resizable: false,
         width: 150,
-        render: (_text, record) => (
+        render: (_text: unknown, record: ListItem) => (
           <DropdownButtons
             items={rowActionList}
             onSelect={(val) => handleSelect(val, record)}

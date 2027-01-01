@@ -208,9 +208,9 @@ export const formatLocalKVCacheDetails = (
 
 export const formatLoraAdapter = (adapter: {
   lora_name?: string;
-  lora_repo_name?: string;
-  local_path?: string;
-  path?: string;
+  lora_repo_name?: string | null;
+  local_path?: string | null;
+  path?: string | null;
   source?: string;
 }): { name: string; target: string } => {
   const name = adapter.lora_name?.trim() || '—';

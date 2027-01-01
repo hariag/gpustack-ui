@@ -543,6 +543,23 @@ export async function queryModelScopeModelFiles(
   return res.json();
 }
 
+// The hub SDK may pass a URL, a string, or a GET Request. Preserve its
+// headers and cancellation when routing file reads through the same proxy.
+function hubProxyFetch(signal?: AbortSignal, sort?: string): typeof fetch {
+  return (input, init) => {
+    const request =
+      typeof input === 'object' && 'url' in input ? input : undefined;
+    const url = new URL(request?.url ?? String(input));
+    if (sort) url.searchParams.set('sort', sort);
+    return globalThis.fetch(setProxyUrl(url.href), {
+      method: request?.method,
+      headers: request?.headers,
+      ...init,
+      signal: signal ?? init?.signal ?? request?.signal
+    });
+  };
+}
+
 // list models from huggingface
 export async function queryHuggingfaceModels(
   params: {
@@ -556,27 +573,13 @@ export async function queryHuggingfaceModels(
   },
   options?: any
 ) {
-  console.log('params', params);
   const result = [];
   for await (const model of listModels({
     ...params,
     ...options,
     limit: params.limit || 500,
     additionalFields: ['sha', 'tags'],
-    fetch(_url: string, config: any) {
-      const url = params.search.sort
-        ? `${_url}&sort=${params.search.sort}`
-        : _url;
-      try {
-        return fetch(setProxyUrl(url), {
-          ...config,
-          signal: options.signal
-        });
-      } catch (error) {
-        // ignore
-        return [];
-      }
-    }
+    fetch: hubProxyFetch(options?.signal, params.search.sort)
   })) {
     result.push(model);
   }
@@ -592,17 +595,7 @@ export async function queryHuggingfaceModelFiles(
   for await (const fileInfo of listFiles({
     ...params,
     recursive: true,
-    fetch(url: string, config: any) {
-      try {
-        return fetch(setProxyUrl(url), {
-          ...config,
-          signal: options?.signal
-        });
-      } catch (error) {
-        // ignore
-        return [];
-      }
-    }
+    fetch: hubProxyFetch(options?.signal)
   })) {
     result.push(fileInfo);
   }
@@ -619,12 +612,7 @@ export async function downloadModelFile(
       repo,
       revision: revision,
       path: path,
-      fetch(url: string, config: any) {
-        return fetch(setProxyUrl(url), {
-          ...config,
-          signal: options?.signal
-        });
-      }
+      fetch: hubProxyFetch(options?.signal)
     })
   )?.text();
   return res;

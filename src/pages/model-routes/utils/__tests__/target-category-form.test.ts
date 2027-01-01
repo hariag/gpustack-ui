@@ -1,6 +1,6 @@
+import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { providerTargetCategoryValidationKey } from '../target-category';
@@ -36,7 +36,8 @@ test('real Ant Design form rejects stale decision targets on submit and restores
   const { Form } = await import('antd');
   const root = createRoot(win.document.getElementById('root')!);
   let form: ReturnType<typeof Form.useForm>[0];
-  let submitted: any = null;
+  let submitted: { targets?: unknown[]; categories?: string[] } | null = null;
+  const lastSubmission = () => submitted;
   let errors: any[] = [];
   const FieldRegistrar = () => null;
   const sources = [
@@ -113,8 +114,8 @@ test('real Ant Design form rejects stale decision targets on submit and restores
   try {
     await act(async () => root.render(createElement(Fixture)));
     await submit();
-    assert.deepEqual(submitted?.categories, ['decision']);
-    assert.deepEqual(submitted?.targets, [decision]);
+    assert.deepEqual(lastSubmission()?.categories, ['decision']);
+    assert.deepEqual(lastSubmission()?.targets, [decision]);
 
     await set('categories', ['llm', 'decision']);
     await submit();
@@ -126,7 +127,7 @@ test('real Ant Design form rejects stale decision targets on submit and restores
 
     await set('categories', ['decision']);
     await submit();
-    assert.deepEqual(submitted?.targets, [decision]);
+    assert.deepEqual(lastSubmission()?.targets, [decision]);
 
     await set('categories', ['llm', 'decision']);
     await set('targets', [compatible]);
@@ -138,8 +139,8 @@ test('real Ant Design form rejects stale decision targets on submit and restores
     ]);
     await set('fallback_target', undefined);
     await submit();
-    assert.deepEqual(submitted?.categories, ['llm', 'decision']);
-    assert.deepEqual(submitted?.targets, [compatible]);
+    assert.deepEqual(lastSubmission()?.categories, ['llm', 'decision']);
+    assert.deepEqual(lastSubmission()?.targets, [compatible]);
   } finally {
     await act(async () => root.unmount());
     win.close();

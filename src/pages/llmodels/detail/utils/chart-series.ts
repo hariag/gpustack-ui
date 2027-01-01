@@ -138,7 +138,7 @@ const seriesColor = (
   const color = palette[interleaveHistogram ? histogramHueOrder[hue] : hue];
   // Bounded shades keep the timing palette in range without repeating every
   // 32 slots when instance identities are interleaved with other PD roles.
-  const shadeLimit = dark || color === '#0891b2' ? 0.12 : 0.24;
+  const shadeLimit = dark ? 0.12 : 0.24;
   const amount = comparison
     ? -(shadeLimit * depth) / (depth + 2)
     : (dark ? [0, 0.1, -0.1, 0.18] : [0, -0.12, 0.12, -0.22])[depth % 4];

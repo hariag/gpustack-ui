@@ -68,9 +68,12 @@ const AudioInput: React.FC<AudioInputProps> = (props) => {
   const sampleRate = 44100; // mp3
 
   const initAudioContext = useCallback(() => {
-    audioContext.current = new (
-      window.AudioContext || window.webkitAudioContext
-    )();
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioContextClass) throw new Error('Web Audio is unavailable');
+    audioContext.current = new AudioContextClass();
 
     analyser.current = audioContext.current.createAnalyser();
     analyser.current.fftSize = 512;

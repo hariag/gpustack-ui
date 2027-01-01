@@ -18,7 +18,7 @@ export default function useQueryInstanceEvents() {
   );
 
   const { detailData, loading, cancelRequest, fetchData } = useQueryData<
-    InstanceEvents,
+    InstanceEvents | undefined,
     QueryInstanceEventsParams
   >({
     fetchDetail,

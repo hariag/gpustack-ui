@@ -137,7 +137,7 @@ const TopologyDrawer: React.FC<TopologyDrawerProps> = ({
     'table'
   );
   const [treeToolbarContainer, setTreeToolbarContainer] =
-    useState<HTMLDivElement | null>(null);
+    useState<HTMLElement | null>(null);
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [grouping, setGrouping] = useState<string>(TREE_GROUPING);

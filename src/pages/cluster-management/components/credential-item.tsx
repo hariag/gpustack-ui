@@ -51,7 +51,9 @@ const CredentialItem: React.FC<CredentialItemProps> = ({
         required
         status={registryStatus}
         value={item.registry}
-        onChange={(e) => onChange({ registry: e.target.value })}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          onChange({ registry: e.target.value })
+        }
         label={intl.formatMessage({
           id: 'clusters.imageCredentials.registry'
         })}
@@ -60,7 +62,9 @@ const CredentialItem: React.FC<CredentialItemProps> = ({
         <CInput.Input
           value={item.username}
           status="success"
-          onChange={(e) => onChange({ username: e.target.value })}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            onChange({ username: e.target.value })
+          }
           label={intl.formatMessage({
             id: 'clusters.imageCredentials.username'
           })}
@@ -68,7 +72,9 @@ const CredentialItem: React.FC<CredentialItemProps> = ({
         <CInput.Password
           status="success"
           value={item.password}
-          onChange={(e) => onChange({ password: e.target.value })}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            onChange({ password: e.target.value })
+          }
           label={intl.formatMessage({
             id: 'clusters.imageCredentials.password'
           })}

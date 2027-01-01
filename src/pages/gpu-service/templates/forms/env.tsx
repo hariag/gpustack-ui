@@ -24,7 +24,7 @@ const EnvItem: React.FC<EnvItemProps & { disabled?: boolean }> = ({
           placeholder={intl.formatMessage({
             id: 'gpuservice.template.env.name'
           })}
-          onChange={(e) => {
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             onChange({
               ...item,
               name: e.target.value
@@ -40,7 +40,7 @@ const EnvItem: React.FC<EnvItemProps & { disabled?: boolean }> = ({
           placeholder={intl.formatMessage({
             id: 'gpuservice.template.env.value'
           })}
-          onChange={(e) => {
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             onChange({
               ...item,
               value: e.target.value

@@ -1,74 +1,63 @@
 import { useEffect, useRef, useState } from 'react';
 
-const ImageCanvas = ({ imageUrl }) => {
-  const canvasRef = useRef(null);
-  const [scale, setScale] = useState(1);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [image, setImage] = useState(null);
-  const requestRef = useRef();
+const ImageCanvas = ({ imageUrl }: { imageUrl: string }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
+  const [image, setImage] = useState<HTMLImageElement | null>(null);
 
-  // 加载图片
   useEffect(() => {
     const img = new Image();
+    setImage(null);
+    setView({ scale: 1, x: 0, y: 0 });
+    img.onload = () => setImage(img);
     img.src = imageUrl;
-    img.onload = () => {
-      setImage(img);
+    return () => {
+      img.onload = null;
     };
   }, [imageUrl]);
 
-  // 绘制图片
-  const drawImage = () => {
+  useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
 
-    if (image) {
+    const frame = requestAnimationFrame(() => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!image) return;
       ctx.save();
-      ctx.translate(offset.x, offset.y);
-      ctx.scale(scale, scale);
+      ctx.translate(view.x, view.y);
+      ctx.scale(view.scale, view.scale);
       ctx.drawImage(image, 0, 0);
       ctx.restore();
-    }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [image, view]);
 
-    // 请求下一帧绘制
-    requestRef.current = requestAnimationFrame(drawImage);
-  };
-
-  // 启动动画循环
   useEffect(() => {
-    requestRef.current = requestAnimationFrame(drawImage);
-    return () => cancelAnimationFrame(requestRef.current);
-  }, [image, scale, offset]);
-
-  // 处理滚轮事件
-  const handleWheel = (event) => {
-    event.preventDefault();
-    const { deltaY, clientX, clientY } = event;
     const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const mouseX = clientX - rect.left;
-    const mouseY = clientY - rect.top;
+    if (!canvas) return;
+    const handleWheel = (event: WheelEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height || !event.deltaY) return;
+      event.preventDefault();
+      const x = ((event.clientX - rect.left) * canvas.width) / rect.width;
+      const y = ((event.clientY - rect.top) * canvas.height) / rect.height;
+      const factor = event.deltaY > 0 ? 1 / 1.1 : 1.1;
+      setView((prev) => {
+        const scale = Math.min(16, Math.max(0.1, prev.scale * factor));
+        const ratio = scale / prev.scale;
+        return {
+          scale,
+          x: x - (x - prev.x) * ratio,
+          y: y - (y - prev.y) * ratio
+        };
+      });
+    };
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', handleWheel);
+  }, []);
 
-    const zoomFactor = deltaY > 0 ? 0.9 : 1.1; // 缩小或放大
-    const newScale = scale * zoomFactor;
-
-    // 计算新的偏移量，确保以鼠标位置为中心缩放
-    const newOffsetX = mouseX - (mouseX - offset.x) * zoomFactor;
-    const newOffsetY = mouseY - (mouseY - offset.y) * zoomFactor;
-
-    setScale(newScale);
-    setOffset({ x: newOffsetX, y: newOffsetY });
-  };
-
-  return (
-    <canvas
-      ref={canvasRef}
-      width={800}
-      height={600}
-      onWheel={handleWheel}
-      style={{ border: '1px solid black' }}
-    />
-  );
+  return <canvas ref={canvasRef} width={800} height={600} />;
 };
 
 export default ImageCanvas;

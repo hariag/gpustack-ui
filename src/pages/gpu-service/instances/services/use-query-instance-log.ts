@@ -17,7 +17,7 @@ export default function useQueryInstanceLog() {
   );
 
   const { detailData, loading, cancelRequest, fetchData } = useQueryData<
-    InstanceLog,
+    InstanceLog | undefined,
     QueryInstanceLogParams
   >({
     fetchDetail,

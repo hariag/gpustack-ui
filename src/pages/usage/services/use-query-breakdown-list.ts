@@ -35,8 +35,7 @@ export const useQueryBreakdownList = (options?: {
         users?: FilterOptionType[];
         api_keys?: FilterOptionType[];
       };
-    },
-    Global.PageResponse<ListItem>
+    }
   >({
     key: key,
     responseType: 'object',

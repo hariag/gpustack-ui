@@ -98,13 +98,13 @@ const PortNameInput: React.FC<PortNameInputProps & { disabled?: boolean }> = ({
       onCompositionStart={() => {
         isComposingRef.current = true;
       }}
-      onCompositionEnd={(e) => {
+      onCompositionEnd={(e: React.CompositionEvent<HTMLInputElement>) => {
         isComposingRef.current = false;
         const next = (e.target as HTMLInputElement).value;
         setLocalValue(next);
         onChange(next);
       }}
-      onChange={(e) => {
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
         const next = e.target.value;
         setLocalValue(next);
         if (!isComposingRef.current) {

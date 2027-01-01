@@ -631,7 +631,7 @@ const useColumnSettings = (options: {
     );
     return allColumns.map((col) => ({
       ...col,
-      minWidth: col.width ? undefined : 120,
+      minWidth: 'width' in col && col.width ? undefined : 120,
       defaultHidden: !defaultColumns.includes(col.dataIndex)
     }));
   }, [clusterList, intl, profileOptions]);

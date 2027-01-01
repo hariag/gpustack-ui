@@ -1,7 +1,9 @@
 import { useModel } from '@@/plugin-model';
 
 export default function useCurrentUser() {
-  const cu = useModel?.('@@initialState')?.initialState?.currentUser;
+  const cu:
+    | (Global.UserInfo & { fullName?: string; isAdmin?: boolean })
+    | undefined = useModel?.('@@initialState')?.initialState?.currentUser;
   if (!cu) return undefined;
   return {
     ...cu,

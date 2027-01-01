@@ -11,7 +11,7 @@ export interface FormContextProps {
 /**
  * for dynamic form config useContext
  */
-export const FormContext = createContext<FormContextProps>({});
+export const FormContext = createContext<FormContextProps>({ modelList: [] });
 
 export const useFormContext = () => {
   const context = useContext(FormContext);

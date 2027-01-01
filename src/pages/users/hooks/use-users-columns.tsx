@@ -46,7 +46,12 @@ interface ColumnsHookProps {
   sortOrder: string[];
 }
 
-const actionList: Global.ActionItem[] = [
+type UserRowAction = Pick<
+  Global.ActionItem<ListItem>,
+  'label' | 'key' | 'icon' | 'props'
+>;
+
+const actionList: UserRowAction[] = [
   {
     label: 'common.button.edit',
     key: 'edit',
@@ -95,7 +100,7 @@ const useUsersColumns = ({
     const eligible = pluginRowActions.filter((a) =>
       a.show ? a.show(record) : true
     );
-    const toItem = (a: PluginRowAction): Global.ActionItem<ListItem> => ({
+    const toItem = (a: PluginRowAction): UserRowAction => ({
       label: a.labelId,
       key: a.key,
       icon: a.icon,

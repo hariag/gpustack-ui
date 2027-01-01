@@ -17,6 +17,7 @@ export function isDynamoPDMode(mode?: string | null): boolean {
 export function getDynamoPDMode(backend?: string | null): string | undefined {
   if (backend === DYNAMO_BACKEND) return PD_MODE_DYNAMO;
   if (backend === DYNAMO_SGLANG_BACKEND) return PD_MODE_DYNAMO_SGLANG;
+  return undefined;
 }
 
 export function dynamoBackendForMode(mode?: string | null): string | undefined {

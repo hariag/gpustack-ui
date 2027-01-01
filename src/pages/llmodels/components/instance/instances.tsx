@@ -146,7 +146,7 @@ const Instances: React.FC<InstanceItemProps> = ({
   // a role whose members have not been created yet still gets its heading, and
   // an instance whose role the spec no longer mentions still gets rendered.
   const columnCount = columns?.length ?? 0;
-  const byRole = _.groupBy(
+  const byRole: Record<string, ModelInstanceListItem[]> = _.groupBy(
     list,
     (item: ModelInstanceListItem) => item.role || ''
   );
@@ -154,7 +154,7 @@ const Instances: React.FC<InstanceItemProps> = ({
     (item) => ({ item, instances: byRole[item.name] || [] })
   );
   const named = new Set(groups.map((group) => group.item.name));
-  const ungrouped = _.flatMap(
+  const ungrouped: ModelInstanceListItem[] = _.flatMap(
     Object.keys(byRole).filter((role) => !named.has(role)),
     (role: string) => byRole[role]
   );

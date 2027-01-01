@@ -12,14 +12,9 @@ import { useEffect, useRef, useState } from 'react';
  * @param option.fetchList: (params, extra) => Promise<{ items: ListItem[] }>
  * @returns loading, dataList, fetchData, cancelRequest
  */
-export function useQueryDataList<
-  ListItem,
-  Params = any,
-  Response = Array<ListItem>
->(option: {
+interface ListOptions<ListItem, Params> {
   key: string;
   manual?: boolean;
-  responseType?: 'array' | 'object';
   fetchList: (
     params: Params,
     options?: any
@@ -28,12 +23,24 @@ export function useQueryDataList<
   getValue?: (item: ListItem) => any;
   errorMsg?: string;
   debounceWait?: number;
-}): {
+}
+
+interface ListResult<ListItem, Params, Response> {
   loading: boolean;
   dataList: Array<ListItem & { label: string; value: any }>;
   cancelRequest: () => void;
   fetchData: (params: Params, extra?: any) => Promise<Response>;
-} {
+}
+
+export function useQueryDataList<ListItem, Params = any>(
+  option: ListOptions<ListItem, Params> & { responseType: 'object' }
+): ListResult<ListItem, Params, Global.PageResponse<ListItem>>;
+export function useQueryDataList<ListItem, Params = any>(
+  option: ListOptions<ListItem, Params> & { responseType?: 'array' }
+): ListResult<ListItem, Params, ListItem[]>;
+export function useQueryDataList<ListItem, Params = any>(
+  option: ListOptions<ListItem, Params> & { responseType?: 'array' | 'object' }
+) {
   const {
     key,
     fetchList,

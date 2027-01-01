@@ -82,7 +82,7 @@ const useStorageTypeColumns = ({
         key: 'kind',
         minWidth: 110,
         sorter: false,
-        render: (_text, record) => getKindLabel(record)
+        render: (_text: unknown, record: ListItem) => getKindLabel(record)
       },
       {
         title: intl.formatMessage({ id: 'common.table.status' }),
@@ -125,7 +125,7 @@ const useStorageTypeColumns = ({
         hideable: false,
         resizable: false,
         width: 150,
-        render: (_text, record) => (
+        render: (_text: unknown, record: ListItem) => (
           <DropdownButtons
             items={rowActionList}
             onSelect={(val) => handleSelect(val, record)}

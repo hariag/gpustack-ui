@@ -445,6 +445,7 @@ export interface PDMode {
   // nothing.
   roles?: Record<string, PDRoleInjection>;
   router?: {
+    adapter?: string | null;
     protocol?: string;
     membership_update?: 'dynamic' | 'restart' | 'manual';
     image?: string | null;

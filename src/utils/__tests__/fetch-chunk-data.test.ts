@@ -434,6 +434,7 @@ test('callback failures on trailing throttled flushes reject readStreamData and 
           // fires while reader.read() is awaiting.
           return new Promise<void>(() => {});
         }
+        return undefined;
       },
       cancel(reason) {
         cancelled = true;

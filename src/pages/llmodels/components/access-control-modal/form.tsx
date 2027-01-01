@@ -497,13 +497,6 @@ const AccessControlForm = forwardRef((props: AccessControlFormProps, ref) => {
             message={intl.formatMessage({
               id: 'models.accessSettings.public.tips'
             })}
-            overlayScrollerProps={{
-              styles: {
-                wrapper: {
-                  paddingLeft: 0
-                }
-              }
-            }}
           ></AlertBlockInfo>
         </div>
       )}

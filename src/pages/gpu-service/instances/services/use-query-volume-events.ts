@@ -17,7 +17,7 @@ export default function useQueryVolumeEvents() {
   );
 
   const { detailData, loading, cancelRequest, fetchData } = useQueryData<
-    InstanceEvents,
+    InstanceEvents | undefined,
     QueryVolumeEventsParams
   >({
     fetchDetail,
