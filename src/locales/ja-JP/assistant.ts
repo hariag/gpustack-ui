@@ -396,11 +396,11 @@ export default {
   'assistant.historicalLog': 'ユーザーが添付したログ',
   'menu.assistant': 'TokenFlash Assistant',
   'assistant.title': 'TokenFlash Assistant',
-  'assistant.onboarding.title': '利用できるモデルがありません',
+  'assistant.onboarding.title': '対話モデルは未設定です',
   'assistant.onboarding.manage':
-    'アシスタントを使うには、ローカルモデルをデプロイするか、モデルプロバイダーを追加してください。',
+    '上のスキルは利用できます。対話にはモデルをデプロイするか、プロバイダーを追加してください。',
   'assistant.onboarding.contactAdmin':
-    'ローカルモデルのデプロイまたはモデルプロバイダーの追加を管理者に依頼してください。',
+    '上のスキルは利用できます。対話には管理者にモデルへのアクセスを依頼してください。',
   'assistant.onboarding.deployModel': 'モデルをデプロイ',
   'assistant.onboarding.addProvider': 'プロバイダーを追加',
   'assistant.prompt': '質問を入力',

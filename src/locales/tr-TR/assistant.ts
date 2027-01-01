@@ -402,11 +402,11 @@ export default {
   'assistant.historicalLog': 'Kullanıcının eklediği günlük',
   'menu.assistant': 'TokenFlash Assistant',
   'assistant.title': 'TokenFlash Assistant',
-  'assistant.onboarding.title': 'Kullanılabilir model yok',
+  'assistant.onboarding.title': 'Sohbet modeli kullanılamıyor',
   'assistant.onboarding.manage':
-    'Asistanı kullanmak için yerel bir model dağıtın veya bir model sağlayıcısı ekleyin.',
+    'Yukarıdaki beceriler hazır. Sohbet için bir model dağıtın veya bir sağlayıcı ekleyin.',
   'assistant.onboarding.contactAdmin':
-    'Bir yöneticiden yerel bir model dağıtmasını veya bir model sağlayıcısı eklemesini isteyin.',
+    'Yukarıdaki beceriler hazır. Sohbet için yöneticinizden model erişimi isteyin.',
   'assistant.onboarding.deployModel': 'Model Dağıt',
   'assistant.onboarding.addProvider': 'Sağlayıcı Ekle',
   'assistant.prompt': 'Sorunuzu yazın',

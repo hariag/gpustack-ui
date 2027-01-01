@@ -404,11 +404,11 @@ export default {
   'assistant.historicalLog': 'Журнал, приложенный пользователем',
   'menu.assistant': 'TokenFlash Assistant',
   'assistant.title': 'TokenFlash Assistant',
-  'assistant.onboarding.title': 'Нет доступных моделей',
+  'assistant.onboarding.title': 'Модель для чата недоступна',
   'assistant.onboarding.manage':
-    'Разверните локальную модель или добавьте поставщика моделей, чтобы воспользоваться помощником.',
+    'Можно пользоваться навыками выше. Для чата разверните модель или добавьте поставщика.',
   'assistant.onboarding.contactAdmin':
-    'Попросите администратора развернуть локальную модель или добавить поставщика моделей.',
+    'Можно пользоваться навыками выше. Для чата попросите администратора открыть доступ к модели.',
   'assistant.onboarding.deployModel': 'Развернуть модель',
   'assistant.onboarding.addProvider': 'Добавить поставщика',
   'assistant.prompt': 'Введите вопрос',

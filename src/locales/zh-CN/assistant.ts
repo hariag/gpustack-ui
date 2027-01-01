@@ -369,10 +369,11 @@ export default {
   'assistant.historicalLog': '用户附带的日志',
   'menu.assistant': 'TokenFlash 助手',
   'assistant.title': 'TokenFlash 助手',
-  'assistant.onboarding.title': '暂无可用模型',
-  'assistant.onboarding.manage': '部署本地模型或添加模型服务商，即可使用助手。',
+  'assistant.onboarding.title': '对话模型尚未就绪',
+  'assistant.onboarding.manage':
+    '上方技能可直接使用。部署本地模型或添加模型服务商后，就能用自然语言提问。',
   'assistant.onboarding.contactAdmin':
-    '请联系管理员部署本地模型或添加模型服务商。',
+    '上方技能可直接使用。如需对话，请联系管理员为你开通模型。',
   'assistant.onboarding.deployModel': '部署模型',
   'assistant.onboarding.addProvider': '添加模型服务商',
   'assistant.prompt': '输入你的问题',

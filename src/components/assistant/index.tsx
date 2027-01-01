@@ -3,11 +3,14 @@
 
 import {
   AppstoreOutlined,
+  DisconnectOutlined,
   ExportOutlined,
   MinusOutlined,
   PlusOutlined,
   PushpinFilled,
-  PushpinOutlined
+  PushpinOutlined,
+  ReloadOutlined,
+  SafetyCertificateFilled
 } from '@ant-design/icons';
 import { IconFont } from '@gpustack/core-ui';
 import { preloadYamlEditor } from '@gpustack/core-ui/yaml-editor';
@@ -582,7 +585,15 @@ function AssistantWorkspace({
                     <Spin />
                   ) : (
                     <>
-                      <span>
+                      <div className={styles.guardMascot}>
+                        <FlashMascot size={94} face="ready" />
+                        {steward.status === 'offline' ? (
+                          <DisconnectOutlined />
+                        ) : (
+                          <SafetyCertificateFilled />
+                        )}
+                      </div>
+                      <span className={styles.guardInfo} role="status">
                         {t(
                           steward.status === 'offline'
                             ? 'hub.offline'
@@ -590,6 +601,8 @@ function AssistantWorkspace({
                         )}
                       </span>
                       <Button
+                        icon={<ReloadOutlined />}
+                        type="primary"
                         onClick={() =>
                           steward.status === 'offline'
                             ? steward.refresh()

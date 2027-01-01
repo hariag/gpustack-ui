@@ -412,11 +412,11 @@ export default {
   'assistant.historicalLog': 'User-attached log',
   'menu.assistant': 'TokenFlash Assistant',
   'assistant.title': 'TokenFlash Assistant',
-  'assistant.onboarding.title': 'No models available',
+  'assistant.onboarding.title': 'Chat model unavailable',
   'assistant.onboarding.manage':
-    'Deploy a local model or add a model provider to start using the Assistant.',
+    'Use the skills above right away. Deploy a model or add a provider to enable chat.',
   'assistant.onboarding.contactAdmin':
-    'Ask an administrator to deploy a local model or add a model provider.',
+    'Use the skills above right away. Ask an administrator for model access to enable chat.',
   'assistant.onboarding.deployModel': 'Deploy Model',
   'assistant.onboarding.addProvider': 'Add Provider',
   'assistant.prompt': 'Ask a question',

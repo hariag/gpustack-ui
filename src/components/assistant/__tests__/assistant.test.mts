@@ -388,6 +388,25 @@ mock.module(new URL('../welcome.module.less', import.meta.url).href, {
 mock.module('@ant-design/icons', {
   namedExports: {
     AppstoreOutlined: noop,
+    AlertOutlined: noop,
+    ApartmentOutlined: noop,
+    ApiOutlined: noop,
+    CloudOutlined: noop,
+    CloudServerOutlined: noop,
+    ClusterOutlined: noop,
+    DashboardOutlined: noop,
+    DatabaseOutlined: noop,
+    DeploymentUnitOutlined: noop,
+    DisconnectOutlined: noop,
+    FileOutlined: noop,
+    HddOutlined: noop,
+    HeartOutlined: noop,
+    PieChartOutlined: noop,
+    SafetyCertificateFilled: noop,
+    SafetyCertificateOutlined: noop,
+    TeamOutlined: noop,
+    VideoCameraOutlined: noop,
+    WalletOutlined: noop,
     CheckCircleFilled: noop,
     CloseCircleFilled: noop,
     ExclamationCircleFilled: noop,
@@ -2021,7 +2040,9 @@ test('guides admins to model management when the list is empty and rechecks on r
     await act(async () => findButton('assistant.title').click());
     assert.match(chatBody().textContent!, /assistant.onboarding.title/);
     assert.match(chatBody().textContent!, /assistant.onboarding.manage/);
-    assert.doesNotMatch(chatBody().textContent!, /assistant\.welcome\.title/);
+    assert.match(chatBody().textContent!, /assistant\.welcome\.title/);
+    assert.ok(findButton('assistant.buddy.start.overview'));
+    assert.doesNotMatch(chatBody().textContent!, /assistant\.buddy\.examples/);
     assert.equal(
       findButton('assistant.onboarding.deployModel').dataset.buttonType,
       'primary'
@@ -2038,11 +2059,14 @@ test('guides admins to model management when the list is empty and rechecks on r
 
 test('asks non-admins to contact an administrator when the list is empty', async (t) => {
   const { renderAssistant } = await mount(t, undefined, null, false);
+  roleForTests = 'member';
   canSeeOrgAdmin = false;
   assistantModels = { deployments: [], providers: [] };
   await act(async () => renderAssistant());
   await act(async () => findButton('assistant.title').click());
   assert.match(chatBody().textContent!, /assistant.onboarding.contactAdmin/);
+  assert.ok(findButton('assistant.buddy.start.usage'));
+  assert.doesNotMatch(chatBody().textContent!, /assistant\.buddy\.quick\.gpu/);
   assert.doesNotMatch(
     chatBody().textContent!,
     /onboarding\.(deployModel|addProvider)/

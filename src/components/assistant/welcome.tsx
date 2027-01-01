@@ -14,6 +14,7 @@ import { Button, Col, Flex, Row, Typography, theme } from 'antd';
 import { useId, useState } from 'react';
 import type { InspectionKind } from './api';
 import FlashMascot from './flash-mascot';
+import { groups } from './skill-catalog';
 import type { HubTab } from './use-workspace';
 import styles from './welcome.module.less';
 
@@ -48,6 +49,7 @@ const moreCapabilities = [
 
 export default function AssistantWelcome({
   compact,
+  skillsOnly,
   onHub,
   skills,
   favorites,
@@ -58,6 +60,7 @@ export default function AssistantWelcome({
   onChoose
 }: {
   compact: boolean;
+  skillsOnly: boolean;
   skills: InspectionKind[];
   favorites?: InspectionKind[];
   onHub: (tab: HubTab) => void;
@@ -77,7 +80,6 @@ export default function AssistantWelcome({
     [pageChecks[pathname], 'overview', 'usage', 'access'].find(
       (k): k is InspectionKind => skills.includes(k as InspectionKind)
     ) || 'access';
-  const icons = [SearchOutlined, ThunderboltOutlined, BarChartOutlined];
   const shortcuts = Array.from(
     new Set<InspectionKind>([
       ...(favorites || []),
@@ -92,9 +94,12 @@ export default function AssistantWelcome({
       ...skills
     ])
   )
-    .filter((kind) => kind !== primary && skills.includes(kind))
+    .filter(
+      (kind) =>
+        kind !== primary && skills.includes(kind) && Object.hasOwn(groups, kind)
+    )
     .slice(0, 3)
-    .map((kind, i) => ({ kind, Icon: icons[i] }));
+    .map((kind) => ({ kind, Icon: groups[kind][1] }));
   const t = (id: string) =>
     intl.formatMessage({ id: 'assistant.welcome.' + id });
   const {
@@ -138,24 +143,21 @@ export default function AssistantWelcome({
         </div>
         {onCheck && (
           <div className={styles.quick}>
-            {shortcuts
-              .filter(({ kind }) => kind !== primary)
-              .slice(0, 3)
-              .map(({ kind, Icon }) => (
-                <button
-                  key={kind}
-                  type="button"
-                  onClick={() => onCheck(kind)}
-                  className={styles.quickItem}
-                >
-                  <Icon aria-hidden />
-                  <span>
-                    {['overview', 'alerts', 'gpu', 'instances'].includes(kind)
-                      ? buddy('quick.' + kind)
-                      : hub('skill.' + kind)}
-                  </span>
-                </button>
-              ))}
+            {shortcuts.map(({ kind, Icon }) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => onCheck(kind)}
+                className={styles.quickItem}
+              >
+                <Icon aria-hidden />
+                <span>
+                  {['overview', 'alerts', 'gpu', 'instances'].includes(kind)
+                    ? buddy('quick.' + kind)
+                    : hub('skill.' + kind)}
+                </span>
+              </button>
+            ))}
           </div>
         )}
         <div className={styles.links}>
@@ -172,53 +174,57 @@ export default function AssistantWelcome({
             {hub('memory')}
           </button>
         </div>
-        <div className={styles.suggestions}>{buddy('examples')}</div>
-        <Row gutter={[marginXS, marginXS]}>
-          {(canManage
-            ? scenes
-            : [
-                { id: 'docs', Icon: SearchOutlined, orgAdmin: false },
-                { id: 'personal', Icon: BarChartOutlined, orgAdmin: false }
-              ]
-          )
-            .filter(({ orgAdmin }) => !orgAdmin || canManage)
-            .map(({ id, Icon }) => {
-              const example = t(id + '.example');
-              return (
-                <Col key={id} span={compact ? 24 : 12}>
-                  <TemplateCard
-                    className={styles.scenario}
-                    height="100%"
-                    header={
-                      <Flex
-                        align="center"
-                        gap="small"
-                        className={styles.scenarioTitle}
-                      >
-                        <span className={styles.scenarioIcon}>
-                          <Icon aria-hidden="true" />
-                        </span>
-                        <span>{t(id + '.title')}</span>
-                        <ArrowRightOutlined
-                          aria-hidden
-                          style={{ marginInlineStart: 'auto', fontSize: 12 }}
-                        />
-                      </Flex>
-                    }
-                    onClick={() => onChoose(example)}
-                  >
-                    <Typography.Text
-                      type="secondary"
-                      className={styles.description}
+        {!skillsOnly && (
+          <div className={styles.suggestions}>{buddy('examples')}</div>
+        )}
+        {!skillsOnly && (
+          <Row gutter={[marginXS, marginXS]}>
+            {(canManage
+              ? scenes
+              : [
+                  { id: 'docs', Icon: SearchOutlined, orgAdmin: false },
+                  { id: 'personal', Icon: BarChartOutlined, orgAdmin: false }
+                ]
+            )
+              .filter(({ orgAdmin }) => !orgAdmin || canManage)
+              .map(({ id, Icon }) => {
+                const example = t(id + '.example');
+                return (
+                  <Col key={id} span={compact ? 24 : 12}>
+                    <TemplateCard
+                      className={styles.scenario}
+                      height="100%"
+                      header={
+                        <Flex
+                          align="center"
+                          gap="small"
+                          className={styles.scenarioTitle}
+                        >
+                          <span className={styles.scenarioIcon}>
+                            <Icon aria-hidden="true" />
+                          </span>
+                          <span>{t(id + '.title')}</span>
+                          <ArrowRightOutlined
+                            aria-hidden
+                            style={{ marginInlineStart: 'auto', fontSize: 12 }}
+                          />
+                        </Flex>
+                      }
+                      onClick={() => onChoose(example)}
                     >
-                      {example}
-                    </Typography.Text>
-                  </TemplateCard>
-                </Col>
-              );
-            })}
-        </Row>
-        {canManage && (
+                      <Typography.Text
+                        type="secondary"
+                        className={styles.description}
+                      >
+                        {example}
+                      </Typography.Text>
+                    </TemplateCard>
+                  </Col>
+                );
+              })}
+          </Row>
+        )}
+        {!skillsOnly && canManage && (
           <div>
             <Button
               type="text"

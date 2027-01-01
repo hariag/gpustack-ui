@@ -16,7 +16,6 @@ import {
   type InspectionKind,
   type OperationReceipt
 } from './api';
-import AssistantIcon from './assistant-icon';
 import BenchmarkActionCard from './benchmark-action-card';
 import { mentionKey, useAttachmentLabels } from './composer-attachments';
 import type { AssistantModelList } from './composer-picker';
@@ -452,7 +451,8 @@ export default function ConversationMessages({
   const canDeploy = !!workspace?.can_propose && canSeeOrgAdmin && !transferring;
   const entryActive = open && !transferring;
   const models = modelList.status === 'loaded' ? modelList.models : undefined;
-  const showWelcome = !entries.length && !!selection && !!workspace;
+  const showWelcome =
+    !entries.length && !!workspace && modelList.status !== 'loading';
   const showModelOnboarding =
     !entries.length && models && !pickDefaultAssistantModel(models);
   const [unseen, setUnseen] = useState(false);
@@ -544,6 +544,7 @@ export default function ConversationMessages({
         {showWelcome && (
           <AssistantWelcome
             compact={drawerWidth < 460}
+            skillsOnly={!selection}
             canSeeOrgAdmin={canSeeOrgAdmin && !!workspace?.can_propose}
             canSeeAdmin={canSeeAdmin && workspace?.space === 'platform'}
             skills={workspace?.skills || []}
@@ -586,23 +587,13 @@ export default function ConversationMessages({
             gap="middle"
             className={styles.onboarding}
           >
-            <Flex align="center" justify="center" className={styles.badge}>
-              <AssistantIcon size={28} />
-            </Flex>
             <Flex vertical gap="small">
               <h2 className={styles.title}>{t('onboarding.title')}</h2>
               <Typography.Text type="secondary">
-                {t(
-                  canSeeOrgAdmin
-                    ? 'onboarding.manage'
-                    : 'onboarding.contactAdmin'
-                )}
+                {t(canDeploy ? 'onboarding.manage' : 'onboarding.contactAdmin')}
               </Typography.Text>
             </Flex>
-            {workspace && !restricted && (
-              <Button onClick={() => onHub('skills')}>{t('hub.skills')}</Button>
-            )}
-            {canSeeOrgAdmin && (
+            {canDeploy && (
               <Flex justify="center" gap="small" wrap>
                 <Button
                   size="middle"

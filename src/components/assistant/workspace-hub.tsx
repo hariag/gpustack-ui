@@ -1,63 +1,24 @@
 import { readStoredTenantScope } from '@/tenant/scope-store';
 import {
-  AlertOutlined,
-  ApartmentOutlined,
-  ApiOutlined,
   ArrowRightOutlined,
-  BarChartOutlined,
   CheckOutlined,
-  CloudOutlined,
-  CloudServerOutlined,
-  ClusterOutlined,
-  DashboardOutlined,
-  DatabaseOutlined,
-  DeploymentUnitOutlined,
-  FileOutlined,
-  HddOutlined,
-  HeartOutlined,
   LockOutlined,
-  PieChartOutlined,
   RightOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
-  StarFilled,
-  TeamOutlined,
-  ThunderboltOutlined,
-  VideoCameraOutlined,
-  WalletOutlined
+  StarFilled
 } from '@ant-design/icons';
 import { useIntl, useModel } from '@umijs/max';
 import { Alert, Button, Input, Modal, Tooltip } from 'antd';
 import { useState } from 'react';
 import type { InspectionKind } from './api';
 import FlashMascot from './flash-mascot';
+import { groups } from './skill-catalog';
 import type { HubTab, useWorkspace } from './use-workspace';
 import type { Preferences } from './workspace';
 import s from './workspace-hub.module.less';
 
 const tabs: HubTab[] = ['skills', 'sessions', 'memory', 'permissions'];
-const groups: Record<InspectionKind, [string, typeof ApiOutlined]> = {
-  overview: ['compute', DashboardOutlined],
-  alerts: ['compute', AlertOutlined],
-  gpu: ['compute', ThunderboltOutlined],
-  instances: ['models', DeploymentUnitOutlined],
-  deployments: ['models', CloudServerOutlined],
-  routes: ['models', ApartmentOutlined],
-  usage: ['personal', PieChartOutlined],
-  available_models: ['personal', ApiOutlined],
-  access: ['personal', SafetyCertificateOutlined],
-  media: ['personal', VideoCameraOutlined],
-  storage: ['compute', HddOutlined],
-  network: ['compute', ClusterOutlined],
-  cpu: ['compute', BarChartOutlined],
-  clusters: ['compute', CloudOutlined],
-  cache: ['models', DatabaseOutlined],
-  files: ['models', FileOutlined],
-  benchmarks: ['models', DashboardOutlined],
-  billing: ['ops', WalletOutlined],
-  team_usage: ['ops', TeamOutlined],
-  health: ['ops', HeartOutlined]
-};
 
 type Props = {
   steward: ReturnType<typeof useWorkspace>;
