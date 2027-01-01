@@ -70,9 +70,12 @@ export function NimRecipeManager() {
         if (abort.signal.aborted || !sameTenant()) return;
         if (orgId !== null && orgId !== data.owner_principal_id)
           throw new NimError('stale');
-        setRows(data.items.filter((item) =>
-          !item.temporary && item.owner_principal_id === data.owner_principal_id
-        ));
+        setRows(
+          data.items.filter(
+            (item) =>
+              !item.temporary && item.owner_principal_id === data.owner_principal_id
+          )
+        );
       })
       .catch(async (err) => {
         const reason = await showError(err, t);

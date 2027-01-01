@@ -60,8 +60,13 @@ export function RecipeEditor({
           return;
         }
         const result = await validateRecipe(data);
-        if (id === session.current && tenant.current())
-          setChecked({ data, digest: result.digest });
+        if (id !== session.current || !tenant.current()) return;
+        const owner = initial?.owner_principal_id ?? tenant.orgId;
+        if (owner != null && owner !== result.owner_principal_id) {
+          setError(t('stale'));
+          return;
+        }
+        setChecked({ data, digest: result.digest });
       } catch (err) {
         const reason = await showError(err, t);
         if (id === session.current) setError(reason);

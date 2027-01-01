@@ -490,10 +490,14 @@ function resetCatalogRequests() {
 }
 
 test('catalog blocks both the footer and a pending form validation after a tenant switch', async () => {
-  const {setCurrentTenantScope,clearTenantScope} = await import('../../../../../tenant/scope-store.ts');
-  setCurrentTenantScope({kind:'organization',id:17,name:'A',role:'owner'},{emit:false});
+  const { setCurrentTenantScope, clearTenantScope } =
+    await import('../../../../../tenant/scope-store.ts');
+  setCurrentTenantScope(
+    { kind: 'organization', id: 17, name: 'A', role: 'owner' },
+    { emit: false }
+  );
   getBackendOptions = async () => backendOptions('--max-model-len=2048');
-  getCatalogSpecs = async () => ({items:[specB]});
+  getCatalogSpecs = async () => ({ items: [specB] });
   store = { replicas: 1 };
   autoSeedCluster = 1;
   const submitted = mock.fn(clone);
@@ -501,7 +505,10 @@ test('catalog blocks both the footer and a pending form validation after a tenan
   try {
     assert.equal(footerProps.okBtnProps.disabled, false);
     const validated = childProps.onOk;
-    setCurrentTenantScope({kind:'personal',id:19,name:'B'},{emit:false});
+    setCurrentTenantScope(
+      { kind: 'personal', id: 19, name: 'B' },
+      { emit: false }
+    );
     await act(async () => {
       footerProps.onOk();
       await validated(clone(store));

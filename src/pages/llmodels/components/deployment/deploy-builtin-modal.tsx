@@ -741,7 +741,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
   }, []);
 
   useEffect(() => {
-    if (open) {
+    if (open && !tenant.stale) {
       recipeRef.current = undefined;
       genericRef.current = undefined;
       selectionRef.current = undefined;
@@ -772,7 +772,7 @@ const AddModal: React.FC<AddModalProps> = (props) => {
         message: []
       });
     };
-  }, [open, current]);
+  }, [open, current, tenant.stale]);
 
   if (tenant.stale) return <StaleDraft onCancel={handleCancel} />;
 

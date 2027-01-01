@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { createRoot } from 'react-dom/client';
 
-const dom = new JSDOM('<div id="root"></div>', {url:'http://localhost/'});
+const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' });
 Object.assign(globalThis, {
   window: dom.window,
   document: dom.window.document,
@@ -187,17 +187,18 @@ async function mount(t: TestContext) {
 test('a repository preview cannot be submitted under a different tab’s organization', async (t) => {
   const storage = dom.window.localStorage;
   const key = 'gpustack:tenant_scope';
-  const tenant = (id: number) => JSON.stringify({kind:'organization',id,role:'owner'});
-  storage.setItem(key,tenant(4));
+  const tenant = (id: number) =>
+    JSON.stringify({ kind: 'organization', id, role: 'owner' });
+  storage.setItem(key, tenant(4));
   t.after(() => storage.removeItem(key));
-  query.mock.mockImplementationOnce(async () => [{ id:'C',name:'org/C' }]);
-  const {tick,onOk} = await mount(t);
+  query.mock.mockImplementationOnce(async () => [{ id: 'C', name: 'org/C' }]);
+  const { tick, onOk } = await mount(t);
   await tick(300);
-  assert.equal(footer.okBtnProps.disabled,false);
+  assert.equal(footer.okBtnProps.disabled, false);
   // The request interceptor reads localStorage before the storage event reaches this tab.
-  storage.setItem(key,tenant(8));
+  storage.setItem(key, tenant(8));
   await act(async () => footer.onOk());
-  assert.equal(onOk.mock.callCount(),0);
+  assert.equal(onOk.mock.callCount(), 0);
   assert.match(document.body.textContent!, /nim.stale/);
 });
 

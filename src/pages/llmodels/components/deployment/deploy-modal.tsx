@@ -833,7 +833,7 @@ const AddModal: FC<AddModalProps> = (props) => {
   );
 
   useEffect(() => {
-    if (open) {
+    if (open && !tenant.stale) {
       setIsGGUF(isGGUFProp || false);
       openSessionIdRef.current += 1;
       handleOnOpen(openSessionIdRef.current);
@@ -864,7 +864,7 @@ const AddModal: FC<AddModalProps> = (props) => {
         message: []
       });
     };
-  }, [open, clusterList, initialValues?.cluster_id, isGGUFProp]);
+  }, [open, clusterList, initialValues?.cluster_id, isGGUFProp, tenant.stale]);
 
   if (tenant.stale) return <StaleDraft onCancel={handleCancel} />;
 
