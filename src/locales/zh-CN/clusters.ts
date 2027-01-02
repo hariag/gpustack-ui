@@ -1,4 +1,65 @@
 export default {
+  'clusters.yaml.container_namespace':
+    '默认工作节点、执行器与运行时镜像的命名空间',
+  'clusters.yaml.worker_ifname': '工作节点地址使用的网卡名称，留空时自动检测。',
+  'clusters.yaml.benchmark_dir': '基准测试文件目录',
+  'clusters.yaml.benchmark_max_duration_seconds':
+    '单次基准测试的时长上限（秒）',
+  'clusters.yaml.benchmark_image_repo': '基准测试执行器的镜像仓库',
+  'clusters.yaml.gateway_namespace': '网关所在的 Kubernetes 命名空间',
+  'clusters.yaml.intro': '节点配置示例。请仅对需要启用的配置项取消注释。',
+  'clusters.yaml.paths': '目录',
+  'clusters.yaml.images': '容器镜像',
+  'clusters.yaml.network': '服务与网络',
+  'clusters.yaml.device':
+    '请按工作节点的实际网卡修改接口名。服务端口与监控端口必须不同。',
+  'clusters.yaml.reserve': '系统预留内存与显存（GiB）',
+  'clusters.yaml.tls': '请保持服务端证书校验开启。',
+  'clusters.yaml.monitor': '监控与代理',
+  'clusters.yaml.chart': '此处仅填写上方表单未提供的 Helm 配置项。',
+  'clusters.yaml.merge': '这里的值将覆盖自动生成的配置，列表将被整项替换。',
+  'clusters.yaml.scope':
+    '顶层配置用于 TokenFlash。Operator 的配置放在 tokenflash-operator 下。',
+  'clusters.yaml.component':
+    '仅在集群已独立安装对应组件时，才可禁用该组件的安装。',
+  'clusters.yaml.warning':
+    'Operator 启动依赖 Kueue 和 Node Feature Discovery 的 CRD。',
+  'clusters.yaml.loss':
+    '关闭当前发行版已安装的组件可能删除其资源，包括 Workload 和 ClusterQueue。',
+  'clusters.yaml.invalidPort':
+    'worker_port 和 worker_metrics_port 必须是 1 至 65535 的整数。',
+  'clusters.yaml.samePort':
+    '节点服务端口与监控端口不能相同，默认分别为 10150 和 10151。',
+  'clusters.yaml.debug': '启用调试日志',
+  'clusters.yaml.cache_dir': '缓存目录',
+  'clusters.yaml.log_dir': '日志目录',
+  'clusters.yaml.bin_dir': '工具程序目录',
+  'clusters.yaml.system_default_container_registry': '默认容器镜像仓库',
+  'clusters.yaml.image_name_override': '覆盖容器镜像名称',
+  'clusters.yaml.image_repo': '容器镜像仓库',
+  'clusters.yaml.gateway_mode': '网关模式',
+  'clusters.yaml.gateway_kubeconfig': '网关 kubeconfig 文件路径',
+  'clusters.yaml.service_discovery_name': '服务发现名称',
+  'clusters.yaml.huggingface_token': 'Hugging Face 访问令牌',
+  'clusters.yaml.insecure_tls': '跳过服务端证书校验。正常使用时请保持关闭。',
+  'clusters.yaml.disable_worker_metrics': '停用工作节点指标采集',
+  'clusters.yaml.kv_transfer_ifname':
+    'NIXL 传输 KV 缓存时的默认接口，例如 ens5f0。工作节点上的单独配置优先。',
+  'clusters.yaml.worker_port': '工作节点服务端口，默认 10150',
+  'clusters.yaml.worker_metrics_port': '工作节点监控端口，默认 10151',
+  'clusters.yaml.service_port_range': '推理服务端口范围，默认 40000-40063',
+  'clusters.yaml.ray_port_range': 'Ray 端口范围，默认 41000-41999',
+  'clusters.yaml.system_reserved': '系统预留资源',
+  'clusters.yaml.ram': '预留内存（GiB）',
+  'clusters.yaml.vram': '预留显存（GiB）',
+  'clusters.yaml.pipx_path': 'pipx 可执行文件路径',
+  'clusters.yaml.tools_download_base_url': '工具下载基础地址',
+  'clusters.yaml.proxy_mode': '推理请求的连接模式',
+  'clusters.yaml.legacy': '已弃用。此选项不再生效。',
+  'clusters.yaml.chartPort':
+    'worker.port 和 worker.metricsPort 必须是 1 至 65535 的整数。',
+  'clusters.yaml.chartSamePort':
+    '应用 Helm 配置后，服务端口与监控端口相同。请同时检查节点配置和 Helm 配置。',
   'clusters.title': '集群',
   'clusters.table.provider': '提供商',
   'clusters.table.deployments': '部署',

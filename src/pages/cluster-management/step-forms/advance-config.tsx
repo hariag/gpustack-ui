@@ -1,6 +1,5 @@
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
-import { COMPANY_WEBSITE } from '@/constants/brand';
 import useUserSettings from '@/hooks/use-user-settings';
 import useYamlMappingEditor from '@/hooks/use-yaml-mapping-editor';
 import { json2Yaml } from '@/pages/backends/config';
@@ -26,9 +25,11 @@ import {
 import dockerSchema from '../config/worker-config.docker.json';
 import kubernetesSchema from '../config/worker-config.kubernetes.json';
 import {
-  chartValuesTemplate,
-  dockerConfig,
-  kubernetesConfig
+  helmPortIssue,
+  helmTemplate,
+  workerPortIssue,
+  workerSchema,
+  workerTemplate
 } from '../config/yaml-template';
 import { parseHelmValues } from '../utils/helm-values';
 
@@ -76,7 +77,14 @@ const ClusterAdvanceConfig: React.FC<{
     const chartValuesRef = React.useRef<any>(null);
     const { isDarkTheme } = useUserSettings();
     const isKubernetes = provider === ProviderValueMap.Kubernetes;
-    const workerConfigTemplate = isKubernetes ? kubernetesConfig : dockerConfig;
+    const text = React.useCallback(
+      (key: string) => intl.formatMessage({ id: 'clusters.yaml.' + key }),
+      [intl]
+    );
+    // Freeze placeholder text for the lifetime of a draft. A language change
+    // must never re-seed an editor with unsaved user input.
+    const initialText = React.useRef(text).current;
+    const workerConfigTemplate = workerTemplate(isKubernetes, initialText);
     // Seeded from `currentData` whatever the action. The wizard is a CREATE
     // that still has a previous value to come back to: it unmounts this form
     // between steps and hands it back its own `validateFields` payload, so
@@ -98,14 +106,42 @@ const ClusterAdvanceConfig: React.FC<{
     // path — one slot, because only one of them can be the current reason the
     // field is wrong.
     const [chartValuesError, setChartValuesError] = React.useState<string>('');
+    const workerErrorAnchor = React.useRef<HTMLDivElement>(null);
+    const chartErrorAnchor = React.useRef<HTMLDivElement>(null);
+    useEffect(() => {
+      if (!workerConfigEditor.error && !chartValuesError) return;
+      const anchor = workerConfigEditor.error
+        ? workerErrorAnchor
+        : chartErrorAnchor;
+      // The editors sit below the fold and may be in an opening collapse.
+      const timer = window.setTimeout(() => {
+        anchor.current?.scrollIntoView?.({
+          block: 'center',
+          behavior: 'smooth'
+        });
+      }, 260);
+      return () => window.clearTimeout(timer);
+    }, [workerConfigEditor.error, chartValuesError]);
     const chartValuesSeeded = React.useRef(false);
     const chartValuesDirty = React.useRef(false);
-    const schema = isKubernetes ? kubernetesSchema : dockerSchema;
+    const schema = React.useMemo(
+      () => workerSchema(isKubernetes ? kubernetesSchema : dockerSchema, text),
+      [isKubernetes, text]
+    );
 
     useImperativeHandle(ref, () => ({
       getYamlValue: workerConfigEditor.getValue,
       setYamlValue: workerConfigEditor.setValue,
-      getWorkerConfig: workerConfigEditor.parse,
+      getWorkerConfig: () => {
+        const config = workerConfigEditor.parse();
+        const issue = workerPortIssue(config, isKubernetes);
+        if (issue) {
+          const message = text(issue);
+          workerConfigEditor.setError(message);
+          throw new Error(message);
+        }
+        return config;
+      },
       // Reports the backend's own message for this field; the rejected paths
       // track the chart, so the server's list is the only correct one.
       setChartValuesError,
@@ -113,16 +149,17 @@ const ClusterAdvanceConfig: React.FC<{
       // reason under the editor, so the caller can abort before requesting.
       // Returns `null` for empty input — the field is then omitted rather than
       // sent as an empty object.
-      getChartValues: () => {
+      getChartValues: (config: Record<string, unknown> = {}) => {
         if (!isKubernetes) return undefined;
         // monaco is lazy-loaded, so `getValue()` is `undefined` for the first
         // few hundred ms — submitting inside that window would read the editor
         // as empty and send `helmValues: null`, wiping a stored override. Fall
         // back to the text we seeded it with. `??`, not `||`: an editor the
         // user really did empty returns `''` and must not fall back.
-        const text = chartValuesRef.current?.getValue() ?? chartValuesContent;
+        const yamlText =
+          chartValuesRef.current?.getValue() ?? chartValuesContent;
         try {
-          const values = parseHelmValues(text, {
+          const values = parseHelmValues(yamlText, {
             invalidYaml: (reason) =>
               intl.formatMessage(
                 { id: 'clusters.chartValues.error.invalidYaml' },
@@ -142,6 +179,12 @@ const ClusterAdvanceConfig: React.FC<{
                 { path }
               )
           });
+          const issue = helmPortIssue(config, values);
+          if (issue) {
+            throw new Error(
+              text(issue === 'samePort' ? 'chartSamePort' : 'chartPort')
+            );
+          }
           setChartValuesError('');
           return values;
         } catch (e) {
@@ -177,9 +220,9 @@ const ClusterAdvanceConfig: React.FC<{
       setChartValuesContent(
         helmValues && Object.keys(helmValues).length > 0
           ? json2Yaml(helmValues)
-          : chartValuesTemplate
+          : helmTemplate(initialText)
       );
-    }, [isKubernetes, action, currentData]);
+    }, [isKubernetes, action, currentData, initialText]);
 
     return (
       <>
@@ -219,6 +262,7 @@ const ClusterAdvanceConfig: React.FC<{
                 size="small"
                 type="link"
                 target="_blank"
+                rel="noopener noreferrer"
                 href={getDocumentationUrl(
                   'cli-reference/start/#config-file',
                   intl.locale
@@ -235,6 +279,7 @@ const ClusterAdvanceConfig: React.FC<{
           height={300}
           schema={schema}
         ></YamlEditor>
+        <div ref={workerErrorAnchor} />
         {isKubernetes && (
           <>
             <Title>
@@ -267,9 +312,14 @@ const ClusterAdvanceConfig: React.FC<{
                     type="link"
                     target="_blank"
                     rel="noopener noreferrer"
-                    href={COMPANY_WEBSITE}
+                    href={getDocumentationUrl(
+                      'user-guide/cluster-management/#chart-values',
+                      intl.locale
+                    )}
                   >
-                    {intl.formatMessage({ id: 'settings.company' })}{' '}
+                    {intl.formatMessage({
+                      id: 'playground.audio.enablemic.doc'
+                    })}{' '}
                     <IconFont
                       type="icon-external-link"
                       className="font-size-14"
@@ -306,6 +356,7 @@ const ClusterAdvanceConfig: React.FC<{
                 setChartValuesError('');
               }}
             ></YamlEditor>
+            <div ref={chartErrorAnchor} />
             <Description style={{ marginTop: 8, marginBottom: 0 }}>
               {intl.formatMessage({ id: 'clusters.chartValues.reapply.tip' })}
             </Description>

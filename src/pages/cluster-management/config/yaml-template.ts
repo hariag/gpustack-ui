@@ -1,128 +1,125 @@
-export const dockerConfig = `# This is a template for worker_config.
- 
-# debug: false
- 
-# ========= directories ===========
- 
-# cache_dir: "/var/lib/tokenflash/cache"
-# log_dir: "/var/lib/tokenflash/log"
- 
-# ========= container & image ===========
- 
-# image_name_override: "tokenflash/tokenflash:dev"
-# image_repo: "tokenflash/tokenflash"
- 
-# ========= service & networking ===========
- 
-# kv_transfer_ifname: "ens5f0"
-# worker_port: 10150
-# worker_metrics_port: 10150
-# service_port_range: "40000-40063"
-# ray_port_range: "41000-41999"
- 
-# ========= resources ===========
- 
-# system_reserved:
-#   ram: 2
-#   vram: 1
- 
-# ========= huggingface ===========
+type Message = (key: string) => string;
 
-# huggingface_token: 
-# enable_hf_transfer: false
-# enable_hf_xet: false
+// Previews must be inert. The API receives only uncommented fields.
+export function workerTemplate(kubernetes: boolean, text: Message): string {
+  return [
+    '# ' + text('intro'),
+    '# debug: false',
+    '',
+    '# ' + text('paths'),
+    '# cache_dir: "/var/lib/tokenflash/cache"',
+    '# log_dir: "/var/lib/tokenflash/log"',
+    '',
+    '# ' + text('images'),
+    '# image_repo: "tokenflash/tokenflash"',
+    '',
+    '# ' + text('network'),
+    '# ' + text('device'),
+    '# kv_transfer_ifname: "ens5f0"',
+    ...(kubernetes ? ['# service_discovery_name: "worker"'] : []),
+    '# worker_port: 10150',
+    '# worker_metrics_port: 10151',
+    '# service_port_range: "40000-40063"',
+    '# ray_port_range: "41000-41999"',
+    '',
+    '# ' + text('reserve'),
+    '# system_reserved:',
+    '#   ram: 2',
+    '#   vram: 1',
+    '',
+    '# ' + text('tls'),
+    '# insecure_tls: false',
+    '',
+    '# ' + text('monitor'),
+    '# disable_worker_metrics: false',
+    '# proxy_mode: worker',
+    ''
+  ].join('\n');
+}
 
-# ========= tls ===========
+export function helmTemplate(text: Message): string {
+  return [
+    '# ' + text('chart'),
+    '# ' + text('merge'),
+    '# ' + text('scope'),
+    '',
+    '# debug: true',
+    '# clusterDomain: cluster.local',
+    '',
+    '# ' + text('component'),
+    '# ' + text('warning'),
+    '# ' + text('loss'),
+    '# tokenflash-operator:',
+    '#   csi-driver-s3:',
+    '#     enabled: false',
+    '#   worker:',
+    '#     replicas: 2',
+    '#     resources:',
+    '#       limits:',
+    '#         cpu: "2"',
+    '#         memory: 4Gi',
+    ''
+  ].join('\n');
+}
 
-# Skip TLS verification of the server certificate on this cluster's workers.
-# Trusted networks only.
-# insecure_tls: false
+// Localize Monaco completions without mutating the shared schema or changing
+// the API field names, enum values or constraints.
+export function workerSchema<T extends { properties: Record<string, any> }>(
+  schema: T,
+  text: Message
+): T {
+  const localized = JSON.parse(JSON.stringify(schema)) as T;
+  for (const [key, property] of Object.entries(localized.properties)) {
+    property.description = text(property.deprecated ? 'legacy' : key);
+    if (key === 'system_reserved') {
+      for (const field of ['ram', 'vram']) {
+        property.properties[field].description = text(field);
+      }
+    }
+  }
+  return localized;
+}
 
-# ========= metrics ===========
+export function workerPortIssue(
+  config: Record<string, unknown>,
+  kubernetes: boolean
+): 'invalidPort' | 'samePort' | undefined {
+  const port = config.worker_port ?? 10150;
+  const metrics = config.worker_metrics_port ?? 10151;
+  if (
+    ![port, metrics].every(
+      (value) =>
+        typeof value === 'number' &&
+        Number.isInteger(value) &&
+        value >= 1 &&
+        value <= 65535
+    )
+  ) {
+    return 'invalidPort';
+  }
+  // Helm declares both ports on the same Service even if scraping is off.
+  if (
+    port === metrics &&
+    (kubernetes || config.disable_worker_metrics !== true)
+  ) {
+    return 'samePort';
+  }
+  return undefined;
+}
 
-# disable_worker_metrics: false
-
-# ========= proxy ===========
-
-# proxy_mode: worker
-`;
-
-export const kubernetesConfig = `# This is a template for worker_config.
- 
-# debug: false
- 
-# ========= directories ===========
- 
-# cache_dir: "/var/lib/tokenflash/cache"
-# log_dir: "/var/lib/tokenflash/log"
- 
-# ========= container & image ===========
- 
-# image_name_override: "tokenflash/tokenflash:dev"
-# image_repo: "tokenflash/tokenflash"
-
-# ========= service & networking ===========
-
-# kv_transfer_ifname: "ens5f0"
-# service_discovery_name: "worker"
-# worker_port: 10150
-# worker_metrics_port: 10150
-# service_port_range: "40000-40063"
-# ray_port_range: "41000-41999"
- 
-# ========= resources ===========
- 
-# system_reserved:
-#   ram: 2
-#   vram: 1
- 
-# ========= huggingface ===========
-
-# huggingface_token: 
-# enable_hf_transfer: false
-# enable_hf_xet: false
-
-# ========= tls ===========
-
-# Skip TLS verification of the server certificate on this cluster's workers.
-# Trusted networks only.
-# insecure_tls: false
-
-# ========= metrics ===========
-
-# disable_worker_metrics: false
-
-# ========= proxy ===========
-
-# proxy_mode: worker`;
-
-// Placeholder for the Chart Values editor. Comment-only on purpose: an empty
-// editor must stay empty on submit (the field is omitted rather than sent as
-// `{}`), and a commented example parses to nothing.
-export const chartValuesTemplate = `# The chart's own values, merged over the ones the server derives;
-# only settings with no field above belong here. Top-level keys are
-# TokenFlash's own, everything under \`tokenflash-operator\` is the
-# operator chart's. Lists replace rather than extend.
-
-# debug: true  # verbose logging on the TokenFlash workers
-# clusterDomain: cluster.local  # when not the cluster default
-
-# Declare a component this cluster already runs, so this release
-# does not install a second one: kueue, node-feature-discovery,
-# csi-driver-nfs, csi-driver-s3.
-#
-# WARNING: Kueue and Node Feature Discovery are not optional. The
-# operator waits for their CRDs at startup, so switching off one
-# this cluster does not actually run stops it from starting; and
-# switching off one this release installed deletes it, taking
-# Kueue's CRDs and every Workload and ClusterQueue with them.
-# tokenflash-operator:
-#   csi-driver-s3:
-#     enabled: false
-#   worker:
-#     replicas: 2  # leader election keeps the extras standing by
-#     resources:  # chart default is 4 CPU / 8Gi
-#       limits:
-#         cpu: "2"
-#         memory: 4Gi
-`;
+export function helmPortIssue(
+  config: Record<string, unknown>,
+  values: Record<string, any> | null
+): 'invalidPort' | 'samePort' | undefined {
+  const patch = values?.worker;
+  if (!patch || typeof patch !== 'object') return undefined;
+  if (!('port' in patch || 'metricsPort' in patch)) return undefined;
+  if (patch.port === null || patch.metricsPort === null) return 'invalidPort';
+  return workerPortIssue(
+    {
+      worker_port: patch.port ?? config.worker_port,
+      worker_metrics_port: patch.metricsPort ?? config.worker_metrics_port
+    },
+    true
+  );
+}

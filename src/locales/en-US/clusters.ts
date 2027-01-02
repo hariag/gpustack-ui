@@ -1,4 +1,73 @@
 export default {
+  'clusters.yaml.container_namespace':
+    'Namespace for the default worker, runner and runtime images',
+  'clusters.yaml.worker_ifname':
+    'Network interface for the worker address. Leave unset for automatic detection.',
+  'clusters.yaml.benchmark_dir': 'Directory for benchmark files',
+  'clusters.yaml.benchmark_max_duration_seconds':
+    'Time limit for each benchmark in seconds',
+  'clusters.yaml.benchmark_image_repo':
+    'Repository for the benchmark runner image',
+  'clusters.yaml.gateway_namespace': 'Kubernetes namespace for the gateway',
+  'clusters.yaml.intro':
+    'Worker configuration example. Uncomment only the settings you want to apply.',
+  'clusters.yaml.paths': 'Directories',
+  'clusters.yaml.images': 'Container images',
+  'clusters.yaml.network': 'Service and networking',
+  'clusters.yaml.device':
+    'Use the interface on your worker. The service and metrics ports must be different.',
+  'clusters.yaml.reserve': 'Memory reserved for the system (GiB)',
+  'clusters.yaml.tls': 'Keep server certificate verification enabled.',
+  'clusters.yaml.monitor': 'Monitoring and proxy',
+  'clusters.yaml.chart':
+    'Use Helm values here only for settings missing from the form.',
+  'clusters.yaml.merge':
+    'These values override generated settings. Lists are replaced in full.',
+  'clusters.yaml.scope':
+    'Top-level keys apply to TokenFlash. Use tokenflash-operator for the Operator chart.',
+  'clusters.yaml.component':
+    'Disable an installer only if the cluster already provides the component.',
+  'clusters.yaml.warning':
+    'Kueue and Node Feature Discovery CRDs are required for the Operator to start.',
+  'clusters.yaml.loss':
+    'Disabling an installed component can delete its resources, including Workloads and ClusterQueues.',
+  'clusters.yaml.invalidPort':
+    'Set worker_port and worker_metrics_port to integers from 1 to 65535.',
+  'clusters.yaml.samePort':
+    'The service and metrics ports must differ. Defaults are 10150 and 10151.',
+  'clusters.yaml.debug': 'Enable debug logging',
+  'clusters.yaml.cache_dir': 'Cache directory',
+  'clusters.yaml.log_dir': 'Log directory',
+  'clusters.yaml.bin_dir': 'Directory for binary tools',
+  'clusters.yaml.system_default_container_registry':
+    'Default container registry',
+  'clusters.yaml.image_name_override': 'Override the container image name',
+  'clusters.yaml.image_repo': 'Container image repository',
+  'clusters.yaml.gateway_mode': 'Gateway mode',
+  'clusters.yaml.gateway_kubeconfig': 'Path to the gateway kubeconfig file',
+  'clusters.yaml.service_discovery_name': 'Service discovery name',
+  'clusters.yaml.huggingface_token': 'Hugging Face access token',
+  'clusters.yaml.insecure_tls':
+    'Skip server certificate verification. Leave disabled for normal use.',
+  'clusters.yaml.disable_worker_metrics': 'Disable worker metrics collection',
+  'clusters.yaml.kv_transfer_ifname':
+    'Default NIXL KV transfer interface, e.g. ens5f0. Per-worker settings take precedence.',
+  'clusters.yaml.worker_port': 'Worker service port (default 10150)',
+  'clusters.yaml.worker_metrics_port': 'Worker metrics port (default 10151)',
+  'clusters.yaml.service_port_range':
+    'Inference service port range (default 40000-40063)',
+  'clusters.yaml.ray_port_range': 'Ray port range (default 41000-41999)',
+  'clusters.yaml.system_reserved': 'Memory reserved for the system',
+  'clusters.yaml.ram': 'Reserved RAM in GiB',
+  'clusters.yaml.vram': 'Reserved GPU memory in GiB',
+  'clusters.yaml.pipx_path': 'Path to the pipx executable',
+  'clusters.yaml.tools_download_base_url': 'Base URL for tool downloads',
+  'clusters.yaml.proxy_mode': 'Connection mode for inference requests',
+  'clusters.yaml.legacy': 'Deprecated. This option has no effect.',
+  'clusters.yaml.chartPort':
+    'Set worker.port and worker.metricsPort to integers from 1 to 65535.',
+  'clusters.yaml.chartSamePort':
+    'The Helm override makes the service and metrics ports identical. Check both editors.',
   'clusters.title': 'Cluster',
   'clusters.table.provider': 'Provider',
   'clusters.table.deployments': 'Deployments',

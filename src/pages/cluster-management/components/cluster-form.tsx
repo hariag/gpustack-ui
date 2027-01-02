@@ -141,9 +141,9 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
     // read at submit like `worker_config`. Throws (after showing the reason
     // under the editor) when the YAML does not parse to a mapping, which is
     // what keeps a broken override from being requested.
-    const readHelmValues = () =>
+    const readHelmValues = (config: Record<string, unknown>) =>
       provider === ProviderValueMap.Kubernetes
-        ? (advanceConfigRef.current?.getChartValues() ?? null)
+        ? (advanceConfigRef.current?.getChartValues(config) ?? null)
         : undefined;
 
     const normalizeOutgoing = (values: any, helmValues?: any): any => {
@@ -208,7 +208,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
         yamlError = e;
       }
       try {
-        helmValues = readHelmValues();
+        helmValues = readHelmValues(workerConfig);
       } catch (e) {
         if (!yamlError) yamlError = e;
       }
@@ -325,7 +325,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
           yamlError = e;
         }
         try {
-          helmValues = readHelmValues();
+          helmValues = readHelmValues(workerConfig);
         } catch (e) {
           if (!yamlError) yamlError = e;
         }

@@ -1,4 +1,75 @@
 export default {
+  'clusters.yaml.container_namespace':
+    'ワーカー、ランナー、ランタイムの既定イメージの名前空間',
+  'clusters.yaml.worker_ifname':
+    'ワーカーのアドレスに使用するネットワークインターフェース。未指定の場合は自動検出します。',
+  'clusters.yaml.benchmark_dir': 'ベンチマークファイルのディレクトリ',
+  'clusters.yaml.benchmark_max_duration_seconds':
+    'ベンチマーク 1 回あたりの制限時間（秒）',
+  'clusters.yaml.benchmark_image_repo':
+    'ベンチマークランナーのイメージリポジトリ',
+  'clusters.yaml.gateway_namespace': 'ゲートウェイの Kubernetes 名前空間',
+  'clusters.yaml.intro':
+    'ワーカーの設定例です。適用する項目だけコメントを外してください。',
+  'clusters.yaml.paths': 'ディレクトリ',
+  'clusters.yaml.images': 'コンテナイメージ',
+  'clusters.yaml.network': 'サービスとネットワーク',
+  'clusters.yaml.device':
+    'ワーカーの実際のインターフェース名を指定します。サービスとメトリクスには異なるポートを使います。',
+  'clusters.yaml.reserve': 'システム用に予約するメモリと GPU メモリ（GiB）',
+  'clusters.yaml.tls': 'サーバー証明書の検証は有効のままにしてください。',
+  'clusters.yaml.monitor': '監視とプロキシ',
+  'clusters.yaml.chart':
+    'フォームにない項目だけ、ここで Helm の値を指定します。',
+  'clusters.yaml.merge':
+    '自動生成された設定を上書きします。リストは全体が置き換わります。',
+  'clusters.yaml.scope':
+    '最上位のキーは TokenFlash 用です。Operator の設定は tokenflash-operator の下に記述します。',
+  'clusters.yaml.component':
+    'クラスターに別途導入済みのコンポーネントだけ、インストールを無効にできます。',
+  'clusters.yaml.warning':
+    'Operator の起動には Kueue と Node Feature Discovery の CRD が必要です。',
+  'clusters.yaml.loss':
+    'このリリースで導入したコンポーネントを無効にすると、Workload や ClusterQueue などのリソースが削除されることがあります。',
+  'clusters.yaml.invalidPort':
+    'worker_port と worker_metrics_port は 1 ～ 65535 の整数で指定してください。',
+  'clusters.yaml.samePort':
+    'サービスとメトリクスには異なるポートを指定してください。既定値はそれぞれ 10150 と 10151 です。',
+  'clusters.yaml.debug': 'デバッグログを有効化',
+  'clusters.yaml.cache_dir': 'キャッシュディレクトリ',
+  'clusters.yaml.log_dir': 'ログディレクトリ',
+  'clusters.yaml.bin_dir': '実行ファイルのディレクトリ',
+  'clusters.yaml.system_default_container_registry':
+    'デフォルトのコンテナレジストリ',
+  'clusters.yaml.image_name_override': 'コンテナイメージ名を上書き',
+  'clusters.yaml.image_repo': 'コンテナイメージのリポジトリ',
+  'clusters.yaml.gateway_mode': 'ゲートウェイモード',
+  'clusters.yaml.gateway_kubeconfig':
+    'ゲートウェイの kubeconfig ファイルのパス',
+  'clusters.yaml.service_discovery_name': 'サービス検出名',
+  'clusters.yaml.huggingface_token': 'Hugging Face アクセストークン',
+  'clusters.yaml.insecure_tls':
+    'サーバー証明書の検証を省略します。通常は無効のままにしてください。',
+  'clusters.yaml.disable_worker_metrics': 'ワーカーのメトリクス収集を無効化',
+  'clusters.yaml.kv_transfer_ifname':
+    'NIXL の KV 転送に使う既定のインターフェース（例：ens5f0）。ワーカーごとの設定を優先します。',
+  'clusters.yaml.worker_port': 'ワーカーのサービスポート（既定値 10150）',
+  'clusters.yaml.worker_metrics_port':
+    'ワーカーのメトリクスポート（既定値 10151）',
+  'clusters.yaml.service_port_range':
+    '推論サービスのポート範囲（既定値 40000-40063）',
+  'clusters.yaml.ray_port_range': 'Ray のポート範囲（既定値 41000-41999）',
+  'clusters.yaml.system_reserved': 'システム用の予約メモリ',
+  'clusters.yaml.ram': '予約メモリ（GiB）',
+  'clusters.yaml.vram': '予約 GPU メモリ（GiB）',
+  'clusters.yaml.pipx_path': 'pipx 実行ファイルのパス',
+  'clusters.yaml.tools_download_base_url': 'ツールのダウンロード元ベース URL',
+  'clusters.yaml.proxy_mode': '推論リクエストの接続モード',
+  'clusters.yaml.legacy': 'この設定は廃止され、現在は効果がありません。',
+  'clusters.yaml.chartPort':
+    'worker.port と worker.metricsPort は 1 ～ 65535 の整数で指定してください。',
+  'clusters.yaml.chartSamePort':
+    'Helm の値を適用するとサービスとメトリクスが同じポートを使用します。ノード設定と Helm の値を確認してください。',
   'clusters.title': 'クラスター',
   'clusters.table.provider': 'プロバイダー',
   'clusters.table.deployments': 'デプロイ',

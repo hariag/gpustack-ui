@@ -11,6 +11,7 @@ import {
   useState
 } from 'react';
 
+let chartEditorValue = '';
 let workerEditorLoaded = true;
 let workerEditorValue: string | undefined = '';
 let workerEditorValidateMessage = '';
@@ -117,7 +118,7 @@ mock.module('@tokenflash/core-ui/yaml-editor', {
       useImperativeHandle(ref, () => ({
         getValue: () =>
           props.path === 'inmemory://model/chart-values.yaml'
-            ? ''
+            ? chartEditorValue
             : workerEditorLoaded
               ? workerEditorValue
               : undefined,
@@ -191,6 +192,16 @@ const storedWorkerConfig = {
 };
 
 const invalidYamlCases = [
+  {
+    name: 'the worker metrics port collides with the default worker API port',
+    yaml: 'worker_metrics_port: 10150',
+    expectPattern: /clusters\.yaml\.samePort/
+  },
+  {
+    name: 'the worker port is out of range',
+    yaml: 'worker_port: 65536',
+    expectPattern: /clusters\.yaml\.invalidPort/
+  },
   {
     name: 'wrong indentation',
     yaml: 'image_name_override: registry.corp.example/tokenflash/tokenflash:custom\n worker_port: 10161',
@@ -532,4 +543,47 @@ test('Kubernetes keeps the reserved data mount across create, restore and edit',
       assert.equal(payload.k8s_options.namespace, namespace);
     assert.equal(JSON.stringify(currentData), snapshot, name);
   }
+});
+
+test('Chart Values validate the merged service ports with Worker Configuration', async (t) => {
+  resetEditorState();
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    chartEditorValue = '';
+    resetEditorState();
+    await act(async () => root.unmount());
+  });
+  const ref = createRef<any>();
+  await act(async () => {
+    root.render(
+      createElement(ClusterForm, {
+        ref,
+        action: 'create' as any,
+        provider: 'Kubernetes',
+        credentialList: [],
+        onFinish: () => assert.fail('validation must not submit')
+      })
+    );
+  });
+  workerEditorValue = 'worker_port: 9991';
+  for (const [yaml, reason] of [
+    ['metricsPort: 9991', 'chartSamePort'],
+    ['port: 0', 'chartPort'],
+    ['metricsPort: null', 'chartPort']
+  ]) {
+    chartEditorValue = 'worker:\n  ' + yaml;
+    await act(async () => {
+      await assert.rejects(
+        ref.current.validateFields(),
+        new RegExp('clusters\\.yaml\\.' + reason)
+      );
+    });
+    assert.equal(lastCollapseActiveKeys.includes('advanceConfig'), true);
+  }
+  chartEditorValue = 'worker:\n  metricsPort: 9992';
+  await act(async () => {
+    const payload = await ref.current.validateFields();
+    assert.equal(payload.worker_config.worker_port, 9991);
+    assert.equal(payload.k8s_options.helmValues.worker.metricsPort, 9992);
+  });
 });

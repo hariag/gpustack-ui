@@ -1,4 +1,71 @@
 export default {
+  'clusters.yaml.container_namespace':
+    '워커, 러너 및 런타임 기본 이미지의 네임스페이스',
+  'clusters.yaml.worker_ifname':
+    '워커 주소에 사용할 네트워크 인터페이스입니다. 지정하지 않으면 자동으로 감지됩니다.',
+  'clusters.yaml.benchmark_dir': '벤치마크 파일 디렉터리',
+  'clusters.yaml.benchmark_max_duration_seconds':
+    '벤치마크 1회당 제한 시간(초)',
+  'clusters.yaml.benchmark_image_repo': '벤치마크 러너 이미지 저장소',
+  'clusters.yaml.gateway_namespace': '게이트웨이의 Kubernetes 네임스페이스',
+  'clusters.yaml.intro':
+    '워커 설정 예시입니다. 적용할 항목의 주석만 해제하세요.',
+  'clusters.yaml.paths': '디렉터리',
+  'clusters.yaml.images': '컨테이너 이미지',
+  'clusters.yaml.network': '서비스 및 네트워크',
+  'clusters.yaml.device':
+    '워커에서 사용하는 네트워크 인터페이스를 지정하세요. 서비스와 메트릭에는 서로 다른 포트를 사용하세요.',
+  'clusters.yaml.reserve': '시스템에 예약할 메모리와 GPU 메모리(GiB)',
+  'clusters.yaml.tls': '서버 인증서 검증을 활성화된 상태로 유지하세요.',
+  'clusters.yaml.monitor': '모니터링 및 프록시',
+  'clusters.yaml.chart':
+    '위 양식에 없는 항목만 여기에서 Helm 값으로 지정하세요.',
+  'clusters.yaml.merge':
+    '자동으로 생성된 설정을 덮어씁니다. 목록은 전체가 교체됩니다.',
+  'clusters.yaml.scope':
+    '최상위 키는 TokenFlash에 적용됩니다. Operator 설정은 tokenflash-operator 아래에 작성하세요.',
+  'clusters.yaml.component':
+    '클러스터에 별도로 설치된 구성 요소만 설치 대상에서 제외하세요.',
+  'clusters.yaml.warning':
+    'Operator를 시작하려면 Kueue와 Node Feature Discovery의 CRD가 필요합니다.',
+  'clusters.yaml.loss':
+    '이 릴리스에서 설치한 구성 요소를 비활성화하면 Workload와 ClusterQueue 등의 리소스가 삭제될 수 있습니다.',
+  'clusters.yaml.invalidPort':
+    'worker_port와 worker_metrics_port는 1~65535 범위의 정수로 지정하세요.',
+  'clusters.yaml.samePort':
+    '서비스와 메트릭의 포트 번호가 같을 수 없습니다. 기본값은 각각 10150과 10151입니다.',
+  'clusters.yaml.debug': '디버그 로그 활성화',
+  'clusters.yaml.cache_dir': '캐시 디렉터리',
+  'clusters.yaml.log_dir': '로그 디렉터리',
+  'clusters.yaml.bin_dir': '실행 파일 디렉터리',
+  'clusters.yaml.system_default_container_registry': '기본 컨테이너 레지스트리',
+  'clusters.yaml.image_name_override': '컨테이너 이미지 이름 재정의',
+  'clusters.yaml.image_repo': '컨테이너 이미지 저장소',
+  'clusters.yaml.gateway_mode': '게이트웨이 모드',
+  'clusters.yaml.gateway_kubeconfig': '게이트웨이 kubeconfig 파일 경로',
+  'clusters.yaml.service_discovery_name': '서비스 검색 이름',
+  'clusters.yaml.huggingface_token': 'Hugging Face 액세스 토큰',
+  'clusters.yaml.insecure_tls':
+    '서버 인증서 검증을 건너뜁니다. 일반적으로 이 옵션을 끈 상태로 유지하세요.',
+  'clusters.yaml.disable_worker_metrics': '워커 메트릭 수집 비활성화',
+  'clusters.yaml.kv_transfer_ifname':
+    'NIXL KV 전송에 사용할 기본 인터페이스입니다(예시 ens5f0). 개별 워커 설정이 우선합니다.',
+  'clusters.yaml.worker_port': '워커 서비스 포트(기본값 10150)',
+  'clusters.yaml.worker_metrics_port': '워커 메트릭 포트(기본값 10151)',
+  'clusters.yaml.service_port_range':
+    '추론 서비스 포트 범위(기본값 40000-40063)',
+  'clusters.yaml.ray_port_range': 'Ray 포트 범위(기본값 41000-41999)',
+  'clusters.yaml.system_reserved': '시스템 예약 메모리',
+  'clusters.yaml.ram': '예약 메모리(GiB)',
+  'clusters.yaml.vram': '예약 GPU 메모리(GiB)',
+  'clusters.yaml.pipx_path': 'pipx 실행 파일 경로',
+  'clusters.yaml.tools_download_base_url': '도구 다운로드 기본 URL',
+  'clusters.yaml.proxy_mode': '추론 요청 연결 모드',
+  'clusters.yaml.legacy': '더 이상 사용되지 않으며 설정해도 적용되지 않습니다.',
+  'clusters.yaml.chartPort':
+    'worker.port와 worker.metricsPort는 1~65535 범위의 정수로 지정하세요.',
+  'clusters.yaml.chartSamePort':
+    'Helm 값을 적용하면 서비스와 메트릭 포트가 같아집니다. 노드 설정과 Helm 값을 모두 확인하세요.',
   'clusters.title': '클러스터',
   'clusters.table.provider': '공급자',
   'clusters.table.deployments': '배포',
