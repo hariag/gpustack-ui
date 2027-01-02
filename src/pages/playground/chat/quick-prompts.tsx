@@ -30,7 +30,16 @@ const copy: Record<string, StarterCopy> = {
     prompts: [
       'Explain inference batching using a parcel sorting center as an analogy.',
       'Use Python to average three request times of 120, 95 and 145 milliseconds.',
-      'Translate into French: The new replica is ready. We are shifting traffic gradually.'
+      'Translate into Japanese: The new replica is ready. We are shifting traffic gradually.'
+    ]
+  },
+  'ko-KR': {
+    title: '대화 시작',
+    description: '메시지를 입력하거나 예시를 선택해 편집하세요.',
+    prompts: [
+      '택배 분류 작업을 예로 들어 추론 서비스에서 배치 처리가 필요한 이유를 설명해 주세요.',
+      'Python으로 세 요청의 응답 시간 120, 95, 145밀리초의 평균을 구해 주세요.',
+      '다음 운영 공지를 영어로 번역해 주세요. 새 복제본이 준비되어 트래픽을 단계적으로 전환하고 있습니다.'
     ]
   },
   'ja-JP': {

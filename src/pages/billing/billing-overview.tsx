@@ -5,6 +5,7 @@ import {
   queryBillingReport,
   queryBillingSummary,
   type BillingReport,
+  type BillingReportRow,
   type BillingSummary
 } from '@/services/enterprise/apis';
 import {
@@ -21,7 +22,11 @@ import {
   WalletOutlined
 } from '@ant-design/icons';
 import { HeaderRight, Table as SealTable } from '@tokenflash/core-ui';
-import { Chart, useChartConfig, type ECOption } from '@tokenflash/core-ui/charts';
+import {
+  Chart,
+  useChartConfig,
+  type ECOption
+} from '@tokenflash/core-ui/charts';
 import { useIntl } from '@umijs/max';
 import {
   App,
@@ -37,18 +42,19 @@ import {
   Spin,
   Tooltip
 } from 'antd';
-import dayjs, { type Dayjs } from 'dayjs';
-import { useEffect, useState } from 'react';
+import type { Dayjs } from 'dayjs';
+import { useEffect, useState, type ReactNode } from 'react';
 import { billingLabel, reportLabel } from './billing-labels';
-import {
-  billingTotals,
-  buildMeterChartData,
-  displayAmount
-} from './billing-utils';
+import { buildMeterChartData } from './billing-utils';
 import css from './billing.module.less';
+import { currencies, localizedTotals, numericAmount, unitOf } from './currency';
+import { fxCopy } from './fx-copy';
+import { Money, useExchange } from './money';
+import { beijing } from './tariffs';
 
 type Period = [Dayjs, Dayjs];
 type Props = {
+  ratesTrigger?: ReactNode;
   active: boolean;
   dimensions: string[];
   period: Period;
@@ -112,12 +118,15 @@ function MeterDistribution({
   const t = billingLabel(intl.locale);
   const [view, setView] = useState('pie');
   const shared = useChartConfig();
-  const meters = summary?.by_meter_type;
+  const { meters, meterCurrency, incompleteMeters } = localizedTotals(
+    summary,
+    intl.locale
+  );
   const chart = buildMeterChartData(meters);
   const rows = chart.xAxisData.map((key, i) => ({
     name: t(key),
     value: chart.barValues[i],
-    amount: displayAmount(meters?.[key])
+    amount: numericAmount(meters?.[key], meterCurrency, intl.locale)
   }));
   const canSwitch = chart.pieData.length > 0 && !rows.some((r) => r.value < 0);
   const pie = view === 'pie' && canSwitch;
@@ -132,7 +141,11 @@ function MeterDistribution({
       formatter: (p) => {
         const i = Array.isArray(p) ? p[0].dataIndex : p.dataIndex;
         const row = rows[i];
-        return row ? [row.name, summary?.currency, row.amount].join('  ') : '';
+        return row
+          ? [row.name, unitOf(meterCurrency, intl.locale), row.amount].join(
+              '  '
+            )
+          : '';
       }
     },
     ...(pie
@@ -181,8 +194,10 @@ function MeterDistribution({
         <Flex align="center" justify="space-between" wrap gap={8}>
           <h2 className={css.title}>
             {t('distribute')}
-            {summary?.currency && (
-              <span className={css.unit}>{summary.currency}</span>
+            {summary && (
+              <span className={css.unit}>
+                {unitOf(meterCurrency, intl.locale)}
+              </span>
             )}
           </h2>
           {canSwitch && (
@@ -219,6 +234,8 @@ function MeterDistribution({
               title={t('loadError')}
               action={<Button onClick={retry}>{t('retry')}</Button>}
             />
+          ) : incompleteMeters ? (
+            <BillingEmpty title={fxCopy(intl.locale)('incompleteMeters')} />
           ) : rows.length ? (
             <>
               <div aria-label={t('distribute')} role="img">
@@ -263,6 +280,7 @@ function MeterDistribution({
 
 export default function BillingOverview({
   active,
+  ratesTrigger,
   dimensions,
   period,
   onPeriod,
@@ -342,19 +360,22 @@ export default function BillingOverview({
     }
   };
 
-  const totals = billingTotals(summary);
+  const totals = localizedTotals(summary, intl.locale);
+  const f = fxCopy(intl.locale);
+  const { refresh: refreshRate } = useExchange();
   const codes = Array.from(
-    new Set(['USD', 'CNY', 'EUR', ...totals.amounts.map(([key]) => key)])
+    new Set([...currencies, ...totals.amounts.map(([key]) => key)])
   );
   const periodLabel =
     start_date === end_date ? start_date : start_date + ' – ' + end_date;
-  const last30: Period = [dayjs().subtract(29, 'day'), dayjs()];
+  const last30: Period = [beijing().subtract(29, 'day'), beijing()];
   const recent =
     period[0].isSame(last30[0], 'day') && period[1].isSame(last30[1], 'day');
-  const lastMonth = dayjs().subtract(1, 'month');
+  const lastMonth = beijing().subtract(1, 'month');
   const filters = (
     <ToolbarConfigProvider>
       <Flex wrap gap={8} align="center">
+        {ratesTrigger}
         <DatePicker.RangePicker
           value={period}
           allowClear={false}
@@ -363,7 +384,7 @@ export default function BillingOverview({
           presets={[
             {
               label: t('currentMonth'),
-              value: [dayjs().startOf('month'), dayjs()]
+              value: [beijing().startOf('month'), beijing()]
             },
             {
               label: t('lastMonth'),
@@ -390,7 +411,10 @@ export default function BillingOverview({
           aria-label={t('refresh')}
           icon={<ReloadOutlined />}
           loading={summaryLoading || reportLoading}
-          onClick={reload}
+          onClick={() => {
+            reload();
+            refreshRate();
+          }}
         />
       </Flex>
     </ToolbarConfigProvider>
@@ -419,11 +443,15 @@ export default function BillingOverview({
               <Flex align="center" gap={8} className={css.caption}>
                 <WalletOutlined />
                 {t('periodAmount')}
-                {totals.currency && (
-                  <span className={css.heroCurrency}>{totals.currency}</span>
+                {totals.unit && (
+                  <span className={css.heroCurrency}>{totals.unit}</span>
                 )}
               </Flex>
-              <div className={css.figure}>{totals.amount}</div>
+              {totals.mixed && totals.missing && !totals.unit ? (
+                <span>{f('partial')}</span>
+              ) : (
+                <div className={css.figure}>{totals.amount}</div>
+              )}
               <Flex align="center" gap={8} className={css.period}>
                 <CalendarOutlined />
                 {periodLabel}
@@ -485,7 +513,14 @@ export default function BillingOverview({
                       gap={12}
                     >
                       <span className={css.code}>{code}</span>
-                      <span>{displayAmount(amount)}</span>
+                      <span>
+                        <Money
+                          kind="posted"
+                          value={amount}
+                          currency={code}
+                          snapshot={summary?.fx_by_currency?.[code]}
+                        />
+                      </span>
                     </Flex>
                   ))
                 ) : (
@@ -494,7 +529,9 @@ export default function BillingOverview({
                   </span>
                 )}
               </div>
-              <span className={css.note}>{t('multi')}</span>
+              <span className={css.note}>
+                {f(totals.missing ? 'missing' : 'locked')}
+              </span>
             </Flex>
           </OverviewCard>
         </Col>
@@ -561,7 +598,7 @@ export default function BillingOverview({
                           onClick={() =>
                             onPeriod(
                               recent
-                                ? [dayjs().startOf('month'), dayjs()]
+                                ? [beijing().startOf('month'), beijing()]
                                 : last30
                             )
                           }
@@ -599,19 +636,24 @@ export default function BillingOverview({
                     )
                   },
                   {
-                    title: intl.formatMessage({
-                      id: 'enterprise.billing.currency'
-                    }),
+                    title: f('settlement'),
                     dataIndex: 'currency',
-                    width: 95
+                    width: 122
                   },
                   {
                     title: t('amount'),
                     dataIndex: 'amount',
                     align: 'right',
                     minWidth: 132,
-                    render: (v: string | number) => (
-                      <span className={css.amount}>{displayAmount(v)}</span>
+                    render: (v: string | number, row: BillingReportRow) => (
+                      <span className={css.amount}>
+                        <Money
+                          kind="posted"
+                          value={v}
+                          currency={row.currency}
+                          snapshot={row.fx_snapshot}
+                        />
+                      </span>
                     )
                   },
                   {

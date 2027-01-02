@@ -309,6 +309,28 @@ export interface AlertEventItem {
 }
 
 export type BillingValue = string | number;
+export interface BillingValuation {
+  amounts: Record<string, string>;
+  unit_prices?: Record<string, string>;
+  versions: number[];
+  without_fx: number;
+}
+export type QuoteCode = 'USD' | 'JPY' | 'KRW' | 'EUR';
+export interface BillingExchangeRate {
+  id: number;
+  effective_at: string;
+  rates: Record<QuoteCode | 'CNY', string>;
+}
+export interface BillingExchangeHistory extends BillingExchangeRate {
+  note: string;
+  published_by: number | null;
+}
+export interface PublishExchangeRates {
+  expected_version: number;
+  rates: Record<QuoteCode, string>;
+  note: string;
+}
+
 export interface PeakWindow {
   start_hour: number;
   end_hour: number;
@@ -420,6 +442,7 @@ export interface CostCenterAssignmentItem {
 }
 
 export interface BillingBudgetItem {
+  fx_snapshot?: BillingValuation | null;
   id: number;
   owner_principal_id: number;
   cost_center_id?: number | null;
@@ -434,6 +457,9 @@ export interface BillingBudgetItem {
 }
 
 export interface BillingLineItem {
+  fx_snapshot?: BillingValuation | null;
+  settled_at?: string | null;
+  fx_version?: number | null;
   measured_at?: string | null;
   plan_id?: number | null;
   time_band: string;
@@ -458,6 +484,7 @@ export interface BillingLineItem {
 }
 
 export interface BillingInvoiceItem {
+  fx_snapshot?: BillingValuation | null;
   id: number;
   owner_principal_id: number;
   billing_period: string;
@@ -470,6 +497,9 @@ export interface BillingInvoiceItem {
 }
 
 export interface BillingSummary {
+  fx_snapshot?: BillingValuation | null;
+  fx_by_meter?: Record<string, BillingValuation>;
+  fx_by_currency?: Record<string, BillingValuation>;
   start_date: string;
   end_date: string;
   currency: string;
@@ -480,6 +510,7 @@ export interface BillingSummary {
 }
 
 export interface BillingReportRow {
+  fx_snapshot?: BillingValuation | null;
   dimension_key: string;
   currency: string;
   amount: string | number;
@@ -1068,6 +1099,20 @@ export const ackAlertEvent = (id: number) =>
   });
 
 // ---- Billing & Reports ----
+export const queryCurrentExchangeRate = () =>
+  request<BillingExchangeRate>(`${API}/billing/exchange-rates/current`, {
+    method: 'GET'
+  });
+export const queryExchangeRateHistory = () =>
+  request<BillingExchangeHistory[]>(`${API}/billing/exchange-rates`, {
+    method: 'GET'
+  });
+export const publishExchangeRates = (data: PublishExchangeRates) =>
+  request<BillingExchangeHistory>(`${API}/billing/exchange-rates`, {
+    method: 'POST',
+    data
+  });
+
 export const queryBillingTargets = () =>
   request<BillingTarget[]>(`${API}/billing/targets`, { method: 'GET' });
 export const queryBillingPlans = () =>
@@ -1094,13 +1139,26 @@ export const previewBilling = (data: TrialRequest) =>
 export const queryPricingRates = (params?: { meter_type?: string }) =>
   request<PricingRateItem[]>(`${API}/billing/rates`, { method: 'GET', params });
 
-export const queryEffectiveRate = (params: {
+export interface ComputeQuoteTarget {
+  name: string;
+  clusters: number[];
+  accelerated: boolean;
+}
+export interface ComputeQuote {
   meter_type: string;
-  target_key?: string;
-}) =>
-  request<PricingRateItem | null>(`${API}/billing/rates/effective`, {
-    method: 'GET',
-    params,
+  unit_scale: BillingValue;
+  unit_price: BillingValue;
+  currency: string;
+  time_band: 'standard' | 'peak' | 'off_peak';
+  is_overage: boolean;
+}
+export const queryComputePrices = (
+  items: ComputeQuoteTarget[],
+  owner_principal_id?: number
+) =>
+  request<(ComputeQuote | null)[]>(`${API}/billing/rates/compute-preview`, {
+    method: 'POST',
+    data: { items, owner_principal_id },
     skipErrorHandler: true
   });
 

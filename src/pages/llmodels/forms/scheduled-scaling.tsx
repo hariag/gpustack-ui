@@ -52,7 +52,8 @@ const CRON_ERROR_MESSAGE_MAP: Record<ScalingScheduleCronError, string> = {
 const cronstrueLocaleMap: Record<string, string> = {
   'zh-CN': 'zh_CN',
   'en-US': 'en',
-  'ja-JP': 'ja'
+  'ja-JP': 'ja',
+  'ko-KR': 'ko'
 };
 
 const getBrowserTimezone = () => {

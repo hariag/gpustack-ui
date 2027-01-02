@@ -334,7 +334,7 @@ function Memory({ steward, t }: { steward: Props['steward']; t: T }) {
       <div className={s.row}>
         <strong>{t('language')}</strong>
         <Choices
-          labels={['auto', 'zh', 'ja', 'en'] as const}
+          labels={['auto', 'zh', 'ja', 'ko', 'en'] as const}
           value={pref.language}
           select={(language) => setPref({ ...pref, language })}
           format={t}

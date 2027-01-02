@@ -469,24 +469,21 @@ const Clusters: React.FC = () => {
       <PageBox filterKey={filterKey}>
         <ResourceSummary
           source={dataSource}
-          heading={['icon-cluster2-outline', '集群总数', 'Clusters']}
+          heading={['icon-cluster2-outline', 'inventorySummary.clusters']}
           metrics={(rows) => [
             [
               'icon-resources',
-              '节点总数',
-              'Workers',
+              'inventorySummary.workers',
               rows.reduce((n, item) => n + (item.workers ?? 0), 0)
             ],
             [
               'icon-gpu1',
-              'GPU 总数',
-              'GPUs',
+              'inventorySummary.gpus',
               rows.reduce((n, item) => n + (item.gpus ?? 0), 0)
             ],
             [
               'icon-models',
-              '模型数量',
-              'Models',
+              'inventorySummary.models',
               rows.reduce((n, item) => n + (item.models ?? 0), 0)
             ]
           ]}

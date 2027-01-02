@@ -4,7 +4,7 @@ import { decisionSamples, embeddingSamples, rerankerSamples } from '../samples';
 import { sceneOptions, suggestScene } from '../scenes';
 
 test('all console languages have editable examples with distinct image and motion directions', () => {
-  for (const lang of ['zh-CN', 'en-US', 'ja-JP']) {
+  for (const lang of ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']) {
     assert.equal(new Set(embeddingSamples[lang]).size, 5);
     assert.equal(new Set(rerankerSamples[lang].documents).size, 3);
     const decision = decisionSamples[lang];

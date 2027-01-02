@@ -5,6 +5,7 @@ import { useIntl } from '@umijs/max';
 import classNames from 'classnames';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ja';
+import 'dayjs/locale/ko';
 import 'dayjs/locale/zh-cn';
 import React from 'react';
 import { modelSourceMap } from '../../config';

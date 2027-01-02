@@ -146,24 +146,21 @@ const GPUServiceStorageTypes: React.FC = () => {
       <PageBox>
         <ResourceSummary
           source={dataSource}
-          heading={['icon-layers', '存储类型', 'Storage types']}
+          heading={['icon-layers', 'inventorySummary.volumeTypes']}
           metrics={(rows) => [
             [
               'icon-resources',
-              '已就绪',
-              'Ready',
+              'inventorySummary.ready',
               rows.filter((item) => item.status?.phase === 'Ready').length
             ],
             [
               'icon-cluster2-outline',
-              'NFS',
-              'NFS',
+              'inventorySummary.nfs',
               rows.filter((item) => item.spec?.nfs).length
             ],
             [
               'icon-instance-template-filled',
-              'S3',
-              'S3',
+              'inventorySummary.s3',
               rows.filter((item) => item.spec?.s3).length
             ]
           ]}

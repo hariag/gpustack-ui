@@ -4,20 +4,20 @@ export default {
   'users.form.edit': 'ユーザーを編集',
   'users.form.create': 'ユーザーを追加',
   'users.table.username': 'ユーザー名',
-  'users.table.role': '役割',
+  'users.table.role': 'ロール',
   'users.table.status': 'ステータス',
   'users.status.active': 'アクティブ',
   'users.status.inactive': '非アクティブ',
-  'users.form.active': 'アクティブアカウント',
+  'users.form.active': 'アカウントを有効化',
   'users.form.active.description':
     'このユーザーアカウントを有効または無効にする',
   'users.form.fullname': 'フルネーム',
   'users.form.source': 'ソース',
   'users.form.source.local': 'ローカル',
   'users.form.source.tip.switchToLocal':
-    'ローカルに切り替えるには新しいパスワードが必要です。以後、ユーザーは標準のログインフォームからサインインします。',
+    'ローカル認証に切り替えるには、新しいパスワードの設定が必要です。以後、ユーザーは標準のログインフォームからログインします。',
   'users.form.source.tip.switchToExternal':
-    '外部ソースに切り替えるとユーザーのローカルパスワードが削除され、設定済みの ID プロバイダーからサインインするようになります。',
+    '外部認証に切り替えると、このユーザーのローカルパスワードが削除されます。以後、ユーザーは設定済みの ID プロバイダーを通じてログインします。',
   'users.table.user': 'ユーザー',
   'users.form.admin': '管理者',
   'users.form.user': '一般ユーザー',
@@ -25,25 +25,25 @@ export default {
   'users.form.currentpassword': '現在のパスワード',
   'users.form.updatepassword': 'パスワードを変更',
   'users.form.rule.password':
-    '大文字と小文字、数字、特殊文字(!@#$%^&*_+.)を含む6〜64文字で、スペースは使用できません。',
-  'users.password.uppcase': '少なくとも1つの大文字を含む',
-  'users.password.lowercase': '少なくとも1つの小文字を含む',
-  'users.password.number': '少なくとも1つの数字を含む',
-  'users.password.special': '少なくとも1つの特殊文字を含む',
-  'users.password.length': '6〜64文字の長さ',
+    '英大文字、英小文字、数字、記号（!@#$%^&*_+.）を含む 6～64 文字で入力してください。空白は使用できません。',
+  'users.password.uppcase': '英大文字を 1 文字以上含む',
+  'users.password.lowercase': '英小文字を 1 文字以上含む',
+  'users.password.number': '数字を 1 文字以上含む',
+  'users.password.special': '記号を 1 文字以上含む',
+  'users.password.length': '6～64 文字',
   'users.password.modify.title': 'パスワードを変更',
   'users.password.modify.description':
     'アカウントのセキュリティのため、初期パスワードを変更してください。',
   'users.password.modify.tips':
     'パスワードを定期的に更新すると、アカウントの安全を保てます。',
-  'users.password.confirm': '新しいパスワードを確認',
-  'users.password.confirm.empty': '新しいパスワードを確認してください。',
-  'users.password.confirm.error': '入力された2つのパスワードが一致しません。',
+  'users.password.confirm': '新しいパスワード（確認）',
+  'users.password.confirm.empty': '新しいパスワードをもう一度入力してください',
+  'users.password.confirm.error': '入力した 2 つのパスワードが一致しません。',
   'users.login.headline': '一瞬で<accent>千の言葉を</accent>',
   'users.login.positioning': '高性能トークンファクトリー',
-  'users.login.capabilities.compute': '計算リソース管理',
-  'users.login.capabilities.management': '計算資源の一元管理',
-  'users.login.capabilities.scheduling': 'ジョブのスケジューリング',
+  'users.login.capabilities.compute': 'コンピューティングサービス',
+  'users.login.capabilities.management': '計算リソースの一元管理',
+  'users.login.capabilities.scheduling': '計算リソースのスケジューリング',
   'users.login.capabilities.orchestration':
     '異種リソースのオーケストレーション',
   'users.login.capabilities.models': 'モデルサービス',
@@ -62,7 +62,7 @@ export default {
   'users.status.deactivate': 'アカウントを無効化',
   'users.status.inactiveAccount': '無効なアカウント',
   'users.login.getInitialPassword':
-    'TokenFlash Server で次のコマンドを実行し、管理者の初期パスワードを取得してください。',
+    'TokenFlash のサーバーノードで次のコマンドを実行し、管理者の初期パスワードを取得してください。',
   'users.login.dockerContainerHint':
     'クイックスタートの場合は tokenflash-server を tokenflash に置き換えてください。別の名前を指定した場合は、docker ps でサーバーのコンテナ名または ID を確認してください。',
   'requestPriority.policy.decrease_only': '引き下げのみ',
@@ -70,11 +70,11 @@ export default {
   'requestPriority.policy.fixed': '固定',
   'users.table.requestPriority': '優先度クラス',
   'users.table.requestPriority.tips':
-    'ユーザーのリクエストがどのクラスでスケジュールされるか、およびそのユーザーの API キーがどの範囲で自分で選べるかを示すポリシーです。',
+    'ユーザーのリクエストに適用する優先度クラスと、このユーザーの API キーで選択できる優先度の範囲を指定します。',
   'users.form.requestPriority': '優先度クラス',
   'users.form.requestPriority.description':
-    'ユーザーのリクエストがこのクラスでスケジュールされます。値が大きいほど緊急です。新規ユーザーには既定のクラスが与えられます。',
+    'ユーザーのリクエストはこのクラスでスケジュールされます。値が大きいほど優先度が高くなります。新規ユーザーにはデフォルトのクラスを適用します。',
   'users.form.requestPriorityPolicy': 'API キーのポリシー',
   'users.form.requestPriorityPolicy.description':
-    '引き下げのみ：キーはユーザーのクラスから始まり、引き下げられます。上限内で選択：キーは baseline から始まり、ユーザーのクラスまで引き上げられます。固定：キーは常にユーザーのクラスで実行されます。'
+    '引き下げのみ：ユーザーのクラスを初期値とし、より低いクラスを選択できます。上限内で選択：初期値は baseline で、ユーザーのクラスまで引き上げられます。固定：常にユーザーのクラスを使用します。'
 };

@@ -1,7 +1,11 @@
 import useCoolColors from '@/hooks/use-cool-colors';
 import useUserSettings from '@/hooks/use-user-settings';
 import { SectionTitle } from '@tokenflash/core-ui';
-import { Chart, type ECOption, useChartConfig } from '@tokenflash/core-ui/charts';
+import {
+  Chart,
+  type ECOption,
+  useChartConfig
+} from '@tokenflash/core-ui/charts';
 import { useIntl } from '@umijs/max';
 import { Col, Flex, Row, Segmented, theme } from 'antd';
 import { useState } from 'react';
@@ -332,7 +336,7 @@ export default function OverviewTrends({ data }: { data: DashboardOverview }) {
           style={{ marginBottom: 16 }}
         >
           <SectionTitle role="heading" aria-level={2} className={css.title}>
-            {intl.locale?.startsWith('zh') ? '用量趋势' : 'Usage trends'}
+            {intl.formatMessage({ id: 'dashboard.cards.trends' })}
           </SectionTitle>
           <Segmented
             size="middle"

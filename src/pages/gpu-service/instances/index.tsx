@@ -378,24 +378,21 @@ const GPUService: React.FC = () => {
       <PageBox>
         <ResourceSummary
           source={dataSource}
-          heading={['icon-layers', '实例总数', 'Instances']}
+          heading={['icon-layers', 'inventorySummary.instances']}
           metrics={(rows) => [
             [
               'icon-resources',
-              '已就绪',
-              'Ready',
+              'inventorySummary.ready',
               rows.filter((item) => item.status?.phase === 'Ready').length
             ],
             [
               'icon-cpu',
-              '等待中',
-              'Pending',
+              'inventorySummary.waiting',
               rows.filter((item) => item.status?.phase === 'Pending').length
             ],
             [
               'icon-gpu1',
-              '已停止',
-              'Stopped',
+              'inventorySummary.stopped',
               rows.filter((item) => item.status?.phase === 'Stopped').length
             ]
           ]}

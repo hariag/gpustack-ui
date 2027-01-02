@@ -43,11 +43,26 @@ export const SCENARIOS = [
   'plan'
 ] as const;
 export type Scenario = (typeof SCENARIOS)[number];
-export type Translate = (cn: string, en: string) => string;
+export type Translate = (
+  cn: string,
+  en: string,
+  ja: string,
+  ko: string
+) => string;
 export const lang =
   (locale: string): Translate =>
-  (cn, en) =>
-    locale.startsWith('zh') ? cn : en;
+  (cn, en, ja, ko) => {
+    switch (locale.split(/[-_]/)[0]) {
+      case 'ja':
+        return ja;
+      case 'ko':
+        return ko;
+      case 'en':
+        return en;
+      default:
+        return cn;
+    }
+  };
 
 export const rightsFor = (admin: boolean, scope: TenantScope) => ({
   write: admin && scope.kind !== 'personal',
@@ -79,44 +94,59 @@ export function scales(meter: string, l: Translate): [number, string][] {
   if (meter === CARD || meter === MACHINE) {
     const card = meter === CARD;
     return [
-      [3600, card ? l('卡时', 'card hour') : l('台时', 'machine hour')],
-      [86400, card ? l('卡天', 'card day') : l('台天', 'machine day')],
-      [1, card ? l('卡秒', 'card second') : l('台秒', 'machine second')]
+      [
+        3600,
+        card
+          ? l('卡时', 'card hour', 'GPU 時間', 'GPU 시간')
+          : l('台时', 'machine hour', '台・時間', '대·시간')
+      ],
+      [
+        86400,
+        card
+          ? l('卡天', 'card day', 'GPU 日', 'GPU·일')
+          : l('台天', 'machine day', '台・日', '대·일')
+      ],
+      [
+        1,
+        card
+          ? l('卡秒', 'card second', 'GPU 秒', 'GPU·초')
+          : l('台秒', 'machine second', '台・秒', '대·초')
+      ]
     ];
   }
   if (TOKENS.includes(meter))
     return [
-      [1000000, l('百万 Token', '1M tokens')],
-      [1000, l('千 Token', '1K tokens')],
+      [1000000, l('百万 Token', '1M tokens', '100 万トークン', '100만 토큰')],
+      [1000, l('千 Token', '1K tokens', '1,000 トークン', '1,000토큰')],
       [1, 'Token']
     ];
   if (meter === STORAGE)
     return [
-      [1024 * 3600, l('GiB·时', 'GiB-hour')],
-      [1024 * 86400, l('GiB·天', 'GiB-day')],
-      [1, l('MiB·秒', 'MiB-second')]
+      [1024 * 3600, l('GiB·时', 'GiB-hour', 'GiB·時間', 'GiB·시간')],
+      [1024 * 86400, l('GiB·天', 'GiB-day', 'GiB·日', 'GiB·일')],
+      [1, l('MiB·秒', 'MiB-second', 'MiB·秒', 'MiB·초')]
     ];
   if (meter === REQUEST)
     return [
-      [1, l('次', 'request')],
-      [1000, l('千次', '1K requests')]
+      [1, l('次', 'request', '回', '건')],
+      [1000, l('千次', '1K requests', '1,000 回', '1,000건')]
     ];
   if (meter === IMAGE)
     return [
-      [1, l('张', 'image')],
-      [100, l('百张', '100 images')]
+      [1, l('张', 'image', '枚', '장')],
+      [100, l('百张', '100 images', '100 枚', '100장')]
     ];
   if (meter === 'media_tts_char')
     return [
-      [1, l('字符', 'character')],
-      [1000, l('千字符', '1K characters')],
-      [10000, l('万字符', '10K characters')]
+      [1, l('字符', 'character', '文字', '자')],
+      [1000, l('千字符', '1K characters', '1,000 文字', '1,000자')],
+      [10000, l('万字符', '10K characters', '1 万文字', '1만 자')]
     ];
-  if (meter === 'monthly_fee') return [[1, l('月', 'month')]];
+  if (meter === 'monthly_fee') return [[1, l('月', 'month', '月', '월')]];
   return [
-    [1, l('秒', 'second')],
-    [60, l('分钟', 'minute')],
-    [3600, l('小时', 'hour')]
+    [1, l('秒', 'second', '秒', '초')],
+    [60, l('分钟', 'minute', '分', '분')],
+    [3600, l('小时', 'hour', '時間', '시간')]
   ];
 }
 export const baseScale = (m: string) => scales(m, lang('en'))[0][0];
@@ -163,24 +193,29 @@ export function getPeak(unit_price: BillingValue = ''): PeakWindow {
 }
 export const timeString = (h: number) => String(h).padStart(2, '0') + ':00';
 export const weekNames = (l: Translate) =>
-  l('周一 周二 周三 周四 周五 周六 周日', 'Mon Tue Wed Thu Fri Sat Sun').split(
-    ' '
-  );
+  l(
+    '周一 周二 周三 周四 周五 周六 周日',
+    'Mon Tue Wed Thu Fri Sat Sun',
+    '月 火 水 木 金 土 日',
+    '월 화 수 목 금 토 일'
+  ).split(' ');
 export function windowText(p: PeakWindow, l: Translate) {
   const week = weekNames(l);
   const days = [...p.weekdays].sort().join('');
   const label =
     days === '1234567'
-      ? l('每天', 'Daily')
+      ? l('每天', 'Daily', '毎日', '매일')
       : days === '12345'
-        ? l('周一至周五', 'Mon–Fri')
+        ? l('周一至周五', 'Mon–Fri', '月～金', '월~금')
         : [...days].map((n) => week[Number(n) - 1]).join(' ');
   return (
     label +
     ' ' +
     timeString(p.start_hour) +
     ' – ' +
-    (p.start_hour > p.end_hour ? l('次日 ', 'next day ') : '') +
+    (p.start_hour > p.end_hour
+      ? l('次日 ', 'next day ', '翌日 ', '다음 날 ')
+      : '') +
     timeString(p.end_hour)
   );
 }
@@ -205,7 +240,13 @@ export function cleanTerm(item: ContractItem, plan = false): ContractItem {
 export function priceError(items: ContractItem[], plan: boolean, l: Translate) {
   const modes = new Map<string, string>();
   const seen = new Set<string>();
-  if (!items.length) return l('请至少添加一个计费项', 'Add a price');
+  if (!items.length)
+    return l(
+      '请至少添加一个计费项',
+      'Add a price',
+      '課金項目を 1 つ以上追加してください',
+      '과금 항목을 하나 이상 추가하세요.'
+    );
   for (const item of items) {
     const { meter_type: meter, peak } = item;
     const kind = kindOf(meter);
@@ -215,22 +256,33 @@ export function priceError(items: ContractItem[], plan: boolean, l: Translate) {
     if (seen.has(key + meter))
       return l(
         '同一对象的计费项不能重复',
-        'Duplicate meter for the same target'
+        'Duplicate meter for the same target',
+        '同じ対象で課金項目を重複して指定できません',
+        '같은 대상에 동일한 과금 항목을 중복으로 지정할 수 없습니다.'
       );
     if (modes.has(key) && modes.get(key) !== mode)
       return l(
         '同一对象的按次和按量互斥，整机和卡时互斥。',
-        'Select one mode per target. Requests or volume, machine or card hours.'
+        'Select one mode per target. Requests or volume, machine or card hours.',
+        '同じ対象にリクエスト単位と使用量単位の課金は併用できません。マシン単位と GPU 時間単位の課金も併用できません。',
+        '같은 대상에 요청 건수와 사용량 기반 과금을 함께 적용할 수 없습니다. 머신 단위와 GPU 시간 단위도 함께 적용할 수 없습니다.'
       );
     if (peak && peak.start_hour === peak.end_hour)
-      return l('忙时起止时间不能相同', 'Start and end hours must differ');
+      return l(
+        '忙时起止时间不能相同',
+        'Start and end hours must differ',
+        'ピーク時間帯の開始時刻と終了時刻は異なる値にしてください',
+        '피크 시간대의 시작과 종료 시간은 달라야 합니다.'
+      );
     modes.set(key, mode);
     seen.add(key + meter);
   }
   if (plan && !items.some((it) => Number(it.included_units) > 0))
     return l(
       '请为套餐设置至少一项月度额度',
-      'Set at least one monthly allowance'
+      'Set at least one monthly allowance',
+      'プランに月間の利用枠を 1 つ以上設定してください',
+      '요금제의 월 기본 제공량을 하나 이상 설정하세요.'
     );
   return '';
 }

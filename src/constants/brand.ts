@@ -37,10 +37,5 @@ export function productNotice(text: string): string {
   if (typeof text !== 'string') return text;
   return text
     .replace(/https?:\/\/[^\s<>"'()，。]+/gi, productLink)
-    .replace(/(^|[^\w./@-])TokenFlash\.ai\b/gi, '$1范特科技')
-    .replace(/数澈软件/g, '范特科技')
-    .replace(
-      /(^|[^\w./@-])(?:TokenFlash|AIStack)(?![\w/-])/g,
-      '$1' + PRODUCT_NAME
-    );
+    .replace(/(^|[^\w./@-])TokenFlash\.ai\b/gi, '$1范特科技');
 }

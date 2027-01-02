@@ -1,8 +1,6 @@
 """Create a branded overlay for an already bundled, trusted MkDocs help tree.
 
-Run on a release workstation with Python 3.10+ and lxml. Serve the output before
-the original /help/ files. Include the image selector's assets/app.js with
-its HTML to brand its runtime translations. Other assets pass through unchanged.
+Run on a release workstation with Python 3.10+ and lxml. Serve the output before the original /help/ files.
 For a container mounting the entire /help/ tree, pass --standalone with a full
 offline MkDocs build and an empty output directory. This includes the local
 styles, scripts, search workers, fonts and images needed by the help pages.
@@ -17,13 +15,13 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from lxml import html
+from lxml import etree, html
 
 SITE = "https://www.fanttec.com/"
 ART = "/static/tokenflash/"
 # Preserve code, commands, fragment IDs, search locations and data attributes.
 SKIP = frozenset({"code", "pre", "script", "style", "kbd", "samp", "textarea", "svg"})
-PROSE = re.compile(r"TokenFlash\.ai|数澈软件|TokenFlash|AIStack|(?<![\w./_-])tokenflash(?![\w./_-])")
+PROSE = re.compile(r"TokenFlash\.ai|TokenFlash|(?<![\w./_-])tokenflash(?![\w./_-])")
 WEBSITE = re.compile(
     r"https?://(?:(?:[\w-]+\.)*tokenflash\.(?:ai|com)|"
     r"(?:www\.)?(?:github\.com|modelscope\.cn|huggingface\.co)/tokenflash|"
@@ -60,7 +58,7 @@ def prose(value):
     value = re.sub(r"(?:mailto:)?[\w.+-]+@tokenflash\.ai\b", "范特科技", value, flags=re.I)
     value = WEBSITE.sub(SITE, value)
     return PROSE.sub(
-        lambda m: "范特科技" if m.group() in {"TokenFlash.ai", "数澈软件"} else "TokenFlash",
+        lambda m: "范特科技" if m.group() == "TokenFlash.ai" else "TokenFlash",
         value,
     )
 
@@ -87,28 +85,8 @@ def website(href):
     )
 
 
-def selector_script(source: bytes) -> bytes:
-    """Brand only the image selector's dictionaries, never its command builder."""
-    def dictionary(match):
-        text = re.sub(
-            r"(?<![a-zA-Z0-9_./@-])(?:TokenFlash|AIStack)(?![a-zA-Z0-9_./-])",
-            "TokenFlash",
-            match.group(),
-        )
-        # The header uses "subtitle", while "title" is the browser tab.
-        return re.sub(
-            r"""(?m)^([ \t]*["']title["']:\s*)(["'])([^"'\r\n]+)\2""",
-            lambda m: m[1] + m[2] + m[3].removesuffix(" - TokenFlash") + " - TokenFlash" + m[2],
-            text,
-        )
-
-    # English and Chinese ship in CONFIG, additional languages can be separate.
-    content = source.decode("utf-8")
-    return re.sub(
-        r"(?ms)^(?:[ \t]+i18n:\s*\{|CONFIG\.i18n\.[\w-]+\s*=\s*\{).*?^};",
-        dictionary,
-        content,
-    ).encode("utf-8")
+def retired(url):
+    return "image-selector" in urlsplit(url or "").path.split("/")
 
 
 def page(source: bytes):
@@ -127,9 +105,9 @@ def page(source: bytes):
         node.append(html.fragment_fromstring(
             f'<a class="tf-company" href="{SITE}" target="_blank" rel="noopener noreferrer">范特科技</a>'
         ))
-    for script in tree.xpath('//script[@src="assets/app.js"]'):
-        if tree.xpath('//img[contains(@class, "logo-wide")]'):
-            script.set("src", "assets/app.js?brand=tokenflash")
+    for link in tree.xpath("//a[@href] | //script[@src]"):
+        if retired(link.get("href") or link.get("src")):
+            link.drop_tree()
     for img in tree.iter("img"):
         path = img.get("src", "").lower()
         classes = img.get("class", "").split()
@@ -179,6 +157,7 @@ def page(source: bytes):
 
 def search(source: bytes):
     data = json.loads(source)
+    data["docs"] = [d for d in data["docs"] if not retired(d.get("location"))]
     for doc in data["docs"]:
         for key in ("title", "text"):
             if isinstance(doc.get(key), str):
@@ -213,9 +192,9 @@ def standalone_assets(root: Path, out: Path, indexes: list[Path]):
         ):
             if not any(f.is_file() for f in locale.glob(pattern)):
                 raise ValueError(f"Incomplete help assets under {locale}: {pattern}")
-        for folder in ("assets", "stylesheets", "javascripts", "image-selector/assets"):
+        for folder in ("assets", "stylesheets", "javascripts"):
             for f in (locale / folder).rglob("*"):
-                if not f.is_file() or f == locale / "image-selector/assets/app.js":
+                if not f.is_file():
                     continue
                 if f.suffix.lower() in ASSET_EXTENSIONS or f.name == "LICENSE":
                     files.append(f)
@@ -245,17 +224,19 @@ def main():
             parser.error(str(exc))
     out.mkdir(parents=True, exist_ok=True)
     if (root / "sitemap.xml").is_file():
-        (out / "sitemap.xml").write_bytes((root / "sitemap.xml").read_bytes())
-    pages = sorted(root.rglob("*.html"))
+        sitemap = (root / "sitemap.xml").read_bytes()
+        if b"image-selector" in sitemap:
+            tree = etree.fromstring(sitemap, parser=etree.XMLParser(resolve_entities=False))
+            for entry in list(tree):
+                if retired(entry.findtext("{*}loc")):
+                    tree.remove(entry)
+            sitemap = etree.tostring(tree, encoding="utf-8",xml_declaration=True)
+        (out / "sitemap.xml").write_bytes(sitemap)
+    pages = sorted(f for f in root.rglob("*.html") if "image-selector" not in f.relative_to(root).parts)
     for f in assets:
         dst = out / f.relative_to(root)
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, dst)
-    selectors = sorted(root.rglob("image-selector/assets/app.js"))
-    for f in selectors:
-        dst = out / f.relative_to(root)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_bytes(selector_script(f.read_bytes()))
     for i, f in enumerate(pages + indexes, 1):
         dst = out / f.relative_to(root)
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -265,7 +246,7 @@ def main():
             shutil.copyfile(out / "sitemap.xml", dst.parent / "sitemap.xml")
         if i % 100 == 0:
             print(i, flush=True)
-    print(f"TokenFlash · {len(pages)} pages · {len(indexes)} indexes · {len(selectors)} selectors")
+    print(f"TokenFlash · {len(pages)} pages · {len(indexes)} indexes")
 
 
 if __name__ == "__main__":

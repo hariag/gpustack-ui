@@ -254,20 +254,18 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
         {source !== 'clusterDetail' && (
           <ResourceSummary
             source={dataSource}
-            heading={['icon-gpu1', 'GPU 总数', 'GPUs']}
+            heading={['icon-gpu1', 'inventorySummary.gpus']}
             metrics={(rows) => [
               [
                 'icon-resources',
-                '所属节点',
-                'Workers',
+                'inventorySummary.hosts',
                 new Set(
                   rows.map((item) => item.worker_id).filter((id) => id != null)
                 ).size
               ],
               [
                 'icon-layers',
-                '显存总量',
-                'VRAM',
+                'inventorySummary.memory',
                 rows.every((item) => typeof item.memory?.total === 'number')
                   ? convertFileSize(
                       rows.reduce((n, item) => n + (item.memory?.total ?? 0), 0)
@@ -276,8 +274,7 @@ const GPUList: React.FC<GPUListProps> = ({ clusterId, source }) => {
               ],
               [
                 'icon-models',
-                'GPU 型号',
-                'GPU models',
+                'inventorySummary.modelTypes',
                 new Set(rows.map((item) => item.name).filter(Boolean)).size
               ]
             ]}

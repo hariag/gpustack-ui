@@ -1,4 +1,6 @@
 export default {
+  'modelConfig.envConflict': '检测到环境变量值不一致，请确认使用的值',
+
   'models.category.ocr': '文本识别',
   'models.filter.workersLoadFailed': '节点加载失败。',
   'models.table.loadFailed': '无法加载部署列表。',
@@ -448,7 +450,7 @@ export default {
     '启用 CPU 卸载后，GPU 不足时 TokenFlash 会自动使用 CPU 内存。请确保推理后端已正确配置为混合 CPU+GPU 或纯 CPU 推理。',
   'models.form.distribution.tips':
     '允许在单个节点资源不足时，将部分计算卸载到一个或多个远程节点。',
-  'models.openinplayground': '在 Playground 中打开',
+
   'models.instances': '实例',
   'models.table.replicas.edit': '调整副本数',
   'model.form.ollama.model': 'Ollama 模型',

@@ -163,7 +163,7 @@ export default {
   'playground.params.maxtokens.tips':
     '生成的最大 Token 数。输入的 Token 和生成的 Token 的总长度受模型上下文长度的限制。',
   'playground.params.topp.tips':
-    '通过核心采样控制多样性：0.5 表示考虑所有基于概率权重选项的一半。',
+    '按累积概率限制采样范围。设为 0.5 时，按概率从高到低选择候选词元，直到累计概率达到或超过 50%，再从中采样。',
   'playground.params.seed.tips':
     '如果指定，系统将尽最大努力进行确定性采样，以便使用相同 Seed 和参数的重复请求应返回相同的结果。',
   'playground.params.stop.tips':

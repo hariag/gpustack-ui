@@ -26,7 +26,7 @@ Object.defineProperty(dom.window, 'matchMedia', {
 after(() => dom.window.close());
 
 const localeMessages: Record<string, Record<string, string>> = {};
-for (const locale of ['en-US', 'zh-CN', 'ja-JP']) {
+for (const locale of ['en-US', 'zh-CN', 'ja-JP', 'ko-KR']) {
   localeMessages[locale] = {
     ...(await import(`@/locales/${locale}/dashboard-overview.ts`)).default,
     ...(await import(`@/locales/${locale}/resources.ts`)).default,

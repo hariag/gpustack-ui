@@ -240,12 +240,6 @@ export const ExtraContent = ({ isDarkTheme }: { isDarkTheme?: boolean }) => {
       icon: <IconFont type="icon-docs" />,
       label: intl.formatMessage({ id: 'common.button.docs' }),
       url: getDocumentationUrl(documentationPaths.home, intl.locale)
-    },
-    {
-      key: 'imageSelector',
-      icon: <IconFont type="icon-docker"></IconFont>,
-      label: intl.formatMessage({ id: 'common.button.imageSelector' }),
-      url: getDocumentationUrl(documentationPaths.imageSelector, intl.locale)
     }
   ];
 

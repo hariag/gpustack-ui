@@ -2,7 +2,7 @@ export default {
   'providers.title': 'プロバイダー',
   'providers.button.add': 'プロバイダーを追加',
   'providers.button.clone': 'プロバイダーを複製',
-  'providers.row.renderError': 'このアイテムは表示できません。',
+  'providers.row.renderError': 'この項目は表示できません。',
   'providers.form.tokens.savedTokenlessWarning':
     'このプロバイダーには API キーが保存されていません。モデルの取得とテストには現在キーが必要です。モデルは手動で追加できます。',
   'providers.table.builtin': '組み込み',
@@ -18,7 +18,7 @@ export default {
   'providers.form.customConfig': 'カスタム設定',
   'providers.form.model.test': 'テスト',
   'providers.form.model.test.tips': '接続テスト（LLM のみ）',
-  'providers.form.target.placeholder': 'provider/models',
+  'providers.form.target.placeholder': 'プロバイダー/モデル',
   'providers.form.fallback.token': 'フォールバック用 API キー',
   'providers.form.custombeckendUrl': 'カスタムベース URL',
   'providers.form.claudeCustomUrl': 'カスタム API URL',
@@ -26,24 +26,24 @@ export default {
     '設定すると、このプロバイダーは Anthropic プロトコル（/v1/messages）のみを提供し、OpenAI 形式のリクエストは変換されません。空欄にすると、OpenAI プロトコル経由で api.anthropic.com を使用します。',
   'providers.form.qwenDomain': 'カスタムドメイン',
   'providers.form.qwenDomain.tips':
-    '任意。ドメインは Alibaba Cloud コンソールの DashScope（百炼）ワークスペースで確認できます（例: maas.aliyuncs.com）。互換モードの画像生成 API は既定ドメイン dashscope.aliyuncs.com では提供されず、画像モデルにはワークスペースドメインが必要です。',
+    '任意です。ドメインは Alibaba Cloud Model Studio（DashScope）のコンソールで対象のワークスペースを開くと確認できます（例：maas.aliyuncs.com）。既定ドメインの dashscope.aliyuncs.com では互換モードの画像生成 API を利用できないため、画像モデルにはワークスペースのドメインを指定してください。',
   'providers.form.qwenDomain.imageNotice':
-    '画像モデルが選択されています: 互換モードの画像生成 API は既定ドメイン dashscope.aliyuncs.com では提供されません。上の「カスタムドメイン」を DashScope ワークスペースドメインに設定しないと、画像リクエストは 404 になります。',
+    'image カテゴリーのモデルが選択されています。既定ドメインの dashscope.aliyuncs.com では互換モードの画像生成 API を利用できません。上の「カスタムドメイン」に DashScope ワークスペースのドメインを指定してください。指定しない場合、画像のリクエストで 404 エラーが発生します。',
   'providers.form.more': 'ほか {count} 件',
   'providers.form.addAll': 'すべて追加',
   'providers.form.rules.models': 'モデルを 1 つ以上選択してください',
   'providers.form.rules.tokens': '有効な API キーを入力してください',
   'providers.form.rules.model': 'モデルを選択してください',
   'providers.form.rules.absoluteHttpUrl':
-    'http(s) の絶対 URL を入力してください。ポートがある場合は含めてください。例: https://gateway.example.com:8080',
+    'http:// または https:// で始まる完全な URL を入力してください。ポートを指定する場合は番号も含めてください（例：https://gateway.example.com:8080）。',
   'providers.form.rules.openaiCustomUrl':
-    'パスを含む http(s) の絶対 URL を入力してください。例: https://gateway.example.com:8080/v1',
+    'プロトコルとパスを含む完全な URL を入力してください（例：https://gateway.example.com:8080/v1）。',
   'providers.form.rules.claudeCustomUrl.credentials':
-    'URL に認証情報を含めることはできません。各リクエストの Host ヘッダーとして送信されてしまいます。代わりに、エンドポイントのキーをプロバイダーの API キーに設定してください。',
+    'URL にユーザー名やパスワードなどの認証情報を含めないでください。リクエストごとに Host ヘッダーに含まれて送信されるおそれがあります。アクセスキーはプロバイダーの「API キー」欄に入力してください。',
   'providers.form.rules.claudeCustomUrl.query':
-    'URL にはオリジンと任意のパスプレフィックスのみを指定できます。クエリやフラグメントは破棄されます。',
+    '指定できるのはオリジンと任意のパスプレフィックスのみです。クエリ文字列（?…）やフラグメント（#…）は破棄されます。',
   'providers.form.rules.qwenDomain':
-    'ドメインのみを入力してください（443 以外のポートの場合はポートを含む）。例: maas.aliyuncs.com または my-gateway.example.com:8443',
+    'ドメイン名のみを入力してください。ポートが 443 以外の場合はポート番号も指定してください（例：maas.aliyuncs.com、my-gateway.example.com:8443）。',
   'providers.form.model.duplicate': '同じモデルがすでに存在します',
   'providers.table.registerRoute': 'ルートを登録',
   'providers.form.azureServiceUrl': 'Azure OpenAI Service の URL',
@@ -62,8 +62,8 @@ export default {
   'providers.form.awsRegion': 'AWS リージョン',
   'providers.form.systemoneEndpoint': 'カスタムベース URL',
   'providers.form.systemoneEndpoint.tips':
-    '任意。Jev 互換意思決定サービスのカスタムベース URL。パス接尾辞は不要です(例: http://jev.example.com:8010)。空欄の場合は TypeSafe マネージドサービス https://api.typesafe.ai を使用します。',
+    'Jev 互換の意思決定サービスのベース URL を指定します（任意）。パスは不要です（例：http://jev.example.com:8010）。空欄の場合は TypeSafe のマネージドサービス https://api.typesafe.ai を使用します。',
   'providers.form.decision': '意思決定',
   'providers.form.decisionTest.tips':
-    '意思決定サービスへ 1 回の意思決定呼び出しを行います(アドレス・Token・意思決定パスを同時に検証)。'
+    '意思決定サービスを 1 回呼び出し、接続先、トークン、意思決定用のパスをまとめて検証します。'
 };

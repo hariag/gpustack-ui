@@ -82,3 +82,14 @@ test('the primary spend and meter series never absorb other currencies', () => {
   ]);
   assert.equal(billingTotals(null).amount, '—');
 });
+
+test('billing detail headings distinguish cached inputs, requests, and settlement in Japanese and Korean', () => {
+  const ja = billingLabel('ja-JP');
+  const ko = billingLabel('ko-KR');
+  assert.equal(ja('token_cached_prompt'), 'キャッシュヒットした入力トークン');
+  assert.equal(ko('token_cached_prompt'), '캐시 적중 입력 토큰');
+  assert.equal(ko('token_prompt'), '캐시 미적중 입력 토큰');
+  assert.equal(ja('model_request'), '成功したリクエスト');
+  assert.equal(ko('issued'), '발행됨');
+  assert.equal(reportLabel('user', 'my-project', 'ko-KR'), 'my-project');
+});

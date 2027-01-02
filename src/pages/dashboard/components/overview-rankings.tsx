@@ -54,7 +54,7 @@ export default function OverviewRankings({
   const users = category === 'users';
   return (
     <OverviewRanking
-      title={intl.locale?.startsWith('zh') ? '用量排行' : 'Top usage'}
+      title={intl.formatMessage({ id: 'dashboard.cards.topUsage' })}
       current={data.current}
       tokens={
         users ? data.users_by_tokens : formatApiKeys(data.api_keys_by_tokens)
@@ -75,7 +75,7 @@ export default function OverviewRankings({
               value: 'users'
             },
             {
-              label: intl.locale?.startsWith('zh') ? 'API 密钥' : 'API keys',
+              label: intl.formatMessage({ id: 'dashboard.cards.apiKeys' }),
               value: 'keys'
             }
           ]}

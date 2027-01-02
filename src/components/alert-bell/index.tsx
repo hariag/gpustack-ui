@@ -93,24 +93,20 @@ const ScopedAlertBell: React.FC = () => {
   const [host, setHost] = useState<HostSummary>();
   const [unavailable, setUnavailable] = useState(false);
   const requestId = useRef(0);
-  const word = (cn: string, en: string) =>
-    intl.locale.startsWith('zh') ? cn : en;
   const hostMessage = () => {
     switch (host?.status) {
       case 'online':
-        return host.total
-          ? ''
-          : word('当前没有节点告警', 'No active node alerts');
+        return host.total ? '' : intl.formatMessage({ id: 'alertBell.clear' });
       case 'partial':
-        return word('部分节点缺少采集数据', 'Some nodes lack telemetry');
+        return intl.formatMessage({ id: 'alertBell.partial' });
       case 'unconfigured':
-        return word('暂未接入主机采集', 'No host data source configured');
+        return intl.formatMessage({ id: 'alertBell.unconfigured' });
       case 'empty':
-        return word('当前范围没有纳管节点', 'No managed nodes in this scope');
+        return intl.formatMessage({ id: 'alertBell.empty' });
       case 'unavailable':
-        return word('节点告警暂不可用', 'Node alerts unavailable');
+        return intl.formatMessage({ id: 'alertBell.unavailable' });
       default:
-        return word('正在获取节点告警…', 'Loading node alerts…');
+        return intl.formatMessage({ id: 'alertBell.loading' });
     }
   };
 
@@ -182,7 +178,7 @@ const ScopedAlertBell: React.FC = () => {
               history.push('/settings?active_tab=alerts');
             }}
           >
-            {word('通知设置', 'Alert settings')}
+            {intl.formatMessage({ id: 'alertBell.notifications' })}
           </Button>
         </Flex>
       }
@@ -206,7 +202,7 @@ const ScopedAlertBell: React.FC = () => {
             }}
           >
             <Typography.Text strong>
-              {word('节点告警', 'Node alerts')}
+              {intl.formatMessage({ id: 'alertBell.host' })}
               {host?.total ? ' · ' + host.total : ''}
             </Typography.Text>
             {hostMessage() && (
@@ -251,31 +247,30 @@ const ScopedAlertBell: React.FC = () => {
                       );
                     }}
                   >
-                    {word('查看节点', 'View node')}
+                    {intl.formatMessage({ id: 'alertBell.viewNode' })}
                   </Button>
                 </Flex>
               );
             })}
             {Boolean(host?.items.length) && (
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {word(
-                  '节点告警来自实时监控，集中通知由下方规则单独配置。',
-                  'Node alerts are live. Notification rules are configured separately.'
-                )}
+                {intl.formatMessage({ id: 'alertBell.description' })}
               </Typography.Text>
             )}
             {(host?.total || 0) > 100 && (
               <Typography.Text type="secondary">
-                {word('仅显示前 100 条', 'Showing the first 100')}
+                {intl.formatMessage({ id: 'alertBell.firstHundred' })}
               </Typography.Text>
             )}
           </Flex>
           <Typography.Text strong>
-            {word('集中告警', 'Notification rules')}
+            {intl.formatMessage({ id: 'alertBell.rules' })}
             {total ? ' · ' + total : ''}
           </Typography.Text>
           {unavailable ? (
-            <div>{word('集中告警暂不可用', 'Alert service unavailable')}</div>
+            <div>
+              {intl.formatMessage({ id: 'alertBell.rulesUnavailable' })}
+            </div>
           ) : events.length === 0 ? (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}

@@ -354,18 +354,16 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
         {source !== 'clusterDetail' && (
           <ResourceSummary
             source={dataSource}
-            heading={['icon-resources', '节点总数', 'Workers']}
+            heading={['icon-resources', 'inventorySummary.workers']}
             metrics={(rows) => [
               [
                 'icon-resources',
-                '就绪节点',
-                'Ready',
+                'inventorySummary.readyWorkers',
                 rows.filter((item) => item.state === 'ready').length
               ],
               [
                 'icon-gpu1',
-                '已上报 GPU',
-                'Reported GPUs',
+                'inventorySummary.reportedGpu',
                 rows.reduce(
                   (n, item) => n + (item.status?.gpu_devices?.length ?? 0),
                   0
@@ -373,8 +371,7 @@ const Workers: React.FC<WorkersProps> = ({ clusterId, source }) => {
               ],
               [
                 'icon-cluster2-outline',
-                '所属集群',
-                'Clusters',
+                'inventorySummary.clustersUsed',
                 new Set(
                   rows.map((item) => item.cluster_id).filter((id) => id != null)
                 ).size

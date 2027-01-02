@@ -40,6 +40,7 @@ import {
   CardWrapper,
   GSDrawer,
   HeaderLeft,
+  HeaderRight,
   icons,
   Table as SealTable,
   StatusDot,
@@ -68,15 +69,19 @@ import {
   Tag,
   Typography
 } from 'antd';
-import dayjs, { type Dayjs } from 'dayjs';
+import type { Dayjs } from 'dayjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { billingLabel } from './billing-labels';
 import BillingOverview, { BillingEmpty } from './billing-overview';
-import { formatCurrencyAmount } from './billing-utils';
 import css from './billing.module.less';
+import { amountLabel, currencyOf } from './currency';
+import { ExchangeDrawer, RateTrigger } from './exchange-drawer';
+import { fxCopy } from './fx-copy';
+import { ExchangeProvider, Money } from './money';
 
 import { PlansTab } from './plans-tab';
 import {
+  currencyOptions,
   failureText,
   orgName,
   orgOptions,
@@ -245,7 +250,12 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
         }}
         columns={[
           {
-            title: l('时间 · 北京时间', 'Time · UTC+08'),
+            title: l(
+              '时间 · 北京时间',
+              'Time · UTC+08',
+              '日時（北京時間）',
+              '시간 · 베이징 시간'
+            ),
             dataIndex: 'billing_date',
             render: (v: string, r: BillingLineItem) =>
               r.measured_at
@@ -253,7 +263,7 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
                 : v
           },
           {
-            title: l('时段', 'Band'),
+            title: l('时段', 'Band', '時間帯', '시간대'),
             dataIndex: 'time_band',
             render: (v: string) => t(v || 'standard')
           },
@@ -285,14 +295,19 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
               quantity(v) + ' ' + unit(r.meter_type, 1, l)
           },
           {
-            title: l('套餐抵扣', 'Included'),
+            title: l(
+              '套餐抵扣',
+              'Included',
+              'プラン適用分',
+              '기본 제공량 차감'
+            ),
             dataIndex: 'included_quantity',
             align: 'right',
             render: (v: string, r: BillingLineItem) =>
               Number(v) > 0 ? quantity(v) + ' ' + unit(r.meter_type, 1, l) : '—'
           },
           {
-            title: l('计价单位', 'Price unit'),
+            title: l('计价单位', 'Price unit', '課金単位', '과금 단위'),
             dataIndex: 'unit_scale',
             render: (v: string, r: BillingLineItem) => unit(r.meter_type, v, l)
           },
@@ -300,15 +315,30 @@ const BreakdownTab: React.FC<{ initialPeriod: [Dayjs, Dayjs] }> = ({
             title: t('price'),
             dataIndex: 'unit_price',
             align: 'right',
-            render: (v: string, r: BillingLineItem) =>
-              formatCurrencyAmount(v, r.currency)
+            render: (v: string, r: BillingLineItem) => (
+              <Money
+                kind="posted"
+                currency={r.currency}
+                value={v}
+                snapshot={r.fx_snapshot}
+                settledAt={r.settled_at}
+                unit
+              />
+            )
           },
           {
             title: intl.formatMessage({ id: 'enterprise.billing.amount' }),
             dataIndex: 'amount',
             align: 'right',
-            render: (v: string, r: BillingLineItem) =>
-              formatCurrencyAmount(v, r.currency)
+            render: (v: string, r: BillingLineItem) => (
+              <Money
+                kind="posted"
+                currency={r.currency}
+                value={v}
+                snapshot={r.fx_snapshot}
+                settledAt={r.settled_at}
+              />
+            )
           }
         ]}
       />
@@ -388,7 +418,7 @@ const InvoicesTab: React.FC = () => {
               form.setFieldsValue({
                 owner_principal_id: org,
                 billing_period: beijing().subtract(1, 'month'),
-                currency: 'CNY'
+                currency: currencyOf(intl.locale)
               });
               setGenOpen(true);
             }}
@@ -410,7 +440,9 @@ const InvoicesTab: React.FC = () => {
                 ? t('invoicesHint')
                 : l(
                     '每月结算后在此查看组织账单。',
-                    'Invoices appear after month end.'
+                    'Invoices appear after month end.',
+                    '毎月の精算後、ここで組織の請求書を確認できます。',
+                    '매월 정산 후 여기에서 조직 청구서를 확인할 수 있습니다.'
                   )
             }
           />
@@ -449,8 +481,14 @@ const InvoicesTab: React.FC = () => {
             title: intl.formatMessage({ id: 'enterprise.billing.amount' }),
             dataIndex: 'total_amount',
             align: 'right',
-            render: (v: string, r: BillingInvoiceItem) =>
-              formatCurrencyAmount(v, r.currency)
+            render: (v: string, r: BillingInvoiceItem) => (
+              <Money
+                kind="posted"
+                currency={r.currency}
+                value={v}
+                snapshot={r.fx_snapshot}
+              />
+            )
           },
           {
             title: intl.formatMessage({ id: 'enterprise.billing.lineItems' }),
@@ -493,7 +531,12 @@ const InvoicesTab: React.FC = () => {
                         icon={<CheckOutlined />}
                         title={
                           r.billing_period >= periodNow()
-                            ? l('账期结束后可签发', 'Available after month end')
+                            ? l(
+                                '账期结束后可签发',
+                                'Available after month end',
+                                '請求期間の終了後に発行できます',
+                                '청구 기간이 끝난 후 발행할 수 있습니다.'
+                              )
                             : t('issue')
                         }
                         aria-label={t('issue')}
@@ -561,17 +604,8 @@ const InvoicesTab: React.FC = () => {
               disabledDate={(d) => d.format('YYYY-MM') > periodNow()}
             />
           </Form.Item>
-          <Form.Item
-            name="currency"
-            label={intl.formatMessage({ id: 'enterprise.billing.currency' })}
-          >
-            <Select
-              options={[
-                { value: 'USD', label: 'USD' },
-                { value: 'CNY', label: 'CNY' },
-                { value: 'EUR', label: 'EUR' }
-              ]}
-            />
+          <Form.Item name="currency" label={fxCopy(intl.locale)('settlement')}>
+            <Select options={currencyOptions} />
           </Form.Item>
         </Form>
       </Modal>
@@ -597,7 +631,12 @@ const BudgetsAndCostCentersTab: React.FC = () => {
   );
   const [budgetForm] = Form.useForm();
   const budgetOwner = Form.useWatch('owner_principal_id', budgetForm);
-  const allSpend = l('全组织', 'Entire organization');
+  const allSpend = l(
+    '全组织',
+    'Entire organization',
+    'すべての組織',
+    '모든 조직'
+  );
   const centerName = (id?: number | null) =>
     id == null
       ? allSpend
@@ -614,9 +653,9 @@ const BudgetsAndCostCentersTab: React.FC = () => {
     dataIndex: 'enabled',
     render: (active: boolean) =>
       active ? (
-        <Tag color="success">{l('已启用', 'Enabled')}</Tag>
+        <Tag color="success">{l('已启用', 'Enabled', '有効', '활성화됨')}</Tag>
       ) : (
-        <Tag>{l('未启用', 'Disabled')}</Tag>
+        <Tag>{l('未启用', 'Disabled', '無効', '비활성화됨')}</Tag>
       )
   };
 
@@ -683,7 +722,9 @@ const BudgetsAndCostCentersTab: React.FC = () => {
           errors: [
             l(
               '严重阈值不能低于预警阈值',
-              'The critical threshold must be at least the warning threshold'
+              'The critical threshold must be at least the warning threshold',
+              '重大アラートのしきい値は警告のしきい値以上にしてください',
+              '심각 임계값은 경고 임계값 이상이어야 합니다.'
             )
           ]
         }
@@ -763,7 +804,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               budgetForm.resetFields();
               budgetForm.setFieldsValue({
                 owner_principal_id: org,
-                currency: 'CNY',
+                currency: currencyOf(intl.locale),
                 warn_threshold_pct: 80,
                 critical_threshold_pct: 95,
                 enabled: true
@@ -809,10 +850,36 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                         : 'normal'
                     }
                   />
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {formatCurrencyAmount(r.current_spend, r.currency)} /{' '}
-                    {formatCurrencyAmount(r.monthly_limit, r.currency)}
-                  </Typography.Text>
+                  <div title={fxCopy(intl.locale)('budget')}>
+                    {amountLabel(r.current_spend, r.currency, intl.locale)} /{' '}
+                    {amountLabel(r.monthly_limit, r.currency, intl.locale)}
+                  </div>
+                  {r.currency !== currencyOf(intl.locale) && (
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: 'var(--ant-color-text-secondary)'
+                      }}
+                    >
+                      <div>
+                        {fxCopy(intl.locale)('spend')} ·{' '}
+                        <Money
+                          kind="posted"
+                          value={r.current_spend}
+                          currency={r.currency}
+                          snapshot={r.fx_snapshot}
+                        />
+                      </div>
+                      <div>
+                        {fxCopy(intl.locale)('limit')} ·{' '}
+                        <Money
+                          kind="current"
+                          value={r.monthly_limit}
+                          currency={r.currency}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </Flex>
               )
             },
@@ -952,14 +1019,18 @@ const BudgetsAndCostCentersTab: React.FC = () => {
                     title={intl.formatMessage({ id: 'common.button.delete' })}
                     description={l(
                       '已有费用会保留，归属规则将同时移除。',
-                      'Past charges are retained. Assignment rules will be removed.'
+                      'Past charges are retained. Assignment rules will be removed.',
+                      'すでに発生した料金は保持され、割り当てルールは同時に削除されます。',
+                      '기존 요금은 유지되며 귀속 규칙은 함께 삭제됩니다.'
                     )}
                     onConfirm={async () => {
                       if (budgets.some((b) => b.cost_center_id === r.id)) {
                         message.warning(
                           l(
                             '请先删除关联预算，再删除成本中心。',
-                            'Remove linked budgets first.'
+                            'Remove linked budgets first.',
+                            '関連付けられた予算を削除してから、コストセンターを削除してください。',
+                            '연결된 예산을 먼저 삭제한 후 비용 센터를 삭제하세요.'
                           )
                         );
                         return;
@@ -1053,7 +1124,12 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               placeholder={
                 budgetOwner
                   ? allSpend
-                  : l('请先选择组织', 'Select an organization first')
+                  : l(
+                      '请先选择组织',
+                      'Select an organization first',
+                      '先に組織を選択してください',
+                      '먼저 조직을 선택하세요.'
+                    )
               }
               options={centers
                 .filter(
@@ -1077,11 +1153,7 @@ const BudgetsAndCostCentersTab: React.FC = () => {
               >
                 <Select
                   disabled={Boolean(editingBudget)}
-                  options={[
-                    { value: 'USD', label: 'USD' },
-                    { value: 'CNY', label: 'CNY' },
-                    { value: 'EUR', label: 'EUR' }
-                  ]}
+                  options={currencyOptions}
                 />
               </Form.Item>
             </Col>
@@ -1272,19 +1344,23 @@ const BudgetsAndCostCentersTab: React.FC = () => {
 const Billing: React.FC = () => {
   const { scope, manage, write } = usePricing();
   return (
-    <BillingView
+    <ExchangeProvider
       key={JSON.stringify([
         scope.kind,
         scope.kind === 'platform_all' ? 0 : scope.id,
         manage,
         write
       ])}
-    />
+    >
+      <BillingView />
+    </ExchangeProvider>
   );
 };
 const BillingView: React.FC = () => {
   const { manage } = usePricing();
   const [active, setActive] = useState('overview');
+  const [showRates, setShowRates] = useState(false);
+  const trigger = <RateTrigger onOpen={() => setShowRates(true)} />;
   const [trial, setTrial] = useState<TrialSelection>({ id: 0 });
   const onTry = (offer?: BillingPlan | PricingRateItem, plan = false) => {
     setTrial((prev) => ({
@@ -1297,8 +1373,8 @@ const BillingView: React.FC = () => {
   const intl = useIntl();
 
   const [period, setPeriod] = useState<[Dayjs, Dayjs]>(() => [
-    dayjs().startOf('month'),
-    dayjs()
+    beijing().startOf('month'),
+    beijing()
   ]);
   const [detailPeriod, setDetailPeriod] = useState(period);
   const [detailKey, setDetailKey] = useState(0);
@@ -1316,6 +1392,7 @@ const BillingView: React.FC = () => {
       children: (
         <BillingOverview
           active={active === 'overview'}
+          ratesTrigger={trigger}
           dimensions={REPORT_DIMENSIONS}
           period={period}
           onPeriod={setPeriod}
@@ -1368,6 +1445,8 @@ const BillingView: React.FC = () => {
           </div>
         </Flex>
       </HeaderLeft>
+      {active !== 'overview' && <HeaderRight>{trigger}</HeaderRight>}
+      {showRates && <ExchangeDrawer open close={() => setShowRates(false)} />}
       <div className={css.billing}>
         <Tabs
           destroyOnHidden

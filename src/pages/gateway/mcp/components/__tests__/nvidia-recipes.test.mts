@@ -157,10 +157,19 @@ test('NVIDIA library filters by product, opens read-only details and only makes 
       assert.ok(markdown.includes(text), text);
     }
     assert.equal(calls.length, 1);
-    locale = 'zh-CN';
-    await act(async () => root.render(createElement(Recipes)));
-    assert.equal(calls.length, 2);
-    assert.equal(calls[1].options.params, undefined);
+    for (const [tag, language] of [
+      ['zh-CN', 'zh'],
+      ['ja-JP', 'ja'],
+      ['ko-KR', 'ko'],
+      ['fr-FR', 'zh']
+    ]) {
+      const before = calls.length;
+      locale = tag;
+      await act(async () => root.render(createElement(Recipes)));
+      assert.equal(calls.length, before + 1);
+      assert.equal(calls[before].url, '/gateway/mcp/recipes');
+      assert.deepEqual(calls[before].options.params, { language });
+    }
     assert.ok(calls.every(({ options }) => options.method === 'GET'));
   } finally {
     act(() => root.unmount());

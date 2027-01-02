@@ -34,8 +34,7 @@ export default function STTForm({
   const [form] = Form.useForm();
   const caps = getASRModelCapabilities(selected);
   const meta = selected?.meta;
-  const codes =
-    meta?.tokenflash?.languages || meta?.aistack?.languages || meta?.languages;
+  const codes = meta?.tokenflash?.languages ?? meta?.languages;
   const languages =
     Array.isArray(codes) && codes.length
       ? [

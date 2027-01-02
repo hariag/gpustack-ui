@@ -26,10 +26,10 @@ import ViewCommonCode from '../components/view-common-code';
 import { SpeechToTextFormat } from '../config';
 import {
   AUDIO_OPERATION_OPTIONS,
-  AUDIO_PUNCTUATION_EXAMPLE_TEXT,
   audioFields,
   getASRModelCapabilities,
   getAudioOperationDefinition,
+  punctuationSample,
   type AudioOperation
 } from '../config/audio-operations';
 import usePlaygroundAssistantContext from '../hooks/use-assistant-context';
@@ -57,6 +57,7 @@ const defaults = {
 
 const GroundSTT: React.FC<Props> = forwardRef(({ modelList, active }, ref) => {
   const intl = useIntl();
+  const punctuationExample = punctuationSample(intl.locale);
   const t = (key: string) =>
     intl.formatMessage({ id: 'playground.audio.' + key });
   const [search] = useSearchParams();
@@ -209,7 +210,7 @@ const GroundSTT: React.FC<Props> = forwardRef(({ modelList, active }, ref) => {
       url: window.location.origin + endpoint,
       fields:
         isText && !text.trim()
-          ? { ...fields, text: AUDIO_PUNCTUATION_EXAMPLE_TEXT }
+          ? { ...fields, text: punctuationExample }
           : fields,
       files: isText
         ? undefined
@@ -251,12 +252,11 @@ const GroundSTT: React.FC<Props> = forwardRef(({ modelList, active }, ref) => {
                   type="link"
                   size="small"
                   disabled={
-                    loading ||
-                    (!!text.trim() && text !== AUDIO_PUNCTUATION_EXAMPLE_TEXT)
+                    loading || (!!text.trim() && text !== punctuationExample)
                   }
                   onClick={() => {
                     reset();
-                    setText(AUDIO_PUNCTUATION_EXAMPLE_TEXT);
+                    setText(punctuationExample);
                   }}
                 >
                   {t('example.load')}

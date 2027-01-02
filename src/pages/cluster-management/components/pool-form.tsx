@@ -4,6 +4,8 @@ import {
 } from '@/atoms/clusters';
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
+import { Money } from '@/pages/billing/money';
+import { MACHINE, lang, unit } from '@/pages/billing/tariffs';
 import { CardContainer } from '@/pages/llmodels/components/gpu-card';
 import { DeleteOutlined } from '@ant-design/icons';
 import {
@@ -89,6 +91,22 @@ const NotFoundContent = () => {
   );
 };
 
+// A provider quote is stored in the provider's original currency. Only
+// localize the presentation, never the template sent back on save.
+const HourlyPrice = ({ value }: { value: React.ReactNode }) => {
+  const l = lang(useIntl().locale);
+  const match =
+    typeof value === 'string' && /^(.*?)¥(\d+(?:\.\d+)?)\/h$/.exec(value);
+  if (!match) return <>{value}</>;
+  return (
+    <span>
+      {match[1]}
+      <Money kind="current" currency="CNY" value={match[2]} unit /> /{' '}
+      {unit(MACHINE, 3600, l)}
+    </span>
+  );
+};
+
 const RenderLabel = (data: {
   label: React.ReactNode;
   vendor: string;
@@ -98,7 +116,7 @@ const RenderLabel = (data: {
   return (
     <div style={style} className="flex-center gap-8">
       <IconFont type={_.get(vendorIconMap, vendor, 'icon-gpu1')}></IconFont>
-      {label}
+      <HourlyPrice value={label} />
     </div>
   );
 };
@@ -126,7 +144,13 @@ export const RenderOption = (option: any) => {
                   <span className="label">
                     {_.get(instanceTypeFieldMap, key, key)}:
                   </span>
-                  <span className="value">{value as string}</span>
+                  <span className="value">
+                    {key === 'pricePerHour' ? (
+                      <HourlyPrice value={value as string} />
+                    ) : (
+                      (value as string)
+                    )}
+                  </span>
                 </OptionItem>
               ))}
           </DescriptionWrapper>

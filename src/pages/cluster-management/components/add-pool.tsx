@@ -1,4 +1,5 @@
 import { PageActionType } from '@/config/types';
+import { ExchangeProvider } from '@/pages/billing/money';
 import { FormDrawer } from '@tokenflash/core-ui';
 import React, { useEffect, useRef } from 'react';
 import { ProviderType } from '../config';
@@ -60,20 +61,22 @@ const AddPool: React.FC<AddModalProps> = ({
   }, [clusterData, open]);
 
   return (
-    <FormDrawer
-      title={title}
-      open={open}
-      onCancel={handleCancel}
-      onSubmit={handleSubmit}
-    >
-      <PoolForm
-        ref={formRef}
-        action={action}
-        provider={provider}
-        currentData={currentData}
-        onFinish={handleOnFinish}
-      ></PoolForm>
-    </FormDrawer>
+    <ExchangeProvider>
+      <FormDrawer
+        title={title}
+        open={open}
+        onCancel={handleCancel}
+        onSubmit={handleSubmit}
+      >
+        <PoolForm
+          ref={formRef}
+          action={action}
+          provider={provider}
+          currentData={currentData}
+          onFinish={handleOnFinish}
+        ></PoolForm>
+      </FormDrawer>
+    </ExchangeProvider>
   );
 };
 

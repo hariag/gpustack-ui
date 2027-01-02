@@ -1,4 +1,19 @@
 export default {
+  'dashboard.cards.allDeployments': 'All deployments',
+  'dashboard.cards.topUsage': 'Top usage',
+  'dashboard.cards.apiKeys': 'API keys',
+  'dashboard.cards.topology': 'Topology',
+  'dashboard.cards.utilization': ' utilization',
+  'dashboard.cards.load': 'Current system load',
+  'dashboard.cards.noUsage': 'No usage records in this period',
+  'dashboard.cards.daily': 'Daily average',
+  'dashboard.cards.trends': 'Usage trends',
+  'dashboard.cards.overview': 'Overview',
+  'dashboard.cards.compute': 'Compute',
+  'dashboard.cards.byModel': 'Usage by model',
+  'dashboard.cards.noModels': 'Per-model usage is unavailable in this scope',
+  'dashboard.cards.noUsers': 'No user usage details in this scope',
+
   'dashboard.overview.tokensHelp':
     'Input (including cached input) + output tokens. Cached input is counted once.',
   'dashboard.overview.requestsHelp':

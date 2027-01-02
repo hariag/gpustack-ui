@@ -10,7 +10,7 @@ export default {
   'gateway.audit.filter.model': 'モデル',
   'gateway.audit.filter.provider': 'プロバイダー',
   'gateway.audit.filter.cluster': 'クラスター',
-  'gateway.audit.filter.method': 'メソッド',
+  'gateway.audit.filter.method': 'リクエストメソッド',
   'gateway.audit.filter.uri': 'URI（* と ? はワイルドカード）',
   'gateway.audit.filter.tagValue': '値（* と ? はワイルドカード）',
   'gateway.audit.filter.tag': 'タグで絞り込み',
@@ -28,9 +28,9 @@ export default {
   'gateway.audit.col.modelProvider': 'モデル / プロバイダー',
   'gateway.audit.col.tokens': '使用量',
   'gateway.audit.col.tokens.shares':
-    '入力（キャッシュ外）{input} · キャッシュヒット {cached} · 出力 {output}',
+    '入力（キャッシュミス）{input} · キャッシュヒット {cached} · 出力 {output}',
   'gateway.audit.col.tokens.tip':
-    '入力（括弧内はキャッシュヒット）/ 出力トークン。バーは割合です。メディアリクエストではネイティブ単位（画像枚数/ピクセル、動画本数/時間、TTS 文字数、STT 時間）を表示します。',
+    '入力トークン数（括弧内はキャッシュヒット数）と出力トークン数です。色分けしたバーはキャッシュミス、キャッシュヒット、出力の割合を示します。メディアのリクエストでは、画像の枚数とピクセル数、動画の本数と長さ、TTS の文字数、または STT の音声の長さを表示します。',
   'gateway.audit.col.images.tip': '{images} 枚の画像 / {pixels} ピクセル',
   'gateway.audit.col.videos.tip': '{videos} 本の動画 / {seconds} 秒',
   'gateway.audit.col.videosWithSize.tip':
@@ -39,15 +39,15 @@ export default {
   'gateway.audit.col.audioTranscription.tip': 'STT: {seconds} 秒',
   'gateway.audit.col.duration': '所要時間',
   'gateway.audit.col.duration.tip':
-    'リクエスト時間 / {ttft}（最初のレスポンスまでの時間）。2 行目は {tps}（デコード速度、最初のトークン以降の毎秒トークン数）。ストリーミングの数値のみ。',
+    'リクエストの所要時間 / {ttft}（最初の応答までの時間）です。2 行目には {tps}（最初のトークンの後に 1 秒あたりに生成されるトークン数で表すデコード速度）を表示します。ストリーミング関連の値はストリーミングリクエストでのみ表示されます。',
   'gateway.audit.col.tps': 'tokens/s',
   'gateway.audit.col.ttft.tip':
-    '{ttft}：リクエスト到着から最初のレスポンス chunk までの時間。ストリーミングリクエストのみ。',
+    '{ttft}：リクエストを受け付けてから応答の最初のチャンクを受信するまでの時間です。ストリーミングリクエストでのみ表示されます。',
   'gateway.audit.col.ttft': 'TTFT',
   'gateway.audit.upstreamResponseId': 'レスポンス ID: {id}',
   'gateway.audit.provider': 'プロバイダー：{name}',
   'gateway.audit.cluster': 'クラスター: {name}',
-  'gateway.audit.status.allOf': '{status}すべて',
+  'gateway.audit.status.allOf': '{status}（すべて）',
   'gateway.audit.status.ok': '成功',
   'gateway.audit.status.failed': '失敗',
   'gateway.audit.archived': 'アーカイブ済み',
@@ -66,17 +66,18 @@ export default {
   'gateway.priorityClasses.table.value': '値',
   'gateway.priorityClasses.form.rule.name':
     '小文字で始め、a-z、0-9、-、_ のみを使用してください（最大 32 文字）。',
-  'gateway.priorityClasses.form.name.placeholder': '小文字で、例: realtime',
+  'gateway.priorityClasses.form.name.placeholder':
+    '半角英小文字（例：realtime）',
   'gateway.priorityClasses.form.value.description':
-    '-100 から 100 の間。値が大きいほど緊急で、0 が基準です。1 つの値が属するクラスは 1 つだけです。',
+    '-100～100 の範囲で指定します。値が大きいほど優先度が高く、基準値は 0 です。同じ値を複数のクラスには割り当てられません。',
   'gateway.priorityClasses.default': 'デフォルト',
   'gateway.priorityClasses.setDefault': 'デフォルトに設定',
   'gateway.priorityClasses.builtin.urgent':
     'キューの先頭：ほかのすべてより先に処理すべき対話型リクエスト。本当に必要な場合のみ付与してください。',
   'gateway.priorityClasses.builtin.elevated':
-    '基準より上：レイテンシに敏感なオンラインサービス。',
+    '基準より上：レイテンシーに敏感なオンラインサービス。',
   'gateway.priorityClasses.builtin.baseline':
     '基準：優先度を指定しないリクエストはここで実行され、新規ユーザーに付与される既定値です。',
   'gateway.priorityClasses.builtin.deferred':
-    '基準より下：待ち時間を受け入れられるリクエスト。'
+    '基準より下：キューでの待ち時間を許容できるリクエスト。'
 };

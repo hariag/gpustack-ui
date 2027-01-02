@@ -85,6 +85,7 @@ export default {
   'assistant.hub.auto': 'Auto',
   'assistant.hub.zh': '中文',
   'assistant.hub.ja': '日本語',
+  'assistant.hub.ko': '한국어',
   'assistant.hub.en': 'English',
   'assistant.hub.frequent': 'Favorite skills',
   'assistant.hub.keepFor': 'Keep for',

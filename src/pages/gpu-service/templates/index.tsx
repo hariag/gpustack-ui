@@ -196,18 +196,19 @@ const GPUServiceTemplates: React.FC = () => {
     <PageBox>
       <ResourceSummary
         source={dataSource}
-        heading={['icon-instance-template-filled', '实例模板', 'Templates']}
+        heading={[
+          'icon-instance-template-filled',
+          'inventorySummary.templates'
+        ]}
         metrics={(rows) => [
           [
             'icon-models',
-            '镜像种类',
-            'Images',
+            'inventorySummary.images',
             new Set(rows.map((item) => item.spec?.image).filter(Boolean)).size
           ],
           [
             'icon-gpu1',
-            '硬件平台',
-            'Platforms',
+            'inventorySummary.platforms',
             new Set(rows.map((item) => item.manufacturer).filter(Boolean)).size
           ]
         ]}

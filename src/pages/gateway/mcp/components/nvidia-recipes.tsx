@@ -167,7 +167,7 @@ function Recipes({
   language,
   initialProduct
 }: {
-  language: 'zh' | 'en';
+  language: 'zh' | 'en' | 'ja' | 'ko';
   initialProduct?: string;
 }) {
   const { t } = useMcpText();
@@ -318,7 +318,8 @@ export default function NvidiaRecipes({
   initialProduct
 }: { initialProduct?: string } = {}) {
   const { locale } = useIntl();
-  const language = locale.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const tag = locale.toLowerCase().split(/[-_]/)[0];
+  const language = tag === 'ja' || tag === 'ko' || tag === 'en' ? tag : 'zh';
   const selected =
     initialProduct &&
     ['NIM', 'TAO', 'Cosmos', 'NGC / NVCR'].includes(initialProduct)

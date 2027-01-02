@@ -1,7 +1,7 @@
 export default {
   'catalog.hub.hfMirror': 'Hugging Face ミラー',
   'catalog.hub.hfMirrorHint':
-    '公開リポジトリ全体をダウンロードし、デプロイ時にコミットを固定します。ミラーにはアクセストークンを送信しません。GGUF と単一ファイルのデプロイには対応していません。',
+    '公開モデルのリポジトリ全体のみをダウンロードし、デプロイ時にバージョンを自動で固定します。ミラーにはアクセストークンを送信しません。GGUF と単一ファイルのデプロイには対応していません。',
   'catalog.hub.hfMirrorFiles': 'ミラー非対応',
   'catalog.hub.hfMirrorFilesHint':
     'ミラーではリポジトリ全体のみデプロイできます。GGUF などの単一ファイルをデプロイするには、モデルカタログで HF_ENDPOINT をオフにして、モデルとファイルを選び直してください。',
@@ -30,9 +30,9 @@ export default {
   'catalog.hub.lockImpact':
     'このコミットのリポジトリ全体を取得します。各レプリカは単一ノードで実行し、ノード間推論はオフになります。複数ロール、プリフィルとデコードの分離、LoRA、投機的デコードは使用できません。',
   'catalog.hub.lockConflict':
-    'リポジトリ全体を選び、複数ロール、プリフィルとデコードの分離、LoRA、投機的デコードを無効にするか、バージョンの固定を解除してください。',
+    '現在の設定はバージョンの固定と両立しません。リポジトリ全体を選択し、複数ロール、プリフィルとデコードの分離、LoRA、投機的デコードを無効にするか、バージョンの固定を解除してください。',
   'catalog.hub.reservedRevision':
-    '環境変数 TOKENFLASH_SOURCE_REVISION を削除し、バージョン固定スイッチを使用してください。',
+    '環境変数 TOKENFLASH_SOURCE_REVISION を削除してください。バージョンは「リポジトリのバージョンを固定」でのみ指定できます。',
   'catalog.hub.loaded': '{count} 件を読み込み済み',
   'catalog.hub.builtin': 'システム標準',
   'catalog.hub.visit': '{name} を開く',
@@ -42,14 +42,14 @@ export default {
   'catalog.hub.emptyImages':
     'このカタログには利用可能な NVIDIA NIM イメージはありません。',
   'catalog.hub.emptyRepo': 'この提供元に利用可能なモデルはありません。',
-  'catalog.hub.copyImage': '参照をコピー',
+  'catalog.hub.copyImage': 'イメージのアドレスをコピー',
   'catalog.hub.copyRepo': 'リポジトリ ID をコピー',
   'catalog.hub.image': '実行イメージ',
   'catalog.hub.details': 'モデル詳細',
   'catalog.hub.imageDetails': 'イメージ詳細',
   'catalog.hub.author': '公開元',
   'catalog.hub.tags': 'タグ',
-  'catalog.hub.categories': 'タスク種別',
+  'catalog.hub.categories': 'タスクの種類',
   'catalog.hub.license': 'ライセンス',
   'catalog.hub.updated': '最終更新',
   'catalog.hub.downloads': 'ダウンロード数',
@@ -61,5 +61,5 @@ export default {
   'catalog.hub.detailError':
     '詳細を読み込めません。再試行するかカタログを更新してください。',
   'catalog.hub.platformRecipes': 'プラットフォームレシピ',
-  'catalog.hub.nimRecipes': 'NIM レシピ'
+  'catalog.hub.nimRecipes': 'NIM サービスレシピ'
 };

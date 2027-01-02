@@ -96,6 +96,9 @@ importers:
       dayjs:
         specifier: ^1.11.11
         version: 1.11.20
+      decimal.js:
+        specifier: 10.6.0
+        version: 10.6.0
       echarts:
         specifier: ^5.5.1
         version: 5.6.0

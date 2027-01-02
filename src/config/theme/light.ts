@@ -119,7 +119,7 @@ export default {
     // `system-ui` leads so each platform gets its own UI grotesque (SF Pro on
     // macOS, Segoe UI Variable on Windows) instead of the old stack, which
     // missed on Windows all the way down to Arial. The CJK faces are the other
-    // half of the fix: the product ships zh-CN and ja-JP, and with no CJK entry
+    // half of the fix: the product ships zh-CN, ja-JP and ko-KR, and with no CJK entry
     // those locales fell to the browser default — often a serif on Windows,
     // rendering in a different family from the Latin text beside it.
     fontFamily: FONT_FAMILY,

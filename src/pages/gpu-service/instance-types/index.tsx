@@ -239,24 +239,21 @@ const GPUServiceInstanceTypes: React.FC = () => {
       <PageBox>
         <ResourceSummary
           source={dataSource}
-          heading={['icon-layers', '实例类型', 'Instance types']}
+          heading={['icon-layers', 'inventorySummary.types']}
           metrics={(rows) => [
             [
               'icon-resources',
-              '已启用',
-              'Active',
+              'inventorySummary.enabled',
               rows.filter((item) => item.status?.phase === 'Active').length
             ],
             [
               'icon-gpu1',
-              '支持加速器',
-              'Accelerated',
+              'inventorySummary.accelerator',
               rows.filter((item) => item.spec?.acceleratable).length
             ],
             [
               'icon-cluster2-outline',
-              '所属集群',
-              'Clusters',
+              'inventorySummary.clustersUsed',
               new Set(
                 rows.map((item) => item.clusterId).filter((id) => id != null)
               ).size

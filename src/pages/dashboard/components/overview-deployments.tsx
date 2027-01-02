@@ -50,7 +50,7 @@ export default function OverviewDeployments({
             type="link"
             onClick={() => history.push('/models/deployments')}
           >
-            {intl.locale?.startsWith('zh') ? '全部部署' : 'All deployments'} →
+            {intl.formatMessage({ id: 'dashboard.cards.allDeployments' })} →
           </Button>
         </Flex>
         <div className={`${css.deployments} ais-scroll-region`}>

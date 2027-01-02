@@ -15,30 +15,35 @@ export default {
   'noresult.mymodels.nofound': '条件に一致するモデルが見つかりません',
   'noresult.deployments.title': 'デプロイ済みのモデルがありません',
   'noresult.deployments.subTitle':
-    'モデルはまだデプロイされていません。以下のボタンをクリックして開始してください。',
+    'モデルカタログからモデルを選ぶか、既存のモデルファイルを指定してデプロイしてください。',
   'noresult.gpus.title': 'GPU デバイスが検出されません',
-  'noresult.gpus.subTitle':
-    'Worker の状態が準備完了になっているか確認してください。',
+  'noresult.gpus.subTitle': 'ノードが正常に稼働しているか確認してください。',
   'noresult.gpus.nofound': '条件に一致する GPU デバイスが見つかりません。',
-  'noresult.workers.title': 'Worker がありません',
-  'noresult.workers.subTitle': 'どのクラスターにも Worker が見つかりません。',
-  'noresult.workers.nofound': '条件に一致する Worker が見つかりません。',
-  'noresult.workers.button.add': 'Worker を追加',
+  'noresult.workers.title': 'ノードがありません',
+  'noresult.workers.subTitle':
+    'クラスターにワーカーノードを登録すると、デバイスとリソースの使用状況を確認できます。',
+  'noresult.workers.nofound': '条件に一致するノードが見つかりません。',
+  'noresult.workers.button.add': 'ノードを追加',
   'noresult.modelfiles.title': 'モデルファイルがありません',
-  'noresult.modelfiles.subTitle': 'モデルファイルはまだ追加されていません。',
+  'noresult.modelfiles.subTitle':
+    'ノードを選び、モデルファイルをダウンロードするか、既存のローカルパスを登録してください。',
   'noresult.modelfiles.nofound':
     '条件に一致するモデルファイルが見つかりません。',
   'noresult.backend.title': 'バックエンドがありません',
-  'noresult.backend.subTitle': 'バックエンドはまだ追加されていません。',
+  'noresult.backend.subTitle':
+    'モデルのデプロイ時に選択できる推論エンジンとバージョンを設定してください。',
   'noresult.backend.nofound': '条件に一致するバックエンドが見つかりません。',
   'noresult.cluster.title': 'クラスターがありません',
-  'noresult.cluster.subTitle': 'クラスターはまだ追加されていません。',
+  'noresult.cluster.subTitle':
+    'クラスターを追加すると、ノードを登録してモデルをデプロイできます。',
   'noresult.cluster.nofound': '条件に一致するクラスターが見つかりません。',
   'noresult.credentials.title': 'クラウド認証情報がありません',
-  'noresult.credentials.subTitle': 'クラウド認証情報はまだ追加されていません。',
+  'noresult.credentials.subTitle':
+    'クラウドの認証情報を追加すると、クラスターの設定時に該当するアカウントを選択できます。',
   'noresult.credentials.nofound': '条件に一致する認証情報が見つかりません。',
   'noresult.users.title': 'ユーザーがいません',
-  'noresult.users.subTitle': 'ユーザーはまだ追加されていません。',
+  'noresult.users.subTitle':
+    'チームメンバーのアカウントを作成し、アクセス権を割り当ててください。',
   'noresult.users.nofound': '条件に一致するユーザーが見つかりません。',
   'noresult.keys.title': 'API キーがありません',
   'noresult.keys.subTitle':
@@ -52,13 +57,13 @@ export default {
   'noresult.resources.k8sCluster':
     '利用可能なクラスターがありません。GPU サービス用の Kubernetes クラスターを登録して開始してください。',
   'noresult.resources.worker':
-    '利用可能な Worker がありません。Worker を追加して開始してください。',
+    '利用可能なノードがありません。まずノードを追加してください。',
   'noresult.resources.gotocluster': '最初のクラスターを作成',
   'noresult.resources.addk8scluster': 'Kubernetes クラスターを追加',
-  'noresult.resources.gotoworker': 'Worker を追加',
+  'noresult.resources.gotoworker': 'ノードを追加',
   'noresult.benchmark.title': 'ベンチマークがありません',
   'noresult.benchmark.subTitle':
-    'デプロイとデータセットを選択し、同時実行数ごとのレイテンシとスループットを比較します。',
+    'デプロイとデータセットを選択し、同時実行数ごとのレイテンシーとスループットを比較します。',
   'noresult.benchmark.nofound': '条件に一致するベンチマークが見つかりません。',
   'noresult.providers.title': 'プロバイダーがありません',
   'noresult.providers.subTitle':
@@ -108,5 +113,5 @@ export default {
     '一致する優先度クラスはありません。',
   'noresult.gateway.priorityClasses.title': '優先度クラスはありません',
   'noresult.gateway.priorityClasses.subTitle':
-    'クラスはリクエスト優先度として付与できる形です。組み込みの 4 クラスはサーバーが作成します。'
+    'リクエストの優先度はクラス単位で付与します。組み込みの 4 クラスはサーバーが作成します。'
 };

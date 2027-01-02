@@ -80,6 +80,7 @@ export default {
   'assistant.hub.auto': '自动',
   'assistant.hub.zh': '中文',
   'assistant.hub.ja': '日本語',
+  'assistant.hub.ko': '한국어',
   'assistant.hub.en': 'English',
   'assistant.hub.frequent': '首页常用技能',
   'assistant.hub.keepFor': '保留期限',

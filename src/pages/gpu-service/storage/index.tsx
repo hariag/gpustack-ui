@@ -150,24 +150,21 @@ const GPUServiceStorage: React.FC = () => {
       <PageBox>
         <ResourceSummary
           source={dataSource}
-          heading={['icon-layers', '存储总数', 'Volumes']}
+          heading={['icon-layers', 'inventorySummary.volumes']}
           metrics={(rows) => [
             [
               'icon-resources',
-              '已就绪',
-              'Ready',
+              'inventorySummary.ready',
               rows.filter((item) => item.status?.phase === 'Ready').length
             ],
             [
               'icon-instance-template-filled',
-              '存储类型',
-              'Storage types',
+              'inventorySummary.volumeTypes',
               new Set(rows.map((item) => item.spec?.type).filter(Boolean)).size
             ],
             [
               'icon-cpu',
-              '已挂载',
-              'Attached',
+              'inventorySummary.mounted',
               rows.every((item) => Array.isArray(item.attachedInstances))
                 ? rows.filter((item) => item.attachedInstances?.length).length
                 : '—'

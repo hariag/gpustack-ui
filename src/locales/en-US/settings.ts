@@ -1,4 +1,19 @@
 export default {
+  'alertBell.clear': 'No active node alerts',
+  'alertBell.partial': 'Some nodes lack telemetry',
+  'alertBell.unconfigured': 'No host data source configured',
+  'alertBell.empty': 'No managed nodes in this scope',
+  'alertBell.unavailable': 'Node alerts unavailable',
+  'alertBell.loading': 'Loading node alerts…',
+  'alertBell.notifications': 'Alert settings',
+  'alertBell.host': 'Node alerts',
+  'alertBell.viewNode': 'View node',
+  'alertBell.description':
+    'Node alerts are live. Notification rules are configured separately.',
+  'alertBell.firstHundred': 'Showing the first 100',
+  'alertBell.rules': 'Notification rules',
+  'alertBell.rulesUnavailable': 'Alert service unavailable',
+
   'settings.enterValue': 'Enter {name}',
   'settings.general.description':
     'Manage deployment defaults, Server logging, benchmark archives, and content sources.',

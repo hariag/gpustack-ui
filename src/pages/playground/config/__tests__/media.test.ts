@@ -29,7 +29,7 @@ test('OCR profile is inferred from explicit capability before model aliases', ()
     getModelOCRProfile({
       label: 'B',
       value: 'B',
-      meta: { aistack: { ocr_profile: 'deepseek' } }
+      meta: { ocr_profile: 'deepseek' }
     })?.id,
     'deepseek'
   );
@@ -193,7 +193,7 @@ test('timestamp options only reflect supported granularities', () => {
     value: 'asr',
     label: 'asr',
     meta: {
-      aistack: {
+      tokenflash: {
         supports_timestamp: true,
         timestamp_granularities: ['word', 'character']
       }
@@ -231,4 +231,22 @@ test('API samples preserve repeated field names and only use safe example paths'
   assert.equal(samples.nodeJsCode.match(/body.append\("files"/g)?.length, 2);
   assert.match(samples.pythonCode, /os.environ/);
   assert.ok(!samples.curlCode.includes("model's"));
+});
+
+test('punctuation examples follow the interface language without replacing user text', async () => {
+  const { punctuationSample, getAudioOperationExample } =
+    await import('../audio-operations');
+  const examples = ['zh-CN', 'ja-JP', 'ko-KR', 'en-US'].map(punctuationSample);
+  assert.equal(new Set(examples).size, 4);
+  assert.match(examples[1], /モデル/);
+  assert.match(examples[2], /모델/);
+  assert.equal(
+    getAudioOperationExample('punctuation', {}, 'keep me', undefined, 'ko-KR')
+      .text,
+    'keep me'
+  );
+  assert.equal(
+    getAudioOperationExample('punctuation', {}, '', undefined, 'ja-JP').text,
+    examples[1]
+  );
 });

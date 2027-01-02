@@ -57,7 +57,6 @@ function EmptyPanel({
 function DashboardPage({ requestOverview }: DashboardPageProps) {
   const intl = useIntl();
   const [compute, setCompute] = useState(false);
-  const chinese = intl.locale?.startsWith('zh');
   const showCompute = compute && !requestOverview;
   const customRankings =
     !!getTokenFlashPlugin()?.components?.DashboardRankingLayout;
@@ -71,9 +70,7 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
       <HeaderLeft>
         <Flex align="center" gap={16} wrap>
           <h1 className={css.heading}>
-            {chinese
-              ? '平台概览'
-              : intl.formatMessage({ id: 'menu.dashboard' })}
+            {intl.formatMessage({ id: 'menu.dashboard' })}
           </h1>
           {!requestOverview && (
             <Segmented
@@ -81,8 +78,14 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
               value={showCompute ? 'compute' : 'usage'}
               onChange={(v) => setCompute(v === 'compute')}
               options={[
-                { value: 'usage', label: chinese ? '运营概览' : 'Overview' },
-                { value: 'compute', label: chinese ? '算力监控' : 'Compute' }
+                {
+                  value: 'usage',
+                  label: intl.formatMessage({ id: 'dashboard.cards.overview' })
+                },
+                {
+                  value: 'compute',
+                  label: intl.formatMessage({ id: 'dashboard.cards.compute' })
+                }
               ]}
             />
           )}
@@ -215,12 +218,12 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
                 <Col xs={24} xl={14}>
                   {data.legacy && !data.legacy.hasUsage ? (
                     <EmptyPanel
-                      title={chinese ? '用量趋势' : 'Usage trends'}
-                      description={
-                        chinese
-                          ? '所选时段暂无用量记录'
-                          : 'No usage records for this period'
-                      }
+                      title={intl.formatMessage({
+                        id: 'dashboard.cards.trends'
+                      })}
+                      description={intl.formatMessage({
+                        id: 'dashboard.cards.noUsage'
+                      })}
                     >
                       {filters.period !== '30d' && (
                         <Button
@@ -241,12 +244,12 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
                 <Col xs={24} xl={10}>
                   {data.legacy && !data.legacy.details ? (
                     <EmptyPanel
-                      title={chinese ? '模型用量分布' : 'Usage by model'}
-                      description={
-                        chinese
-                          ? '当前范围未提供分模型用量'
-                          : 'Per-model usage is unavailable in this scope'
-                      }
+                      title={intl.formatMessage({
+                        id: 'dashboard.cards.byModel'
+                      })}
+                      description={intl.formatMessage({
+                        id: 'dashboard.cards.noModels'
+                      })}
                     />
                   ) : (
                     <OverviewModels data={data} />
@@ -262,11 +265,9 @@ function DashboardPage({ requestOverview }: DashboardPageProps) {
                   {data.legacy && !data.legacy.hasUsers ? (
                     <EmptyPanel
                       title={t('userTop10')}
-                      description={
-                        chinese
-                          ? '当前范围暂无用户用量明细'
-                          : 'No user usage details in this scope'
-                      }
+                      description={intl.formatMessage({
+                        id: 'dashboard.cards.noUsers'
+                      })}
                     />
                   ) : (
                     <OverviewRankings data={data} />

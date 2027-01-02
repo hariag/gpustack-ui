@@ -77,11 +77,7 @@ export const getOCRProfile = (
 export const getModelOCRProfile = (item?: Global.BaseOption<string>) => {
   const meta = item?.meta;
   const name =
-    meta?.tokenflash?.ocr_profile ||
-    meta?.aistack?.ocr_profile ||
-    meta?.ocr_profile ||
-    item?.value ||
-    '';
+    meta?.tokenflash?.ocr_profile || meta?.ocr_profile || item?.value || '';
   return typeof name === 'string' ? getOCRProfile(name) : undefined;
 };
 

@@ -1,4 +1,18 @@
 export default {
+  'alertBell.clear': '当前没有节点告警',
+  'alertBell.partial': '部分节点缺少采集数据',
+  'alertBell.unconfigured': '暂未接入主机采集',
+  'alertBell.empty': '当前范围没有纳管节点',
+  'alertBell.unavailable': '节点告警暂不可用',
+  'alertBell.loading': '正在获取节点告警…',
+  'alertBell.notifications': '通知设置',
+  'alertBell.host': '节点告警',
+  'alertBell.viewNode': '查看节点',
+  'alertBell.description': '节点告警来自实时监控，集中通知由下方规则单独配置。',
+  'alertBell.firstHundred': '仅显示前 100 条',
+  'alertBell.rules': '集中告警',
+  'alertBell.rulesUnavailable': '集中告警暂不可用',
+
   'settings.enterValue': '请输入 {name}',
   'settings.general.description':
     '管理部署默认值、Server 日志级别、基准测试归档和内容更新源。',

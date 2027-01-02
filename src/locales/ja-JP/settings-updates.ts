@@ -14,13 +14,13 @@ export default {
     'TokenFlash をアップグレードせずに、各項目を個別に更新できます。',
   'settings.updates.packaged': '同梱版',
   'settings.updates.customUrl': 'カスタム URL',
-  'settings.updates.official': '公式',
+  'settings.updates.official': '公式の更新元',
   'settings.updates.catalog.description':
     'モデルカタログで選べるモデルと推奨デプロイ設定。',
   'settings.updates.built-in-backend.description':
-    'vLLM や SGLang などの組み込み推論エンジンのイメージバージョン。',
+    'モデルのデプロイ時に選択できる vLLM や SGLang などの推論エンジンのイメージバージョン。',
   'settings.updates.community-backend.description':
-    'マーケットプレイスから追加できるコミュニティ製の推論エンジン。',
+    'バックエンドマーケットプレイスから追加できるコミュニティ製の推論エンジン。',
   'settings.updates.router.description':
     'プリフィルとデコードを分離する構成で使うルーターのイメージバージョン。',
   'settings.updates.cache-provider.description':

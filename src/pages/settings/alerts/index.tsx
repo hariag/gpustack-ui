@@ -83,7 +83,7 @@ const AlertsSettings: React.FC = () => {
   const intl = useIntl();
   const { message } = App.useApp();
   const labels = alertLabels(intl.locale);
-  const cjk = /^(zh|ja)/.test(intl.locale);
+  const cjk = /^(zh|ja|ko)/.test(intl.locale);
   const refresh = intl.formatMessage({ id: 'common.button.refresh' });
   const [activeKey, setActiveKey] = useState('events');
   const [failed, setFailed] = useState({

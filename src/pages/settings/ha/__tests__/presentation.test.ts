@@ -59,3 +59,10 @@ test('a distributed standby uses the lease and never promotes itself when the le
   };
   assert.equal(describeHA({ ...status, leader }, en).primary, 'node-2');
 });
+
+test('lease and heartbeat labels distinguish primary and standby in both languages', () => {
+  assert.equal(haLabels('ko-KR').primary, '기본 복제본');
+  assert.equal(haLabels('ko-KR').standby, '대기 복제본');
+  assert.equal(haLabels('ja-JP').stale, 'ハートビートのタイムアウト');
+  assert.match(haLabels('ja-JP').confirm, /リース/);
+});

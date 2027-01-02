@@ -12,11 +12,14 @@ import type {
 
 const root = '/gateway/mcp';
 
-export const loadRecipes = (language: 'zh' | 'en', signal: AbortSignal) =>
+export const loadRecipes = (
+  language: 'zh' | 'en' | 'ja' | 'ko',
+  signal: AbortSignal
+) =>
   request<{ items: McpRecipe[] }>(root + '/recipes', {
     method: 'GET',
     signal,
-    params: language === 'en' ? { language } : undefined,
+    params: { language },
     skipErrorHandler: true
   });
 const action = <T = unknown>(path: string, data: unknown) =>

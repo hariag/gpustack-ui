@@ -238,7 +238,8 @@ export const formatDurationShort = (seconds?: number | null): string => {
 const cronstrueLocaleMap: Record<string, string> = {
   'zh-CN': 'zh_CN',
   'en-US': 'en',
-  'ja-JP': 'ja'
+  'ja-JP': 'ja',
+  'ko-KR': 'ko'
 };
 
 const cronstrueToString = (cron: string, options: any): string | null => {

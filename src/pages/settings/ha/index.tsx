@@ -45,7 +45,7 @@ const HASettings: React.FC = () => {
   const labels = haLabels(intl.locale);
   const summary = status && describeHA(status, labels);
   const refresh = intl.formatMessage({ id: 'common.button.refresh' });
-  const cjk = /^(zh|ja)/.test(intl.locale);
+  const cjk = /^(zh|ja|ko)/.test(intl.locale);
 
   const loadStatus = useCallback(async () => {
     setLoading(true);

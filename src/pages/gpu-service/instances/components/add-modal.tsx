@@ -22,6 +22,7 @@ import TemplateSelector, { TemplateGroup } from '../forms/template-selector';
 import useQueryInstanceTypes from '../services/use-query-instance-types';
 import styles from '../styles/instances.module.less';
 import { saveInstanceDataInDescription } from '../utils/instance-description';
+import { ComputePrices } from './compute-prices';
 import InstanceTypeList from './instance-type-list';
 
 type AddModalProps = {
@@ -542,146 +543,153 @@ const AddModal: React.FC<AddModalProps> = ({
       }}
       footer={false}
     >
-      <div className={styles.container}>
-        {showInstanceTypeColumn && (
-          <div
-            className={styles.colWrapper}
-            // The 33% cap suits the 3-column create layout; in the 2-column
-            // stopped-edit layout, split the space evenly with the form column.
-            style={isStoppedEdit ? { flex: 1, maxWidth: 'none' } : undefined}
-          >
-            <ColumnWrapper styles={{ container: { paddingBlock: 0 } }}>
-              <div className={styles.panelBody}>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 16,
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 10,
-                    backgroundColor: 'var(--ant-color-bg-elevated)'
-                  }}
-                >
-                  <ColTitle style={{ paddingBottom: 0 }}>
-                    {intl.formatMessage({
-                      id: 'gpuservice.instance.types'
-                    })}
-                  </ColTitle>
-                  <Input
-                    allowClear
-                    prefix={<SearchOutlined className="text-tertiary" />}
-                    placeholder={intl.formatMessage({
-                      id: 'gpuservice.instance.search.type.placeholder'
-                    })}
-                    value={instanceKeyword}
-                    onChange={(e) => setInstanceKeyword(e.target.value)}
+      <ComputePrices
+        items={open ? ownedInstanceTypes : []}
+        owner={
+          action === PageAction.EDIT ? data?.owner_principal_id : scopeOrgId
+        }
+      >
+        <div className={styles.container}>
+          {showInstanceTypeColumn && (
+            <div
+              className={styles.colWrapper}
+              // The 33% cap suits the 3-column create layout; in the 2-column
+              // stopped-edit layout, split the space evenly with the form column.
+              style={isStoppedEdit ? { flex: 1, maxWidth: 'none' } : undefined}
+            >
+              <ColumnWrapper styles={{ container: { paddingBlock: 0 } }}>
+                <div className={styles.panelBody}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 16,
+                      position: 'sticky',
+                      top: 0,
+                      zIndex: 10,
+                      backgroundColor: 'var(--ant-color-bg-elevated)'
+                    }}
+                  >
+                    <ColTitle style={{ paddingBottom: 0 }}>
+                      {intl.formatMessage({
+                        id: 'gpuservice.instance.types'
+                      })}
+                    </ColTitle>
+                    <Input
+                      allowClear
+                      prefix={<SearchOutlined className="text-tertiary" />}
+                      placeholder={intl.formatMessage({
+                        id: 'gpuservice.instance.search.type.placeholder'
+                      })}
+                      value={instanceKeyword}
+                      onChange={(e) => setInstanceKeyword(e.target.value)}
+                    />
+                  </div>
+                  <InstanceTypeList
+                    // Edit (stopped) re-selection is decoupled from create's
+                    // card selection: separate highlight state + apply handler.
+                    value={
+                      isStoppedEdit
+                        ? editSelectedType
+                        : instanceTypeSelection.instanceType
+                    }
+                    dataList={filteredInstanceTypes}
+                    loading={instanceTypesLoading}
+                    onChange={
+                      isStoppedEdit
+                        ? handleEditInstanceTypeChange
+                        : handleInstanceTypeChange
+                    }
                   />
                 </div>
-                <InstanceTypeList
-                  // Edit (stopped) re-selection is decoupled from create's
-                  // card selection: separate highlight state + apply handler.
-                  value={
-                    isStoppedEdit
-                      ? editSelectedType
-                      : instanceTypeSelection.instanceType
-                  }
-                  dataList={filteredInstanceTypes}
-                  loading={instanceTypesLoading}
-                  onChange={
-                    isStoppedEdit
-                      ? handleEditInstanceTypeChange
-                      : handleInstanceTypeChange
-                  }
-                />
-              </div>
-            </ColumnWrapper>
-            <Separator></Separator>
-          </div>
-        )}
-        {showResourceSelectors && (
-          <div className={styles.colWrapper}>
-            <ColumnWrapper styles={{ container: { paddingBlock: 0 } }}>
-              <div className={styles.panelBody}>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 16,
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 10,
-                    backgroundColor: 'var(--ant-color-bg-elevated)'
-                  }}
-                >
-                  <ColTitle style={{ paddingBottom: 0 }}>
-                    {intl.formatMessage({
-                      id: 'gpuservice.instance.templates'
-                    })}
-                  </ColTitle>
-                  <Input
-                    allowClear
-                    prefix={<SearchOutlined className="text-tertiary" />}
-                    placeholder={intl.formatMessage({
-                      id: 'gpuservice.instance.search.template.placeholder'
-                    })}
-                    value={templateKeyword}
-                    onChange={(e) => setTemplateKeyword(e.target.value)}
+              </ColumnWrapper>
+              <Separator></Separator>
+            </div>
+          )}
+          {showResourceSelectors && (
+            <div className={styles.colWrapper}>
+              <ColumnWrapper styles={{ container: { paddingBlock: 0 } }}>
+                <div className={styles.panelBody}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 16,
+                      position: 'sticky',
+                      top: 0,
+                      zIndex: 10,
+                      backgroundColor: 'var(--ant-color-bg-elevated)'
+                    }}
+                  >
+                    <ColTitle style={{ paddingBottom: 0 }}>
+                      {intl.formatMessage({
+                        id: 'gpuservice.instance.templates'
+                      })}
+                    </ColTitle>
+                    <Input
+                      allowClear
+                      prefix={<SearchOutlined className="text-tertiary" />}
+                      placeholder={intl.formatMessage({
+                        id: 'gpuservice.instance.search.template.placeholder'
+                      })}
+                      value={templateKeyword}
+                      onChange={(e) => setTemplateKeyword(e.target.value)}
+                    />
+                  </div>
+                  <TemplateSelector
+                    value={templateId}
+                    loading={templateLoading || !initialized}
+                    groups={templateGroups}
+                    onChange={handleTemplateChange}
                   />
                 </div>
-                <TemplateSelector
-                  value={templateId}
-                  loading={templateLoading || !initialized}
-                  groups={templateGroups}
-                  onChange={handleTemplateChange}
-                />
-              </div>
-            </ColumnWrapper>
-            <Separator></Separator>
-          </div>
-        )}
-        <div className={styles.formWrapper}>
-          <ColumnWrapper
-            styles={{ container: { paddingBlock: 0 } }}
-            footer={
+              </ColumnWrapper>
+              <Separator></Separator>
+            </div>
+          )}
+          <div className={styles.formWrapper}>
+            <ColumnWrapper
+              styles={{ container: { paddingBlock: 0 } }}
+              footer={
+                <>
+                  <ModalFooter
+                    onOk={handleSubmit}
+                    onCancel={handleCancel}
+                    showOkBtn={!readonly}
+                    loading={loading}
+                    style={{
+                      padding: '16px 24px 8px',
+                      display: 'flex',
+                      justifyContent: 'flex-end'
+                    }}
+                  />
+                </>
+              }
+            >
               <>
-                <ModalFooter
-                  onOk={handleSubmit}
-                  onCancel={handleCancel}
-                  showOkBtn={!readonly}
-                  loading={loading}
-                  style={{
-                    padding: '16px 24px 8px',
-                    display: 'flex',
-                    justifyContent: 'flex-end'
-                  }}
+                {action !== PageAction.EDIT && (
+                  <ColTitle>
+                    {intl.formatMessage({ id: 'common.title.config' })}
+                  </ColTitle>
+                )}
+                <GPUServiceInstanceForm
+                  ref={form}
+                  action={action}
+                  currentData={data}
+                  disabled={readonly}
+                  restrictedEdit={isRestrictedEdit}
+                  onFinish={onFinish}
+                  onFinishFailed={release}
+                  onScopeChange={handleScopeChange}
+                  open={open}
+                  instanceTypeList={ownedInstanceTypes}
+                  noAvailableInstanceTypes={noAvailableInstanceTypes}
                 />
               </>
-            }
-          >
-            <>
-              {action !== PageAction.EDIT && (
-                <ColTitle>
-                  {intl.formatMessage({ id: 'common.title.config' })}
-                </ColTitle>
-              )}
-              <GPUServiceInstanceForm
-                ref={form}
-                action={action}
-                currentData={data}
-                disabled={readonly}
-                restrictedEdit={isRestrictedEdit}
-                onFinish={onFinish}
-                onFinishFailed={release}
-                onScopeChange={handleScopeChange}
-                open={open}
-                instanceTypeList={ownedInstanceTypes}
-                noAvailableInstanceTypes={noAvailableInstanceTypes}
-              />
-            </>
-          </ColumnWrapper>
+            </ColumnWrapper>
+          </div>
         </div>
-      </div>
+      </ComputePrices>
     </GSDrawer>
   );
 };

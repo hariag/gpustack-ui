@@ -126,9 +126,9 @@ export default defineConfig({
   keepalive: keepAlive,
   locale: {
     antd: true,
-    baseNavigator: true,
+    baseNavigator: false,
     baseSeparator: '-',
-    default: 'en-US',
+    default: 'zh-CN',
     title: false,
     useLocalStorage: true
   },

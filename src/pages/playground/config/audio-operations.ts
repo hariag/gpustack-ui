@@ -47,8 +47,7 @@ export const DEFAULT_ASR_MODEL_CAPABILITIES: ASRModelCapabilities = {
 export const getASRModelCapabilities = (
   model?: Global.BaseOption<string>
 ): ASRModelCapabilities => {
-  const meta =
-    model?.meta?.tokenflash || model?.meta?.aistack || model?.meta || {};
+  const meta = { ...model?.meta, ...model?.meta?.tokenflash };
   const enhanced =
     meta.customer_asr_compatible === true ||
     meta.audio_profile === 'funasr_customer_compatible';
@@ -135,8 +134,19 @@ export const AUDIO_OPERATION_DEFINITIONS: Record<
 };
 
 export const AUDIO_MODEL_PLACEHOLDER = '<selected-model>';
-export const AUDIO_PUNCTUATION_EXAMPLE_TEXT =
-  '小闪今天的模型发布顺利吗新副本已经就绪我们正在分批切换流量接下来请关注请求延迟和错误率';
+const punctuationSamples: Record<string, string> = {
+  'zh-CN':
+    '小闪今天的模型发布顺利吗新副本已经就绪我们正在分批切换流量接下来请关注请求延迟和错误率',
+  'en-US':
+    'Flash how did the model rollout go today the new replicas are ready we are shifting traffic gradually please watch the latency and error rate',
+  'ja-JP':
+    'Flash 今日のモデルのリリースは順調ですか新しいレプリカの準備が整い段階的にトラフィックを切り替えています引き続き応答時間とエラー率を確認してください',
+  'ko-KR':
+    'Flash 오늘 모델 배포는 잘 진행됐나요 새 복제본이 준비되어 트래픽을 단계적으로 전환하고 있습니다 앞으로도 응답 시간과 오류율을 확인해 주세요'
+};
+
+export const punctuationSample = (locale: string) =>
+  punctuationSamples[locale] ?? punctuationSamples['zh-CN'];
 
 export const AUDIO_TRANSCRIPTION_EXAMPLE_PARAMETERS = {
   language: 'auto',
@@ -183,7 +193,8 @@ export const getAudioOperationExample = (
   operation: AudioOperation,
   currentParameters: Record<string, any> = {},
   currentText = '',
-  capabilities?: ASRModelCapabilities
+  capabilities?: ASRModelCapabilities,
+  locale = 'zh-CN'
 ) => {
   const model = currentParameters.model || AUDIO_MODEL_PLACEHOLDER;
 
@@ -206,7 +217,7 @@ export const getAudioOperationExample = (
   if (operation === 'punctuation') {
     return {
       parameters: { model },
-      text: currentText.trim() || AUDIO_PUNCTUATION_EXAMPLE_TEXT
+      text: currentText.trim() || punctuationSample(locale)
     };
   }
 

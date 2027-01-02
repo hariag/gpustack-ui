@@ -1,5 +1,6 @@
 import { PageAction } from '@/config';
 import { PageActionType } from '@/config/types';
+import { ExchangeProvider } from '@/pages/billing/money';
 import {
   CellContent,
   type ChildGridOptions,
@@ -155,7 +156,7 @@ const PoolRows: React.FC<PoolRowsProps> = ({
   const columns = usePoolsColumns(onSelect);
 
   return (
-    <>
+    <ExchangeProvider>
       {dataList?.map((data: NodePoolListItem) => {
         return (
           <TableRowProvider
@@ -207,7 +208,7 @@ const PoolRows: React.FC<PoolRowsProps> = ({
         onOk={handleSubmitWorkerPool}
       ></AddPool>
       <DeleteModal ref={modalRef}></DeleteModal>
-    </>
+    </ExchangeProvider>
   );
 };
 

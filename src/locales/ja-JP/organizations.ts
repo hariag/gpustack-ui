@@ -7,7 +7,7 @@ export default {
     '組織を作成してユーザーをグループ化し、ワークロードを分離',
   'organizations.upsell.feature.members': '組織ごとのメンバーとロールの管理',
   'organizations.upsell.feature.quotas':
-    '組織ごとのリソースと Token のクォータ設定',
+    '組織ごとにリソースとトークンのクォータを設定',
   'organizations.upsell.feature.isolation':
     'API キー、モデルのデプロイ、リソースを組織ごとに分離',
   'organizations.upsell.cta': 'Enterprise の詳細'

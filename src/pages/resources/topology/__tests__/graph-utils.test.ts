@@ -238,3 +238,8 @@ test('actual links order child rows and tracing never spills into a sibling', ()
     'worker:1'
   ]);
 });
+
+test('topology status details use Korean and Japanese copy', () => {
+  assert.equal(topologyText('ko-KR')('worker_unhealthy'), '워커 노드 이상');
+  assert.equal(topologyText('ja-JP')('worker_unhealthy'), 'ワーカーノード異常');
+});

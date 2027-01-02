@@ -8,6 +8,7 @@ for (const [locale, prefix] of [
   ['en-US', ''],
   ['zh-CN', 'zh/'],
   ['ja-JP', 'ja/'],
+  ['ko-KR', 'ko/'],
   ['de-DE', ''],
   ['', '']
 ]) {
@@ -40,8 +41,8 @@ test('relative documentation keeps page paths, queries, and fragments', () => {
     '/help/ja/troubleshooting/?h=reset#reset-admin-password'
   );
   assert.equal(
-    getDocumentationUrl('image-selector/', 'zh-CN'),
-    '/help/zh/image-selector/'
+    getDocumentationUrl('installation/air-gapped/#container-images', 'zh-CN'),
+    '/help/zh/installation/air-gapped/#container-images'
   );
 });
 
@@ -56,6 +57,7 @@ for (const path of [
       ['en-US', ''],
       ['zh-CN', 'zh/'],
       ['ja-JP', 'ja/'],
+      ['ko-KR', 'ko/'],
       ['de-DE', '']
     ]) {
       assert.equal(getDocumentationUrl(path, locale), `/help/${prefix}${path}`);
@@ -75,4 +77,8 @@ test('a documentation root preserves its query and fragment', () => {
     '/help/ja/?q=GPU%20memory#overview'
   );
   assert.equal(getDocumentationUrl('#overview', 'zh-CN'), '/help/zh/#overview');
+});
+
+test('the help menu only offers maintained documentation entries', () => {
+  assert.ok(!Object.hasOwn(documentationPaths, 'imageSelector'));
 });

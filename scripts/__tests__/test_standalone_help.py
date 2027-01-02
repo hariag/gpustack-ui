@@ -21,7 +21,7 @@ class StandaloneHelpTest(unittest.TestCase):
         self.output = Path(self.work.name) / "standalone"
         self.page = b'<html><head><title>TokenFlash</title></head><body>TokenFlash</body></html>'
         self.fixture("sitemap.xml", b"<urlset/>")
-        for lang in ("", "zh/"):
+        for lang in ("", "zh/", "ja/", "ko/"):
             self.fixture(lang + "index.html", self.page)
             self.fixture(lang + "user-guide/assistant/index.html", self.page)
             self.fixture(lang + "assets/stylesheets/main.min.css", b"body{}")
@@ -51,7 +51,7 @@ class StandaloneHelpTest(unittest.TestCase):
 
     def test_bundle_preserves_assets_and_replaces_pages_and_search(self):
         self.render("--standalone")
-        for lang in ("", "zh/"):
+        for lang in ("", "zh/", "ja/", "ko/"):
             for name in (
                 "assets/stylesheets/main.min.css",
                 "assets/javascripts/bundle.min.js",
@@ -60,7 +60,6 @@ class StandaloneHelpTest(unittest.TestCase):
                 "assets/katex/LICENSE",
                 "javascripts/search-input.js",
                 "stylesheets/extra.css",
-                "image-selector/assets/extra.js",
             ):
                 self.assertEqual((self.output / lang / name).read_bytes(),
                                  (self.root / lang / name).read_bytes())
@@ -79,7 +78,7 @@ class StandaloneHelpTest(unittest.TestCase):
         self.render()
         self.assertFalse((self.output / "zh/assets").exists())
         self.assertFalse((self.output / "zh/user-guide/assistant/sitemap.xml").exists())
-        self.assertTrue((self.output / "zh/image-selector/assets/app.js").is_file())
+        self.assertFalse((self.output / "zh/image-selector").exists())
 
     def test_reject_missing_locale_assets_before_writing(self):
         (self.root / "zh/assets/javascripts/workers/search.min.js").unlink()

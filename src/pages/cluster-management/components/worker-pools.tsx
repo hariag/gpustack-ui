@@ -1,5 +1,6 @@
 import { PageAction } from '@/config';
 import useTableFetch from '@/hooks/use-table-fetch';
+import { ExchangeProvider } from '@/pages/billing/money';
 import { DeleteModal, FilterBar } from '@tokenflash/core-ui';
 import { useIntl, useSearchParams } from '@umijs/max';
 import { useMemoizedFn } from 'ahooks';
@@ -129,7 +130,7 @@ const WorkerPools = () => {
   const columns = usePoolsColumns(onSelect, sortOrder);
 
   return (
-    <>
+    <ExchangeProvider>
       <SubTitle>
         <span>{intl.formatMessage({ id: 'clusters.workerpool.title' })}</span>
       </SubTitle>
@@ -181,7 +182,7 @@ const WorkerPools = () => {
         onOk={handleSubmitWorkerPool}
       ></AddPool>
       <DeleteModal ref={modalRef}></DeleteModal>
-    </>
+    </ExchangeProvider>
   );
 };
 

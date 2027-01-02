@@ -1,4 +1,5 @@
 import { PageActionType } from '@/config/types';
+import { ExchangeProvider } from '@/pages/billing/money';
 import { PlusOutlined } from '@ant-design/icons';
 import { PageTools } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
@@ -177,56 +178,58 @@ const WorkerPoolsForm = forwardRef((props: WorkerPoolsFormProps, ref) => {
   }, [currentData]);
 
   return (
-    <div>
-      <PageTools
-        marginBottom={12}
-        marginTop={0}
-        // left={
-        //   <span className="flex-center gap-16">
-        //     <Title>
-        //       {intl.formatMessage({ id: 'clusters.workerpool.title' })}
-        //     </Title>
-        //   </span>
-        // }
-        left={
-          <Button
-            onClick={handleAddPool}
-            type="link"
-            icon={<PlusOutlined />}
-            style={{ paddingInline: 0 }}
-          >
-            {intl.formatMessage({ id: 'clusters.button.addNodePool' })}
-          </Button>
-        }
-      ></PageTools>
+    <ExchangeProvider>
+      <div>
+        <PageTools
+          marginBottom={12}
+          marginTop={0}
+          // left={
+          //   <span className="flex-center gap-16">
+          //     <Title>
+          //       {intl.formatMessage({ id: 'clusters.workerpool.title' })}
+          //     </Title>
+          //   </span>
+          // }
+          left={
+            <Button
+              onClick={handleAddPool}
+              type="link"
+              icon={<PlusOutlined />}
+              style={{ paddingInline: 0 }}
+            >
+              {intl.formatMessage({ id: 'clusters.button.addNodePool' })}
+            </Button>
+          }
+        ></PageTools>
 
-      {Array.from(workerPoolList.keys()).map((key, index) => (
-        <PoolContainer key={key}>
-          <PoolFormWrapper>
-            <WorkerPoolForm
-              name={`workerPoolForm_${key}`}
-              action={action}
-              ref={(el: any) => {
-                if (el) {
-                  formRefs.current[key] = el;
-                }
-              }}
-              collapseProps={{
-                collapsible: true,
-                open: activeKey.has(key),
-                defaultOpen: activeKey.has(key),
-                onToggle: (open: boolean) => handleOnToggle(open, key)
-              }}
-              showDelete={workerPoolList.size > 1}
-              onFinish={handleOnFinish}
-              provider={provider}
-              currentData={workerPoolList.get(key)}
-              onDelete={() => handleRemovePool(key)}
-            ></WorkerPoolForm>
-          </PoolFormWrapper>
-        </PoolContainer>
-      ))}
-    </div>
+        {Array.from(workerPoolList.keys()).map((key, index) => (
+          <PoolContainer key={key}>
+            <PoolFormWrapper>
+              <WorkerPoolForm
+                name={`workerPoolForm_${key}`}
+                action={action}
+                ref={(el: any) => {
+                  if (el) {
+                    formRefs.current[key] = el;
+                  }
+                }}
+                collapseProps={{
+                  collapsible: true,
+                  open: activeKey.has(key),
+                  defaultOpen: activeKey.has(key),
+                  onToggle: (open: boolean) => handleOnToggle(open, key)
+                }}
+                showDelete={workerPoolList.size > 1}
+                onFinish={handleOnFinish}
+                provider={provider}
+                currentData={workerPoolList.get(key)}
+                onDelete={() => handleRemovePool(key)}
+              ></WorkerPoolForm>
+            </PoolFormWrapper>
+          </PoolContainer>
+        ))}
+      </div>
+    </ExchangeProvider>
   );
 });
 

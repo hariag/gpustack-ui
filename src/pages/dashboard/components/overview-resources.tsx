@@ -518,7 +518,7 @@ export default function OverviewResources({
           onClick={onInspect}
           icon={<IconFont type="icon-cluster-outline" aria-hidden />}
         >
-          {intl.locale?.startsWith('zh') ? '资源拓扑' : 'Topology'}
+          {intl.formatMessage({ id: 'dashboard.cards.topology' })}
         </Button>
       )}
     </section>

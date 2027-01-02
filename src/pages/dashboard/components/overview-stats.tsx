@@ -90,7 +90,6 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
     }
   ];
   const legacy = data.legacy;
-  const zh = intl.locale?.startsWith('zh');
   const percent = (n?: number) =>
     typeof n === 'number' && Number.isFinite(n) ? n.toFixed(1) + '%' : '—';
   const comparison = t(`comparedWith.${data.period}`);
@@ -181,7 +180,9 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
                       />
                       {loadMetric ? (
                         loadMetric.toUpperCase() +
-                        (zh ? ' 利用率' : ' utilization')
+                        intl.formatMessage({
+                          id: 'dashboard.cards.utilization'
+                        })
                       ) : (
                         <OverviewLabel help={item.help}>
                           {item.title}
@@ -237,10 +238,11 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
                   {loadMetric ? (
                     <Flex vertical gap={4}>
                       <span className={css.secondary}>
-                        {zh ? '当前系统负载' : 'Current system load'}
+                        {intl.formatMessage({ id: 'dashboard.cards.load' })}
                       </span>
                       <span className={css.secondary}>
-                        {loadMetric === 'gpu' ? 'VRAM' : 'RAM'}{'\u3000'}
+                        {loadMetric === 'gpu' ? 'VRAM' : 'RAM'}
+                        {'\u3000'}
                         {percent(
                           loadMetric === 'gpu'
                             ? legacy?.load?.vram
@@ -250,9 +252,7 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
                     </Flex>
                   ) : legacy && !legacy.hasUsage ? (
                     <span className={css.secondary}>
-                      {zh
-                        ? '所选时段暂无用量记录'
-                        : 'No usage records in this period'}
+                      {intl.formatMessage({ id: 'dashboard.cards.noUsage' })}
                     </span>
                   ) : isTotal ? (
                     <Flex vertical gap={4} style={{ width: '100%' }}>
@@ -282,11 +282,7 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
                       >
                         <span className={css.secondary}>
                           {legacy ? (
-                            zh ? (
-                              '本期日均'
-                            ) : (
-                              'Daily average'
-                            )
+                            intl.formatMessage({ id: 'dashboard.cards.daily' })
                           ) : (
                             <OverviewLabel help={t('lifetimeHelp')}>
                               {t('lifetime')}

@@ -14,8 +14,15 @@ export const embeddingSamples: Record<string, string[]> = {
     'Can I get a timestamped transcript of this audio?',
     'How can I change the color theme of the console?'
   ],
+  'ko-KR': [
+    '모델이 실행 중에 GPU 메모리를 얼마나 사용하나요?',
+    '추론 서비스의 GPU 메모리 사용량은 어디서 확인할 수 있나요?',
+    '회의 녹음을 텍스트로 변환하려면 어떻게 해야 하나요?',
+    '이 오디오에서 타임스탬프가 있는 전사문을 만들 수 있나요?',
+    '콘솔의 색상 테마는 어떻게 바꾸나요?'
+  ],
   'ja-JP': [
-    'モデルの実行に必要な GPU メモリはどれくらいですか？',
+    '実行中のモデルは GPU メモリをどれくらい使用していますか？',
     '推論時の VRAM 使用量はどこで確認できますか？',
     '会議の録音を文字に起こす方法は？',
     'この音声からタイムスタンプ付きの書き起こしを作れますか？',
@@ -41,6 +48,14 @@ export const rerankerSamples: Record<
       'Look up the deployment by name to see its running replicas.',
       'In the request audit, filter the inference logs by model and select the OCR model.',
       'Filter the catalog by name and parameter count to find deployment options.'
+    ]
+  },
+  'ko-KR': {
+    query: '텍스트 인식 모델에 보낸 요청 기록만 보려면 어떻게 해야 하나요?',
+    documents: [
+      '모델 배포에서 모델 이름으로 검색해 실행 중인 복제본을 확인합니다.',
+      '요청 감사에서 추론 요청 로그를 열고 모델 필터에서 텍스트 인식 모델을 선택합니다.',
+      '모델 카탈로그에서 이름과 매개변수 수로 배포 구성을 필터링합니다.'
     ]
   },
   'ja-JP': {
@@ -110,6 +125,33 @@ export const decisionSamples: Record<
       {
         name: 'text_chat',
         description: 'Answer text questions and summarize supplied text.'
+      }
+    ]
+  },
+  'ko-KR': {
+    state: {
+      messages: [
+        {
+          role: 'user',
+          content:
+            '고객이 올린 장비 점검표 사진에서 행과 열을 유지한 채 표를 추출해야 합니다.'
+        }
+      ]
+    },
+    instructions: '이 요청에 가장 적합한 서비스를 선택하세요.',
+    criteria: [
+      {
+        name: 'document_ocr',
+        description:
+          '문서 이미지에서 레이아웃을 유지하면서 텍스트와 표를 추출합니다.'
+      },
+      {
+        name: 'speech_asr',
+        description: '회의 녹음을 타임스탬프가 있는 텍스트로 변환합니다.'
+      },
+      {
+        name: 'text_chat',
+        description: '텍스트 질문에 답하고 주어진 글을 요약합니다.'
       }
     ]
   },

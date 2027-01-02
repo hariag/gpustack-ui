@@ -14,7 +14,7 @@ export type Workspace = {
 };
 export type Preferences = {
   style: 'default' | 'steps' | 'brief';
-  language: 'auto' | 'zh' | 'ja' | 'en';
+  language: 'auto' | 'zh' | 'ja' | 'ko' | 'en';
   favorites: InspectionKind[];
   paused: boolean;
 };

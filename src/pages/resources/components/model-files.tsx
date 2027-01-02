@@ -492,28 +492,25 @@ const ModelFiles = () => {
       <PageBox filterKey={filterKey}>
         <ResourceSummary
           source={dataSource}
-          heading={['icon-models', '模型文件', 'Model files']}
+          heading={['icon-models', 'inventorySummary.files']}
           metrics={(rows) => [
             [
               'icon-resources',
-              '所属节点',
-              'Workers',
+              'inventorySummary.hosts',
               new Set(
                 rows.map((item) => item.worker_id).filter((id) => id != null)
               ).size
             ],
             [
               'icon-layers',
-              '文件大小合计',
-              'File size',
+              'inventorySummary.size',
               rows.every((item) => typeof item.size === 'number')
                 ? convertFileSize(rows.reduce((n, item) => n + item.size, 0))
                 : '—'
             ],
             [
               'icon-instance-template-filled',
-              'LoRA 文件',
-              'LoRA files',
+              'inventorySummary.lora',
               rows.filter((item) => item.is_lora).length
             ]
           ]}

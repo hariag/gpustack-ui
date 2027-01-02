@@ -34,7 +34,7 @@ test('document language follows the active UI without replacing or clearing the 
     const input = document.querySelector('input')!;
     input.value = 'draft';
     assert.equal(document.documentElement.lang, 'zh-CN');
-    for (locale of ['ja-JP', 'en-US', 'zh-CN']) {
+    for (locale of ['ja-JP', 'ko-KR', 'en-US', 'zh-CN']) {
       await act(async () => render());
       assert.equal(document.documentElement.lang, locale);
       assert.equal(document.querySelector('input'), input);

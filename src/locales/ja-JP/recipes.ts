@@ -1,5 +1,5 @@
 export default {
-  'models.recipe.contribute.action': 'レシピを提供',
+  'models.recipe.contribute.action': 'コミュニティにレシピを提供',
   'models.recipe.contribute.title': 'TokenFlash のレシピを共有',
   'models.recipe.contribute.export':
     '共有する構成を選び、「YAML をエクスポート」をクリックします。',
@@ -8,23 +8,23 @@ export default {
   'models.recipe.contribute.paste':
     'ハードウェア構成、ソフトウェアのバージョンとテスト結果を添えて、公式サイトから范特科技にご連絡ください。',
   'models.recipe.contribute.notice':
-    'サイトを開いても、ファイルや設定は送信されません。',
-  'models.recipe.contribute.create': '范特科技 公式サイトへ',
+    '公式サイトを開くだけで、ファイルや設定はアップロードされません。',
+  'models.recipe.contribute.create': '范特科技の公式サイトへ',
   'models.recipe.title': 'レシピ',
-  'models.recipe.identifying': 'レシピを識別しています...',
-  'models.recipe.waiting.model': 'モデルを選択するとレシピを検索します',
-  'models.recipe.waiting.path': 'モデルパスを入力するとレシピを検索します',
-  'models.recipe.none': 'このモデルのレシピが見つかりません',
-  'models.recipe.search': 'レシピを検索',
+  'models.recipe.identifying': 'デプロイレシピを確認中…',
+  'models.recipe.waiting.model': 'モデルを選択するとデプロイレシピを検索します',
+  'models.recipe.waiting.path':
+    'モデルのパスを入力するとデプロイレシピを検索します',
+  'models.recipe.none': 'このモデルのデプロイレシピが見つかりません',
+  'models.recipe.search': 'デプロイレシピを検索',
   'models.recipe.backend': '推論バックエンド',
-  'models.recipe.noVariants':
-    'このモデルのチェックポイント向けの構成はありません。',
-  'models.recipe.fit.matched': 'クラスターに一致',
+  'models.recipe.noVariants': 'このモデルの重みに対応する構成はありません。',
+  'models.recipe.fit.matched': 'クラスターに適合',
   'models.recipe.fit.matched.tips':
-    'デプロイ可能で、クラスターがこの構成の宣言するハードウェア条件を満たしています。',
+    'クラスターがこの構成で指定されたハードウェア要件を満たしており、デプロイできます。',
   'models.recipe.fit.compatible': 'デプロイ可能',
   'models.recipe.fit.compatible.tips':
-    'デプロイ可能ですが、この構成が宣言していないハードウェアです。',
+    'デプロイは可能ですが、クラスターのハードウェアはこの構成で指定された範囲外です。',
   'models.recipe.fit.incompatible': 'デプロイ不可',
   'models.recipe.fit.incompatible.tips':
     'このクラスターにはデプロイできません。',
@@ -39,29 +39,29 @@ export default {
   'models.recipe.notes': '注意事項',
   'models.recipe.apply': '適用',
   'models.recipe.from': '{source} より',
-  'models.recipe.evaluating': 'クラスターを評価しています...',
+  'models.recipe.evaluating': 'クラスターのハードウェアを評価中…',
   'models.recipe.gpus': '{label} × {count}',
-  'models.recipe.verification.custom-provided': 'カスタム提供',
+  'models.recipe.verification.custom-provided': 'ユーザー定義',
   'models.recipe.anyHardware': 'ハードウェア指定なし',
   'models.recipe.hardware': 'ハードウェア',
   'models.recipe.checkpoint': 'バリアント',
-  'models.recipe.strategy': '戦略',
+  'models.recipe.strategy': 'デプロイ戦略',
   'models.recipe.parallel.single': 'シングル GPU',
-  'models.recipe.parallel.multiStage': 'マルチステージ',
+  'models.recipe.parallel.multiStage': '多段階デプロイ',
   'models.recipe.parallel.tensor': 'テンソル並列',
   'models.recipe.parallel.pipeline': 'パイプライン並列',
   'models.recipe.parallel.data': 'データ並列',
-  'models.recipe.parallel.prefillContext': 'プリフィルコンテキスト並列',
+  'models.recipe.parallel.prefillContext': 'プリフィル時のコンテキスト並列',
   'models.recipe.parallel.dataAttention': 'アテンションのデータ並列',
   'models.recipe.parallel.expert': 'エキスパート並列',
-  'models.recipe.advanced': '詳細',
+  'models.recipe.advanced': '詳細設定',
   'models.recipe.advanced.tips': 'パフォーマンスチューニング',
   'models.recipe.advanced.batchedTokens':
-    'バッチのトークン予算。8192 がよく使われる値です',
+    'バッチあたりのトークン上限を調整できます。バランスのよい設定として 8192 がよく使われます。',
   'models.recipe.advanced.numSeqs':
-    'バッチあたりの最大同時シーケンス数。低いとレイテンシ重視、高いとスループット重視',
+    '1 バッチで同時に処理するシーケンス数の上限です。値を下げると低レイテンシを、上げるとスループットを優先します。',
   'models.recipe.advanced.memoryUtilization':
-    'KV キャッシュにより多くのメモリを割り当てます。共有 GPU では注意',
+    'KV キャッシュに割り当てる GPU メモリを増やします。GPU を共有する場合は注意してください。',
   'models.recipe.advanced.modelLen':
     'KV キャッシュに収まるサイズでコンテキスト長を自動設定',
   'models.recipe.preview.empty': '追加パラメーターなし',
@@ -71,63 +71,64 @@ export default {
   'models.recipe.orientation.balanced': 'バランス',
   'models.recipe.orientation.production': '本番運用向け',
   'models.recipe.orientation.balanced.tips':
-    '迷ったら、まずはこの設定をお試しください。応答速度と同時に処理できるリクエスト数のバランスを取ります。',
+    '迷った場合はまず「バランス」をお試しください。個々のリクエストへの応答速度と同時に処理できるリクエスト数の両方を考慮します。',
   'models.recipe.orientation.latency.tips':
     '少人数でのチャットやコード補完など、素早い応答が必要な場合に適しています。',
   'models.recipe.orientation.throughput.tips':
     '一括処理や多数の同時利用に適しています。毎秒の処理量を優先するため、個々の応答に時間がかかる場合があります。',
   'models.recipe.orientation.production.tips':
-    '高負荷が続くサービス向けです。入力の処理と応答の生成にそれぞれ別の GPU が必要です。',
+    '高負荷が続くオンラインサービス向けです。入力処理と応答生成には別々の GPU を使用するため、それぞれの処理にリソースを確保する必要があります。',
   'models.recipe.orientation.standard.tips':
     'モデルカタログの既定の設定を使用します。特定の性能目標に合わせた調整はありません。',
   'models.recipe.none.manual':
     'このモデルにはデプロイレシピがありません。以下で手動で設定してください。',
-  'models.recipe.anyCard': '任意の GPU',
+  'models.recipe.anyCard': 'GPU の機種を問わない',
   'models.recipe.needsVendor':
     '{vendor} GPU が必要ですが、このクラスターにはありません。',
-  'models.recipe.none.fit': 'このクラスターに適用できるレシピはありません',
+  'models.recipe.none.fit': 'このクラスターに適したデプロイレシピはありません',
   'models.recipe.needsModelScope':
     '起動時にダウンロードする {repos} は ModelScope にありません。',
   'models.recipe.needsMemory':
-    'この構成には約 {required} GiB の GPU メモリが必要です。1 台のワーカーで利用できるのは最大 {available} GiB です。',
+    'この構成には約 {required} GiB の GPU メモリが必要です。1 台のワーカーノードで利用できるのは最大 {available} GiB です。',
   'models.recipe.needsVersion':
     '{backend} {version} が必要ですが、このクラスターに該当するバージョンがありません。',
   'models.recipe.needsAnyVersion':
     'このクラスターには利用可能な {backend} バージョンがありません。',
   'models.recipe.offHardware':
-    '{hardware} を持つワーカーがなく、このクラスターでは未検証です。',
-  'models.recipe.gpusOnWorkers': '{workers} ワーカー × {label} × {count}',
+    '{hardware} を搭載したワーカーノードがないため、このレシピでのデプロイは未検証です。',
+  'models.recipe.gpusOnWorkers':
+    'ワーカーノード {workers} 台 × {label} × {count}',
   'models.recipe.needsWorkers':
-    '{required} 台のワーカーにまたがりますが、このクラスターでこの GPU を持つワーカーは {available} 台です。',
+    'この GPU を搭載したワーカーノードが {required} 台必要ですが、クラスターには {available} 台しかありません。',
   'models.recipe.needsGpusOnWorker':
-    '1 台のワーカーにこの GPU が {gpus} 枚必要ですが、このクラスターにそのようなワーカーはありません。',
+    '1 台のワーカーノードにこの GPU が {gpus} 枚必要ですが、クラスターに該当するノードはありません。',
   'models.recipe.needsGpusOnWorkers':
-    '{required} 台のワーカーそれぞれにこの GPU が {gpus} 枚必要ですが、このクラスターでそのようなワーカーは {available} 台です。',
+    'ワーカーノードが {required} 台必要で、それぞれにこの GPU が {gpus} 枚必要です。クラスターには該当するノードが {available} 台しかありません。',
   'models.recipe.needsMemoryWorkers':
-    'この構成には約 {required} GiB の GPU メモリが必要です。{workers} 台のワーカーで利用できるのは合計で最大 {available} GiB です。',
+    'この構成には約 {required} GiB の GPU メモリが必要です。{workers} 台のワーカーノードで利用できるのは合計で最大 {available} GiB です。',
   'models.recipe.needsMemoryForGpus':
-    'この構成には約 {required} GiB の GPU メモリが必要です。1 台のワーカーで {gpus} 枚の GPU を使う場合、利用できるのは最大 {available} GiB です。',
+    'この構成には約 {required} GiB の GPU メモリが必要です。1 台のワーカーノードで {gpus} 枚の GPU を使う場合、利用できるのは最大 {available} GiB です。',
   'models.recipe.needsMemoryForGpusOnWorkers':
-    'この構成には約 {required} GiB の GPU メモリが必要です。{workers} 台のワーカーでそれぞれ {gpus} 枚の GPU を使う場合、利用できるのは合計で最大 {available} GiB です。',
+    'この構成には約 {required} GiB の GPU メモリが必要です。{workers} 台のワーカーノードでそれぞれ {gpus} 枚の GPU を使う場合、利用できるのは合計で最大 {available} GiB です。',
   'models.recipe.offHardwareWorkers':
-    '{hardware} を持つワーカーが {workers} 台未満のため、このクラスターでは未検証です。',
+    '{hardware} を搭載したワーカーノードが {workers} 台未満のため、このレシピでのデプロイは未検証です。',
   'models.catalog.view.models': 'モデル',
   'models.catalog.view.recipes': 'レシピ',
   'models.recipe.manage.model': 'モデル',
   'models.recipe.manage.modelName': 'モデル名',
   'models.recipe.manage.modelNameTips':
-    '既存のモデル名を入力すると構成はそのモデルに加わり、新しい名前を入力すると新しいモデルになります。新しいモデルはレシピにのみ表示されます。モデルカタログに表示するには、カタログのソースからそのモデルを追加してください。このバリアントをすでに含むモデルは自動で入力され、同じ構造のモデル（ファインチューニング元など）は候補として表示されます。',
+    '既存のモデル名を入力するとそのモデルに構成が追加され、新しい名前を入力すると新規モデルとして登録されます。新規モデルはレシピにのみ表示されます。モデルカタログにも表示するには、カタログのソースからモデルを追加してください。このバージョンをすでに含むモデルは自動入力され、構造の同じモデル（ファインチューニング元など）は候補として表示されます。',
   'models.recipe.manage.alike': '同じ構造',
   'models.recipe.manage.localPathTips':
-    'サーバーまたはワーカー上のモデルのディレクトリ。保存時にハブではなくここから config.json を読み取ってモデルを識別するため、オフライン環境でローカルパスからデプロイしたモデルもこのモデルとして認識されます。',
+    'サーバーまたはワーカーノード上のモデルディレクトリです。保存時はモデルリポジトリにアクセスせず、ここにある config.json を読み取ってモデルを識別します。オフライン環境でローカルパスからデプロイした場合も同じモデルとして認識できます。',
   'models.recipe.manage.nameTaken':
     'このレシピには同じ名前の構成がすでにあります',
   'models.recipe.manage.displayName': '表示名',
   'models.recipe.manage.nameTips':
-    '下で選んだモデルバリアント、ハードウェア、バックエンドから前半が作られ、後ろに入力する名前で区別します。',
+    '下で選択したモデルのバージョン、ハードウェア、バックエンドからプレフィックスが生成されます。区別しやすい名前をその後に入力してください。',
   'models.recipe.manage.namePlaceholder': '名前（例: long-context）',
   'models.recipe.manage.version': 'バージョン要件',
-  'models.recipe.manage.version.any': '任意のバージョン',
+  'models.recipe.manage.version.any': 'バージョン指定なし',
   'models.recipe.manage.version.atLeast': '以上',
   'models.recipe.manage.version.exactly': '一致',
   'models.recipe.manage.card': 'GPU を指定',
@@ -136,17 +137,18 @@ export default {
   'models.recipe.manage.gpuModelPlaceholder': 'GPU のモデルを選択または入力',
   'models.recipe.manage.gpuModelTips':
     'GPU 名に含まれる型番で、ベンダー名は含めません。H200 は H200 NVL や H200-SXM にも一致しますが、H20 には一致しません。',
-  'models.recipe.manage.gpuCount': 'ワーカーあたりの GPU 数',
-  'models.recipe.manage.workerCount': 'ワーカー数',
+  'models.recipe.manage.gpuCount': 'ワーカーノードあたりの GPU 数',
+  'models.recipe.manage.workerCount': 'ワーカーノード数',
   'models.recipe.manage.features': '既定で有効な機能',
   'models.recipe.manage.pdFailed':
     '分離デプロイのオプションを読み込めませんでした。',
   'models.recipe.manage.pdMode': '転送方式',
   'models.recipe.manage.disaggregation': 'P/D と E/P/D の分離デプロイ',
   'models.recipe.manage.readyAll': 'すべてのレプリカの準備完了を待つ',
-  'models.recipe.manage.recompute': 'KV の読み込み失敗時に再計算',
+  'models.recipe.manage.recompute':
+    'KV キャッシュの読み込みに失敗した場合は再計算',
   'models.recipe.manage.pdTips':
-    '各エンジンは上記の共有設定と個別の設定を使用します。投機的デコードは Prefill と Decode にのみ適用されます。Router と KV Conductor の設定は独立しています。',
+    '各エンジンロールは上の共有設定に加え、ロールごとにパラメーターと環境変数を指定できます。投機的デコードは Prefill と Decode にのみ適用されます。Router と KV Conductor は個別に設定します。',
   'models.recipe.manage.new': 'レシピを追加',
   'models.recipe.manage.add': '{name} に構成を追加',
   'models.recipe.manage.copy': '構成を複製',
@@ -159,8 +161,8 @@ export default {
   'models.recipe.manage.filter.all': 'すべてのソース',
   'models.recipe.manage.community': 'コミュニティ',
   'models.recipe.manage.source.custom': 'カスタム',
-  'models.recipe.manage.source.tokenflash-catalog': 'TokenFlash カタログ',
-  'models.recipe.manage.source.custom-catalog': 'カスタムカタログ',
+  'models.recipe.manage.source.tokenflash-catalog': 'TokenFlash モデルカタログ',
+  'models.recipe.manage.source.custom-catalog': 'カスタムモデルカタログ',
   'models.recipe.manage.noCard':
     'このレシピのモデルはカタログにないため、ここからはデプロイできません。',
   'models.recipe.manage.includeEnv': 'デプロイの環境変数を取り込む',
@@ -169,35 +171,35 @@ export default {
     '構成が変更されました。更新された一覧を確認してください。',
   'models.recipe.manage.platform': 'すべての組織',
   'models.recipe.manage.visibility':
-    '公開範囲は {scope} です。保存する前に、パラメーターと環境変数に認証情報が含まれていないか確認してください。',
+    'このレシピの公開範囲は {scope} です。保存前に、起動パラメーターと環境変数に認証情報が含まれていないか確認してください。',
   'models.recipe.manage.omittedRoleSettings':
-    'カスタムイメージ、起動コマンド、マウント、配置ルール、共有キャッシュサービスは含まれません。保存前に各ロールの設定を確認してください。',
+    'レシピにカスタムイメージ、起動コマンド、マウント、スケジューリングルール、共有キャッシュサービスは含まれません。保存前に各ロールの設定を確認してください。',
   'models.recipe.manage.saveFromDeployment': 'レシピとして保存',
   'models.recipe.manage.exportTips': 'エクスポートする構成を選択してください',
   'models.recipe.manage.import.tips':
-    '「YAML をエクスポート」と同じ形式のレシピドキュメント。各構成はモデルのカスタムレシピに追加され、モデルに同名の構成がある場合は置き換えられます。',
+    '「YAML をエクスポート」と同じ形式のレシピファイルです。各構成は対象モデルのカスタムレシピに追加され、同名の構成がある場合は上書きされます。',
   'models.recipe.manage.import.empty':
-    'レシピドキュメントをアップロードまたは貼り付けてください',
+    'レシピファイルをアップロードするか、内容を貼り付けてください',
   'models.recipe.manage.import.done': '{count} 件の構成をインポートしました',
   'models.recipe.generic': '汎用レシピ',
   'models.recipe.generic.tips':
-    '任意のモデル向けの構成です。バックエンド、バージョン、パラメータのみを設定し、モデルはデプロイ時の選択のままです。',
+    'どのモデルにも適用できる構成です。バックエンド、バージョン、パラメーターだけを設定し、デプロイ時に選んだモデルをそのまま使用します。',
   'models.recipe.manage.search': 'モデルまたはレシピを検索',
   'models.recipe.manage.verified': '検証済み',
   'models.recipe.manage.verifiedOnly': '検証済みのみ',
   'models.recipe.manage.anyModel': '任意のモデル',
   'models.recipe.manage.anyModelDeployTips':
     'このレシピは任意のモデルに適用できます。デプロイするには、先にモデルを選択してください。',
-  'models.recipe.manage.scope.model': '特定のモデル',
-  'models.recipe.manage.any': '任意',
+  'models.recipe.manage.scope.model': '指定したモデル',
+  'models.recipe.manage.any': '指定なし',
   'models.recipe.manage.recipe': 'レシピ',
   'models.recipe.title.nodes': '×{count} ノード',
   'models.recipe.builder': 'レシピビルダー',
-  'models.recipe.group.matched': 'このクラスタに適合',
+  'models.recipe.group.matched': '現在のクラスターに適合',
   'models.recipe.group.others': 'その他のハードウェア',
   'models.recipe.group.showOthers':
     'その他のハードウェア向けレシピを表示（{count}）',
-  'models.recipe.group.hideOthers': 'その他のハードウェア向けレシピを隠す',
+  'models.recipe.group.hideOthers': 'その他のハードウェア向けレシピを非表示',
   'models.recipe.adjusted': '{title}（調整済み）',
-  'models.recipe.select.placeholder': 'レシピを選択'
+  'models.recipe.select.placeholder': 'デプロイレシピを選択'
 };

@@ -62,7 +62,7 @@ test('catalog availability notices use the product name in either locale', () =>
 
 test('product notices keep technical commands usable', () => {
   assert.equal(
-    productNotice('TokenFlash Server · 数澈软件'),
+    productNotice('TokenFlash Server · TokenFlash.ai'),
     'TokenFlash Server · 范特科技'
   );
   assert.equal(

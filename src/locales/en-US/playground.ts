@@ -180,7 +180,7 @@ export default {
   'playground.params.maxtokens.tips':
     "The maximum number of tokens to generate. The total length of input tokens and generated tokens is limited by the model's context length.",
   'playground.params.topp.tips':
-    'Controls diversity via nucleus sampling: 0.5 means half of all likelihood-weighted options are considered.',
+    'Top P limits sampling by cumulative probability. At 0.5, the model takes tokens in order of decreasing probability until the total reaches at least 50%, then samples from that set.',
   'playground.params.seed.tips':
     'If specified, our system will make a best effort to sample deterministically, such that repeated requests with the same seed and parameters should return the same result.',
   'playground.params.stop.tips':

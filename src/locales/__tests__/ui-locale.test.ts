@@ -2,32 +2,38 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import enAssistant from '../en-US/assistant';
 import jaAssistant from '../ja-JP/assistant';
+import koAssistant from '../ko-KR/assistant';
 import langConfigMap from '../lang-config-map';
 import { getUiLocale, isUiLocale, resolveUiLocale } from '../ui-locale';
 import zhAssistant from '../zh-CN/assistant';
 
-test('the console offers Simplified Chinese, Japanese and English in order', () => {
-  assert.deepEqual(Object.keys(langConfigMap), ['zh-CN', 'ja-JP', 'en-US']);
+test('the console offers Simplified Chinese, Japanese, Korean and English in order', () => {
+  assert.deepEqual(Object.keys(langConfigMap), [
+    'zh-CN',
+    'ja-JP',
+    'ko-KR',
+    'en-US'
+  ]);
   assert.deepEqual(
     Object.values(langConfigMap).map((item) => item.label),
-    ['简体中文', '日本語', 'English']
+    ['简体中文', '日本語', '한국어', 'English']
   );
   assert.equal(isUiLocale('de-DE'), false);
   assert.equal(isUiLocale('constructor'), false);
   assert.equal(isUiLocale('ja-JP'), true);
 });
 
-test('a supported saved preference takes precedence over the browser', () => {
-  assert.equal(resolveUiLocale('ja-JP', ['en-US']), 'ja-JP');
-  assert.equal(resolveUiLocale('zh-Hans', ['ja-JP']), 'zh-CN');
-  assert.equal(resolveUiLocale('EN_gb', ['ja-JP']), 'en-US');
+test('saved choices accept regional and legacy locale spellings', () => {
+  assert.equal(resolveUiLocale('ja-JP'), 'ja-JP');
+  assert.equal(resolveUiLocale('zh-Hans'), 'zh-CN');
+  assert.equal(resolveUiLocale('EN_gb'), 'en-US');
+  assert.equal(resolveUiLocale('ko_KR'), 'ko-KR');
 });
 
-test('an unavailable language follows browser preferences before the default', () => {
-  assert.equal(resolveUiLocale('de-DE', ['fr', 'ja']), 'ja-JP');
-  assert.equal(resolveUiLocale(null, ['zh-TW']), 'zh-CN');
-  assert.equal(resolveUiLocale('', []), 'en-US');
-  assert.equal(resolveUiLocale('not-a-locale', ['de-DE']), 'en-US');
+test('a new profile or retired locale opens in Simplified Chinese', () => {
+  for (const tag of ['de-DE', null, '', 'not-a-locale']) {
+    assert.equal(resolveUiLocale(tag), 'zh-CN');
+  }
 });
 
 test('stale saved locale is migrated once and read-only storage is tolerated', () => {
@@ -66,11 +72,12 @@ test('stale saved locale is migrated once and read-only storage is tolerated', (
   }
 });
 
-test('the assistant offers the same three languages and automatic replies', () => {
-  for (const labels of [zhAssistant, jaAssistant, enAssistant]) {
+test('the assistant offers the same four languages and automatic replies', () => {
+  for (const labels of [zhAssistant, jaAssistant, koAssistant, enAssistant]) {
     assert.ok(labels['assistant.hub.auto']);
     assert.equal(labels['assistant.hub.zh'], '中文');
     assert.equal(labels['assistant.hub.ja'], '日本語');
+    assert.equal(labels['assistant.hub.ko'], '한국어');
     assert.equal(labels['assistant.hub.en'], 'English');
   }
 });

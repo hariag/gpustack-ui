@@ -1,4 +1,19 @@
 export default {
+  'dashboard.cards.allDeployments': '全部部署',
+  'dashboard.cards.topUsage': '用量排行',
+  'dashboard.cards.apiKeys': 'API 密钥',
+  'dashboard.cards.topology': '资源拓扑',
+  'dashboard.cards.utilization': ' 利用率',
+  'dashboard.cards.load': '当前系统负载',
+  'dashboard.cards.noUsage': '所选时段暂无用量记录',
+  'dashboard.cards.daily': '本期日均',
+  'dashboard.cards.trends': '用量趋势',
+  'dashboard.cards.overview': '运营概览',
+  'dashboard.cards.compute': '算力监控',
+  'dashboard.cards.byModel': '模型用量分布',
+  'dashboard.cards.noModels': '当前范围未提供分模型用量',
+  'dashboard.cards.noUsers': '当前范围暂无用户用量明细',
+
   'dashboard.overview.tokensHelp':
     '输入（已含缓存输入）+ 输出 Token；缓存输入只计一次。',
   'dashboard.overview.requestsHelp':

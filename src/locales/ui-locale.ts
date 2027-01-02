@@ -10,31 +10,22 @@ const byLanguage = new Map(
   ])
 );
 
-export function resolveUiLocale(
-  saved: string | null,
-  preferred: readonly string[]
-): LangConfigType {
-  for (const value of [saved, ...preferred]) {
-    const language = value?.trim().toLowerCase().split(/[-_]/)[0];
-    const locale = language && byLanguage.get(language);
-    if (locale) return locale;
-  }
-  return 'en-US';
+// A new profile always opens in Simplified Chinese. Only an explicit choice
+// changes the UI and its display currency, independent of browser settings.
+export function resolveUiLocale(saved: string | null): LangConfigType {
+  const language = saved?.trim().toLowerCase().split(/[-_]/)[0];
+  return (language && byLanguage.get(language)) || 'zh-CN';
 }
 
 export function getUiLocale(): LangConfigType {
-  const preferred =
-    typeof navigator === 'undefined'
-      ? []
-      : [navigator.language, ...(navigator.languages ?? [])];
-  if (typeof window === 'undefined') return resolveUiLocale(null, preferred);
+  if (typeof window === 'undefined') return 'zh-CN';
   let saved: string | null = null;
   try {
     saved = window.localStorage.getItem('umi_locale');
   } catch {
-    return resolveUiLocale(null, preferred);
+    return 'zh-CN';
   }
-  const locale = resolveUiLocale(saved, preferred);
+  const locale = resolveUiLocale(saved);
   if (saved && saved !== locale) {
     try {
       window.localStorage.setItem('umi_locale', locale);

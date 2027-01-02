@@ -12,6 +12,12 @@ const langConfigMap = {
     icon: '🇯🇵',
     title: '言語'
   },
+  'ko-KR': {
+    lang: 'ko-KR',
+    label: '한국어',
+    icon: '🇰🇷',
+    title: '언어'
+  },
   'en-US': {
     lang: 'en-US',
     label: 'English',
