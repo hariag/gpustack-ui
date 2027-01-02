@@ -73,6 +73,7 @@ function application(
     '@/config/theme/constants': {},
     '@/layouts/error-boundary': {},
     '@/locales/load-messages': {},
+    '@/locales/ui-locale': { getUiLocale: () => 'ja-JP' },
     '@/plugins': plugins,
     '@/plugins/enterprise-ready': { enterprisePluginReady: Promise.resolve() },
     '@/plugins/manager': {
