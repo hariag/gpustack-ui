@@ -41,7 +41,7 @@ export const generateDecisionCode = ({
   const curlCode = generateDecisionCurlCode({ api, parameters, headers });
   const headerEntries = [
     ['Content-type', 'application/json'],
-    ['Authorization', 'Bearer $\{YOUR_TOKENFLASH_API_KEY}'],
+    ['Authorization', 'Bearer ${YOUR_TOKENFLASH_API_KEY}'],
     ...headers
   ];
 

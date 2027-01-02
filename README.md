@@ -1,6 +1,6 @@
 # TokenFlash UI
 
-UI for [TokenFlash](https://github.com/tokenflash/tokenflash).
+[Fanttec](https://www.fanttec.com/) · Fast Inference. Tokens at Scale.
 
 ## Installation
 
@@ -15,20 +15,20 @@ brew install node
 2. [pnpm](https://pnpm.io/installation#using-npm)
 
 ```
-npm install -g pnpm
+npm install -g pnpm@9.3.0
 ```
 
-3. Setup
+3. Set `TOKENFLASH_UI_REPOSITORY` to the Git URL of this repository.
 
 ```
-git clone https://github.com/tokenflash/tokenflash-ui/
+git clone --branch new-ui "$TOKENFLASH_UI_REPOSITORY" tokenflash-ui
 ```
 
 4. Install dependencies
 
 ```
 cd tokenflash-ui
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ## Usage
@@ -42,7 +42,7 @@ npm run dev
 2. build release
 
 ```
-npm run build
+pnpm build
 ```
 
 ## Testing
@@ -61,11 +61,6 @@ UI interaction tests in this suite use React and JSDOM, with mocked dependencies
 
 The runner enables import conditions and module mocking only for `*.test.mts`, so ordinary tests keep their default dependency resolution. Any failing test or unmatched input path causes a nonzero exit code.
 
-## Bugs & Issues
+## Integrate with the server
 
-- Please submit [bugs and issues](https://github.com/tokenflash/tokenflash/issues) with a label `ui`
-
-## Links
-
-- Official website: https://tokenflash.ai/
-- Documents: https://docs.tokenflash.ai/latest/overview/
+Build the **new-ui** branch with `pnpm build`. Set `TOKENFLASH_UI_DIST` to the absolute path of the resulting `dist` directory, then run `make build` in the **tokenflash** backend checkout. The server packages the exact assets from that directory. Use the application's `/help/` route for local documentation.

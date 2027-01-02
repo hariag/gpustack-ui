@@ -14,7 +14,7 @@ import {
   type TableColumnProps
 } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
-import { MenuProps, Tooltip } from 'antd';
+import type { MenuProps } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 import RequestPriorityCell from '../components/request-priority-cell';

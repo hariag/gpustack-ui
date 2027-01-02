@@ -240,7 +240,7 @@ export default function OverviewStats({ data }: { data: DashboardOverview }) {
                         {zh ? '当前系统负载' : 'Current system load'}
                       </span>
                       <span className={css.secondary}>
-                        {loadMetric === 'gpu' ? 'VRAM' : 'RAM'}　
+                        {loadMetric === 'gpu' ? 'VRAM' : 'RAM'}{'\u3000'}
                         {percent(
                           loadMetric === 'gpu'
                             ? legacy?.load?.vram

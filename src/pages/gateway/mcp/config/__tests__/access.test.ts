@@ -190,7 +190,7 @@ test('configuration is same-origin HTTPS and contains a placeholder only', () =>
     .tokenflash;
   assert.equal(claude.type, 'http');
   assert.equal(claude.headers.Authorization, 'Bearer ${TOKENFLASH_MCP_TOKEN}');
-  assert.match(examples('Hermes Agent')[0].code, /mcp_servers:\n  tokenflash:/);
+  assert.match(examples('Hermes Agent')[0].code, /mcp_servers:\n {2}tokenflash:/);
   const [mcp, meta, schema] = examples('WorkBuddy').map((item) =>
     JSON.parse(item.code)
   );

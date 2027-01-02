@@ -174,7 +174,7 @@ export default function WorkerMap({
                         <strong className={css.figure}>{percent(avg)}</strong>
                         <span className={css.muted}>
                           CPU {percent(worker.status?.cpu?.utilization_rate)}
-                          　·　GPU × {devices.length}
+                          {'\u3000·\u3000'}GPU × {devices.length}
                         </span>
                       </Flex>
                     </Flex>
@@ -252,7 +252,7 @@ export default function WorkerMap({
                                     {intl.formatMessage({
                                       id: 'resources.table.vram'
                                     })}
-                                    　
+                                    {'\u3000'}
                                     {typeof gpu.memory?.used === 'number'
                                       ? convertFileSize(gpu.memory.used)
                                       : '—'}{' '}

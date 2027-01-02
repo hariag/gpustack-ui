@@ -122,7 +122,7 @@ export function toolQuery(
   if (grant?.network !== 'offline' || grant.slug === 'nvidia-guides')
     return publicQuery(raw);
   const query = raw.trim().replace(/，/g, ',');
-  return /^[0-9 ,.+\-]{1,256}$/.test(query) && /[0-9]/.test(query) ? query : '';
+  return /^[0-9 ,.+-]{1,256}$/.test(query) && /[0-9]/.test(query) ? query : '';
 }
 
 export function searchDefinition(grant: Grant) {
