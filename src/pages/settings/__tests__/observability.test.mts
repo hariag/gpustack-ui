@@ -3,12 +3,17 @@ import assert from 'node:assert/strict';
 import { after, mock, test } from 'node:test';
 import { act, Fragment, createElement as h } from 'react';
 import type { FormProps, Setting } from '../config/types.ts';
+import './styles.mts';
 
 const { TokenFlashPluginManager } = await import('../../../plugins/manager.ts');
 const { supportedSettings } = await import('../config/draft.ts');
 const dom = new JSDOM('<div id="root"></div>');
 Object.defineProperties(globalThis, {
   window: { configurable: true, value: dom.window },
+  HTMLAnchorElement: {
+    configurable: true,
+    value: dom.window.HTMLAnchorElement
+  },
   document: { configurable: true, value: dom.window.document },
   navigator: { configurable: true, value: dom.window.navigator },
   IS_REACT_ACT_ENVIRONMENT: { configurable: true, value: true }

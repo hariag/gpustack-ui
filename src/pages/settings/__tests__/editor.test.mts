@@ -8,6 +8,7 @@ import type {
   Setting,
   SettingUpdate
 } from '../config/types.ts';
+import './styles.mts';
 const { groupFields } = await import('../config/index.ts');
 
 const dom = new JSDOM('<div id="root"></div>', {
@@ -15,6 +16,10 @@ const dom = new JSDOM('<div id="root"></div>', {
 });
 Object.defineProperties(globalThis, {
   window: { configurable: true, value: dom.window },
+  HTMLAnchorElement: {
+    configurable: true,
+    value: dom.window.HTMLAnchorElement
+  },
   document: { configurable: true, value: dom.window.document },
   navigator: { configurable: true, value: dom.window.navigator },
   requestAnimationFrame: {
