@@ -21,6 +21,14 @@ export default {
   'playground.ocr.task': '認識タスク',
   'playground.ocr.task.placeholder':
     '抽出したいテキスト、表、フィールドを指定してください',
+  'playground.ocr.prompt.plain':
+    '画像内の読み取れる文字をすべて、原文の言語と読む順序を保って抽出してください。説明を加えず、プレーンテキストだけを出力してください。',
+  'playground.ocr.prompt.markdown':
+    '原文の言語、見出しの階層、リスト、表の構造を保ったまま、文書を Markdown に変換してください。',
+  'playground.ocr.prompt.tables':
+    'すべての表を原文の順序で抽出し、表ごとに Markdown 形式で出力してください。列見出しと各セルの内容を保持してください。',
+  'playground.ocr.prompt.json':
+    '文書の内容を有効な JSON 形式で抽出してください。原文の項目名と値を保持し、JSON だけを出力してください。',
   'playground.ocr.template': 'タスクテンプレート',
   'playground.ocr.template.plain': 'プレーンテキストを抽出',
   'playground.ocr.template.markdown': '文書の構造を保持',
@@ -34,8 +42,8 @@ export default {
   'playground.ocr.pagesHint': '例：1-3,5（空欄の場合は先頭の 8 ページ）',
   'playground.ocr.page': '{page} ページ',
   'playground.ocr.fileLimit':
-    '画像 8 枚まで、または PDF 1 ファイル、合計 32 MB まで',
-  'playground.ocr.imageLimit': '画像 8 枚まで、合計 32 MB まで',
+    '画像 8 枚まで、または PDF 1 ファイル、合計 32 MiB まで',
+  'playground.ocr.imageLimit': '画像 8 枚まで、合計 32 MiB まで',
   'playground.ocr.result': '認識結果',
   'playground.ocr.recognizing': '認識中',
   'playground.ocr.clear': 'クリア',

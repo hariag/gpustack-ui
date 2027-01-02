@@ -19,6 +19,14 @@ export default {
   'playground.ocr.task': 'Recognition task',
   'playground.ocr.task.placeholder':
     'Describe the text, tables or fields to extract',
+  'playground.ocr.prompt.plain':
+    'Extract all visible text in reading order. Keep the original language and return only plain text.',
+  'playground.ocr.prompt.markdown':
+    'Convert the document to Markdown. Preserve the original language, heading levels, lists and tables.',
+  'playground.ocr.prompt.tables':
+    'Extract each table in reading order as a Markdown table. Retain column headings and cell contents.',
+  'playground.ocr.prompt.json':
+    'Extract the document as valid JSON. Preserve field names and values in the original language. Return JSON only.',
   'playground.ocr.template': 'Task template',
   'playground.ocr.template.plain': 'Plain text',
   'playground.ocr.template.markdown': 'Preserve structure',
@@ -30,8 +38,8 @@ export default {
   'playground.ocr.pages': 'Page range',
   'playground.ocr.pagesHint': 'e.g. 1-3,5 or leave empty for the first 8 pages',
   'playground.ocr.page': 'Page {page}',
-  'playground.ocr.fileLimit': 'Up to 8 images or 1 PDF, 32 MB total',
-  'playground.ocr.imageLimit': 'Up to 8 images, 32 MB total',
+  'playground.ocr.fileLimit': 'Up to 8 images or 1 PDF, 32 MiB total',
+  'playground.ocr.imageLimit': 'Up to 8 images, 32 MiB total',
   'playground.ocr.result': 'Recognition result',
   'playground.ocr.recognizing': 'Recognizing',
   'playground.ocr.clear': 'Clear',

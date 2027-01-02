@@ -50,12 +50,8 @@ import { mediaCode } from '../view-code/media';
 import { invalidFiles, isPDF, usePreview } from './preview';
 import OCRResult, { type Result } from './result';
 
-const presets = {
-  plain: 'Recognize all visible text and return plain text.',
-  markdown: 'Convert the document to Markdown while preserving its structure.',
-  tables: 'Extract all tables and return them as Markdown tables.',
-  json: 'Extract the document content as structured JSON.'
-};
+const presets = ['plain', 'markdown', 'tables', 'json'] as const;
+type OCRPreset = (typeof presets)[number];
 
 const defaultGeneration = {
   temperature: 0.7,
@@ -82,8 +78,9 @@ export default function OCR() {
   const [range, setRange] = useState('');
   const [fit, setFit] = useState(true);
   const [system, setSystem] = useState('');
-  const [prompt, setPrompt] = useState('');
-  const [preset, setPreset] = useState<keyof typeof presets>();
+  const [manualPrompt, setPrompt] = useState('');
+  const [preset, setPreset] = useState<OCRPreset>();
+  const prompt = preset ? t('prompt.' + preset) : manualPrompt;
   const [gen, setGen] = useState(defaultGeneration);
   const [imageMode, setImageMode] = useState('gundam');
   const [options, setOptions] = useState({
@@ -115,6 +112,7 @@ export default function OCR() {
   useEffect(() => {
     form.setFieldValue('model', name || undefined);
     reset();
+    // These initial instructions are part of the model's task syntax.
     setPrompt(
       profile?.id === 'deepseek'
         ? '<|grounding|>Convert the document to markdown.'
@@ -476,14 +474,11 @@ export default function OCR() {
                         <Select
                           value={preset}
                           placeholder={t('template')}
-                          options={Object.keys(presets).map((value) => ({
+                          options={presets.map((value) => ({
                             value,
                             label: t('template.' + value)
                           }))}
-                          onChange={(v: keyof typeof presets) => {
-                            setPreset(v);
-                            setPrompt(presets[v]);
-                          }}
+                          onChange={setPreset}
                         />
                       </Form.Item>
                       <Form.Item label={t('task')}>

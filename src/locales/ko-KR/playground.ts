@@ -20,6 +20,14 @@ export default {
     '공급자에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요.',
   'playground.ocr.task': '인식 작업',
   'playground.ocr.task.placeholder': '추출할 텍스트, 표 또는 필드를 설명하세요',
+  'playground.ocr.prompt.plain':
+    '이미지에서 읽을 수 있는 모든 글자를 원문의 언어와 읽는 순서에 맞게 추출하세요. 설명 없이 일반 텍스트만 출력하세요.',
+  'playground.ocr.prompt.markdown':
+    '원문의 언어, 제목 계층, 목록 및 표 구조를 유지하면서 문서를 Markdown으로 변환하세요.',
+  'playground.ocr.prompt.tables':
+    '모든 표를 원문에 나오는 순서대로 추출해 각 표를 Markdown 형식으로 출력하세요. 열 제목과 각 셀의 내용을 유지하세요.',
+  'playground.ocr.prompt.json':
+    '문서 내용을 유효한 JSON 형식으로 추출하세요. 원문의 필드 이름과 값을 그대로 유지하고 JSON만 출력하세요.',
   'playground.ocr.template': '작업 템플릿',
   'playground.ocr.template.plain': '일반 텍스트 추출',
   'playground.ocr.template.markdown': '문서 구조 유지',
@@ -32,8 +40,8 @@ export default {
   'playground.ocr.pages': '인식할 페이지',
   'playground.ocr.pagesHint': '예: 1-3,5. 비워 두면 처음 8페이지를 인식합니다.',
   'playground.ocr.page': '{page}페이지',
-  'playground.ocr.fileLimit': '이미지 최대 8장 또는 PDF 1개, 합계 32MB 이하',
-  'playground.ocr.imageLimit': '이미지 최대 8장, 합계 32MB 이하',
+  'playground.ocr.fileLimit': '이미지 최대 8장 또는 PDF 1개, 합계 32MiB 이하',
+  'playground.ocr.imageLimit': '이미지 최대 8장, 합계 32MiB 이하',
   'playground.ocr.result': '인식 결과',
   'playground.ocr.recognizing': '인식 중',
   'playground.ocr.clear': '모두 지우기',

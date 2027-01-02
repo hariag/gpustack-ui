@@ -12,6 +12,14 @@ export default {
   'playground.provider.failed': '服务商未能完成本次请求，请稍后重试。',
   'playground.ocr.task': '识别任务',
   'playground.ocr.task.placeholder': '描述需要提取的文字、表格或字段',
+  'playground.ocr.prompt.plain':
+    '识别图片中的全部可见文字，按原文顺序输出纯文本。保留原文语言，不要添加说明。',
+  'playground.ocr.prompt.markdown':
+    '将文档转换为 Markdown，保留原文语言、标题层级、列表和表格结构。',
+  'playground.ocr.prompt.tables':
+    '按原文顺序提取所有表格，逐表输出为 Markdown，保留表头和单元格内容。',
+  'playground.ocr.prompt.json':
+    '将文档内容提取为有效的 JSON。保留原文的字段名和值，只输出 JSON。',
   'playground.ocr.template': '任务模板',
   'playground.ocr.template.plain': '提取纯文本',
   'playground.ocr.template.markdown': '保留文档结构',
@@ -23,8 +31,8 @@ export default {
   'playground.ocr.pages': '识别页码',
   'playground.ocr.pagesHint': '如 1-3,5，留空默认前 8 页',
   'playground.ocr.page': '第 {page} 页',
-  'playground.ocr.fileLimit': '最多 8 张图片或 1 份 PDF，合计不超过 32 MB',
-  'playground.ocr.imageLimit': '最多 8 张图片，合计不超过 32 MB',
+  'playground.ocr.fileLimit': '最多 8 张图片或 1 份 PDF，合计不超过 32 MiB',
+  'playground.ocr.imageLimit': '最多 8 张图片，合计不超过 32 MiB',
   'playground.ocr.result': '识别结果',
   'playground.ocr.recognizing': '正在识别',
   'playground.ocr.clear': '清空',
