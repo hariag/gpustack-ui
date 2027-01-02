@@ -19,7 +19,6 @@ mock.method(
     return numberToLocaleString.call(this, locales ?? 'en-US', options);
   }
 );
-after(() => mock.restoreAll());
 
 const translations = (messages as any).default ?? messages;
 const element = ({ children, className, ...props }: any) =>
@@ -119,6 +118,48 @@ const {
   sloBoundary
 } = await import('../metrics');
 const { default: PrimaryResult } = await import('../best-points');
+
+// Complete module loading before registering tests. A top-level await midway
+// through registration can lose later cases when Node force-exits a worker.
+mock.module(new URL('../../echarts.ts', import.meta.url).href, {
+  defaultExport: {}
+});
+const { buildStageChartOption } = await import('../stage-chart');
+mock.module(new URL('../stage-chart.tsx', import.meta.url).href, {
+  namedExports: { C: {}, tooltipRows: (_rows: any, header: string) => header }
+});
+const { buildLoadSweepOption } = await import('../load-sweep');
+
+let measuredRows: any[] = [];
+mock.module(new URL('../../../apis/index.ts', import.meta.url).href, {
+  namedExports: { queryBenchmarkResults: async () => measuredRows }
+});
+for (const component of [
+  'config-summary',
+  'running-hint',
+  'validity-alert',
+  'overview',
+  'metrics-result'
+]) {
+  mock.module(new URL(`../${component}.tsx`, import.meta.url).href, {
+    defaultExport: () => null
+  });
+}
+mock.module(new URL('../selected-stage.tsx', import.meta.url).href, {
+  defaultExport: ({ point }: any) =>
+    createElement('pre', { id: 'stage-evidence' }, JSON.stringify(point?.raw))
+});
+mock.module(new URL('../stage-monitoring.tsx', import.meta.url).href, {
+  defaultExport: ({ selected }: any) =>
+    createElement(
+      'pre',
+      { id: 'stage-evidence' },
+      JSON.stringify(selected?.raw)
+    )
+});
+const { default: Summary } = await import('../index');
+
+after(() => mock.restoreAll());
 
 const row = (rate: number, output: number, ttft = 100, ok = 100) =>
   ({
@@ -969,14 +1010,6 @@ test('exact point descriptors distinguish identical loads and null forbids a leg
   );
 });
 
-mock.module(new URL('../../echarts.ts', import.meta.url).href, {
-  defaultExport: {}
-});
-const { buildStageChartOption } = await import('../stage-chart');
-mock.module(new URL('../stage-chart.tsx', import.meta.url).href, {
-  namedExports: { C: {}, tooltipRows: (_rows: any, header: string) => header }
-});
-const { buildLoadSweepOption } = await import('../load-sweep');
 for (const threshold of [1, 500]) {
   test(`main chart latency domain includes a configured ${threshold} ms threshold outside measured values`, () => {
     const points = buildStagePoints([row(16, 1000, 10), row(32, 2000, 20)], {
@@ -1049,34 +1082,6 @@ test('main chart uses total throughput and the configured latency metric, preser
   assert.equal(option.series[1].markLine.data[0].yAxis, 500);
 });
 
-let measuredRows: any[] = [];
-mock.module(new URL('../../../apis/index.ts', import.meta.url).href, {
-  namedExports: { queryBenchmarkResults: async () => measuredRows }
-});
-for (const component of [
-  'config-summary',
-  'running-hint',
-  'validity-alert',
-  'overview',
-  'metrics-result'
-]) {
-  mock.module(new URL(`../${component}.tsx`, import.meta.url).href, {
-    defaultExport: () => null
-  });
-}
-mock.module(new URL('../selected-stage.tsx', import.meta.url).href, {
-  defaultExport: ({ point }: any) =>
-    createElement('pre', { id: 'stage-evidence' }, JSON.stringify(point?.raw))
-});
-mock.module(new URL('../stage-monitoring.tsx', import.meta.url).href, {
-  defaultExport: ({ selected }: any) =>
-    createElement(
-      'pre',
-      { id: 'stage-evidence' },
-      JSON.stringify(selected?.raw)
-    )
-});
-const { default: Summary } = await import('../index');
 test('a sole SLO-failing stage remains inspectable without becoming a primary result', async () => {
   const { JSDOM } = await import('jsdom');
   const { act } = await import('react');
