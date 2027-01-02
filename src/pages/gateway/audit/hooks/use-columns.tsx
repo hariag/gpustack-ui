@@ -236,10 +236,20 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
   const renderMediaCell = (
     title: React.ReactNode,
     children: React.ReactNode,
-    qualifier?: string
+    qualifier?: string,
+    hasDetails = false
   ) => (
-    <Tooltip title={title} styles={{ root: { maxWidth: 'none' } }}>
-      <div className={CellsCss.tokenCell}>
+    <Tooltip
+      title={title}
+      trigger={hasDetails ? ['hover', 'focus'] : undefined}
+      styles={{ root: { maxWidth: 'none' } }}
+    >
+      <div
+        className={CellsCss.tokenCell}
+        role={hasDetails ? 'group' : undefined}
+        aria-label={hasDetails ? qualifier : undefined}
+        tabIndex={hasDetails ? 0 : undefined}
+      >
         <div className={CellsCss.numbers}>{children}</div>
         {qualifier && (
           <div className={CellsCss.mediaQualifier}>{qualifier}</div>
@@ -372,7 +382,9 @@ export const TokenCell: React.FC<{ record: TokenUsage }> = ({ record }) => {
               : '-'}
         </span>
       </>,
-      sourceLabel
+      sourceLabel,
+      // Only recorded sources have field-level details beyond the visible label.
+      Boolean(source?.fields.length)
     );
   }
   const audioCharacters = record.audio_characters ?? 0;
