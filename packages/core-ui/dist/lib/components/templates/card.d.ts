@@ -1,5 +1,7 @@
 import { default as React } from 'react';
 interface CardProps {
+    'aria-label'?: string;
+    'aria-pressed'?: boolean;
     height?: string | number;
     className?: string;
     children?: React.ReactNode;

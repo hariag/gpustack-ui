@@ -85,6 +85,8 @@ var i = r.div.attrs({ className: "template-card-wrapper" })`
 		style: { height: u || "180px" },
 		onClick: x,
 		role: S ? "button" : void 0,
+		"aria-label": S ? r["aria-label"] : void 0,
+		"aria-pressed": S ? r["aria-pressed"] : void 0,
 		tabIndex: S ? 0 : void 0,
 		onKeyDown: S ? (e) => {
 			S && (e.key !== "Enter" && e.key !== " " || e.target === e.currentTarget && (e.preventDefault(), b?.()));

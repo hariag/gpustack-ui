@@ -147,12 +147,12 @@ export default {
   'clusters.addworker.selectGPU': 'GPU ベンダーを選択',
   'clusters.addworker.selectGPU.multiTag': '複数選択',
   'clusters.addworker.selectHardware': 'ハードウェアタイプを選択',
-  'clusters.addworker.selectHardware.subtitle':
-    'このクラスターでワーカーをデプロイするハードウェアの種類をすべて選択してください',
+  'clusters.addworker.selectHardware.subtitle': 'デプロイ先を複数選択できます',
+  'clusters.addworker.cpuNode': 'CPU ノード',
   'clusters.addworker.cpuNode.tips':
-    'GPU のないすべてのノードにワーカーをデプロイします。コントロールプレーンと GPU ノードが同じクラスターにあり、CPU ノードでワーカーを実行しない場合は選択しないでください。',
+    'GPU のないノードにワーカーをデプロイします。コントロールプレーン専用のノードでは選択しないでください。',
   'clusters.addworker.noWorkerSelected.error':
-    'ハードウェアの種類を 1 つ以上選択してください。CPU ノードと GPU ベンダーのどちらも選択しないと、ワーカーはデプロイされません。',
+    'GPU ベンダーを 1 つ以上選択するか、「CPU ノード」を選択してください。どちらも選択しないとワーカーをデプロイできません。',
   'clusters.addworker.checkEnv': '環境を確認',
   'clusters.addworker.checkEnv.cpuOnlyTips':
     'CPU 専用クラスターを登録しています。次のコマンドで、Kubernetes クラスターに準備完了のノードが少なくとも 1 台あることを確認してください。',
@@ -201,12 +201,12 @@ export default {
     '新しいノードを {count} 台クラスターに追加しました。',
   'clusters.create.serverUrl': 'TokenFlash サーバー URL',
   'clusters.create.workerConfig': 'ノード設定',
-  'clusters.chartValues.title': 'チャート値（YAML）',
+  'clusters.chartValues.title': 'Helm チャートの値（YAML）',
   'clusters.chartValues.tip':
-    'TokenFlash の Helm チャート用の値です。チャートと同じキーを使用し、サーバーが導出した値にマージされます。上に専用の項目がない、チャートやサブチャートの設定を指定できます（例：クラスターが既に提供しているコンポーネントを無効にする）。Helm と同様、リストは追記されず、置き換えられます。',
+    '専用の入力欄がない項目は、TokenFlash の Helm チャートまたはサブチャートで定義されているキーで指定します。自動生成された設定はここで指定した値で上書きされ、リストは全体が置き換わります。コンポーネントのインストールを無効にできるのは、クラスターにそのコンポーネントが既にある場合だけです。',
   'clusters.chartValues.reapply.tip':
     'クラスターを保存しても Kubernetes 側は変更されません。「クラスターを登録」を再実行してマニフェストを取得し、再度適用してください。クラスター内の Job がマニフェストの設定と現在の Helm リリースの設定を比較し、差分がある場合にのみアップグレードします。',
-  'clusters.chartValues.doc.chart': 'チャート値',
+  'clusters.chartValues.doc.chart': 'Helm チャートの値',
   'clusters.chartValues.doc.operator': 'Operator のチャート',
   'clusters.chartValues.error.invalidYaml': 'YAML 形式のエラー：{reason}',
   'clusters.chartValues.error.notJson':

@@ -138,11 +138,12 @@ export default {
   'clusters.addworker.selectGPU.multiTag': '可多选',
   'clusters.addworker.selectHardware': '选择硬件类型',
   'clusters.addworker.selectHardware.subtitle':
-    '选择该集群需要部署 Worker 的所有硬件类型',
+    '可多选，按实际需要部署工作节点',
+  'clusters.addworker.cpuNode': 'CPU 节点',
   'clusters.addworker.cpuNode.tips':
-    '在所有没有 GPU 的节点上部署 Worker。若控制平面与 GPU 节点在同一集群，且不希望 CPU 节点上运行 Worker，请不要选中。',
+    '在无 GPU 的节点上部署工作节点。若这些节点仅供控制平面使用，请勿勾选。',
   'clusters.addworker.noWorkerSelected.error':
-    '请至少选择一种硬件类型 —— CPU Node 和 GPU 厂商都不选时，不会部署任何 Worker。',
+    '请选择至少一家 GPU 厂商或勾选「CPU 节点」，否则无法部署工作节点。',
   'clusters.addworker.checkEnv': '检查环境',
   'clusters.addworker.checkEnv.cpuOnlyTips':
     '使用以下命令验证 Kubernetes 集群中至少有一个就绪节点。你正在注册仅 CPU 的集群。',
@@ -190,13 +191,13 @@ export default {
     '已将 {count} 个新节点添加到集群中。',
   'clusters.create.serverUrl': 'TokenFlash 服务端地址',
   'clusters.create.workerConfig': '节点配置',
-  'clusters.chartValues.title': 'Chart Values（YAML）',
+  'clusters.chartValues.title': 'Helm 配置（YAML）',
   'clusters.chartValues.tip':
-    'TokenFlash Helm chart 的 values，key 就是 chart 自己的 key，原样合并到服务端派生的值之上。上面没有对应字段、但 chart 及其子 chart 提供的能力都可以在这里配置 —— 例如关掉集群已自备的组件。与 Helm 一致，list 是整体替换而非追加。',
+    '使用 TokenFlash Helm Chart 或子 Chart 定义的键，补充表单中没有的配置。这里的值会覆盖自动生成的配置，列表会整项替换。仅当集群已安装相应组件时，才可关闭该组件的安装。',
   'clusters.chartValues.reapply.tip':
     '保存设置后，请在「注册集群」中重新获取并应用清单。集群内的 Job 会将清单与当前 Helm 发行版的配置进行比对，仅在存在差异时执行升级。',
-  'clusters.chartValues.doc.chart': 'Chart values',
-  'clusters.chartValues.doc.operator': 'Operator chart',
+  'clusters.chartValues.doc.chart': 'Helm 配置项',
+  'clusters.chartValues.doc.operator': 'Operator 配置项',
   'clusters.chartValues.error.invalidYaml': 'YAML 格式错误：{reason}',
   'clusters.chartValues.error.notJson':
     '{path} 的值不是字符串、数字、布尔、列表或映射 —— YAML 把它解析成了日期或二进制值，无法原样传递。加引号可以让它保持为文本。',
@@ -229,9 +230,9 @@ export default {
   'clusters.addworker.theadNotes-02':
     '平头哥（T-Head）PPU 使用容器设备接口（CDI）进行设备注入，因此需要确保 <span class="bold-text">/var/run/cdi</span> 目录可用以生成 CDI。',
   'clusters.addworker.intelNotes':
-    'Intel GPU 使用 Docker 容器设备接口（CDI）进行设备注入，请确保 Docker 已启用 CDI 且 <span class="bold-text">/var/run/cdi</span> 目录可用以生成 CDI。由于 CDI 策略对整个 Worker 生效，在混合厂商宿主机（例如 Intel + NVIDIA）上，请确保其他厂商也已生成 CDI 规范（如通过 <span class="bold-text">nvidia-ctk</span>）。',
+    'Intel GPU 使用 Docker 容器设备接口（CDI）进行设备注入，请确保 Docker 已启用 CDI 且 <span class="bold-text">/var/run/cdi</span> 目录可用以生成 CDI。由于 CDI 策略对整个工作节点生效，在混合厂商宿主机（例如 Intel + NVIDIA）上，请确保其他厂商也已生成 CDI 规范（如通过 <span class="bold-text">nvidia-ctk</span>）。',
   'clusters.addworker.denglinNotes':
-    '登临 GPU 需要 <span class="bold-text">dlrt</span> 容器运行时。添加 Worker 前请先在 Docker 中注册该运行时；DLRT 会向 Worker 容器注入 DLML 和设备节点。',
+    '登临 GPU 需要 <span class="bold-text">dlrt</span> 容器运行时。添加工作节点前，请先在 Docker 中注册该运行时。DLRT 会向工作节点容器注入 DLML 和设备节点。',
   'clusters.addworker.nvidiaNotes':
     'TokenFlash 内置推理后端依赖 <span class="bold-text">CUDA 12.8</span> 及以上版本，请确保 NVIDIA 驱动版本为 <span class="bold-text">570</span> 或以上。',
   'clusters.volume.confirmExistingPath':
@@ -272,7 +273,7 @@ export default {
   'clusters.imageCredentials.password': '密码',
   'clusters.nodeSelector.title': '节点选择器',
   'clusters.nodeSelector.tip':
-    '应用到每个 worker DaemonSet 的 Pod nodeSelector，只有标签匹配的节点才会被调度运行 worker。',
+    '设置工作节点 DaemonSet 的 Pod 选择器 nodeSelector。只有标签匹配的节点才能运行相应的 Pod。',
   'clusters.operatorImage.title': 'Operator 镜像',
   'clusters.operatorImage.tip':
     'TokenFlash Operator 容器镜像的覆盖值。留空则使用服务端默认值。',

@@ -154,7 +154,7 @@ export const useSupportedGPUList = () => {
       icon: <ProviderImage src={nvidiaLogo} height={18} />
     },
     {
-      label: `AMD `,
+      label: 'AMD',
       hiddenTitle: true,
       description: '',
       value: GPUDriverMap.AMD,
@@ -295,6 +295,7 @@ const SupportedHardware: React.FC<SupportedHardwareProps> = ({
       }))
     : supportedHardPlatforms;
 
+  const cpuLabel = intl.formatMessage({ id: 'clusters.addworker.cpuNode' });
   const GRID_COLS = 5;
 
   // Appended last so GPU vendors keep their order. Only draw the left vertical
@@ -303,7 +304,7 @@ const SupportedHardware: React.FC<SupportedHardwareProps> = ({
     ? [
         ...platformsWithDisabled,
         {
-          label: 'CPU Node',
+          label: cpuLabel,
           hiddenTitle: true,
           value: CPU_NODE_KEY,
           key: CPU_NODE_KEY,
@@ -315,7 +316,9 @@ const SupportedHardware: React.FC<SupportedHardwareProps> = ({
           // Text only — the vendor cards are logos, so an icon here would read
           // as another brand rather than as the odd one out. Bold to carry the
           // weight the logos have.
-          icon: <span style={{ fontSize: 15, fontWeight: 600 }}>CPU Node</span>
+          icon: (
+            <span style={{ fontSize: 15, fontWeight: 600 }}>{cpuLabel}</span>
+          )
         }
       ]
     : platformsWithDisabled;

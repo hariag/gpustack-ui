@@ -103,6 +103,7 @@ interface ProviderCatalogProps {
     label: string;
     key: string;
     locale?: boolean;
+    hiddenTitle?: boolean;
     disabled?: boolean;
     icon?: React.ReactNode;
     description?: string;
@@ -173,37 +174,41 @@ const ProviderCatalog: React.FC<ProviderCatalogProps> = ({
             </Title>
           )}
           <Wrapper $cols={cols}>
-            {items?.map((action) => (
-              <Tooltip
-                title={action.tooltip ?? (showTooltip ? action.label : false)}
-                key={action.key}
-              >
-                <CardBox
-                  className={action.dividerBefore ? 'has-divider' : undefined}
+            {items?.map((action) => {
+              const active = Array.isArray(current)
+                ? current.includes(action.key)
+                : current === action.key;
+              const label = action.locale
+                ? intl.formatMessage({ id: action.label })
+                : action.label;
+              return (
+                <Tooltip
+                  title={action.tooltip ?? (showTooltip ? label : false)}
+                  key={action.key}
                 >
-                  <TemplateCard
-                    height={height}
-                    onClick={() => onSelect?.(action.key as string, action)}
-                    active={
-                      Array.isArray(current)
-                        ? current.includes(action.key)
-                        : current === action.key
-                    }
-                    disabled={action.disabled}
-                    clickable={clickable}
-                    header={renderTitle(action)}
-                    icon={action.icon}
-                  ></TemplateCard>
-                  {(Array.isArray(current)
-                    ? current.includes(action.key)
-                    : current === action.key) && (
-                    <ActiveBadge>
-                      <CheckOutlined />
-                    </ActiveBadge>
-                  )}
-                </CardBox>
-              </Tooltip>
-            ))}
+                  <CardBox
+                    className={action.dividerBefore ? 'has-divider' : undefined}
+                  >
+                    <TemplateCard
+                      height={height}
+                      aria-label={action.hiddenTitle ? label : undefined}
+                      aria-pressed={current == null ? undefined : active}
+                      onClick={() => onSelect?.(action.key as string, action)}
+                      active={active}
+                      disabled={action.disabled}
+                      clickable={clickable}
+                      header={renderTitle(action)}
+                      icon={action.icon}
+                    />
+                    {active && (
+                      <ActiveBadge>
+                        <CheckOutlined />
+                      </ActiveBadge>
+                    )}
+                  </CardBox>
+                </Tooltip>
+              );
+            })}
           </Wrapper>
         </div>
       ))}

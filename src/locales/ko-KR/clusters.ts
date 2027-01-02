@@ -144,11 +144,12 @@ export default {
   'clusters.addworker.selectGPU.multiTag': '복수 선택 가능',
   'clusters.addworker.selectHardware': '하드웨어 유형 선택',
   'clusters.addworker.selectHardware.subtitle':
-    '이 클러스터에 워커를 배포할 모든 하드웨어 유형을 선택하세요',
+    '워커를 배포할 대상을 모두 선택하세요.',
+  'clusters.addworker.cpuNode': 'CPU 노드',
   'clusters.addworker.cpuNode.tips':
-    'GPU가 없는 모든 노드에 워커를 배포합니다. 제어 영역과 GPU 노드가 같은 클러스터에 있고 CPU 노드에 워커를 실행하지 않으려면 선택하지 마세요.',
+    'GPU가 없는 노드에 워커를 배포합니다. 해당 노드가 컨트롤 플레인 전용이면 선택하지 마세요.',
   'clusters.addworker.noWorkerSelected.error':
-    '하드웨어 유형을 하나 이상 선택하세요. CPU 노드와 GPU 제조사를 모두 선택하지 않으면 워커가 배포되지 않습니다.',
+    'GPU 제조사를 하나 이상 선택하거나 ‘CPU 노드’를 선택하세요. 하나도 선택하지 않으면 워커가 배포되지 않습니다.',
   'clusters.addworker.checkEnv': '환경 점검',
   'clusters.addworker.checkEnv.cpuOnlyTips':
     'CPU 전용 클러스터를 등록하고 있습니다. 아래 명령으로 Kubernetes 클러스터에 준비된 노드가 하나 이상 있는지 확인하세요.',
@@ -196,12 +197,12 @@ export default {
     '클러스터에 새 노드 {count}대를 추가했습니다.',
   'clusters.create.serverUrl': 'TokenFlash 서버 URL',
   'clusters.create.workerConfig': '노드 설정',
-  'clusters.chartValues.title': '차트 값(YAML)',
+  'clusters.chartValues.title': 'Helm 차트 값(YAML)',
   'clusters.chartValues.tip':
-    'TokenFlash Helm 차트의 원래 키를 사용하며 서버에서 계산한 값 위에 그대로 병합합니다. 위에 별도 필드가 없는 기능도 차트와 하위 차트에서 지원하면 여기에서 설정할 수 있습니다. 예를 들어 클러스터에 이미 있는 구성 요소를 끌 수 있습니다. Helm과 마찬가지로 목록은 추가되지 않고 전체가 교체됩니다.',
+    '별도 입력란이 없는 항목은 TokenFlash Helm 차트나 하위 차트에 정의된 키로 설정하세요. 여기에 입력한 값은 자동으로 생성된 설정을 덮어쓰며 목록은 통째로 교체됩니다. 구성 요소가 클러스터에 이미 설치된 경우에만 해당 구성 요소의 설치를 비활성화하세요.',
   'clusters.chartValues.reapply.tip':
     '클러스터 설정을 저장해도 Kubernetes는 변경되지 않습니다. ‘클러스터 등록’에서 매니페스트를 다시 받아 적용하세요. 클러스터 내부의 Job이 매니페스트 설정을 실제 릴리스 설정과 비교하여 차이가 있을 때만 업그레이드합니다.',
-  'clusters.chartValues.doc.chart': '차트 값',
+  'clusters.chartValues.doc.chart': 'Helm 차트 값',
   'clusters.chartValues.doc.operator': 'Operator 차트',
   'clusters.chartValues.error.invalidYaml': 'YAML 형식 오류: {reason}',
   'clusters.chartValues.error.notJson':

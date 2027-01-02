@@ -148,11 +148,12 @@ export default {
   'clusters.addworker.selectGPU.multiTag': 'Multi-select',
   'clusters.addworker.selectHardware': 'Select Hardware Type',
   'clusters.addworker.selectHardware.subtitle':
-    'Select every hardware type this cluster should run workers on',
+    'Choose one or more types for your workers.',
+  'clusters.addworker.cpuNode': 'CPU Node',
   'clusters.addworker.cpuNode.tips':
-    'Deploys a worker on every node without a GPU. Leave it unselected when your control plane shares the cluster with the GPU nodes and you do not want workers running on the CPU nodes.',
+    'Deploy a worker on nodes without a GPU. Leave this off if those nodes are reserved for the control plane.',
   'clusters.addworker.noWorkerSelected.error':
-    'Select at least one hardware type — with neither CPU Node nor a GPU vendor selected, no worker would be deployed at all.',
+    'Select at least one GPU vendor or CPU Node to deploy workers.',
   'clusters.addworker.checkEnv': 'Check Environment',
   'clusters.addworker.checkEnv.cpuOnlyTips':
     'Use the following command to verify that the Kubernetes cluster has at least one ready node. You are registering a CPU-only cluster.',
@@ -200,12 +201,12 @@ export default {
     '{count} new workers have been added to the cluster.',
   'clusters.create.serverUrl': 'TokenFlash Server URL',
   'clusters.create.workerConfig': 'Worker Configuration',
-  'clusters.chartValues.title': 'Chart Values (YAML)',
+  'clusters.chartValues.title': 'Helm Chart Values (YAML)',
   'clusters.chartValues.tip':
-    'Values for the TokenFlash Helm chart, keyed exactly as the chart keys them and merged over the values the server derives. Use it to reach anything the chart and its subcharts offer that has no field above — for example turning off a component the cluster already provides. Lists replace rather than append, as in Helm itself.',
+    'Use the keys defined by the TokenFlash Helm chart or its subcharts to configure options without a dedicated field. These values override generated settings. Lists are replaced in full. Only disable an installation when the cluster already provides that component.',
   'clusters.chartValues.reapply.tip':
     'Saving the cluster changes nothing in Kubernetes. Re-run Register Cluster to get the manifest and apply it again — the in-cluster Job compares what the manifest asks for against what the release has installed, and upgrades only on a difference.',
-  'clusters.chartValues.doc.chart': 'Chart values',
+  'clusters.chartValues.doc.chart': 'Helm chart values',
   'clusters.chartValues.doc.operator': 'Operator chart',
   'clusters.chartValues.error.invalidYaml': 'Invalid YAML: {reason}',
   'clusters.chartValues.error.notJson':
