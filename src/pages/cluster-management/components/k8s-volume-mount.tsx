@@ -1,6 +1,11 @@
 import { PageActionType } from '@/config/types';
-import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import {
+  ExclamationCircleFilled,
+  MinusOutlined,
+  PlusOutlined
+} from '@ant-design/icons';
+import {
+  AlertBlockInfo,
   Input as CInput,
   CollapseContainer,
   Checkbox as SealCheckbox,
@@ -10,9 +15,10 @@ import {
 } from '@tokenflash/core-ui';
 import { useIntl } from '@umijs/max';
 import { Button, Flex, Form } from 'antd';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { hostTypeOptions, sourceTypeOptions } from '../config';
+import { useFormContext } from '../config/form-context';
 
 const Label = styled.span`
   display: flex;
@@ -32,15 +38,33 @@ const Title = styled.div`
   padding-bottom: 8px;
 `;
 
-const VolumeMountsForm: React.FC<{ action: PageActionType }> = () => {
+const VolumeMountsForm: React.FC<{
+  action: PageActionType;
+  needsHostPath?: boolean;
+}> = ({ needsHostPath }) => {
+  const { submitAttempted } = useFormContext();
   const form = Form.useFormInstance();
   const intl = useIntl();
   const { getRuleMessage } = useAppUtils();
   const k8sVolumeMounts = Form.useWatch(['k8s_options', 'volumeMounts'], form);
 
   const [collapseKey, setCollapseKey] = useState<Set<number | string>>(
-    new Set()
+    () => new Set(needsHostPath ? [0] : [])
   );
+
+  useEffect(() => {
+    if (!submitAttempted) return;
+    const field = form
+      .getFieldsError()
+      .find(
+        ({ name, errors }) =>
+          name[0] === 'k8s_options' &&
+          name[1] === 'volumeMounts' &&
+          typeof name[2] === 'number' &&
+          errors.length
+      );
+    if (field) setCollapseKey(new Set([Number(field.name[2])]));
+  }, [form, submitAttempted]);
 
   const onToggle = (open: boolean, key: number) => {
     setCollapseKey(open ? new Set([key]) : new Set());
@@ -117,6 +141,16 @@ const VolumeMountsForm: React.FC<{ action: PageActionType }> = () => {
           </Button>
         </div>
       </Title>
+      {needsHostPath && (
+        <AlertBlockInfo
+          type="warning"
+          style={{ marginBottom: 12 }}
+          icon={<ExclamationCircleFilled />}
+          message={intl.formatMessage({
+            id: 'clusters.volume.confirmExistingPath'
+          })}
+        />
+      )}
       <div
         style={{
           display: 'flex',

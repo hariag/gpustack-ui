@@ -163,11 +163,12 @@ moduleMock('../cloud-provider-form.tsx', { defaultExport: () => null });
 moduleMock('../default-registry-field.tsx', { defaultExport: () => null });
 moduleMock('../server-url-field.tsx', { defaultExport: () => null });
 moduleMock('../k8s-pod-spec.tsx', {
-  defaultExport: () => null,
-  ClusterTypeSelector: () => null,
-  K8sOptionsChangeWatcher: () => null,
-  GpuServiceSettingsForm: () => null,
-  OperatorImageForm: () => null
+  defaultExport: Object.assign(() => null, {
+    ClusterTypeSelector: () => null,
+    K8sOptionsChangeWatcher: () => null,
+    GpuServiceSettingsForm: () => null,
+    OperatorImageForm: () => null
+  })
 });
 
 const dom = new JSDOM('<!doctype html><div id="root"></div>');
@@ -424,4 +425,117 @@ test('ClusterForm create (validateFields) blocks invalid YAML, preserves unloade
   });
   assert.deepEqual(validated.worker_config, {});
   assert.equal(workerEditorValidateMessage, '');
+});
+
+test('Kubernetes keeps the reserved data mount across create, restore and edit', async (t) => {
+  const root = createRoot(document.getElementById('root')!);
+  t.after(async () => {
+    await act(async () => root.unmount());
+  });
+  const dataVolume = (path: string) => ({
+    name: 'tokenflash-data-dir',
+    mountPath: '/var/lib/tokenflash',
+    readOnly: false,
+    volumeSource: { hostPath: { path, type: 'DirectoryOrCreate' } }
+  });
+  const existing = dataVolume('/srv/cluster one/data');
+  const extra = {
+    name: 'indexes',
+    mountPath: '/indexes',
+    readOnly: true,
+    volumeSource: {
+      persistentVolumeClaim: { claimName: 'search-pvc', readOnly: true }
+    }
+  };
+  const namespace = 'private-models';
+  const cases = [
+    { name: 'new', action: 'create', currentData: undefined },
+    {
+      name: 'revisited',
+      action: 'create',
+      currentData: { name: 'demo', k8s_options: {} }
+    },
+    { name: 'missing', action: 'edit', currentData: { id: 2, name: 'demo' } },
+    {
+      name: 'empty',
+      action: 'edit',
+      currentData: {
+        id: 3,
+        name: 'demo',
+        k8s_options: { namespace, volumeMounts: [] }
+      }
+    },
+    {
+      name: 'custom',
+      action: 'edit',
+      currentData: {
+        id: 4,
+        name: 'demo',
+        k8s_options: { namespace, volumeMounts: [existing, extra] }
+      }
+    }
+  ] as const;
+  for (const { name, action, currentData } of cases) {
+    resetEditorState();
+    const ref = createRef<any>();
+    const submitted: any[] = [];
+    const snapshot = JSON.stringify(currentData);
+    await act(async () => {
+      root.render(
+        createElement(ClusterForm, {
+          key: name,
+          ref,
+          action: action as any,
+          provider: 'Kubernetes',
+          currentData: currentData as any,
+          credentialList: [],
+          onFinish: (v: any) => submitted.push(v)
+        })
+      );
+    });
+    const store = ref.current.getFieldsValue();
+    const mounts = store.k8s_options.volumeMounts;
+    assert.equal(mounts[0].sourceType, 'hostPath', name);
+    if (name === 'custom')
+      assert.equal(mounts[1].sourceType, 'persistentVolumeClaim');
+    const needsPath = name === 'missing' || name === 'empty';
+    assert.equal(
+      lastCollapseActiveKeys.includes('advanceConfig'),
+      needsPath,
+      name
+    );
+    if (needsPath) {
+      assert.equal(mounts[0].volumeSource.hostPath.path, '', name);
+      await act(async () =>
+        ref.current.setFieldsValue({
+          k8s_options: {
+            ...store.k8s_options,
+            volumeMounts: [{ ...existing, sourceType: 'hostPath' }]
+          }
+        })
+      );
+    }
+    let payload: any;
+    if (action === 'edit') {
+      await act(async () => ref.current.submit());
+      assert.equal(submitted.length, 1, name);
+      payload = submitted[0];
+    } else {
+      await act(async () => {
+        payload = await ref.current.validateFields();
+      });
+    }
+    assert.deepEqual(
+      payload.k8s_options.volumeMounts,
+      name === 'custom'
+        ? [existing, extra]
+        : needsPath
+          ? [existing]
+          : [dataVolume('/var/lib/tokenflash')],
+      name
+    );
+    if (name === 'custom' || name === 'empty')
+      assert.equal(payload.k8s_options.namespace, namespace);
+    assert.equal(JSON.stringify(currentData), snapshot, name);
+  }
 });

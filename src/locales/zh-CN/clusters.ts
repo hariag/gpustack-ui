@@ -173,6 +173,8 @@ export default {
     '登临 GPU 需要 <span class="bold-text">dlrt</span> 容器运行时。添加 Worker 前请先在 Docker 中注册该运行时；DLRT 会向 Worker 容器注入 DLML 和设备节点。',
   'clusters.addworker.nvidiaNotes':
     'TokenFlash 内置推理后端依赖 <span class="bold-text">CUDA 12.8</span> 及以上版本，请确保 NVIDIA 驱动版本为 <span class="bold-text">570</span> 或以上。',
+  'clusters.volume.confirmExistingPath':
+    '此集群尚未记录数据卷。请核对各节点的实际数据目录并填写主机路径。保存设置不会迁移文件。',
   'clusters.volume.title': '卷挂载',
   'clusters.volume.name': '卷名称',
   'clusters.volume.mountPath': '容器内路径',

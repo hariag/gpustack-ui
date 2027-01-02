@@ -49,6 +49,21 @@ type AddModalProps = {
   onK8sOptionsChange?: (changed: boolean) => void;
   ref?: any;
 };
+// The container path is fixed. A legacy cluster without a recorded mount must
+// get its actual host path from the operator, never a guessed empty directory.
+const dataVolume = (existing: boolean) => ({
+  name: 'tokenflash-data-dir',
+  mountPath: '/var/lib/tokenflash',
+  readOnly: false,
+  sourceType: 'hostPath',
+  volumeSource: {
+    hostPath: {
+      path: existing ? '' : '/var/lib/tokenflash',
+      type: 'DirectoryOrCreate'
+    }
+  }
+});
+
 const ClusterForm: React.FC<AddModalProps> = forwardRef(
   (
     {
@@ -66,7 +81,14 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
   ) => {
     const [form] = Form.useForm();
     const intl = useIntl();
-    const [activeKey, setActiveKey] = React.useState<string[]>([]);
+    const needsHostPath =
+      provider === ProviderValueMap.Kubernetes &&
+      action === PageAction.EDIT &&
+      !!currentData &&
+      !currentData.k8s_options?.volumeMounts?.length;
+    const [activeKey, setActiveKey] = React.useState<string[]>(() =>
+      needsHostPath ? ['advanceConfig'] : []
+    );
     // Chart Values are edited in monaco, outside the form store, so the
     // watcher below is told about them rather than watching for them.
     const [chartValuesDirty, setChartValuesDirty] = useState(false);
@@ -142,6 +164,12 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
 
       if (provider === ProviderValueMap.Kubernetes) {
         next.helmValues = helmValues ?? null;
+        if (Array.isArray(next.volumeMounts)) {
+          // The selector is derived from volumeSource. It isn't part of the API.
+          next.volumeMounts = next.volumeMounts.map(
+            ({ sourceType, ...mount }: any) => mount
+          );
+        }
       }
 
       // "model" clusters must not carry GPU-instance config. The field's UI is
@@ -205,51 +233,35 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
       );
     };
 
+    const registry = currentData
+      ? undefined
+      : systemConfig?.system_default_container_registry;
     useEffect(() => {
-      if (currentData) {
-        const volumeMounts = currentData?.k8s_options?.volumeMounts || [];
-        const realVolumeList = (volumeMounts || []).map(
-          (item: any, index: number) => ({
-            ...item,
-            sourceType: Object.keys(item.volumeSource || {})[0] || 'hostPath'
-          })
-        );
-        form.setFieldsValue({
-          ...currentData,
-          k8s_options: {
-            ...(currentData?.k8s_options || {}),
-            volumeMounts: realVolumeList
-          }
-        });
-      } else {
-        const defaultRegistry = systemConfig?.system_default_container_registry;
-        form.setFieldsValue({
-          k8s_options: {
-            volumeMounts: [
-              {
-                name: 'tokenflash-data-dir',
-                mountPath: '/var/lib/tokenflash',
-                readOnly: false,
-                sourceType: 'hostPath',
-                volumeSource: {
-                  hostPath: {
-                    path: '/var/lib/tokenflash',
-                    type: 'DirectoryOrCreate'
-                  }
-                }
-              }
-            ],
-            ...(defaultRegistry
-              ? {
-                  imageCredentials: [
-                    { registry: defaultRegistry, username: '', password: '' }
-                  ]
-                }
-              : {})
-          }
-        });
+      if (provider !== ProviderValueMap.Kubernetes) {
+        if (currentData) form.setFieldsValue(currentData);
+        return;
       }
-    }, [currentData, systemConfig?.system_default_container_registry]);
+      const mounts = currentData?.k8s_options?.volumeMounts;
+      form.setFieldsValue({
+        ...currentData,
+        k8s_options: {
+          ...(currentData?.k8s_options || {}),
+          volumeMounts: mounts?.length
+            ? mounts.map((item) => ({
+                ...item,
+                sourceType:
+                  Object.entries(item.volumeSource || {}).find(
+                    ([, source]) => source != null
+                  )?.[0] ?? 'hostPath'
+              }))
+            : [dataVolume(needsHostPath)],
+          ...(registry
+            ? { imageCredentials: [{ registry, username: '', password: '' }] }
+            : {})
+        }
+      });
+      if (needsHostPath) revealAdvanced();
+    }, [currentData, form, provider, registry, needsHostPath]);
 
     useImperativeHandle(ref, () => ({
       resetFields: () => {
@@ -346,6 +358,13 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
 
     const handleOnFinishFailed = (errorInfo: any) => {
       setSubmitAttempted(true);
+      if (
+        errorInfo?.errorFields?.some(
+          (field: any) => field.name?.[0] === 'k8s_options'
+        )
+      ) {
+        revealAdvanced();
+      }
       onFinishFailed?.(errorInfo);
     };
 
@@ -446,6 +465,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
                     )}
                     {provider === ProviderValueMap.Kubernetes && (
                       <K8sAdvancedOptions
+                        needsHostPath={needsHostPath}
                         key={currentData?.id ?? 'new'}
                         action={action}
                       ></K8sAdvancedOptions>

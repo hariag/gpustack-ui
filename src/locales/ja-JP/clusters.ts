@@ -181,6 +181,8 @@ export default {
     'Denglin GPU には <span class="bold-text">dlrt</span> コンテナランタイムが必要です。ワーカーノードを追加する前に Docker に登録してください。DLRT は DLML とデバイスノードをワーカーノードコンテナに注入します。',
   'clusters.addworker.nvidiaNotes':
     'TokenFlash の組み込み推論バックエンドには <span class="bold-text">CUDA 12.8</span> 以降が必要です。NVIDIA ドライバーがバージョン <span class="bold-text">570</span> 以降であることを確認してください。',
+  'clusters.volume.confirmExistingPath':
+    'このクラスターにはデータボリュームが登録されていません。各ノードのデータディレクトリを確認し、ホストパスを入力してください。設定を保存してもファイルは移動しません。',
   'clusters.volume.title': 'ボリュームマウント',
   'clusters.volume.name': 'ボリューム名',
   'clusters.volume.mountPath': 'コンテナ内のパス',

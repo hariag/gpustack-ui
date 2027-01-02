@@ -429,11 +429,12 @@ export const K8sOptionsChangeWatcher: React.FC<{
 // Kubernetes-specific options that live inside the cluster's advanced section.
 const K8sAdvancedOptions: React.FC<{
   action: PageActionType;
-}> = ({ action }) => {
+  needsHostPath?: boolean;
+}> = ({ action, needsHostPath }) => {
   return (
     <>
       <NamespaceForm />
-      <K8SVolumeMount action={action}></K8SVolumeMount>
+      <K8SVolumeMount action={action} needsHostPath={needsHostPath} />
       <ImageCredential />
       <NodeSelectorForm />
     </>

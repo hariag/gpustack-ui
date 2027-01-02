@@ -176,6 +176,8 @@ export default {
     'Denglin GPU에는 <span class="bold-text">dlrt</span> 컨테이너 런타임이 필요합니다. 워커를 추가하기 전에 Docker에 등록하세요. DLRT가 워커 컨테이너에 DLML과 장치 노드를 주입합니다.',
   'clusters.addworker.nvidiaNotes':
     'TokenFlash 내장 추론 백엔드에는 <span class="bold-text">CUDA 12.8</span> 이상이 필요합니다. NVIDIA 드라이버가 <span class="bold-text">570</span> 이상인지 확인하세요.',
+  'clusters.volume.confirmExistingPath':
+    '이 클러스터에 등록된 데이터 볼륨이 없습니다. 각 노드의 실제 데이터 디렉터리를 확인하고 호스트 경로를 입력하세요. 설정을 저장해도 파일은 이동하지 않습니다.',
   'clusters.volume.title': '볼륨 마운트',
   'clusters.volume.name': '볼륨 이름',
   'clusters.volume.mountPath': '컨테이너 내부 경로',

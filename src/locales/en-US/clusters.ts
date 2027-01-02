@@ -179,6 +179,8 @@ export default {
     'Denglin GPU requires the <span class="bold-text">dlrt</span> container runtime. Register it with Docker before adding the worker; DLRT injects DLML and device nodes into the worker container.',
   'clusters.addworker.nvidiaNotes':
     'The built-in inference backends in TokenFlash require <span class="bold-text">CUDA 12.8+</span>. Please ensure your NVIDIA driver version is <span class="bold-text">570</span> or newer.',
+  'clusters.volume.confirmExistingPath':
+    'No data volume is recorded for this cluster. Verify the data directory on each node and enter the host path. Saving these settings does not move files.',
   'clusters.volume.title': 'Volume Mounts',
   'clusters.volume.name': 'Volume Name',
   'clusters.volume.mountPath': 'Container Path',
