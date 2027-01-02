@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import enAssistant from '../en-US/assistant';
+import jaAssistant from '../ja-JP/assistant';
 import langConfigMap from '../lang-config-map';
 import { getUiLocale, isUiLocale, resolveUiLocale } from '../ui-locale';
+import zhAssistant from '../zh-CN/assistant';
 
 test('the console offers Simplified Chinese, Japanese and English in order', () => {
   assert.deepEqual(Object.keys(langConfigMap), ['zh-CN', 'ja-JP', 'en-US']);
@@ -60,5 +63,14 @@ test('stale saved locale is migrated once and read-only storage is tolerated', (
   } finally {
     if (previous) Object.defineProperty(globalThis, 'window', previous);
     else Reflect.deleteProperty(globalThis, 'window');
+  }
+});
+
+test('the assistant offers the same three languages and automatic replies', () => {
+  for (const labels of [zhAssistant, jaAssistant, enAssistant]) {
+    assert.ok(labels['assistant.hub.auto']);
+    assert.equal(labels['assistant.hub.zh'], '中文');
+    assert.equal(labels['assistant.hub.ja'], '日本語');
+    assert.equal(labels['assistant.hub.en'], 'English');
   }
 });

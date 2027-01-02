@@ -81,6 +81,7 @@ export default {
   'assistant.hub.language': '回答言語',
   'assistant.hub.auto': '自動',
   'assistant.hub.zh': '中文',
+  'assistant.hub.ja': '日本語',
   'assistant.hub.en': 'English',
   'assistant.hub.frequent': 'よく使うスキル',
   'assistant.hub.keepFor': '保持期間',
