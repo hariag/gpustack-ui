@@ -8,8 +8,6 @@ for (const [locale, prefix] of [
   ['en-US', ''],
   ['zh-CN', 'zh/'],
   ['ja-JP', 'ja/'],
-  ['ru-RU', 'ru/'],
-  ['tr-TR', 'tr/'],
   ['de-DE', ''],
   ['', '']
 ]) {
@@ -37,13 +35,13 @@ test('relative documentation keeps page paths, queries, and fragments', () => {
   assert.equal(
     getDocumentationUrl(
       'troubleshooting/?h=reset#reset-admin-password',
-      'ru-RU'
+      'ja-JP'
     ),
-    '/help/ru/troubleshooting/?h=reset#reset-admin-password'
+    '/help/ja/troubleshooting/?h=reset#reset-admin-password'
   );
   assert.equal(
-    getDocumentationUrl('image-selector/', 'tr-TR'),
-    '/help/tr/image-selector/'
+    getDocumentationUrl('image-selector/', 'zh-CN'),
+    '/help/zh/image-selector/'
   );
 });
 
@@ -58,8 +56,6 @@ for (const path of [
       ['en-US', ''],
       ['zh-CN', 'zh/'],
       ['ja-JP', 'ja/'],
-      ['ru-RU', 'ru/'],
-      ['tr-TR', 'tr/'],
       ['de-DE', '']
     ]) {
       assert.equal(getDocumentationUrl(path, locale), `/help/${prefix}${path}`);
@@ -75,8 +71,8 @@ test('shared documentation entries keep their page, query, and fragment', () => 
 
 test('a documentation root preserves its query and fragment', () => {
   assert.equal(
-    getDocumentationUrl('?q=GPU%20memory#overview', 'ru-RU'),
-    '/help/ru/?q=GPU%20memory#overview'
+    getDocumentationUrl('?q=GPU%20memory#overview', 'ja-JP'),
+    '/help/ja/?q=GPU%20memory#overview'
   );
-  assert.equal(getDocumentationUrl('#overview', 'tr-TR'), '/help/tr/#overview');
+  assert.equal(getDocumentationUrl('#overview', 'zh-CN'), '/help/zh/#overview');
 });

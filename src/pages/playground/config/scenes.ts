@@ -52,40 +52,6 @@ const scenes: Record<string, Scene[]> = {
       '紺の背景。扇形の透明な光ファイバーの先端が青緑色に光る。浅い被写界深度のマクロ写真。文字なし。',
       '透明な光ファイバーを青緑の光が左から右に進む。先端が順番に光る。背景は紺色、マクロ撮影、文字なし。'
     ]
-  ],
-  'ru-RU': [
-    [
-      'Мини-ЦОД',
-      'Две миниатюрные синие серверные стойки на белом подиуме. Металл, мягкое освещение и длинные тени. Изометрия, без текста.',
-      'Камера плавно движется по проходу миниатюрного ЦОД. Синие индикаторы загораются по очереди. Без текста.'
-    ],
-    [
-      'Робот на смене',
-      'Круглый белый робот рядом с сервером. Голубые глаза за чёрным стеклом и золотая молния на голове. Матовая керамика, без текста.',
-      'Белый робот наклоняет голову и моргает. На голове светится маленькая золотая молния. Неподвижная камера, без текста.'
-    ],
-    [
-      'Световой импульс',
-      'На тёмно-синем фоне светятся голубые точки на концах прозрачных оптоволоконных нитей. Макросъёмка, без текста.',
-      'Голубой импульс движется по оптоволокну слева направо. Концы нитей загораются по очереди. Макросъёмка, без текста.'
-    ]
-  ],
-  'tr-TR': [
-    [
-      'Mini veri merkezi',
-      'Beyaz bir kaide üzerinde iki minyatür mavi sunucu kabini. Fırçalanmış metal ve yumuşak gölgeler. İzometrik ürün fotoğrafı, yazısız.',
-      'Kamera minyatür sunucu koridorunda yavaşça ilerlerken mavi ışıklar sırayla yanıyor. Tek plan, yazısız.'
-    ],
-    [
-      'Nöbetçi robot',
-      'Sunucunun yanında beyaz, yuvarlak bir robot. Siyah camın arkasında gülümseyen mavi gözler, başında altın bir şimşek. Mat seramik, yazısız.',
-      'Beyaz robot başını eğip gözlerini kırpıyor ve başındaki altın şimşek parlıyor. Sabit kamera, yazısız.'
-    ],
-    [
-      'Işık darbesi',
-      'Lacivert arka planda saydam optik liflerin uçlarında mavi ışık noktaları. Sığ alan derinliği, makro çekim, yazısız.',
-      'Turkuaz ışık darbesi saydam optik liflerde soldan sağa ilerliyor. Lif uçları sırayla parlıyor. Makro çekim, yazısız.'
-    ]
   ]
 };
 

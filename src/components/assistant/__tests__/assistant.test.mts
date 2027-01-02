@@ -2334,9 +2334,7 @@ const menuOption = (key: string) =>
 for (const [lang, image, file, link] of [
   ['en-US', 'screenshot', 'documents', 'address'],
   ['zh-CN', '截图', '文档', '网址'],
-  ['ja-JP', 'スクリーンショット', '文書', 'アドレス'],
-  ['ru-RU', 'скриншот', 'документ', 'адрес'],
-  ['tr-TR', 'resim', 'belge', 'BAĞLANTI']
+  ['ja-JP', 'スクリーンショット', '文書', 'アドレス']
 ]) {
   test(`filters slash commands with ${lang} keywords and technical terms`, async (t) => {
     const { default: translations } = await import(

@@ -4,15 +4,11 @@ import english from '../../../../../locales/en-US/menu';
 import englishMonitoring from '../../../../../locales/en-US/model-monitoring';
 import japanese from '../../../../../locales/ja-JP/menu';
 import japaneseMonitoring from '../../../../../locales/ja-JP/model-monitoring';
-import russian from '../../../../../locales/ru-RU/menu';
-import russianMonitoring from '../../../../../locales/ru-RU/model-monitoring';
-import turkish from '../../../../../locales/tr-TR/menu';
-import turkishMonitoring from '../../../../../locales/tr-TR/model-monitoring';
 import chinese from '../../../../../locales/zh-CN/menu';
 import chineseMonitoring from '../../../../../locales/zh-CN/model-monitoring';
 
 test('the native model detail route has a translated document/menu title in each shipped locale', () => {
-  for (const messages of [english, japanese, russian, turkish, chinese]) {
+  for (const messages of [english, japanese, chinese]) {
     const title = (messages as Record<string, string>)[
       'menu.models.deploymentDetail'
     ];
@@ -27,8 +23,7 @@ test('generic monitoring explanations do not include PD-specific instructions', 
   for (const messages of [
     englishMonitoring,
     japaneseMonitoring,
-    russianMonitoring,
-    turkishMonitoring,
+
     chineseMonitoring
   ]) {
     for (const key of ['statisticsExplanation', 'phaseNote', 'help.ttft']) {
@@ -45,8 +40,7 @@ test('generic missing-data messages are consistent and explain observed zero sep
   for (const messages of [
     englishMonitoring,
     japaneseMonitoring,
-    russianMonitoring,
-    turkishMonitoring,
+
     chineseMonitoring
   ]) {
     const values = messages as Record<string, string>;
@@ -66,8 +60,7 @@ test('single-value overview latency text uses P99 while complete percentile stat
   for (const messages of [
     englishMonitoring,
     japaneseMonitoring,
-    russianMonitoring,
-    turkishMonitoring,
+
     chineseMonitoring
   ]) {
     const values = messages as Record<string, string>;

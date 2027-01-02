@@ -73,7 +73,7 @@ export const ProfileLabelMap = {
 // These entries used to key off an older preset set (Latency / Throughput /
 // Long Context / ...) that no longer exists, so nothing ever matched: `tips`
 // resolved to '' and the selector fell back to the yaml `description` — i.e. the
-// blurb was English in all five languages.
+// blurb was English in all supported languages.
 export const profileOptions = [
   {
     tips: 'benchmark.form.profile.maxThroughput.tips',

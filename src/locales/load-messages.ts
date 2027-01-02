@@ -2,6 +2,7 @@ import { ensurePluginLocale } from '@/plugins/locale-merger';
 import { getLocale } from '@umijs/max';
 import defaultMessages from './en-US';
 import { registerMessages } from './registry';
+import { isUiLocale } from './ui-locale';
 
 /**
  * Locales Umi still bundles eagerly, via the require.context merge their barrels
@@ -13,27 +14,21 @@ import { registerMessages } from './registry';
 const EAGER_LOCALES = ['en-US', 'zh-CN'];
 
 /**
- * 'lazy-once' collapses one language's 21 files into a single async chunk, so
+ * 'lazy-once' collapses one language's files into a single async chunk, so
  * switching to Japanese fetches Japanese alone. Written out one entry per
  * language because require.context needs a statically analysable path — building
  * the path from a template literal would defeat the split entirely.
  */
 const contexts: Record<string, () => any> = {
   // @ts-ignore
-  'ja-JP': () => require.context('./ja-JP', false, /\.ts$/, 'lazy-once'),
-  // @ts-ignore
-  'ru-RU': () => require.context('./ru-RU', false, /\.ts$/, 'lazy-once'),
-  // @ts-ignore
-  'tr-TR': () => require.context('./tr-TR', false, /\.ts$/, 'lazy-once')
+  'ja-JP': () => require.context('./ja-JP', false, /\.ts$/, 'lazy-once')
 };
 
 const loaded = new Set<string>(EAGER_LOCALES);
 
 /**
  * Registers the host's own messages for `locale`, fetching its chunk the first
- * time it is asked for. An unknown locale — `getLocale()` falls back to
- * `navigator.language`, which need not be one we ship — is a no-op, same as
- * before.
+ * time it is asked for. Only enabled languages can reach this loader.
  */
 const ensureHostMessages = async (locale: string) => {
   if (loaded.has(locale) || !contexts[locale]) {
@@ -78,6 +73,7 @@ const ensureHostMessages = async (locale: string) => {
  * there. By the time a user switches languages, both halves are live.
  */
 export const ensureLocaleMessages = async (locale: string) => {
+  if (!isUiLocale(locale)) return false;
   const [host, plugin] = await Promise.all([
     ensureHostMessages(locale),
     ensurePluginLocale(locale)

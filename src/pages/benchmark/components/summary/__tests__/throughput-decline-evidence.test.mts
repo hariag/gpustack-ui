@@ -99,10 +99,10 @@ test('fixed-rate SLO shortfall warning explains the two rates and capacity exclu
 test('fixed-rate SLO warning rounds only the achieved rate in the active locale', () => {
   reset();
   detail.load_type = 'fixed_rate';
-  locale = 'ru-RU';
+  locale = 'ja-JP';
   try {
     for (const [offered, achieved, formatted] of [
-      [100, 10.127846, '10,13'],
+      [100, 10.127846, '10.13'],
       [0.001, 0.000123456, '0']
     ] as const) {
       detail.validity.warnings = [

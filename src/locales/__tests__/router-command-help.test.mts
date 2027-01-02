@@ -9,7 +9,7 @@ const { createIntl } = require(
   })
 );
 const translations = await Promise.all(
-  ['en-US', 'zh-CN', 'ja-JP', 'ru-RU', 'tr-TR'].map(async (locale) => ({
+  ['en-US', 'zh-CN', 'ja-JP'].map(async (locale) => ({
     locale,
     messages: (await import(`../${locale}/models.ts`)).default
   }))

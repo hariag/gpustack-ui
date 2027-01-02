@@ -240,7 +240,7 @@ export const sourceTypeOptions = [
 // the whole vocabulary the server now ships. The rest are kept on purpose:
 // this is keyed by a layer's **canonical name**, so an operator who adds a
 // layer and calls it `accelerator_domain`, `switch`, `zone` or `region` gets a
-// translated column header for free, in five languages, at no cost to us. An
+// translated column header for free, in every supported language, at no cost to us. An
 // entry here asserts nothing about whether the server knows the field; it only
 // says "if this name turns up, here is what to call it".
 //

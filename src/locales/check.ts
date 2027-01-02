@@ -24,21 +24,18 @@ const existingEntries = new Set(fs.readdirSync(localesDir));
 
 const errors: string[] = [];
 
-// ================ check if all locales are correctly named  start ====================
-Object.values(langConfigMap).forEach(({ lang }) => {
-  const expectedDir = lang;
-  const expectedFile = `${lang}.ts`;
-
-  const dirExists = existingEntries.has(expectedDir);
-  const fileExists = existingEntries.has(expectedFile);
-
-  if (dirExists || fileExists) {
-    if (!dirExists) errors.push(`❌ Missing directory: '${expectedDir}/'`);
-    if (!fileExists) errors.push(`❌ Missing file: '${expectedFile}'`);
+const available = new Set(Object.keys(langConfigMap));
+for (const lang of available) {
+  for (const entry of [lang, lang + '.ts']) {
+    if (!existingEntries.has(entry))
+      errors.push('Missing locale entry: ' + entry);
   }
-});
-
-// ================ check if all locales are correctly named  end ====================
+}
+for (const entry of existingEntries) {
+  const tag = /^([a-z]{2}-[A-Z]{2})(?:\.ts)?$/.exec(entry)?.[1];
+  if (tag && !available.has(tag))
+    errors.push('Unexpected locale entry: ' + entry);
+}
 
 const baseLang = 'en-US'; // standard language
 const fileExt = '.ts';

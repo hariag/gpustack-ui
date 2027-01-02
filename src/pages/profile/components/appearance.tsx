@@ -88,7 +88,10 @@ const Appearance: React.FC = () => {
   const { setTheme, userSettings } = useUserSettings();
   const intl = useIntl();
   const { styles } = useStyles();
-  const allLocals = getAllLocales();
+  const loadedLocales = getAllLocales();
+  const allLocals = Object.keys(langConfigMap).filter((key) =>
+    loadedLocales.includes(key)
+  );
 
   const themeOptions: { value: PreviewMode; label: string }[] = [
     {

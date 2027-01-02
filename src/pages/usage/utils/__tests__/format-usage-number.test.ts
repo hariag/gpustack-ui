@@ -10,6 +10,6 @@ test('usage readings keep real zeros and distinguish missing values', () => {
 test('labels retain exact token counts and flag tiny positive amounts', () => {
   assert.equal(formatUsageNumber(17107, 'zh-CN'), '17,107');
   assert.equal(formatUsageNumber(0.001, 'zh-CN', ' h'), '<0.01 h');
-  assert.equal(formatUsageNumber(0.004, 'tr-TR'), '<0,01');
+  assert.equal(formatUsageNumber(0.004, 'ja-JP'), '<0.01');
   assert.equal(formatUsageNumber(1.234, 'zh-CN'), '1.23');
 });

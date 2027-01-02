@@ -11,7 +11,7 @@ Object.defineProperties(globalThis, {
 });
 after(() => dom.window.close());
 const localeMessages = await Promise.all(
-  ['en-US', 'zh-CN', 'ja-JP', 'ru-RU', 'tr-TR'].map(async (locale) => ({
+  ['en-US', 'zh-CN', 'ja-JP'].map(async (locale) => ({
     locale,
     messages: (await import(`@/locales/${locale}/resources.ts`)).default
   }))

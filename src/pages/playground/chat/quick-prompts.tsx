@@ -41,24 +41,6 @@ const copy: Record<string, StarterCopy> = {
       '120、95、145 ミリ秒の平均応答時間を Python で求めてください。',
       '次の運用通知を英訳してください。新しいレプリカの準備が整い、段階的にトラフィックを切り替えています。'
     ]
-  },
-  'ru-RU': {
-    title: 'Начните диалог',
-    description: 'Введите сообщение или выберите пример для редактирования.',
-    prompts: [
-      'Объясни пакетную обработку запросов на примере сортировки посылок.',
-      'На Python вычисли среднюю задержку для запросов длительностью 120, 95 и 145 мс.',
-      'Переведи на английский сообщение о том, что новая реплика готова и трафик переключается поэтапно.'
-    ]
-  },
-  'tr-TR': {
-    title: 'Sohbet başlatın',
-    description: 'Bir mesaj yazın veya düzenlemek için bir örnek seçin.',
-    prompts: [
-      'Kargo ayrıştırma örneğiyle çıkarım isteklerinin neden toplu işlendiğini açıkla.',
-      '120, 95 ve 145 ms süren üç isteğin ortalama süresini Python ile hesapla.',
-      'Yeni replikanın hazır olduğunu ve trafiğin kademeli olarak aktarıldığını İngilizce duyur.'
-    ]
   }
 };
 

@@ -33,8 +33,6 @@ test('page documentation follows the active UI locale on every render', () => {
     ['en-US', ''],
     ['zh-CN', 'zh/'],
     ['ja-JP', 'ja/'],
-    ['ru-RU', 'ru/'],
-    ['tr-TR', 'tr/'],
     ['fr-FR', '']
   ]) {
     locale = language;

@@ -5,7 +5,7 @@ import { getTokenFlashPlugin } from './index';
 /**
  * Fetches the plugin's pack for `locale` when the plugin keeps that language out
  * of its bundled `locales` — the enterprise plugin ships en-US and zh-CN inline
- * and leaves ja-JP / ru-RU / tr-TR to an async chunk each, matching what the host
+ * and leaves ja-JP in a separate async chunk, matching what the host
  * does in src/locales/load-messages.ts. Resolves to whether the language is
  * usable, so `ensureLocaleMessages` can hold a switch back on a failed fetch.
  *

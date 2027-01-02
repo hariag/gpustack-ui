@@ -412,8 +412,6 @@ test('parameter hints follow the router executable while engine roles retain eng
       ['en-US', ''],
       ['zh-CN', 'zh/'],
       ['ja-JP', 'ja/'],
-      ['ru-RU', 'ru/'],
-      ['tr-TR', 'tr/'],
       ['fr-FR', '']
     ]) {
       locale = language;

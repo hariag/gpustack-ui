@@ -645,7 +645,7 @@ test('public language changes wait for lazy messages and preserve the mounted pa
 
     loadLocale = async () => false;
     await assert.rejects(
-      publicContext.locale.setLocale('ru-RU', false),
+      publicContext.locale.setLocale('en-US', false),
       /Locale messages unavailable/
     );
     assert.equal(setLocale.mock.callCount(), 1);

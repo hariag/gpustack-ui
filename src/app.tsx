@@ -5,7 +5,6 @@ import {
   setCapabilitiesSnapshot
 } from '@/atoms/capabilities';
 import { userSettingsHelperAtom } from '@/atoms/settings';
-import { hydrateTenantContext } from '@/tenant/atoms';
 import { TokenFlashVersionAtom, UpdateCheckAtom, userAtom } from '@/atoms/user';
 import { setAtomStorage } from '@/atoms/utils';
 import DocumentLanguage from '@/components/document-language';
@@ -14,6 +13,7 @@ import { DEFAULT_ENTER_PAGE, TOKENFLASH_API_BASE_URL } from '@/config/settings';
 import { COLOR_PRIMARY } from '@/config/theme/constants';
 import ErrorBoundary from '@/layouts/error-boundary';
 import { ensureCurrentLocaleMessages } from '@/locales/load-messages';
+import { getUiLocale } from '@/locales/ui-locale';
 import { canInitializeConsole, getTokenFlashPlugin } from '@/plugins';
 import { enterprisePluginReady } from '@/plugins/enterprise-ready';
 import { TokenFlashPluginManager } from '@/plugins/manager';
@@ -29,6 +29,7 @@ import {
   fetchSystemConfig,
   getSchedulerValidationSession
 } from '@/services/system/query-system-config';
+import { hydrateTenantContext } from '@/tenant/atoms';
 import { isOnline } from '@/utils';
 import {
   markInitialStateProbed,
@@ -268,14 +269,10 @@ export const request: RequestConfig = {
   }
 };
 
+export const locale = { getLocale: getUiLocale };
+
 export function render(oldRender: () => void) {
-  // ja-JP / ru-RU / tr-TR messages live in async chunks (src/locales/load-messages.ts),
-  // so the active one has to be registered before the tree mounts — otherwise the
-  // first paint renders raw message keys and then swaps them out. en-US and zh-CN
-  // are still bundled, so those two resolve without touching the network and mount
-  // as immediately as they did before. finally(), not then(): ensureCurrentLocaleMessages
-  // already falls back to the bundled English copy on a failed fetch, and the app
-  // has to start regardless.
+  // Load the Japanese chunk before first paint. The other languages are bundled.
   ensureCurrentLocaleMessages().finally(oldRender);
 }
 

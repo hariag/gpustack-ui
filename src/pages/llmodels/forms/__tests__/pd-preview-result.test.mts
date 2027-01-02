@@ -436,7 +436,7 @@ test('mismatch filters low-noise manifest digest metadata from inline checks', (
 });
 
 test('all 5 locale files omit the PD prefix from Resource Estimation and define Configuration Evaluation title', async () => {
-  for (const locale of ['en-US', 'zh-CN', 'ja-JP', 'ru-RU', 'tr-TR']) {
+  for (const locale of ['en-US', 'zh-CN', 'ja-JP']) {
     const messages = (await import(`../../../../locales/${locale}/models.ts`))
       .default as Record<string, string>;
     assert.ok(messages['models.form.check.pdResourceEstimate']);

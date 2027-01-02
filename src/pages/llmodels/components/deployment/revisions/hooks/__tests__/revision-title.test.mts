@@ -18,7 +18,7 @@ Object.defineProperty(globalThis, 'DOMParser', {
   value: dom.window.DOMParser
 });
 
-for (const locale of ['en-US', 'zh-CN', 'ja-JP', 'ru-RU', 'tr-TR']) {
+for (const locale of ['en-US', 'zh-CN', 'ja-JP']) {
   const { default: messages } = await import(
     `../../../../../../../locales/${locale}/model-revisions.ts`
   );
@@ -55,14 +55,6 @@ for (const locale of ['en-US', 'zh-CN', 'ja-JP', 'ru-RU', 'tr-TR']) {
         'ja-JP': {
           history: `リビジョン履歴 · ${name}`,
           rollback: `${name} を v2 にロールバック`
-        },
-        'ru-RU': {
-          history: `История ревизий · ${name}`,
-          rollback: `Откатить ${name} до v2`
-        },
-        'tr-TR': {
-          history: `Revizyon geçmişi · ${name}`,
-          rollback: `${name}: v2 revizyonuna geri al`
         }
       };
       const expected = (titles[locale] ?? titles['en-US'])[

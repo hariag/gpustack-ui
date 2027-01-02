@@ -1,4 +1,5 @@
 import { addLocale } from '@umijs/max';
+import { isUiLocale } from './ui-locale';
 
 type Messages = Record<string, string>;
 
@@ -50,6 +51,7 @@ export const registerMessages = (
   locale: string,
   messages: Messages
 ) => {
+  if (!isUiLocale(locale)) return;
   layers[layer].set(locale, messages);
   compose(locale);
 };

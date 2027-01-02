@@ -836,7 +836,7 @@ test('workload status labels use locale messages for every wire state', async ()
     );
     assert.equal(status.getAttribute('data-status'), color);
     dom.window.close();
-    for (const locale of ['en-US', 'zh-CN', 'ja-JP', 'ru-RU', 'tr-TR']) {
+    for (const locale of ['en-US', 'zh-CN', 'ja-JP']) {
       const { default: messages } = await import(
         `../../../../../locales/${locale}/models.ts`
       );

@@ -20,20 +20,6 @@ export const embeddingSamples: Record<string, string[]> = {
     '会議の録音を文字に起こす方法は？',
     'この音声からタイムスタンプ付きの書き起こしを作れますか？',
     'コンソールの配色はどう変更しますか？'
-  ],
-  'ru-RU': [
-    'Сколько памяти видеокарты занимает модель?',
-    'Где проверить расход видеопамяти при инференсе?',
-    'Как расшифровать запись собрания?',
-    'Можно ли получить текст этой аудиозаписи с отметками времени?',
-    'Как изменить цветовую тему консоли?'
-  ],
-  'tr-TR': [
-    'Çalışan model ne kadar GPU belleği kullanıyor?',
-    'Çıkarım sırasında VRAM kullanımını nereden görebilirim?',
-    'Toplantı kaydını nasıl yazıya dökerim?',
-    'Bu ses dosyasını zaman damgalı metne dönüştürebilir misin?',
-    'Konsolun renk temasını nasıl değiştiririm?'
   ]
 };
 
@@ -63,23 +49,6 @@ export const rerankerSamples: Record<
       'モデルのデプロイ画面で名前を検索し、稼働中のレプリカを確認します。',
       'リクエスト監査で推論ログを開き、モデルの絞り込みで文字認識モデルを選びます。',
       'カタログをモデル名とパラメーター数で絞り込みます。'
-    ]
-  },
-  'ru-RU': {
-    query: 'Как посмотреть только обращения к модели распознавания текста?',
-    documents: [
-      'Найдите развёртывание по имени и проверьте активные реплики.',
-      'В разделе аудита откройте журнал запросов на инференс и выберите модель распознавания текста в фильтре по модели.',
-      'В каталоге отфильтруйте варианты по названию и числу параметров.'
-    ]
-  },
-  'tr-TR': {
-    query:
-      'Yalnızca metin tanıma modeline gönderilen istekleri nasıl görebilirim?',
-    documents: [
-      'Dağıtım sayfasında modeli adına göre arayıp çalışan replikaları kontrol edin.',
-      'İstek denetiminde çıkarım kayıtlarını açın ve model filtresinden metin tanıma modelini seçin.',
-      'Katalogda modelleri isme ve parametre sayısına göre filtreleyin.'
     ]
   }
 };
@@ -167,61 +136,6 @@ export const decisionSamples: Record<
       {
         name: 'text_chat',
         description: '文章の要約や質問への回答を作成します。'
-      }
-    ]
-  },
-  'ru-RU': {
-    state: {
-      messages: [
-        {
-          role: 'user',
-          content:
-            'Извлеките таблицу с фотографии акта осмотра оборудования. Сохраните строки и столбцы.'
-        }
-      ]
-    },
-    instructions: 'Выберите подходящий сервис для этого запроса.',
-    criteria: [
-      {
-        name: 'document_ocr',
-        description:
-          'Распознаёт текст и таблицы на изображении с сохранением структуры.'
-      },
-      {
-        name: 'speech_asr',
-        description: 'Расшифровывает запись совещания с временными метками.'
-      },
-      {
-        name: 'text_chat',
-        description:
-          'Отвечает на вопросы и составляет краткое содержание текста.'
-      }
-    ]
-  },
-  'tr-TR': {
-    state: {
-      messages: [
-        {
-          role: 'user',
-          content:
-            'Ekipman denetim formunun fotoğrafındaki tabloyu satır ve sütunları koruyarak çıkar.'
-        }
-      ]
-    },
-    instructions: 'Bu istek için en uygun hizmeti seçin.',
-    criteria: [
-      {
-        name: 'document_ocr',
-        description:
-          'Belge görüntülerinden metin ve tabloları düzeni koruyarak çıkarır.'
-      },
-      {
-        name: 'speech_asr',
-        description: 'Toplantı sesini zaman damgalı metne dönüştürür.'
-      },
-      {
-        name: 'text_chat',
-        description: 'Metin sorularını yanıtlar ve belgeleri özetler.'
       }
     ]
   }

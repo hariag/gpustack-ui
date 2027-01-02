@@ -23,7 +23,7 @@
     {
       "path": "**/src/locales/**/*.ts",
       "merge_system_rule": true,
-      "rule": "Internationalization locale files. Verify added, renamed, or removed keys stay consistent across all supported locales (en-US, zh-CN, ja-JP, ru-RU, tr-TR), flag untranslated English leftovers in non-English bundles where translations are expected, avoid uppercase assumptions that break CJK/Russian/Turkish, and remind the author to run the repository's locale check script (e.g., npm run check:locales)."
+      "rule": "Internationalization locale files. Verify added, renamed, or removed keys stay consistent across all supported locales (en-US, zh-CN, ja-JP), flag untranslated English leftovers in non-English bundles where translations are expected, avoid uppercase assumptions that break Chinese and Japanese, and remind the author to run the repository's locale check script (e.g., npm run check:locales)."
     }
   ]
 }
