@@ -311,7 +311,6 @@ const ClusterAdvanceConfig: React.FC<{
             </Description>
           </>
         )}
-        <div className="scroller-to-holder" style={{ height: 1 }}></div>
       </>
     );
   }

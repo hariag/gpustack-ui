@@ -172,12 +172,6 @@ moduleMock('../k8s-pod-spec.tsx', {
 });
 
 const dom = new JSDOM('<!doctype html><div id="root"></div>');
-// JSDOM has no layout engine; emulate the browser method used by the
-// delayed Advanced panel reveal without changing the component.
-Object.defineProperty(dom.window.HTMLElement.prototype, 'scrollIntoView', {
-  configurable: true,
-  value: () => {}
-});
 Object.defineProperties(globalThis, {
   window: { configurable: true, value: dom.window },
   document: { configurable: true, value: dom.window.document },

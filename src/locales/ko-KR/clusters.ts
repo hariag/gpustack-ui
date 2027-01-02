@@ -127,7 +127,7 @@ export default {
     '클러스터에 새 노드 {count}대를 추가했습니다.',
   'clusters.addworker.message.success_multiple':
     '클러스터에 새 노드 {count}대를 추가했습니다.',
-  'clusters.create.serverUrl': 'TokenFlash Server URL',
+  'clusters.create.serverUrl': 'TokenFlash 서버 URL',
   'clusters.create.workerConfig': '노드 설정',
   'clusters.chartValues.title': '차트 값(YAML)',
   'clusters.chartValues.tip':

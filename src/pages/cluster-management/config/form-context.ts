@@ -11,6 +11,7 @@ interface FormContextProps {
   // "has values" rather than "is an existing cluster".
   action?: PageActionType;
   submitAttempted?: boolean;
+  volumeError?: (string | number)[];
   // K8s cluster type. `gpuInstanceOptions` on the form is derived from this —
   // the selector, the static-address field, and submit all read this single
   // source of truth instead of independently watching the (unregistered) form

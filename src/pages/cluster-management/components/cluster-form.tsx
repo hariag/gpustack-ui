@@ -93,6 +93,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
     // watcher below is told about them rather than watching for them.
     const [chartValuesDirty, setChartValuesDirty] = useState(false);
     const [submitAttempted, setSubmitAttempted] = useState(false);
+    const [volumeError, setVolumeError] = useState<(string | number)[]>();
     // Single source of truth for the K8s cluster type, seeded from the cluster
     // being edited. Shared via FormContext so the type selector and the
     // GPU-only fields stay in sync deterministically (no cross-component watch).
@@ -108,19 +109,6 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
       setActiveKey(Array.isArray(keys) ? keys : [keys]);
     };
 
-    useEffect(() => {
-      if (
-        activeKey?.includes?.('advanceConfig') &&
-        action === PageAction.EDIT
-      ) {
-        const el = document.querySelector('.scroller-to-holder');
-        if (!el) return;
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }, 300);
-      }
-    }, [activeKey, action]);
-
     // Every Chart Values error — a local parse failure or the backend's 422 —
     // is rendered *inside* the Advanced panel. The panel starts collapsed and
     // is not an antd Form.Item, so `scrollToFirstError` will not reveal it:
@@ -129,6 +117,18 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
       setActiveKey((prev) =>
         prev.includes('advanceConfig') ? prev : [...prev, 'advanceConfig']
       );
+
+    const revealInvalidField = (error: any) => {
+      setSubmitAttempted(true);
+      const path = error?.errorFields?.[0]?.name;
+      if (path?.[0] !== 'k8s_options') return;
+      revealAdvanced();
+      if (path[1] === 'volumeMounts' && typeof path[2] === 'number') {
+        // Send a fresh path for every attempt, even if the same field failed
+        // again after the user collapsed the volume.
+        setVolumeError([...path]);
+      }
+    };
 
     const readWorkerConfig = () => {
       if (advanceConfigRef.current?.getWorkerConfig) {
@@ -309,7 +309,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
         try {
           await form.validateFields();
         } catch (e) {
-          setSubmitAttempted(true);
+          revealInvalidField(e);
           throw e;
         }
         const values = form.getFieldsValue(true);
@@ -357,14 +357,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
       provider !== ProviderValueMap.Shuihua;
 
     const handleOnFinishFailed = (errorInfo: any) => {
-      setSubmitAttempted(true);
-      if (
-        errorInfo?.errorFields?.some(
-          (field: any) => field.name?.[0] === 'k8s_options'
-        )
-      ) {
-        revealAdvanced();
-      }
+      revealInvalidField(errorInfo);
       onFinishFailed?.(errorInfo);
     };
 
@@ -377,6 +370,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
           action,
           currentData,
           submitAttempted,
+          volumeError,
           clusterType,
           setClusterType
         }}
@@ -387,7 +381,7 @@ const ClusterForm: React.FC<AddModalProps> = forwardRef(
           onFinish={handleOnFinish}
           onFinishFailed={handleOnFinishFailed}
           preserve={false}
-          scrollToFirstError={true}
+          scrollToFirstError={{ block: 'center' }}
           initialValues={currentData}
         >
           <Form.Item<FormData>

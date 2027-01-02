@@ -42,29 +42,29 @@ const VolumeMountsForm: React.FC<{
   action: PageActionType;
   needsHostPath?: boolean;
 }> = ({ needsHostPath }) => {
-  const { submitAttempted } = useFormContext();
+  const { volumeError } = useFormContext();
   const form = Form.useFormInstance();
   const intl = useIntl();
   const { getRuleMessage } = useAppUtils();
-  const k8sVolumeMounts = Form.useWatch(['k8s_options', 'volumeMounts'], form);
+  // Refresh the field group when the storage source changes.
+  Form.useWatch(['k8s_options', 'volumeMounts'], form);
 
   const [collapseKey, setCollapseKey] = useState<Set<number | string>>(
     () => new Set(needsHostPath ? [0] : [])
   );
 
   useEffect(() => {
-    if (!submitAttempted) return;
-    const field = form
-      .getFieldsError()
-      .find(
-        ({ name, errors }) =>
-          name[0] === 'k8s_options' &&
-          name[1] === 'volumeMounts' &&
-          typeof name[2] === 'number' &&
-          errors.length
-      );
-    if (field) setCollapseKey(new Set([Number(field.name[2])]));
-  }, [form, submitAttempted]);
+    if (!volumeError) return;
+    setCollapseKey(new Set([Number(volumeError[2])]));
+    // Let both panels expand before positioning the invalid input. Keep its
+    // label and the explanation above the reserved volume in view.
+    const timer = window.setTimeout(() => {
+      if (form.getFieldError(volumeError).length) {
+        form.scrollToField(volumeError, { block: 'center', focus: true });
+      }
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [form, volumeError]);
 
   const onToggle = (open: boolean, key: number) => {
     setCollapseKey(open ? new Set([key]) : new Set());

@@ -128,13 +128,13 @@ export default {
     '新しいノードを {count} 台クラスターに追加しました。',
   'clusters.addworker.message.success_multiple':
     '新しいノードを {count} 台クラスターに追加しました。',
-  'clusters.create.serverUrl': 'TokenFlash Server URL',
+  'clusters.create.serverUrl': 'TokenFlash サーバー URL',
   'clusters.create.workerConfig': 'ノード設定',
   'clusters.chartValues.title': 'チャート値（YAML）',
   'clusters.chartValues.tip':
     'TokenFlash の Helm チャート用の値です。チャートと同じキーを使用し、サーバーが導出した値にマージされます。上に専用の項目がない、チャートやサブチャートの設定を指定できます（例：クラスターが既に提供しているコンポーネントを無効にする）。Helm と同様、リストは追記されず、置き換えられます。',
   'clusters.chartValues.reapply.tip':
-    'クラスターを保存しても Kubernetes 側は変更されません。「クラスターを登録」を再実行してマニフェストを取得し、再度適用してください。クラスター内の Job がマニフェストの要求とリリースの実際の構成を比較し、差分がある場合にのみアップグレードします。',
+    'クラスターを保存しても Kubernetes 側は変更されません。「クラスターを登録」を再実行してマニフェストを取得し、再度適用してください。クラスター内の Job がマニフェストの設定と現在の Helm リリースの設定を比較し、差分がある場合にのみアップグレードします。',
   'clusters.chartValues.doc.chart': 'チャート値',
   'clusters.chartValues.doc.operator': 'Operator のチャート',
   'clusters.chartValues.error.invalidYaml': 'YAML 形式のエラー：{reason}',
@@ -189,7 +189,7 @@ export default {
   'clusters.volume.mountPath.format': 'パスは / で始める必要があります',
   'clusters.volume.readOnly': '読み取り専用',
   'clusters.volume.sourceType': 'ストレージの提供元',
-  'clusters.volume.sourceType.hostPath': 'ホスト上のパス',
+  'clusters.volume.sourceType.hostPath': 'ホストパス',
   'clusters.volume.sourceType.pvc': '永続ボリューム要求（PVC）',
   'clusters.volume.sourceType.configMap': 'ConfigMap',
   'clusters.volume.hostPath.path': 'ホストパス',

@@ -127,13 +127,13 @@ export default {
     '已将 {count} 个新节点添加到集群中。',
   'clusters.addworker.message.success_multiple':
     '已将 {count} 个新节点添加到集群中。',
-  'clusters.create.serverUrl': 'TokenFlash Server URL',
+  'clusters.create.serverUrl': 'TokenFlash 服务端地址',
   'clusters.create.workerConfig': '节点配置',
   'clusters.chartValues.title': 'Chart Values（YAML）',
   'clusters.chartValues.tip':
     'TokenFlash Helm chart 的 values，key 就是 chart 自己的 key，原样合并到服务端派生的值之上。上面没有对应字段、但 chart 及其子 chart 提供的能力都可以在这里配置 —— 例如关掉集群已自备的组件。与 Helm 一致，list 是整体替换而非追加。',
   'clusters.chartValues.reapply.tip':
-    '保存集群不会改动 Kubernetes 里的任何东西。改完需要重新走「注册集群」拿到 manifest 并再次 apply —— 集群内的 Job 会比较 manifest 要求的配置与 release 实际安装的配置，只在不同时才升级。',
+    '保存设置后，请在「注册集群」中重新获取并应用清单。集群内的 Job 会将清单与当前 Helm 发行版的配置进行比对，仅在存在差异时执行升级。',
   'clusters.chartValues.doc.chart': 'Chart values',
   'clusters.chartValues.doc.operator': 'Operator chart',
   'clusters.chartValues.error.invalidYaml': 'YAML 格式错误：{reason}',
@@ -144,7 +144,7 @@ export default {
   'clusters.chartValues.error.notMapping':
     'Chart values 必须是 YAML 键值映射，不能是单个值或数组。',
   'clusters.edit.registration.changed.tip':
-    '您已修改注册节点时生效的配置，需要在目标集群上重新运行注册命令才会生效。',
+    '请在目标集群中重新执行节点注册命令，使配置生效。',
   'clusters.addworker.containerName': '节点容器名称',
   'clusters.addworker.containerName.tips': '为节点容器指定一个名称。',
   'clusters.addworker.dataVolume': 'TokenFlash 数据卷',
@@ -184,7 +184,7 @@ export default {
   'clusters.volume.sourceType.hostPath': '主机路径',
   'clusters.volume.sourceType.pvc': '存储卷声明（PVC）',
   'clusters.volume.sourceType.configMap': '配置映射（ConfigMap）',
-  'clusters.volume.hostPath.path': '宿主机路径',
+  'clusters.volume.hostPath.path': '主机路径',
   'clusters.volume.hostPath.type': '路径类型',
   'clusters.volume.hostPath.type.directory': '目录',
   'clusters.volume.hostPath.type.directoryOrCreate': '目录（不存在则创建）',
